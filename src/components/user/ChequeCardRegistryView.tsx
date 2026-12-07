@@ -2350,13 +2350,27 @@ export const ChequeCardRegistryView: React.FC = () => {
                 </div>
               )}
 
-              {selectedEntry.type === 'CARD' && (
-                <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold">Card Product:</span>
-                    <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold text-[10px]">
-                      {(selectedEntry as DebitCardRecord).cardType || 'VISA Debit'}
-                    </span>
+                           {selectedEntry.type === 'CARD' && (
+                <div className="space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300">
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold">Card Product:</span>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold text-[10px]">
+                        {(selectedEntry as DebitCardRecord).cardType || 'VISA Debit'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <p className="text-[10px] font-bold uppercase text-slate-500">
+                      Debit Card Number
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold font-mono tracking-widest text-slate-900 dark:text-white">
+                      **** **** **** {(selectedEntry as DebitCardRecord).cardLast4 || '----'}
+                    </p>
+                    <p className="mt-1 text-[10px] text-slate-500">
+                      Only the last 4 digits are stored for security.
+                    </p>
                   </div>
                 </div>
               )}
