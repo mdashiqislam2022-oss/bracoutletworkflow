@@ -98,9 +98,10 @@ export const mapChequeCardEntryToDb = (entry: ChequeCardEntry) => {
     start_cch_number: isCheque ? (entry as ChequeBookRecord).startCchNumber : null,
     end_cch_number: isCheque ? (entry as ChequeBookRecord).endCchNumber : null,
     
-    // Card specific
+       // Card specific
     card_name: !isCheque ? (entry as DebitCardRecord).cardName : null,
     card_type: !isCheque ? (entry as DebitCardRecord).cardType : null,
+    card_last4: !isCheque ? ((entry as DebitCardRecord).cardLast4 || null) : null,
     
     updated_at: new Date().toISOString()
   };
