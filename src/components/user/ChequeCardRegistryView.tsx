@@ -1278,6 +1278,26 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               Handed over to client
             </div>
+                        {activeFilter === 'DELIVERED_DATE' && (
+              <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-purple-500/20">
+                <div className="rounded-lg bg-emerald-500/10 px-2 py-1.5">
+                  <p className="text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                    Cheque Books
+                  </p>
+                  <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">
+                    {deliveredChequesOnDate}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-blue-500/10 px-2 py-1.5">
+                  <p className="text-[9px] font-bold text-blue-700 dark:text-blue-300">
+                    Debit Cards
+                  </p>
+                  <p className="text-sm font-black text-blue-700 dark:text-blue-300">
+                    {deliveredCardsOnDate}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {isDeliveredPickerOpen &&
               renderCalendarPicker(
