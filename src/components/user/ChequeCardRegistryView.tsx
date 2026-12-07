@@ -56,9 +56,10 @@ export type RegistryFilterType =
   | 'DELIVERED_CARD';
 
 export const ChequeCardRegistryView: React.FC = () => {
-  const {
+    const {
     chequeCardEntries,
     updateChequeCardStatus,
+    updateChequeCardEntry,
     deleteChequeCardEntry,
     openAddEntryModal,
     openEditEntryModal,
