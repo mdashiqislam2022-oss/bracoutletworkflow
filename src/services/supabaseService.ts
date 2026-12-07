@@ -58,9 +58,10 @@ export const mapDbToChequeCardEntry = (row: any): ChequeCardEntry => {
     startCchNumber: row.start_cch_number || '',
     endCchNumber: row.end_cch_number || '',
     
-    // Card-specific
+       // Card-specific
     cardName: row.card_name || '',
-    cardType: row.card_type || 'VISA Debit'
+    cardType: row.card_type || 'VISA Debit',
+    cardLast4: row.card_last4 || ''
   } as ChequeCardEntry;
 };
 
