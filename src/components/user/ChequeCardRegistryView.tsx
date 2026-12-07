@@ -371,10 +371,54 @@ export const ChequeCardRegistryView: React.FC = () => {
     setToast({ message: `Copied to clipboard: ${text}`, type: 'info' });
   };
 
-  const handleConfirmDelivery = (id: string) => {
-    updateChequeCardStatus(id, 'DELIVERED_TO_CUSTOMER', customDeliveryDate || todayStr);
+   const handleConfirmDelivery = (id: string) => {
+    const entry = chequeCardEntries.find((item) => item.id === id);
+
+    if (!entry) {
+      setToast({ message: 'Account entry not found!', type: 'error' });
+      return;
+    }
+
+    // Debit Card validation
+    if (entry.type === 'CARD') {
+      if (!/^\d{16}$/.test(deliveryCardNumber)) {
+        setToast({
+          message: 'Card Number must contain exactly 16 digits!',
+          type: 'error'
+        });
+        return;
+      }
+
+      if (!/^\d{3,4}$/.test(deliveryCvv)) {
+        setToast({
+          message: 'Please enter a valid 3 or 4 digit CCV!',
+          type: 'error'
+        });
+        return;
+      }
+
+      // Save only the last 4 digits. Never save CCV.
+      updateChequeCardEntry({
+        ...entry,
+        cardLast4: deliveryCardNumber.slice(-4)
+      });
+    }
+
+    updateChequeCardStatus(
+      id,
+      'DELIVERED_TO_CUSTOMER',
+      customDeliveryDate || todayStr
+    );
+
+    setDeliveryCardNumber('');
+    setDeliveryCvv('');
     setDeliveryDatePromptId(null);
-    setToast({ message: 'Marked as Delivered with delivery date recorded!', type: 'success' });
+    setIsDeliveryPickerOpen(false);
+
+    setToast({
+      message: 'Marked as Delivered with delivery date recorded!',
+      type: 'success'
+    });
   };
 
   // Revert Delivered item back to Pending (allows fixing accidental deliveries)
