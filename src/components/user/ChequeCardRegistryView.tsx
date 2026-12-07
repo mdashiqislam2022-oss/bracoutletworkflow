@@ -2140,6 +2140,63 @@ export const ChequeCardRegistryView: React.FC = () => {
                     },
                     () => setIsDeliveryPickerOpen(false)
                   )}
+                              {/* Debit Card Delivery Details */}
+              {chequeCardEntries.find(
+                (entry) => entry.id === deliveryDatePromptId
+              )?.type === 'CARD' && (
+                <div className="grid grid-cols-1 gap-3 mt-4">
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
+                      Debit Card Number (16 Digits) *
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={16}
+                      value={deliveryCardNumber}
+                      onChange={(e) =>
+                        setDeliveryCardNumber(
+                          e.target.value.replace(/\D/g, '').slice(0, 16)
+                        )
+                      }
+                      placeholder="Enter 16 digit card number"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
+                        isDark
+                          ? 'bg-slate-900 border-slate-700 text-white'
+                          : 'bg-white border-slate-300 text-slate-900'
+                      }`}
+                    />
+                    <p className="text-[10px] text-slate-500 mt-1">
+                      {deliveryCardNumber.length}/16 digits
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
+                      CCV / CVV Number *
+                    </label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="new-password"
+                      maxLength={4}
+                      value={deliveryCvv}
+                      onChange={(e) =>
+                        setDeliveryCvv(
+                          e.target.value.replace(/\D/g, '').slice(0, 4)
+                        )
+                      }
+                      placeholder="Enter 3 or 4 digit CCV"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
+                        isDark
+                          ? 'bg-slate-900 border-slate-700 text-white'
+                          : 'bg-white border-slate-300 text-slate-900'
+                      }`}
+                    />
+                  </div>
+                </div>
+              )}
               </div>
             </div>
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
