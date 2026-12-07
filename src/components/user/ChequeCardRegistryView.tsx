@@ -263,18 +263,43 @@ export const ChequeCardRegistryView: React.FC = () => {
     }, 0);
   }, [chequeCardEntries]);
 
-  // Account cross-reference mapping (Account Number -> list of items)
+    // Account cross-reference mapping (Account Number -> linked asset details)
   const accountAssetMap = useMemo(() => {
-    const map = new Map<string, { hasCheque: boolean; hasCard: boolean; count: number }>();
+    const map = new Map<
+      string,
+      {
+        hasCheque: boolean;
+        hasCard: boolean;
+        chequeEntry?: ChequeBookRecord;
+        cardEntry?: DebitCardRecord;
+        count: number;
+      }
+    >();
+
     chequeCardEntries.forEach((item) => {
       const acc = item.accountNumber.trim();
       if (!acc) return;
-      const existing = map.get(acc) || { hasCheque: false, hasCard: false, count: 0 };
-      if (item.type === 'CHEQUE') existing.hasCheque = true;
-      if (item.type === 'CARD') existing.hasCard = true;
+
+      const existing = map.get(acc) || {
+        hasCheque: false,
+        hasCard: false,
+        count: 0
+      };
+
+      if (item.type === 'CHEQUE') {
+        existing.hasCheque = true;
+        existing.chequeEntry = item as ChequeBookRecord;
+      }
+
+      if (item.type === 'CARD') {
+        existing.hasCard = true;
+        existing.cardEntry = item as DebitCardRecord;
+      }
+
       existing.count += 1;
       map.set(acc, existing);
     });
+
     return map;
   }, [chequeCardEntries]);
 
