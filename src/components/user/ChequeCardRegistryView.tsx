@@ -1598,20 +1598,51 @@ export const ChequeCardRegistryView: React.FC = () => {
                           </div>
                         )}
 
-                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-0.5">
-                            <User className="w-3 h-3" aria-hidden="true" />
-                            <span>{item.userName || 'AFO Officer'}</span>
-                          </span>
+                                                <div className="flex items-start gap-1.5 mt-1 flex-wrap">
+                          {crossRef && isCheque && crossRef.hasCard && crossRef.cardEntry && (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300">
+                                {crossRef.cardEntry.cardName}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveFilter('CARD');
+                                  requestAnimationFrame(() => {
+                                    document
+                                      .getElementById(`registry-row-${crossRef.cardEntry!.id}`)
+                                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 hover:bg-blue-500/20 cursor-pointer"
+                              >
+                                <Link2 className="w-2.5 h-2.5" />
+                                + Has Debit Card
+                              </button>
+                            </div>
+                          )}
 
-                          {hasDualAssets && (
-                            <span
-                              title="This customer account has both a Cheque Book and a Debit Card in registry"
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30"
-                            >
-                              <Link2 className="w-2.5 h-2.5" aria-hidden="true" />
-                              {isCheque ? '+ Has Debit Card' : '+ Has Cheque Book'}
-                            </span>
+                          {crossRef && !isCheque && crossRef.hasCheque && crossRef.chequeEntry && (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                                {crossRef.chequeEntry.accountTitle}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveFilter('CHEQUE');
+                                  requestAnimationFrame(() => {
+                                    document
+                                      .getElementById(`registry-row-${crossRef.chequeEntry!.id}`)
+                                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 cursor-pointer"
+                              >
+                                <Link2 className="w-2.5 h-2.5" />
+                                + Has Cheque Book
+                              </button>
+                            </div>
                           )}
                         </div>
                       </td>
