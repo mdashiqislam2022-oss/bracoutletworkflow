@@ -235,6 +235,7 @@ export interface DebitCardRecord {
   mobileNumber: string;
   receivedDate: string; // YYYY-MM-DD
   cardType?: string;
+  cardLast4?: string;
   outletId: string;
   outletName: string;
   userId: string;
