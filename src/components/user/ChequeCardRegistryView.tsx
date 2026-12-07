@@ -1674,45 +1674,39 @@ export const ChequeCardRegistryView: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* Received Date & Real-time Live Day Counter */}
+                                           {/* Received Date & Real-time Live Day Counter */}
                       <td className="py-3.5 px-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${
-                                item.receivedDate === todayStr
-                                  ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
-                                  : isDark
-                                  ? 'bg-slate-800 text-slate-300'
-                                  : 'bg-slate-100 text-slate-800 border border-slate-200'
-                              }`}
-                            >
-                              {item.receivedDate}
+                        <div className="flex flex-col items-start gap-1.5">
+                          <div className="flex flex-col gap-1">
+                            <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                              Received Date
                             </span>
-                            {item.receivedDate === todayStr && (
-                              <span className="text-[10px] font-black text-amber-600 dark:text-amber-400">TODAY</span>
-                            )}
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-800 dark:text-blue-300 font-mono text-[11px] font-extrabold shadow-sm">
+                              <Calendar className="w-3 h-3" />
+                              {item.receivedDate}
+                              {item.receivedDate === todayStr && (
+                                <span className="text-[9px] font-black text-amber-600 dark:text-amber-400">TODAY</span>
+                              )}
+                            </span>
                           </div>
 
-                          {/* Live Day Count */}
-                          {isPending ? (
-                            <div className="flex items-center gap-1" role="status" aria-label={`Vault storage duration: ${daysInVault} days`}>
+                          {isPending && (
+                            <div className="flex items-center gap-1">
                               {isValidityCrossed ? (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white shadow-2xs">
-                                  <Flame className="w-2.5 h-2.5" aria-hidden="true" />
-                                  <span>{daysInVault}d in Vault (+{daysOverdue}d Expired)</span>
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">
+                                  <Flame className="w-2.5 h-2.5" />
+                                  {daysInVault}d in Vault (+{daysOverdue}d Expired)
                                 </span>
                               ) : (
                                 <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                                  <Clock className="w-2.5 h-2.5" aria-hidden="true" />
-                                  <span>{daysInVault} days in vault</span>
+                                  <Clock className="w-2.5 h-2.5" />
+                                  {daysInVault} days in vault
                                 </span>
                               )}
                             </div>
-                          ) : null}
+                          )}
                         </div>
                       </td>
-
                       {/* Specifications / CCH Range */}
                       <td className="py-3.5 px-4">
                         {isCheque ? (
