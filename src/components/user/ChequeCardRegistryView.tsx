@@ -81,9 +81,11 @@ export const ChequeCardRegistryView: React.FC = () => {
   // Delete Confirmation Modal state
   const [deletingEntry, setDeletingEntry] = useState<ChequeCardEntry | null>(null);
 
-    // Delivery prompt modal state
+     // Delivery prompt modal state
   const [deliveryDatePromptId, setDeliveryDatePromptId] = useState<string | null>(null);
   const [customDeliveryDate, setCustomDeliveryDate] = useState<string>(todayStr);
+  const [deliveryCardNumber, setDeliveryCardNumber] = useState<string>('');
+  const [deliveryCvv, setDeliveryCvv] = useState<string>('');
 
   // Delivery Date Picker (Calendar Popup) State
     const [isDeliveryPickerOpen, setIsDeliveryPickerOpen] = useState<boolean>(false);
