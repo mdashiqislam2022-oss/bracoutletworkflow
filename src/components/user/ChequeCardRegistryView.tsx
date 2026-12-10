@@ -231,17 +231,16 @@ export const ChequeCardRegistryView: React.FC = () => {
   const intakeChequesOnDate = intakeEntriesOnDate.filter((e) => e.type === 'CHEQUE').length;
   const intakeCardsOnDate = intakeEntriesOnDate.filter((e) => e.type === 'CARD').length;
 
-   // Specific Delivered Date Stats
+     // Specific Delivered Date Stats
   const deliveredEntriesOnDate = useMemo(
     () =>
       chequeCardEntries.filter(
         (e) =>
           e.status === 'DELIVERED_TO_CUSTOMER' &&
-          e.deliveryDate === deliveredFilterDate
+          e.deliveredAt === deliveredFilterDate
       ),
     [chequeCardEntries, deliveredFilterDate]
   );
-
   const deliveredCountOnDate = deliveredEntriesOnDate.length;
   const deliveredChequesOnDate = deliveredEntriesOnDate.filter(
     (e) => e.type === 'CHEQUE'
