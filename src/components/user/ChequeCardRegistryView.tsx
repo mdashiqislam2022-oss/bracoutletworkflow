@@ -340,7 +340,7 @@ export const ChequeCardRegistryView: React.FC = () => {
         if (item.status !== 'DELIVERED_TO_CUSTOMER') return false;
                 } else if (activeFilter === 'DELIVERED_DATE') {
         if (item.status !== 'DELIVERED_TO_CUSTOMER') return false;
-        if (item.deliveredAt !== deliveredFilterDate) return false;
+               if ((item.deliveredAt || '').slice(0, 10) !== deliveredFilterDate) return false;
       } else if (activeFilter === 'DELIVERED_CHEQUE') {
         if (item.type !== 'CHEQUE' || item.status !== 'DELIVERED_TO_CUSTOMER') return false;
       } else if (activeFilter === 'DELIVERED_CARD') {
