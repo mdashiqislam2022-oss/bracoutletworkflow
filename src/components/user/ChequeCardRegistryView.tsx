@@ -1719,8 +1719,15 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 }}
                                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 cursor-pointer"
                               >
-                                <Link2 className="w-2.5 h-2.5" />
+                                                               <Link2 className="w-2.5 h-2.5" />
                                 + Has Cheque Book
+                                {crossRef.chequeEntry.status === 'DELIVERED_TO_CUSTOMER' && (
+                                  <CheckCircle2
+                                    className="w-3 h-3 text-emerald-600 dark:text-emerald-400"
+                                    aria-label="Delivered"
+                                    title="Cheque book already delivered"
+                                  />
+                                )}
                               </button>
                             </div>
                           )}
