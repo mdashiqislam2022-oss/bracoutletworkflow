@@ -237,7 +237,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       chequeCardEntries.filter(
         (e) =>
           e.status === 'DELIVERED_TO_CUSTOMER' &&
-          e.deliveredAt === deliveredFilterDate
+          (e.deliveredAt || '').slice(0, 10) === deliveredFilterDate
       ),
     [chequeCardEntries, deliveredFilterDate]
   );
@@ -644,7 +644,8 @@ export const ChequeCardRegistryView: React.FC = () => {
     };
 
     return (
-      <div
+           <div
+        onClick={(e) => e.stopPropagation()}
         className={`absolute right-0 top-full mt-2 z-50 w-[260px] rounded-2xl border p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150 ${
           isDark ? 'bg-[#182234] border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
         }`}
