@@ -1693,7 +1693,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 + Has Debit Card
                                 {crossRef.cardEntry.status === 'DELIVERED_TO_CUSTOMER' && (
                                   <CheckCircle2
-                                    className="w-3 h-3 text-emerald-600 dark:text-emerald-400"
+                                    className="w-4 h-4 text-blue-600 dark:text-blue-400"
+                                    strokeWidth={2.5}
                                     aria-label="Delivered"
                                     title="Debit card already delivered"
                                   />
