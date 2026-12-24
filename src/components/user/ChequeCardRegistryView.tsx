@@ -2278,7 +2278,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       value={deliveryCvv}
                       onChange={(e) =>
                         setDeliveryCvv(
-                          e.target.value.replace(/\D/g, '').slice(0, 4)
+                          e.target.value.replace(/\D/g, '').slice(0, 3)
                         )
                       }
                        placeholder="Enter 3 or 4 digit CCV (optional)"
