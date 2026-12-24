@@ -90,6 +90,7 @@ export const ChequeCardRegistryView: React.FC = () => {
   const [customDeliveryDate, setCustomDeliveryDate] = useState<string>(todayStr);
   const [deliveryCardNumber, setDeliveryCardNumber] = useState<string>('');
   const [deliveryCvv, setDeliveryCvv] = useState<string>('');
+    const [showFullCardNumber, setShowFullCardNumber] = useState<boolean>(false);
 
   // Delivery Date Picker (Calendar Popup) State
     const [isDeliveryPickerOpen, setIsDeliveryPickerOpen] = useState<boolean>(false);
