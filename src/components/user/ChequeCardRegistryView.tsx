@@ -2276,7 +2276,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           e.target.value.replace(/\D/g, '').slice(0, 4)
                         )
                       }
-                      placeholder="Enter 3 or 4 digit CCV"
+                       placeholder="Enter 3 or 4 digit CCV (optional)"
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
                         isDark
                           ? 'bg-slate-900 border-slate-700 text-white'
