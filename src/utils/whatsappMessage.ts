@@ -82,3 +82,61 @@ export const generateWhatsAppMessage = (
 
   return lines.join('\n');
 };
+
+/** Builds the 30+ day reminder message (for WhatsApp / SMS) for one account. */
+export const generateReminderMessage = (
+  pendingItems: ChequeCardEntry[],
+  meta: { outletName: string; officerName: string }
+): string => {
+  const items = [...pendingItems].sort((a, b) => {
+    if (a.type !== b.type) return a.type === 'CHEQUE' ? -1 : 1;
+    return a.receivedDate.localeCompare(b.receivedDate);
+  });
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  const describe = (item: ChequeCardEntry) => {
+    const isCheque = item.type === 'CHEQUE';
+    const received = parseYmd(item.receivedDate);
+    const deadline = parseYmd(item.receivedDate);
+    deadline.setDate(deadline.getDate() + 90);
+    const daysWaiting = Math.max(0, Math.floor((today.getTime() - received.getTime()) / DAY_MS));
+    const daysLeft = Math.max(0, Math.floor((deadline.getTime() - today.getTime()) / DAY_MS));
+    return {
+      typeLabel: isCheque ? 'Cheque Book' : 'Debit Card',
+      name: isCheque ? (item as any).accountTitle : (item as any).cardName,
+      daysWaiting,
+      daysLeft,
+      deadlineLabel: formatDate(deadline)
+    };
+  };
+
+  const lines: string[] = [];
+  lines.push('আসসালামু আলাইকুম।');
+  lines.push('');
+  lines.push(`রিমাইন্ডার: আপনার অ্যাকাউন্ট (${items[0].accountNumber})-এর নিচের আইটেম আমাদের ${meta.outletName} আউটলেটে সংগ্রহের অপেক্ষায় আছে:`);
+  lines.push('');
+
+  items.forEach((item) => {
+    const d = describe(item);
+    lines.push(`• ${d.typeLabel} (${d.name}) - ${toBanglaDigits(d.daysWaiting)} দিন ধরে অপেক্ষায়`);
+    if (d.daysLeft > 0) {
+      lines.push(`  সংগ্রহের শেষ তারিখ: ${d.deadlineLabel} (আর ${toBanglaDigits(d.daysLeft)} দিন বাকি)`);
+    } else {
+      lines.push(`  সংগ্রহের সময়সীমা শেষ হয়েছে (${d.deadlineLabel})`);
+    }
+  });
+
+  lines.push('');
+  lines.push('নির্ধারিত সময়ের মধ্যে সংগ্রহ না করলে নিয়ম অনুযায়ী আইটেমটি নষ্ট (destroy) করে ফেলা হবে। অনুগ্রহ করে দ্রুত আউটলেট থেকে সংগ্রহ করে নেবেন।');
+  lines.push('');
+  lines.push(`যোগাযোগ: ${OFFICE_CONTACT_NUMBER}`);
+  lines.push('');
+  lines.push('ধন্যবাদ');
+  lines.push(meta.officerName);
+  lines.push(`AFO, ${meta.outletName} Outlet`);
+
+  return lines.join('\n');
+};
