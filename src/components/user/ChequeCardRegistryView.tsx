@@ -91,6 +91,11 @@ export const ChequeCardRegistryView: React.FC = () => {
   const [deliveryCardNumber, setDeliveryCardNumber] = useState<string>('');
   const [deliveryCvv, setDeliveryCvv] = useState<string>('');
     const [showFullCardNumber, setShowFullCardNumber] = useState<boolean>(false);
+    // Clear card number & CCV every time the delivery popup opens for a (different) item
+  useEffect(() => {
+    setDeliveryCardNumber('');
+    setDeliveryCvv('');
+  }, [deliveryDatePromptId]);
 
   // Delivery Date Picker (Calendar Popup) State
     const [isDeliveryPickerOpen, setIsDeliveryPickerOpen] = useState<boolean>(false);
