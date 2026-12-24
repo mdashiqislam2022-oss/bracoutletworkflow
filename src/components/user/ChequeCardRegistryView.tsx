@@ -41,7 +41,7 @@ import { DestructionModal } from './DestructionModal';
 import { PrintableSlipSection } from './PrintableSlipSection';
 import { ValidityCrossBanner } from './ValidityCrossBanner';
 import { generateChequeCardCSVContent, downloadCSVFile, getDaysInVault, generatePendingSmsText } from '../../utils/chequeCardCsvExport';
-import { generateWhatsAppMessage, toWhatsAppNumber } from '../../utils/whatsappMessage';
+import { generateWhatsAppMessage, generateReminderMessage, toWhatsAppNumber } from '../../utils/whatsappMessage';
 
 export type RegistryFilterType =
   | 'ALL'
