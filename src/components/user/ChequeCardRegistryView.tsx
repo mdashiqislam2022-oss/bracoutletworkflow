@@ -2024,6 +2024,31 @@ export const ChequeCardRegistryView: React.FC = () => {
                             </button>
                           )}
 
+                          {/* 30+ Day Reminder Buttons (pending items only) */}
+                          {isPending && daysInVault >= 30 && toWhatsAppNumber(item.mobileNumber) && (
+                            <>
+                              <button
+                                id={`reminder-wa-btn-${item.id}`}
+                                onClick={() => handleReminderMessage(item, 'WHATSAPP')}
+                                aria-label={`Send ${daysInVault} day reminder on WhatsApp to ${titleOrName}`}
+                                title={`${daysInVault} days pending - send WhatsApp reminder`}
+                                className="px-2 py-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Remind</span>
+                              </button>
+                              <button
+                                id={`reminder-sms-btn-${item.id}`}
+                                onClick={() => handleReminderMessage(item, 'SMS')}
+                                aria-label={`Send ${daysInVault} day reminder by SMS to ${titleOrName}`}
+                                title={`${daysInVault} days pending - send SMS reminder`}
+                                className="p-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                              >
+                                <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </>
+                          )}
+
                           {/* Edit Button */}
                           <button
                             id={`edit-btn-${item.id}`}
