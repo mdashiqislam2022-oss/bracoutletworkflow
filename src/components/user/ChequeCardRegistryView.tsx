@@ -2454,11 +2454,27 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <p className="text-[10px] font-bold uppercase text-slate-500">
                       Debit Card Number
                     </p>
-                    <p className="mt-1 text-sm font-extrabold font-mono tracking-widest text-slate-900 dark:text-white">
-                      **** **** **** {(selectedEntry as DebitCardRecord).cardLast4 || '----'}
-                    </p>
+                                        <div className="mt-1 flex items-center justify-between gap-2">
+                      <p className="text-sm font-extrabold font-mono tracking-widest text-slate-900 dark:text-white">
+                        {(selectedEntry as DebitCardRecord).cardNumber
+                          ? showFullCardNumber
+                            ? (selectedEntry as DebitCardRecord).cardNumber!.replace(/(\d{4})(?=\d)/g, '$1 ')
+                            : `**** **** **** ${(selectedEntry as DebitCardRecord).cardNumber!.slice(-4)}`
+                          : `**** **** **** ${(selectedEntry as DebitCardRecord).cardLast4 || '----'}`}
+                      </p>
+                      {(selectedEntry as DebitCardRecord).cardNumber && (
+                        <button
+                          type="button"
+                          onClick={() => setShowFullCardNumber((v) => !v)}
+                          title={showFullCardNumber ? 'Hide card number' : 'Show full card number'}
+                          className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          {showFullCardNumber ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      )}
+                    </div>
                     <p className="mt-1 text-[10px] text-slate-500">
-                      Only the last 4 digits are stored for security.
+                      Click the eye icon to show or hide the full card number.
                     </p>
                   </div>
                 </div>
