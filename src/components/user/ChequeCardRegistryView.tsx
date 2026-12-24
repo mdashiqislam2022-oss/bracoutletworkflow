@@ -149,8 +149,28 @@ export const ChequeCardRegistryView: React.FC = () => {
       setSmsCopied(true);
       setTimeout(() => setSmsCopied(false), 2000);
     } catch {
-      setToast({ message: isBn ? 'কপি করা যায়নি।' : 'Could not copy text.', type: 'error' });
+            setToast({ message: isBn ? 'কপি করা যায়নি।' : 'Could not copy text.', type: 'error' });
     }
+  };
+
+  const handleWhatsAppMessage = (item: ChequeCardEntry) => {
+    const waNumber = toWhatsAppNumber(item.mobileNumber);
+    if (!waNumber) {
+      setToast({
+        message: isBn ? 'এই এন্ট্রিতে মোবাইল নম্বর নেই।' : 'No mobile number found for this entry.',
+        type: 'error'
+      });
+      return;
+    }
+    const account = (item.accountNumber || '').trim();
+    const pendingForAccount = account
+      ? chequeCardEntries.filter((e) => e.status === 'RECEIVED' && (e.accountNumber || '').trim() === account)
+      : [item];
+    const text = generateWhatsAppMessage(pendingForAccount.length > 0 ? pendingForAccount : [item], {
+      outletName: currentUser?.outletName || '',
+      officerName: currentUser?.fullName || ''
+    });
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
   const exportDropdownRef = useRef<HTMLDivElement>(null);
 
