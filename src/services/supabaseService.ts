@@ -1206,7 +1206,11 @@ export const SupabaseService = {
     if (!this.isAvailable() || !supabase) return;
     try {
       const dbRow = mapChequeCardEntryToDb(entry);
-      await supabase.from('cheque_card_registry').upsert(dbRow);
+           const { error } = await supabase.from('cheque_card_registry').upsert(dbRow);
+      if (error) {
+        console.error('Supabase cheque_card_registry save FAILED:', error.message, error);
+        alert('Database save failed: ' + error.message);
+      }
     } catch (err) {
       console.warn('Error saving cheque card to Supabase:', err);
     }
