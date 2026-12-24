@@ -3113,7 +3113,8 @@ if (sessionStatus.isActive) {
               status === 'DESTROYED_EXPIRED'
                 ? (destructionData?.destructionReason || 'Expired: 90+ days pending without customer collection')
                 : undefined,
-            notes: notes !== undefined ? notes : item.notes
+                        notes: notes !== undefined ? notes : item.notes,
+            ...(extraFields || {})
           };
           updatedToSave = updated;
           addAuditEntry(
