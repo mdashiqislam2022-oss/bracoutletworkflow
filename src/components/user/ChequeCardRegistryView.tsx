@@ -2259,7 +2259,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
-                      CCV / CVV Number *
+                    CCV / CVV Number (Optional)
                     </label>
                     <input
                       type="password"
