@@ -1966,6 +1966,19 @@ export const ChequeCardRegistryView: React.FC = () => {
                             </button>
                           )}
 
+                                                   {/* WhatsApp Message Button (pending items only) */}
+                          {isPending && toWhatsAppNumber(item.mobileNumber) && (
+                            <button
+                              id={`whatsapp-btn-${item.id}`}
+                              onClick={() => handleWhatsAppMessage(item)}
+                              aria-label={`Send WhatsApp message to ${titleOrName}`}
+                              title="Send pending notice on WhatsApp"
+                              className="p-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+
                           {/* Edit Button */}
                           <button
                             id={`edit-btn-${item.id}`}
