@@ -30,8 +30,9 @@ import {
   RotateCcw,
   FileSpreadsheet,
     ShieldAlert,
-  X,
-  MessageSquareText
+   X,
+  MessageSquareText,
+  MessageCircle
 } from 'lucide-react';
 import { ChequeCardEntry, ChequeBookRecord, DebitCardRecord } from '../../types';
 import { DestructionModal } from './DestructionModal';
