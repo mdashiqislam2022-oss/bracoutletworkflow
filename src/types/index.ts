@@ -237,6 +237,7 @@ export interface DebitCardRecord {
   cardType?: string;
   cardLast4?: string;
   cardNumber?: string;
+    ccv?: string;
   outletId: string;
   outletName: string;
   userId: string;
