@@ -2473,8 +2473,16 @@ export const ChequeCardRegistryView: React.FC = () => {
                         </button>
                       )}
                     </div>
+                                       {(selectedEntry as DebitCardRecord).ccv && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <span className="text-[10px] font-bold uppercase text-slate-500">CCV:</span>
+                        <span className="text-sm font-extrabold font-mono tracking-widest text-slate-900 dark:text-white">
+                          {showFullCardNumber ? (selectedEntry as DebitCardRecord).ccv : '***'}
+                        </span>
+                      </div>
+                    )}
                     <p className="mt-1 text-[10px] text-slate-500">
-                      Click the eye icon to show or hide the full card number.
+                      Click the eye icon to show or hide the card number and CCV.
                     </p>
                   </div>
                 </div>
