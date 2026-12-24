@@ -180,6 +180,38 @@ export const ChequeCardRegistryView: React.FC = () => {
     });
     window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
+  
+  const handleReminderMessage = (item: ChequeCardEntry, channel: 'WHATSAPP' | 'SMS') => {
+    const waNumber = toWhatsAppNumber(item.mobileNumber);
+    if (!waNumber) {
+      setToast({
+        message: isBn ? 'এই এন্ট্রিতে মোবাইল নম্বর নেই।' : 'No mobile number found for this entry.',
+        type: 'error'
+      });
+      return;
+    }
+    const account = (item.accountNumber || '').trim();
+    const pendingForAccount = account
+      ? chequeCardEntries.filter((e) => e.status === 'RECEIVED' && (e.accountNumber || '').trim() === account)
+      : [item];
+    const text = generateReminderMessage(pendingForAccount.length > 0 ? pendingForAccount : [item], {
+      outletName: currentUser?.outletName || '',
+      officerName: currentUser?.fullName || ''
+    });
+
+    if (channel === 'WHATSAPP') {
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    // SMS: copy the text too, so it can be pasted if the device does not open an SMS app
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setToast({
+      message: isBn ? 'বার্তা কপি হয়েছে। SMS অ্যাপ খুলছে...' : 'Message copied. Opening SMS app...',
+      type: 'info'
+    });
+    window.location.href = `sms:${waNumber}?body=${encodeURIComponent(text)}`;
+  };
   const exportDropdownRef = useRef<HTMLDivElement>(null);
 
   // Click outside listener for date picker & export dropdowns
