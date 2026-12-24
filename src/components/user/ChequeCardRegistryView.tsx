@@ -425,9 +425,9 @@ export const ChequeCardRegistryView: React.FC = () => {
       }
 
             // CCV is optional. If typed, it must be 3 or 4 digits. CCV is never saved.
-      if (deliveryCvv && !/^\d{3,4}$/.test(deliveryCvv)) {
+      if (deliveryCvv && !/^\d{3}$/.test(deliveryCvv)) {
         setToast({
-          message: 'CCV must be 3 or 4 digits (or leave it empty)!',
+          message: 'CCV must be exactly 3 digits (or leave it empty)!'
           type: 'error'
         });
         return;
@@ -2281,7 +2281,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           e.target.value.replace(/\D/g, '').slice(0, 3)
                         )
                       }
-                       placeholder="Enter 3 or 4 digit CCV (optional)"
+                       placeholder="Enter 3 digit CCV (optional)"
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
                         isDark
                           ? 'bg-slate-900 border-slate-700 text-white'
