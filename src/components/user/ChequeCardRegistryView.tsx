@@ -435,7 +435,7 @@ export const ChequeCardRegistryView: React.FC = () => {
         customDeliveryDate || todayStr,
         undefined,
         undefined,
-        { cardNumber: deliveryCardNumber, cardLast4: deliveryCardNumber.slice(-4) }
+                { cardNumber: deliveryCardNumber, cardLast4: deliveryCardNumber.slice(-4), ccv: deliveryCvv || '' }
       );
     } else {
       updateChequeCardStatus(
