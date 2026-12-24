@@ -419,26 +419,31 @@ export const ChequeCardRegistryView: React.FC = () => {
         return;
       }
 
-      if (!/^\d{3,4}$/.test(deliveryCvv)) {
+            // CCV is optional. If typed, it must be 3 or 4 digits. CCV is never saved.
+      if (deliveryCvv && !/^\d{3,4}$/.test(deliveryCvv)) {
         setToast({
-          message: 'Please enter a valid 3 or 4 digit CCV!',
+          message: 'CCV must be 3 or 4 digits (or leave it empty)!',
           type: 'error'
         });
         return;
       }
 
-      // Save only the last 4 digits. Never save CCV.
-      updateChequeCardEntry({
-        ...entry,
-        cardLast4: deliveryCardNumber.slice(-4)
-      });
+      // One single save: status + delivery date + card number together
+      updateChequeCardStatus(
+        id,
+        'DELIVERED_TO_CUSTOMER',
+        customDeliveryDate || todayStr,
+        undefined,
+        undefined,
+        { cardNumber: deliveryCardNumber, cardLast4: deliveryCardNumber.slice(-4) }
+      );
+    } else {
+      updateChequeCardStatus(
+        id,
+        'DELIVERED_TO_CUSTOMER',
+        customDeliveryDate || todayStr
+      );
     }
-
-    updateChequeCardStatus(
-      id,
-      'DELIVERED_TO_CUSTOMER',
-      customDeliveryDate || todayStr
-    );
 
     setDeliveryCardNumber('');
     setDeliveryCvv('');
