@@ -2274,7 +2274,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       data-lpignore="true"
                       data-form-type="other"
                       style={{ WebkitTextSecurity: 'disc' } as React.CSSProperties}
-                      maxLength={4}
+                      maxLength={3}
                       value={deliveryCvv}
                       onChange={(e) =>
                         setDeliveryCvv(
