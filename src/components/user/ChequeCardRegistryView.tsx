@@ -2005,7 +2005,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           {/* View Slip Modal Button */}
                           <button
                             id={`view-slip-btn-${item.id}`}
-                            onClick={() => setSelectedEntry(item)}
+                            onClick={() => { setSelectedEntry(item); setShowFullCardNumber(false); }}
                             aria-label={`View full delivery or destruction slip for ${titleOrName}`}
                             title="View Full Delivery/Destruction Slip & Print"
                             className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
