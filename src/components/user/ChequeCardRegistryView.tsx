@@ -2262,9 +2262,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                     CCV / CVV Number (Optional)
                     </label>
                     <input
-                      type="password"
+                                            type="text"
+                      name="ccv-optional"
                       inputMode="numeric"
-                      autoComplete="new-password"
+                      autoComplete="off"
+                      data-lpignore="true"
+                      data-form-type="other"
+                      style={{ WebkitTextSecurity: 'disc' } as React.CSSProperties}
                       maxLength={4}
                       value={deliveryCvv}
                       onChange={(e) =>
