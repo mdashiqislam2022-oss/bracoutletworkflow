@@ -3091,7 +3091,8 @@ if (sessionStatus.isActive) {
     status: 'RECEIVED' | 'DELIVERED_TO_CUSTOMER' | 'RETURNED' | 'DESTROYED_EXPIRED',
     deliveryDate?: string,
     notes?: string,
-    destructionData?: { destroyedAt?: string; destructionReason?: string }
+       destructionData?: { destroyedAt?: string; destructionReason?: string },
+    extraFields?: Record<string, any>
   ) => {
     let updatedToSave: ChequeCardEntry | null = null;
     setChequeCardEntries((prev) =>
