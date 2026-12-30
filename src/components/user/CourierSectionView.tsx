@@ -26,7 +26,9 @@ import {
   FileSpreadsheet,
   FileText,
   Printer,
-  Braces
+  Braces,
+  Clock3,
+  SendHorizonal
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -46,6 +48,8 @@ const ACCOUNT_TYPES = [
 
 type AccountTypeCode = (typeof ACCOUNT_TYPES)[number]['code'];
 
+type CourierStatus = 'PENDING' | 'SENT';
+
 interface CourierRecord {
   id: string;
   courier_date: string;
@@ -53,6 +57,7 @@ interface CourierRecord {
   account_number: string;
   mobile_number: string;
   account_type: string;
+  status: CourierStatus | null;
   note: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
@@ -100,6 +105,9 @@ export const CourierSectionView: React.FC = () => {
   const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
+  const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
+  const [statusDate, setStatusDate] = useState<string>('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -170,9 +178,16 @@ export const CourierSectionView: React.FC = () => {
     [records, thisMonthPrefix]
   );
 
+  const statusRecords = statusDate
+    ? records.filter((r) => r.courier_date === statusDate)
+    : records;
+  const pendingCount = statusRecords.filter((r) => (r.status || 'PENDING') === 'PENDING').length;
+  const sentCount = statusRecords.filter((r) => r.status === 'SENT').length;
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((r) => {
+      if (statusFilter !== 'ALL' && (r.status || 'PENDING') !== statusFilter) return false;
       if (dateFilter && r.courier_date !== dateFilter) return false;
       if (!dateFilter && period === 'TODAY' && r.courier_date !== today) return false;
       if (!dateFilter && period === 'MONTH' && !r.courier_date?.startsWith(thisMonthPrefix)) return false;
@@ -190,7 +205,7 @@ export const CourierSectionView: React.FC = () => {
         .toLowerCase()
         .includes(q);
     });
-  }, [records, search, period, typeFilter, dateFilter, today, thisMonthPrefix]);
+  }, [records, search, period, typeFilter, dateFilter, statusFilter, today, thisMonthPrefix]);
 
   // Group the visible records by courier date, newest date first.
   const grouped = useMemo(() => {
@@ -239,6 +254,7 @@ export const CourierSectionView: React.FC = () => {
     setAccountNumber('');
     setMobileNumber('');
     setAccountType('SBA');
+    setFileStatus('PENDING');
     setNote('');
     setFormError(null);
     setIsTypeDropdownOpen(false);
@@ -260,6 +276,7 @@ export const CourierSectionView: React.FC = () => {
         ? r.account_type
         : 'SBA') as AccountTypeCode
     );
+    setFileStatus(r.status === 'SENT' ? 'SENT' : 'PENDING');
     setNote(r.note || '');
     setFormError(null);
     setIsModalOpen(true);
@@ -302,6 +319,7 @@ export const CourierSectionView: React.FC = () => {
       account_number: accountNumber.trim(),
       mobile_number: mobile,
       account_type: accountType,
+      status: fileStatus,
       note: note.trim() || null,
       outlet_id: currentUser?.outletId || null,
       outlet_name: currentUser?.outletName || null,
@@ -367,6 +385,7 @@ export const CourierSectionView: React.FC = () => {
       r.mobile_number,
       r.account_type,
       ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
+      r.status === 'SENT' ? 'Sent' : 'Pending',
       r.note || '',
       r.outlet_name || '',
       r.user_name || ''
@@ -379,6 +398,7 @@ export const CourierSectionView: React.FC = () => {
     'Mobile Number',
     'Account Type',
     'Account Type Name',
+    'File Status',
     'Note',
     'Outlet',
     'Entered By'
@@ -652,7 +672,34 @@ export const CourierSectionView: React.FC = () => {
       </div>
 
       {/* Stat boxes */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+          {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
+        </p>
+        <div className="flex items-center gap-2">
+          <div className="w-[220px]">
+            <CustomDatePicker
+              value={statusDate}
+              onChange={setStatusDate}
+              label=""
+              isDark={isDark}
+            />
+          </div>
+          {statusDate && (
+            <button
+              type="button"
+              onClick={() => setStatusDate('')}
+              className={`shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full text-[11px] font-bold border cursor-pointer ${
+                isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <X className="w-3 h-3" />
+              {isBn ? 'সব তারিখ' : 'All dates'}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
         <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
           <div className="flex items-start justify-between">
             <div>
@@ -702,7 +749,136 @@ export const CourierSectionView: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (statusFilter === 'PENDING') {
+              setStatusFilter('ALL');
+              if (statusDate && dateFilter === statusDate) setDateFilter('');
+            } else {
+              setStatusFilter('PENDING');
+              if (statusDate) setDateFilter(statusDate);
+            }
+          }}
+          className={`rounded-2xl border p-4 md:p-5 text-left transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
+            statusFilter === 'PENDING' ? 'ring-2 ring-amber-500/60 border-amber-400' : ''
+          }`}
+        >
+          <div className="flex items-start justify-between">
+            <div>
+              <p className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                {isBn ? 'পেন্ডিং ফাইল' : 'Pending Files'}
+              </p>
+              <p className="text-3xl font-extrabold mt-1 text-amber-500">{pendingCount}</p>
+              <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                {statusDate
+                  ? formatDate(statusDate, isBn)
+                  : isBn
+                    ? 'অফিসে থাকা ফাইল'
+                    : 'Files still at the office'}
+              </p>
+              <p className="text-[10px] font-bold mt-1.5 text-amber-600 dark:text-amber-400">
+                {statusFilter === 'PENDING'
+                  ? isBn
+                    ? 'সব দেখতে আবার চাপ দিন'
+                    : 'Click again to show all'
+                  : isBn
+                    ? 'দেখতে চাপ দিন'
+                    : 'Click to view'}
+              </p>
+            </div>
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-600'
+              }`}
+            >
+              <Clock3 className="w-5 h-5" />
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (statusFilter === 'SENT') {
+              setStatusFilter('ALL');
+              if (statusDate && dateFilter === statusDate) setDateFilter('');
+            } else {
+              setStatusFilter('SENT');
+              if (statusDate) setDateFilter(statusDate);
+            }
+          }}
+          className={`rounded-2xl border p-4 md:p-5 text-left transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
+            statusFilter === 'SENT' ? 'ring-2 ring-emerald-500/60 border-emerald-400' : ''
+          }`}
+        >
+          <div className="flex items-start justify-between">
+            <div>
+              <p className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                {isBn ? 'কুরিয়ার সম্পন্ন' : 'Courier Sent'}
+              </p>
+              <p className="text-3xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">
+                {sentCount}
+              </p>
+              <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                {statusDate
+                  ? formatDate(statusDate, isBn)
+                  : isBn
+                    ? 'পাঠানো হয়ে গেছে'
+                    : 'Files already sent'}
+              </p>
+              <p className="text-[10px] font-bold mt-1.5 text-emerald-600 dark:text-emerald-400">
+                {statusFilter === 'SENT'
+                  ? isBn
+                    ? 'সব দেখতে আবার চাপ দিন'
+                    : 'Click again to show all'
+                  : isBn
+                    ? 'দেখতে চাপ দিন'
+                    : 'Click to view'}
+              </p>
+            </div>
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+              }`}
+            >
+              <SendHorizonal className="w-5 h-5" />
+            </div>
+          </div>
+        </button>
       </div>
+
+      {statusFilter !== 'ALL' && (
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border ${
+              statusFilter === 'PENDING'
+                ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30'
+            }`}
+          >
+            {statusFilter === 'PENDING' ? <Clock3 className="w-3.5 h-3.5" /> : <SendHorizonal className="w-3.5 h-3.5" />}
+            {statusFilter === 'PENDING'
+              ? isBn
+                ? `শুধু পেন্ডিং ফাইল দেখাচ্ছে (${filtered.length}টি)`
+                : `Showing pending files only (${filtered.length})`
+              : isBn
+                ? `শুধু পাঠানো ফাইল দেখাচ্ছে (${filtered.length}টি)`
+                : `Showing sent files only (${filtered.length})`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('ALL')}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${
+              isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <X className="w-3 h-3" />
+            {isBn ? 'সব দেখুন' : 'Show all'}
+          </button>
+        </div>
+      )}
 
       {/* Search + filters */}
       <div className={`rounded-2xl border p-3 md:p-4 ${cardBg}`}>
@@ -898,6 +1074,7 @@ export const CourierSectionView: React.FC = () => {
                     </th>
                     <th className="px-4 py-3 font-bold">{isBn ? 'মোবাইল' : 'Mobile'}</th>
                     <th className="px-4 py-3 font-bold">{isBn ? 'টাইপ' : 'Type'}</th>
+                    <th className="px-4 py-3 font-bold">{isBn ? 'অবস্থা' : 'Status'}</th>
                     <th className="px-4 py-3 font-bold">{isBn ? 'নোট' : 'Note'}</th>
                     <th className="px-4 md:px-5 py-3 font-bold text-right">
                       {isBn ? 'অ্যাকশন' : 'Actions'}
@@ -956,6 +1133,19 @@ export const CourierSectionView: React.FC = () => {
                         >
                           {r.account_type}
                         </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        {r.status === 'SENT' ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30">
+                            <SendHorizonal className="w-3 h-3" />
+                            {isBn ? 'পাঠানো হয়েছে' : 'Sent'}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30">
+                            <Clock3 className="w-3 h-3" />
+                            {isBn ? 'পেন্ডিং' : 'Pending'}
+                          </span>
+                        )}
                       </td>
                       <td
                         className={`px-4 py-3.5 text-xs max-w-[220px] ${
@@ -1203,6 +1393,57 @@ export const CourierSectionView: React.FC = () => {
               </div>
 
               <div>
+                <label className={labelCls}>
+                  {isBn ? 'ফাইলের অবস্থা' : 'File Status'} <span className="text-rose-500">*</span>
+                </label>
+                <div
+                  className={`grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl border ${
+                    isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-100/80 border-slate-200'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setFileStatus('PENDING')}
+                    className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                      fileStatus === 'PENDING'
+                        ? 'bg-amber-500 text-white shadow-md'
+                        : isDark
+                          ? 'text-slate-300 hover:bg-slate-800'
+                          : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    <Clock3 className="w-4 h-4" />
+                    {isBn ? 'ফাইল পেন্ডিং' : 'File Pending'}
+                    {fileStatus === 'PENDING' && <Check className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFileStatus('SENT')}
+                    className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                      fileStatus === 'SENT'
+                        ? 'bg-emerald-600 text-white shadow-md'
+                        : isDark
+                          ? 'text-slate-300 hover:bg-slate-800'
+                          : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    <SendHorizonal className="w-4 h-4" />
+                    {isBn ? 'ফাইল পাঠানো হয়েছে' : 'File Sent'}
+                    {fileStatus === 'SENT' && <Check className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+                <p className={`text-[11px] mt-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  {fileStatus === 'PENDING'
+                    ? isBn
+                      ? 'ফাইলটি এখনো অফিসে আছে, কুরিয়ার করা হয়নি।'
+                      : 'The file is still at the office, not couriered yet.'
+                    : isBn
+                      ? 'ফাইলটি কুরিয়ারে পাঠানো হয়ে গেছে।'
+                      : 'The file has already been sent by courier.'}
+                </p>
+              </div>
+
+              <div>
                 <label className={labelCls}>{isBn ? 'নোট (ঐচ্ছিক)' : 'Note (optional)'}</label>
                 <textarea
                   value={note}
@@ -1307,6 +1548,26 @@ export const CourierSectionView: React.FC = () => {
               <div className="relative flex items-center gap-2 mt-4 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm">
                   {viewTarget.account_type}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold shadow-sm ${
+                    viewTarget.status === 'SENT'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {viewTarget.status === 'SENT' ? (
+                    <SendHorizonal className="w-3.5 h-3.5" />
+                  ) : (
+                    <Clock3 className="w-3.5 h-3.5" />
+                  )}
+                  {viewTarget.status === 'SENT'
+                    ? isBn
+                      ? 'ফাইল পাঠানো হয়েছে'
+                      : 'File Sent'
+                    : isBn
+                      ? 'ফাইল পেন্ডিং'
+                      : 'File Pending'}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold backdrop-blur-sm">
                   <CalendarDays className="w-3.5 h-3.5" />

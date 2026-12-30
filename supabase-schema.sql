@@ -685,3 +685,9 @@ CREATE POLICY "select_courier_records" ON public.courier_records FOR SELECT USIN
 CREATE POLICY "insert_courier_records" ON public.courier_records FOR INSERT WITH CHECK (true);
 CREATE POLICY "update_courier_records" ON public.courier_records FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "delete_courier_records" ON public.courier_records FOR DELETE USING (true);
+
+-- Courier file status: PENDING (still at office) / SENT (couriered)
+ALTER TABLE public.courier_records ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'PENDING';
+ALTER TABLE public.courier_records DROP CONSTRAINT IF EXISTS courier_records_status_check;
+ALTER TABLE public.courier_records ADD CONSTRAINT courier_records_status_check CHECK (status IN ('PENDING','SENT'));
+CREATE INDEX IF NOT EXISTS idx_courier_records_status ON public.courier_records(status);
