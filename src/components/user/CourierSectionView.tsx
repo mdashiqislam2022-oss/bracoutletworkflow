@@ -95,6 +95,7 @@ interface CourierRecord {
   tracking_id: string | null;
   courier_company: string | null;
   is_urgent: boolean | null;
+  serial_number: number | null;
   note: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
@@ -104,6 +105,8 @@ interface CourierRecord {
   created_at: string;
   updated_at: string;
 }
+
+const formatSerial = (n?: number | null) => (n ? `CR-${String(n).padStart(3, '0')}` : '');
 
 const todayStr = () => {
   const d = new Date();
@@ -606,6 +609,8 @@ export const CourierSectionView: React.FC = () => {
         r.note || '',
         r.tracking_id || '',
         r.courier_company || '',
+        formatSerial(r.serial_number),
+        r.serial_number ? String(r.serial_number) : '',
         r.courier_date
       ]
         .join(' ')
@@ -1015,7 +1020,7 @@ export const CourierSectionView: React.FC = () => {
       list.length === 0
         ? [isBn ? '   কোনো ফাইল নেই।' : '   No files.']
         : list.flatMap((r, i) => [
-            `${i + 1}. ${r.account_title}${r.is_urgent ? (isBn ? ' 🔴 জরুরি' : ' 🔴 URGENT') : ''}`,
+            `${i + 1}. ${formatSerial(r.serial_number) ? `[${formatSerial(r.serial_number)}] ` : ''}${r.account_title}${r.is_urgent ? (isBn ? ' 🔴 জরুরি' : ' 🔴 URGENT') : ''}`,
             `   ${isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}: ${r.account_number}`,
             `   ${isBn ? 'মোবাইল' : 'Mobile'}: ${r.mobile_number}`,
             `   ${isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}: ${r.account_type}`,
@@ -1090,6 +1095,7 @@ export const CourierSectionView: React.FC = () => {
 
   const exportRows = () =>
     exportSource.map((r) => [
+      formatSerial(r.serial_number),
       r.courier_date,
       r.account_title,
       r.account_number,
@@ -1106,6 +1112,7 @@ export const CourierSectionView: React.FC = () => {
     ]);
 
   const EXPORT_HEADER = [
+    'File Serial',
     'Courier Date',
     'Account Title',
     'Account Number',
@@ -2100,6 +2107,11 @@ export const CourierSectionView: React.FC = () => {
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 flex-wrap">
+                          {r.serial_number && (
+                            <span className={`px-1.5 py-px rounded-md text-[9px] font-extrabold tracking-wide ${isDark ? 'bg-slate-700/70 text-slate-300' : 'bg-slate-100 text-slate-500'}`}>
+                              {formatSerial(r.serial_number)}
+                            </span>
+                          )}
                           {r.account_title}
                           {r.is_urgent && (
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-px rounded-full bg-red-600 text-white text-[9px] font-extrabold uppercase tracking-wide">
