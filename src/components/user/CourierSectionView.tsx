@@ -2858,7 +2858,7 @@ export const CourierSectionView: React.FC = () => {
               {/* File timeline */}
               {(() => {
                 const isSentFile = viewTarget.status === 'SENT';
-                const endDate = isSentFile ? viewTarget.sent_date || viewTarget.courier_date : todayKey();
+                const endDate = isSentFile ? viewTarget.sent_date || viewTarget.courier_date : todayStr();
                 const pendingDays = Math.max(
                   0,
                   Math.round(
