@@ -325,8 +325,9 @@ const PandaPasswordToggle: React.FC<{
   show: boolean;
   isBn: boolean;
   reduceMotion: boolean;
+  grin?: boolean;
   onToggle: () => void;
-}> = ({ mode, show, isBn, reduceMotion, onToggle }) => {
+}> = ({ mode, show, isBn, reduceMotion, grin = false, onToggle }) => {
   const rootRef = React.useRef<HTMLButtonElement | null>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
   // Playful reaction to where the panda was clicked (still toggles show/hide).
@@ -387,10 +388,14 @@ const PandaPasswordToggle: React.FC<{
 
   const covering = mode === 'covering';
   const shown = mode === 'shown';
+  // Autofill grin briefly overrides covering; once it ends, covering resumes
+  // if the PIN is still focused.
+  const coveringEyes = covering && !grin;
 
   // Head pose per mode; idle follows the cursor.
-  const head =
-    mode === 'username'
+  const head = grin
+    ? { x: 0, y: -1.5, r: -2 }
+    : mode === 'username'
       ? { x: -2.5, y: -2.5, r: -4 }
       : covering
         ? { x: 0, y: 2, r: 0 }
@@ -398,8 +403,9 @@ const PandaPasswordToggle: React.FC<{
           ? { x: -2, y: 0.5, r: 3.5 }
           : { x: look.x * 2.5, y: look.y * 1.6, r: look.x * 4 };
 
-  const pupil =
-    mode === 'username'
+  const pupil = grin
+    ? { x: 0, y: -0.5 }
+    : mode === 'username'
       ? { x: -3, y: -2.2 }
       : shown
         ? { x: -3.6, y: 1 }
@@ -514,8 +520,14 @@ const PandaPasswordToggle: React.FC<{
               <ellipse cx="77" cy="50" rx="11.5" ry="14.5" fill="#262626" transform="rotate(16 77 50)" />
               {/* eyes + pupils (happy blink/squint when head clicked) */}
               <motion.g
-                animate={zoneIs('head', 'belly') ? { scaleY: [1, 0.12, 1, 0.12, 1] } : { scaleY: 1 }}
-                transition={{ duration: 0.65, ease: 'easeInOut' }}
+                animate={
+                  zoneIs('head', 'belly')
+                    ? { scaleY: [1, 0.12, 1, 0.12, 1] }
+                    : grin
+                      ? { scaleY: 0.32 }
+                      : { scaleY: 1 }
+                }
+                transition={{ duration: grin && !zoneIs('head', 'belly') ? 0.35 : 0.65, ease: 'easeInOut' }}
                 style={{ transformOrigin: '60px 50px' }}
               >
               <g
@@ -535,8 +547,8 @@ const PandaPasswordToggle: React.FC<{
               </g>
               </motion.g>
               {/* cheeks */}
-              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
-              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={grin ? 1 : shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={grin ? 1 : shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
               {/* nose + mouth */}
               <ellipse cx="60" cy="61" rx="5" ry="3.6" fill="#262626" />
               <motion.path
@@ -545,6 +557,7 @@ const PandaPasswordToggle: React.FC<{
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 animate={{
+                  opacity: grin ? 0 : 1,
                   d: zoneIs('belly')
                     ? 'M49 65 Q60 79 71 65'
                     : shown
@@ -562,10 +575,20 @@ const PandaPasswordToggle: React.FC<{
                 rx="4"
                 ry="2.6"
                 fill="#FB7185"
-                animate={{ opacity: shown || zoneIs('belly') ? 1 : 0, scale: shown || zoneIs('belly') ? 1 : 0.4 }}
+                animate={{ opacity: !grin && (shown || zoneIs('belly')) ? 1 : 0, scale: shown || zoneIs('belly') ? 1 : 0.4 }}
                 transition={armTransition}
                 style={{ transformOrigin: '63px 68px' }}
               />
+              {/* big toothy grin when saved credentials autofill */}
+              <motion.g
+                animate={{ opacity: grin ? 1 : 0, scale: grin ? 1 : 0.6 }}
+                transition={armTransition}
+                style={{ transformOrigin: '60px 67px' }}
+              >
+                <path d="M46 63.5 Q60 86 74 63.5 Q60 69.5 46 63.5 Z" fill="#7C2D12" stroke="#4A3728" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M48.5 64.8 Q60 70.5 71.5 64.8 L70 71.5 Q60 76 50 71.5 Z" fill="#FFFFFF" />
+                <path d="M54.5 67.2 L54.8 73 M60 68.2 L60 74.2 M65.5 67.2 L65.2 73" stroke="#D8D5CF" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              </motion.g>
             </g>
             </motion.g>
 
@@ -587,13 +610,13 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: covering ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
+                animate={{ d: coveringEyes ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: covering ? 43 : 24, cy: covering ? 50 : 109 }}
+                animate={{ cx: coveringEyes ? 43 : 24, cy: coveringEyes ? 50 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
@@ -613,13 +636,13 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: covering ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
+                animate={{ d: coveringEyes ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: covering ? 77 : 96, cy: covering ? 50 : 109 }}
+                animate={{ cx: coveringEyes ? 77 : 96, cy: coveringEyes ? 50 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
@@ -628,7 +651,7 @@ const PandaPasswordToggle: React.FC<{
               stroke="#4B4B4B"
               strokeWidth="1.8"
               strokeLinecap="round"
-              animate={{ opacity: covering ? 1 : 0 }}
+              animate={{ opacity: coveringEyes ? 1 : 0 }}
               transition={armTransition}
             >
               <path d="M38 44 Q40 50 38 56" fill="none" />
@@ -701,6 +724,17 @@ export const AuthPage: React.FC = () => {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const loginUsernameRef = React.useRef<HTMLInputElement | null>(null);
   const loginPasswordRef = React.useRef<HTMLInputElement | null>(null);
+  // Panda toothy grin when saved credentials autofill/prefill (not manual typing).
+  const [pandaGrin, setPandaGrin] = useState(false);
+  const pandaGrinTimer = React.useRef<number | undefined>(undefined);
+  const lastManualPinEditAt = React.useRef(0);
+  const triggerPandaGrin = () => {
+    if (Date.now() - lastManualPinEditAt.current < 800) return;
+    setPandaGrin(true);
+    window.clearTimeout(pandaGrinTimer.current);
+    pandaGrinTimer.current = window.setTimeout(() => setPandaGrin(false), 2500);
+  };
+  useEffect(() => () => window.clearTimeout(pandaGrinTimer.current), []);
 
   // Remembered credentials (localStorage): prefill on page load.
   useEffect(() => {
@@ -711,7 +745,9 @@ export const AuthPage: React.FC = () => {
       if (saved && typeof saved.username === 'string' && saved.username) {
         setLoginIdentifier(saved.username);
         if (typeof saved.password === 'string') {
-          setLoginPassword(saved.password.replace(/[^0-9]/g, '').slice(0, 4));
+          const digits = saved.password.replace(/[^0-9]/g, '').slice(0, 4);
+          setLoginPassword(digits);
+          if (digits) triggerPandaGrin();
         }
         setRememberMe(true);
       }
@@ -729,7 +765,10 @@ export const AuthPage: React.FC = () => {
       const pw = loginPasswordRef.current?.value;
       if (pw) {
         const digits = pw.replace(/[^0-9]/g, '').slice(0, 4);
-        if (digits && digits !== loginPassword) setLoginPassword(digits);
+        if (digits && digits !== loginPassword) {
+          setLoginPassword(digits);
+          triggerPandaGrin();
+        }
       }
     };
     const iv = setInterval(sync, 400);
@@ -1332,12 +1371,16 @@ export const AuthPage: React.FC = () => {
                       tabIndex={-1}
                       aria-hidden="true"
                       value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                        if (digits && digits !== loginPassword) triggerPandaGrin();
+                        setLoginPassword(digits);
+                      }}
                       className="absolute left-0 top-0 w-px h-px opacity-0 pointer-events-none"
                     />
                     <PinBoxes
                       value={loginPassword}
-                      onChange={setLoginPassword}
+                      onChange={(v) => { lastManualPinEditAt.current = Date.now(); setLoginPassword(v); }}
                       show={showLoginPassword}
                       isDark={isDark}
                       isBn={isBn}
@@ -1354,6 +1397,7 @@ export const AuthPage: React.FC = () => {
                       mode={showLoginPassword ? 'shown' : loginFocus === 'pin' ? 'covering' : loginFocus === 'username' ? 'username' : 'idle'}
                       show={showLoginPassword}
                       isBn={isBn}
+                      grin={pandaGrin}
                       reduceMotion={!!shouldReduceMotion}
                       onToggle={() => setShowLoginPassword(!showLoginPassword)}
                     />
