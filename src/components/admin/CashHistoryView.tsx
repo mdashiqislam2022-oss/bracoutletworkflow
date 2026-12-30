@@ -407,7 +407,7 @@ export const CashHistoryView: React.FC = () => {
                       <span className={`ml-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold align-middle ${
                         motherTag === 'CW' || motherTag === 'LD' ? 'bg-red-500/10 text-red-600' : 'bg-emerald-500/10 text-emerald-600'
                       }`}>
-                        {motherTag}
+                        {isBn ? ({ 'Manual': 'ম্যানুয়াল', 'Manual +': 'ম্যানুয়াল +', 'Manual −': 'ম্যানুয়াল −', 'Move Money': 'টাকা সরানো', 'Cross-Outlet': 'আউটলেট-বহির্ভূত', 'Adjustment': 'সমন্বয়' } as Record<string, string>)[motherTag] || motherTag : motherTag}
                       </span>
                     ) : (
                       h.note ? <span className="text-slate-500"> ({h.note})</span> : null
@@ -423,7 +423,7 @@ export const CashHistoryView: React.FC = () => {
                         {h.amount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                         {' '}
                         <span className={h.amount >= getPreviousMotherAmount(h) ? 'text-emerald-600 font-semibold' : 'text-red-500 font-semibold'}>
-                          ({h.amount >= getPreviousMotherAmount(h) ? '+' : ''}{(h.amount - getPreviousMotherAmount(h)).toLocaleString()})
+                          ({h.amount >= getPreviousMotherAmount(h) ? '+' : ''}{(h.amount - getPreviousMotherAmount(h)).toLocaleString(isBn ? 'bn-BD' : 'en-US')})
                         </span>
                       </div>
                     )}
@@ -448,7 +448,7 @@ export const CashHistoryView: React.FC = () => {
                   >
                     {h.kind === 'Mother Amount' ? (h.amount >= getPreviousMotherAmount(h) ? '+ ' : '− ') : ''}
                     {h.kind === 'Denomination Adjustment' ? (h.amount >= 0 ? '+ ' : '− ') : ''}
-                    ৳ {Math.abs(h.amount).toLocaleString()}
+                    ৳ {Math.abs(h.amount).toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                   </div>
                 </button>
                 {isOpen && hasDenoms && (

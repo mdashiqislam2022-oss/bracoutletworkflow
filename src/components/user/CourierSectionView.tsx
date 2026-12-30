@@ -44,18 +44,25 @@ import {
 // The dropdown shows only the short form, as requested; the full name is
 // kept here for the helper text under the dropdown and for CSV export.
 const ACCOUNT_TYPES = [
-  { code: 'SBA', name: 'Savings Bank Account' },
-  { code: 'CAA', name: 'Current Account - Agent/Individual' },
-  { code: 'SPPRB', name: 'Savings Probashi Poribar Remittance Beneficiary' },
-  { code: 'ABSAD', name: 'Agent Banking Savings Account - Digital' },
-  { code: 'ABSDN', name: 'Agent Banking Savings Deposit Normal' },
-  { code: 'SRPPT', name: 'Savings Remittance Probashi Poribar TARA' },
-  { code: 'SRTHM', name: 'Savings Remittance TARA Homemaker' },
-  { code: 'CSTUG', name: 'Current Account - SME TARA Uddokta Group' },
-  { code: 'SRPPR', name: 'Savings Remittance Probashi Poribar Receiver' }
+  { code: 'SBA', name: 'Savings Bank Account', bnName: 'সেভিংস ব্যাংক অ্যাকাউন্ট' },
+  { code: 'CAA', name: 'Current Account - Agent/Individual', bnName: 'কারেন্ট অ্যাকাউন্ট — এজেন্ট/ব্যক্তি' },
+  { code: 'SPPRB', name: 'Savings Probashi Poribar Remittance Beneficiary', bnName: 'সেভিংস প্রবাসী পরিবার রেমিট্যান্স সুবিধাভোগী' },
+  { code: 'ABSAD', name: 'Agent Banking Savings Account - Digital', bnName: 'এজেন্ট ব্যাংকিং সেভিংস অ্যাকাউন্ট — ডিজিটাল' },
+  { code: 'ABSDN', name: 'Agent Banking Savings Deposit Normal', bnName: 'এজেন্ট ব্যাংকিং সেভিংস জমা সাধারণ' },
+  { code: 'SRPPT', name: 'Savings Remittance Probashi Poribar TARA', bnName: 'সেভিংস রেমিট্যান্স প্রবাসী পরিবার তারা' },
+  { code: 'SRTHM', name: 'Savings Remittance TARA Homemaker', bnName: 'সেভিংস রেমিট্যান্স তারা গৃহিণী' },
+  { code: 'CSTUG', name: 'Current Account - SME TARA Uddokta Group', bnName: 'কারেন্ট অ্যাকাউন্ট — SME তারা উদ্যোক্তা গ্রুপ' },
+  { code: 'SRPPR', name: 'Savings Remittance Probashi Poribar Receiver', bnName: 'সেভিংস রেমিট্যান্স প্রবাসী পরিবার গ্রহীতা' }
 ] as const;
 
 type AccountTypeCode = (typeof ACCOUNT_TYPES)[number]['code'];
+
+const accountTypeName = (code: string, isBn: boolean) => {
+  const t = ACCOUNT_TYPES.find((x) => x.code === code);
+  return t ? (isBn ? t.bnName : t.name) : '';
+};
+const courierCompanyLabel = (name: string, isBn: boolean) =>
+  isBn && name === 'Other' ? 'অন্যান্য' : name;
 
 type CourierStatus = 'PENDING' | 'SENT';
 
@@ -341,7 +348,7 @@ const CompanyDropdown: React.FC<{
           <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <Truck className="w-4 h-4" />
           </span>
-          <span className="truncate">{value || (isBn ? 'কোম্পানি বেছে নিন' : 'Select company')}</span>
+          <span className="truncate">{value ? courierCompanyLabel(value, isBn) : (isBn ? 'কোম্পানি বেছে নিন' : 'Select company')}</span>
           <ChevronDown className={`w-4 h-4 ml-auto shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''} ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
         </button>
         {open && (
@@ -366,7 +373,7 @@ const CompanyDropdown: React.FC<{
                   }`}
                 >
                   <Truck className={`w-4 h-4 shrink-0 ${selected ? 'text-emerald-500' : isDark ? 'text-slate-500' : 'text-slate-400'}`} />
-                  <span className="truncate">{c}</span>
+                  <span className="truncate">{courierCompanyLabel(c, isBn)}</span>
                   {selected && <Check className="w-4 h-4 ml-auto shrink-0 text-emerald-500" />}
                 </button>
               );
@@ -785,11 +792,11 @@ export const CourierSectionView: React.FC = () => {
       return;
     }
     if (!accountTitle.trim()) {
-      setFormError(isBn ? 'Account Title লিখুন।' : 'Please enter the Account Title.');
+      setFormError(isBn ? 'অ্যাকাউন্ট টাইটেল লিখুন।' : 'Please enter the Account Title.');
       return;
     }
     if (!accountNumber.trim()) {
-      setFormError(isBn ? 'Account Number লিখুন।' : 'Please enter the Account Number.');
+      setFormError(isBn ? 'অ্যাকাউন্ট নম্বর লিখুন।' : 'Please enter the Account Number.');
       return;
     }
     const mobile = mobileNumber.replace(/[\s-]/g, '');
@@ -1043,7 +1050,7 @@ export const CourierSectionView: React.FC = () => {
               ? [`   ${isBn ? 'পাঠানোর তারিখ' : 'Sent Date'}: ${fmt(r.sent_date || r.courier_date)}`]
               : []),
             ...(sent && r.courier_company
-              ? [`   ${isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}: ${r.courier_company}`]
+              ? [`   ${isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}: ${courierCompanyLabel(r.courier_company, isBn)}`]
               : []),
             ...(sent && r.tracking_id
               ? [`   ${isBn ? 'ট্র্যাকিং আইডি' : 'Tracking ID'}: ${r.tracking_id}`]
@@ -1115,32 +1122,27 @@ export const CourierSectionView: React.FC = () => {
       r.account_number,
       r.mobile_number,
       r.account_type,
-      ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
-      r.status === 'SENT' ? 'Sent' : 'Pending',
+      accountTypeName(r.account_type, isBn),
+      r.status === 'SENT' ? (isBn ? 'পাঠানো হয়েছে' : 'Sent') : (isBn ? 'পেন্ডিং' : 'Pending'),
       r.sent_date || '',
       r.tracking_id || '',
-      r.courier_company || '',
+      r.courier_company ? courierCompanyLabel(r.courier_company, isBn) : '',
       r.note || '',
       r.outlet_name || '',
       r.user_name || ''
     ]);
 
-  const EXPORT_HEADER = [
-    'File Serial',
-    'Courier Date',
-    'Account Title',
-    'Account Number',
-    'Mobile Number',
-    'Account Type',
-    'Account Type Name',
-    'File Status',
-    'Sent Date',
-    'Tracking ID',
-    'Courier Company',
-    'Note',
-    'Outlet',
-    'Entered By'
-  ];
+  const EXPORT_HEADER = isBn
+    ? [
+        'ফাইল সিরিয়াল', 'কুরিয়ারের তারিখ', 'অ্যাকাউন্ট টাইটেল', 'অ্যাকাউন্ট নম্বর',
+        'মোবাইল নম্বর', 'অ্যাকাউন্ট টাইপ', 'অ্যাকাউন্ট টাইপের নাম', 'ফাইলের স্ট্যাটাস',
+        'পাঠানোর তারিখ', 'ট্র্যাকিং আইডি', 'কুরিয়ার কোম্পানি', 'নোট', 'আউটলেট', 'এন্ট্রি করেছেন'
+      ]
+    : [
+        'File Serial', 'Courier Date', 'Account Title', 'Account Number',
+        'Mobile Number', 'Account Type', 'Account Type Name', 'File Status',
+        'Sent Date', 'Tracking ID', 'Courier Company', 'Note', 'Outlet', 'Entered By'
+      ];
 
   const downloadBlob = (content: BlobPart, type: string, filename: string) => {
     const blob = new Blob([content], { type });
@@ -1175,11 +1177,11 @@ export const CourierSectionView: React.FC = () => {
             .join('')}</tr>`
       )
       .join('');
-    const title = `Courier Records — ${currentUser?.outletName || 'Outlet'}${exportDate ? ` — ${exportDate}` : ''}`;
+    const title = isBn ? `কুরিয়ার রেকর্ড — ${currentUser?.outletName || 'আউটলেট'}${exportDate ? ` — ${exportDate}` : ''}` : `Courier Records — ${currentUser?.outletName || 'Outlet'}${exportDate ? ` — ${exportDate}` : ''}`;
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>
 <body style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;${forPrint ? 'margin:28px;' : ''}">
 <h2 style="margin:0 0 4px;color:#065f46;">${escapeHtml(title)}</h2>
-<p style="margin:0 0 14px;font-size:12px;color:#64748b;">Generated: ${today} &nbsp;•&nbsp; Total records: ${exportSource.length}</p>
+<p style="margin:0 0 14px;font-size:12px;color:#64748b;">${isBn ? `তৈরি করা হয়েছে: ${today} &nbsp;•&nbsp; মোট রেকর্ড: ${exportSource.length}` : `Generated: ${today} &nbsp;•&nbsp; Total records: ${exportSource.length}`}</p>
 <table style="border-collapse:collapse;width:100%;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
 </body></html>`;
   };
@@ -1209,8 +1211,8 @@ export const CourierSectionView: React.FC = () => {
       );
     } else if (format === 'txt') {
       const text = [
-        `Courier Records — ${currentUser?.outletName || 'Outlet'}`,
-        `Generated: ${today} | Total records: ${exportSource.length}`,
+        isBn ? `কুরিয়ার রেকর্ড — ${currentUser?.outletName || 'আউটলেট'}` : `Courier Records — ${currentUser?.outletName || 'Outlet'}`,
+        isBn ? `তৈরি করা হয়েছে: ${today} | মোট রেকর্ড: ${exportSource.length}` : `Generated: ${today} | Total records: ${exportSource.length}`,
         '='.repeat(72),
         ...exportRows().map((row) =>
           EXPORT_HEADER.map((h, i) => `${h}: ${row[i] || '-'}`).join('\n')
@@ -1243,7 +1245,7 @@ export const CourierSectionView: React.FC = () => {
     }
   };
 
-  const selectedTypeName = ACCOUNT_TYPES.find((t) => t.code === accountType)?.name;
+  const selectedTypeName = accountTypeName(accountType, isBn);
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
@@ -1923,7 +1925,7 @@ export const CourierSectionView: React.FC = () => {
             >
               <option value="ALL">{isBn ? 'সব টাইপ' : 'All Types'}</option>
               {ACCOUNT_TYPES.map((t) => (
-                <option key={t.code} value={t.code} title={t.name}>
+                <option key={t.code} value={t.code} title={isBn ? t.bnName : t.name}>
                   {t.code}
                 </option>
               ))}
@@ -2188,7 +2190,7 @@ export const CourierSectionView: React.FC = () => {
                       <td className="px-4 py-3.5">
                         <span
                           title={
-                            ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name ||
+                            accountTypeName(r.account_type, isBn) ||
                             r.account_type
                           }
                           className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30"
@@ -2456,7 +2458,7 @@ export const CourierSectionView: React.FC = () => {
                                 isDark ? 'text-slate-300' : 'text-slate-600'
                               }`}
                             >
-                              {t.name}
+                              {isBn ? t.bnName : t.name}
                             </span>
                             {isSelected && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
                           </button>
@@ -2475,7 +2477,7 @@ export const CourierSectionView: React.FC = () => {
                 <input
                   value={accountTitle}
                   onChange={(e) => setAccountTitle(e.target.value.replace(/[0-9\u09E6-\u09EF]/g, ''))}
-                  placeholder="Input Account Title"
+                  placeholder={isBn ? 'অ্যাকাউন্ট টাইটেল লিখুন' : 'Input Account Title'}
                   className={`${inputCls} uppercase`}
                 />
               </div>
@@ -2490,7 +2492,7 @@ export const CourierSectionView: React.FC = () => {
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value.replace(/[^\d]/g, '').slice(0, 16))}
                     inputMode="numeric"
-                    placeholder="Input Account Number"
+                    placeholder={isBn ? 'অ্যাকাউন্ট নম্বর লিখুন' : 'Input Account Number'}
                     maxLength={16}
                     className={`${inputCls} font-mono`}
                   />
@@ -2582,7 +2584,7 @@ export const CourierSectionView: React.FC = () => {
                 </span>
                 <span className="flex-1">
                   <span className={`block text-xs font-extrabold ${isUrgent ? 'text-red-600 dark:text-red-400' : isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                    {isBn ? 'জরুরি ফাইল (Urgent)' : 'Urgent File'}
+                    {isBn ? 'জরুরি ফাইল' : 'Urgent File'}
                   </span>
                   <span className={`block text-[11px] mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                     {isBn ? 'চালু করলে তালিকার উপরে লাল ব্যাজসহ দেখাবে।' : 'Shows at the top with a red badge.'}
@@ -2846,7 +2848,7 @@ export const CourierSectionView: React.FC = () => {
                     icon: Building2,
                     label: isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type',
                     value: viewTarget.account_type,
-                    sub: ACCOUNT_TYPES.find((t) => t.code === viewTarget.account_type)?.name
+                    sub: accountTypeName(viewTarget.account_type, isBn)
                   },
                   {
                     icon: UserRound,
@@ -2994,7 +2996,7 @@ export const CourierSectionView: React.FC = () => {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                       {isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}
                     </p>
-                    <p className="mt-0.5 text-[15px] font-extrabold leading-snug">{viewTarget.courier_company}</p>
+                    <p className="mt-0.5 text-[15px] font-extrabold leading-snug">{courierCompanyLabel(viewTarget.courier_company, isBn)}</p>
                   </div>
                 </div>
               )}
@@ -3092,14 +3094,14 @@ export const CourierSectionView: React.FC = () => {
                         dot: 'bg-emerald-500',
                         title: isBn ? 'কুরিয়ারে পাঠানো হয়েছে' : 'Sent by courier',
                         detail: `${formatDate(endDate, isBn)}${
-                          viewTarget.courier_company ? ` • ${viewTarget.courier_company}` : ''
+                          viewTarget.courier_company ? ` • ${courierCompanyLabel(viewTarget.courier_company, isBn)}` : ''
                         }${viewTarget.tracking_id ? ` • ${viewTarget.tracking_id}` : ''}`
                       }
                     : {
                         icon: <Truck className="w-4 h-4" />,
                         dot: isDark ? 'bg-slate-600' : 'bg-slate-300',
                         title: isBn ? 'পাঠানোর অপেক্ষায়' : 'Waiting to be sent',
-                        detail: isBn ? 'Send করলেই এখানে তারিখ আসবে' : 'Date will appear here once sent'
+                        detail: isBn ? 'পাঠালেই এখানে তারিখ আসবে' : 'Date will appear here once sent'
                       }
                 ];
                 return (
@@ -3249,10 +3251,10 @@ export const CourierSectionView: React.FC = () => {
                 <br />
                 {statusAction.target === 'SENT'
                   ? isBn
-                    ? 'নিশ্চিত করলে ফাইলটি Courier Sent হিসেবে গণনা হবে।'
+                    ? 'নিশ্চিত করলে ফাইলটি কুরিয়ার সম্পন্ন হিসেবে গণনা হবে।'
                     : 'Confirming will count this file as Courier Sent.'
                   : isBn
-                    ? 'ফাইলটি আবার Pending Files-এ ফিরে যাবে।'
+                    ? 'ফাইলটি আবার পেন্ডিং ফাইলের তালিকায় ফিরে যাবে।'
                     : 'The file will return to Pending Files.'}
               </p>
             </div>
@@ -3760,7 +3762,7 @@ export const CourierSectionView: React.FC = () => {
                       key={key}
                       type="button"
                       onClick={() => setNoteColor(key)}
-                      title={key}
+                      title={isBn ? ({ yellow: 'হলুদ', pink: 'গোলাপি', mint: 'মিন্ট', sky: 'আকাশি', lavender: 'ল্যাভেন্ডার', peach: 'পিচ' } as Record<string, string>)[key] || key : key}
                       style={{ background: c.swatch }}
                       className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded-full cursor-pointer transition-transform hover:scale-110 ${noteColor === key ? 'ring-2 ring-slate-700 ring-offset-1 scale-110' : 'ring-1 ring-black/10'}`}
                     />
@@ -3883,7 +3885,7 @@ export const CourierSectionView: React.FC = () => {
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <SendHorizonal className="w-3.5 h-3.5" />
-              {isBn ? 'Send করুন' : 'Send'}
+              {isBn ? 'পাঠান' : 'Send'}
             </button>
           </div>
         </div>
@@ -3911,7 +3913,7 @@ export const CourierSectionView: React.FC = () => {
               </h2>
               <p className={`text-xs mt-1.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 {isBn
-                  ? 'নিশ্চিত করলে সবগুলো ফাইল Courier Sent হিসেবে গণনা হবে।'
+                  ? 'নিশ্চিত করলে সবগুলো ফাইল কুরিয়ার সম্পন্ন হিসেবে গণনা হবে।'
                   : 'Confirming will count all of them as Courier Sent.'}
               </p>
             </div>

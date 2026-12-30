@@ -181,7 +181,7 @@ export const TransferView: React.FC = () => {
       id: t.id,
       historyType: t.transferType as string,
       amount: t.amount,
-      note: t.transferType === 'TRANSFER_TO_OUTLET' ? `To ${t.destinationOutletName || 'Outlet'}` : (t.note || ''),
+      note: t.transferType === 'TRANSFER_TO_OUTLET' ? (isBn ? `${t.destinationOutletName || 'আউটলেট'} আউটলেটে` : `To ${t.destinationOutletName || 'Outlet'}`) : (t.note || ''),
       bearerName: undefined as string | undefined,
       source: 'transfer' as const,
       rawNote: t.note || '',
@@ -195,7 +195,7 @@ export const TransferView: React.FC = () => {
       items = items.filter((i) => i.historyType === historyTypeFilter);
     }
     return items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [mySegregations, myTransfers, dateFilter, historyTypeFilter]);
+  }, [mySegregations, myTransfers, dateFilter, historyTypeFilter, isBn]);
 
   const combinedHistoryTotal = useMemo(() => {
     return combinedUserHistory.reduce((sum, i) => sum + i.amount, 0);
@@ -278,6 +278,13 @@ export const TransferView: React.FC = () => {
     setRtgsChargeEnabled(false);
     setRtgsChargeAmount('100');
   };
+
+  const historyTypeLabel = (tp: string) =>
+    isBn && tp === 'MOVE_MONEY'
+      ? 'মুভ মানি'
+      : isBn && tp === 'TRANSFER_TO_OUTLET'
+      ? 'আউটলেটে ট্রান্সফার'
+      : tp;
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -492,7 +499,7 @@ export const TransferView: React.FC = () => {
                 <div className="space-y-1.5">
                   {DENOM_LEFT.map((d) => (
                     <div key={d.key} className="flex items-center gap-1.5">
-                      <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                      <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                       <input
                         type="number"
                         min={0}
@@ -508,7 +515,7 @@ export const TransferView: React.FC = () => {
                 <div className="space-y-1.5">
                   {DENOM_RIGHT.map((d) => (
                     <div key={d.key} className="flex items-center gap-1.5">
-                      <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                      <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                       <input
                         type="number"
                         min={0}
@@ -559,7 +566,7 @@ export const TransferView: React.FC = () => {
                 >
                                   {historyTypeFilter === 'ALL'
                     ? (isBn ? 'সকল ধরন' : 'All Types')
-                    : historyTypeFilter}
+                    : historyTypeLabel(historyTypeFilter)}
                   <ChevronDown size={12} className="text-slate-400" />
                 </button>
                 {historyTypeDropdownOpen && (
@@ -573,7 +580,7 @@ export const TransferView: React.FC = () => {
                       >
                                                 {tp === 'ALL'
                           ? (isBn ? 'সকল ধরন' : 'All Types')
-                          : tp}
+                          : historyTypeLabel(tp)}
                       </button>
                     ))}
                   </div>
@@ -587,7 +594,7 @@ export const TransferView: React.FC = () => {
                 >
                   <Calendar size={12} className="text-emerald-500" />
                   {dateFilter
-                    ? new Date(dateFilter + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                    ? new Date(dateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                                         : (isBn ? 'সকল তারিখ' : 'All Dates')}
                   <ChevronDown size={12} className="text-slate-400" />
                 </button>
@@ -784,9 +791,9 @@ export const TransferView: React.FC = () => {
                                {isBn ? 'মোট' : 'Total'} (
                 {historyTypeFilter === 'ALL'
                   ? (isBn ? 'সকল ধরন' : 'All Types')
-                  : historyTypeFilter} ·{' '}
+                  : historyTypeLabel(historyTypeFilter)} ·{' '}
                 {dateFilter
-                  ? new Date(dateFilter + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                  ? new Date(dateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                                    : (isBn ? 'সকল তারিখ' : 'All Dates')})
               </span>
               <span>৳ {combinedHistoryTotal.toLocaleString()}</span>
@@ -804,14 +811,14 @@ export const TransferView: React.FC = () => {
                 <div key={h.id} className={`relative rounded-lg border px-3 py-2 text-[11px] ${inputBg}`}>
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="font-bold">{h.historyType}</span>
+                      <span className="font-bold">{historyTypeLabel(h.historyType)}</span>
                       {h.note ? <span className="text-slate-500"> ({h.note})</span> : null}
                       {h.bearerName ? (
                         <span className="ml-1 inline-block px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 text-[9px] font-bold align-middle">
                                                     {isBn ? 'বাহক:' : 'Bearer:'} {h.bearerName}
                         </span>
                       ) : null}
-                      <div className="text-slate-500">{new Date(h.createdAt).toLocaleString()}</div>
+                      <div className="text-slate-500">{new Date(h.createdAt).toLocaleString(isBn ? 'bn-BD' : undefined)}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -821,6 +828,8 @@ export const TransferView: React.FC = () => {
                           setNoteInputText('');
                         }}
                         className="text-slate-400 hover:text-emerald-500"
+                        title={isBn ? 'নোট যোগ করুন' : 'Add Note'}
+                        aria-label={isBn ? 'নোট যোগ করুন' : 'Add Note'}
                       >
                         <StickyNote size={14} />
                       </button>
@@ -844,7 +853,7 @@ export const TransferView: React.FC = () => {
                                    <span className="text-sm font-bold">
                     {isBn ? 'নোট যোগ করুন' : 'Add Note'}
                   </span>
-                  <button type="button" onClick={() => setNoteEditRowId(null)} className="text-slate-400">
+                  <button type="button" onClick={() => setNoteEditRowId(null)} className="text-slate-400" title={isBn ? 'বন্ধ করুন' : 'Close'} aria-label={isBn ? 'বন্ধ করুন' : 'Close'}>
                     <X size={16} />
                   </button>
                 </div>

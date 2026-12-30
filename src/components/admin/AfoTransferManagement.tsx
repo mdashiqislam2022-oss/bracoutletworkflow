@@ -57,6 +57,8 @@ export const AfoTransferManagement: React.FC = () => {
 
   const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
+  const isBn = currentLang === 'bn';
+  const trDiv = (v: string) => (isBn ? ({ ALL: 'সব', Dhaka: 'ঢাকা', Chattogram: 'চট্টগ্রাম', Sylhet: 'সিলেট', Rajshahi: 'রাজশাহী', Khulna: 'খুলনা', Barishal: 'বরিশাল', Rangpur: 'রংপুর', Mymensingh: 'ময়মনসিংহ' } as Record<string, string>)[v] || v : v);
   const langText = t[currentLang] || t.en;
 
   // View state
@@ -64,7 +66,7 @@ export const AfoTransferManagement: React.FC = () => {
   const [selectedOfficer, setSelectedOfficer] = useState<UserProfile | null>(null);
   const [selectedTargetOutlet, setSelectedTargetOutlet] = useState<BRACBankOutlet | null>(null);
   const [revokePreviousOutletAccess, setRevokePreviousOutletAccess] = useState<boolean>(true);
-  const [transferNote, setTransferNote] = useState<string>('Administrative station rotation and operational reassignment.');
+  const [transferNote, setTransferNote] = useState<string>(userPreferences.language === 'bn' ? 'প্রশাসনিক স্টেশন আবর্তন ও কার্যক্রম পুনঃনির্ধারণ।' : 'Administrative station rotation and operational reassignment.');
   const [lastExecutedRecord, setLastExecutedRecord] = useState<AfoTransferRecord | null>(null);
 
   // Filters on Dashboard
@@ -194,7 +196,7 @@ export const AfoTransferManagement: React.FC = () => {
   const handleStartTransferForOfficer = (officer: UserProfile) => {
     setSelectedOfficer(officer);
     setSelectedTargetOutlet(null);
-    setTransferNote(`Operational station transfer for ${officer.fullName} to optimize branch workflow.`);
+    setTransferNote(isBn ? `শাখার কার্যপ্রবাহ উন্নত করতে ${officer.fullName}-এর কার্যক্রম স্টেশন বদলি।` : `Operational station transfer for ${officer.fullName} to optimize branch workflow.`);
     setCurrentView('OFFICER_REVIEW');
   };
 
@@ -243,7 +245,7 @@ export const AfoTransferManagement: React.FC = () => {
         toOutletCode: selectedTargetOutlet.code,
         toOutletAddress: selectedTargetOutlet.address,
         transferredAt: new Date().toISOString(),
-        transferredBy: currentAdmin?.fullName || 'Central Administrator',
+        transferredBy: currentAdmin?.fullName || (isBn ? 'কেন্দ্রীয় অ্যাডমিনিস্ট্রেটর' : 'Central Administrator'),
         revokePreviousOutletAccess,
         adminNote: transferNote
       };
@@ -289,14 +291,14 @@ export const AfoTransferManagement: React.FC = () => {
 
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 mb-2">
             <BadgeCheck className="w-4 h-4" />
-            Official Station Transfer Confirmed & Executed
+            {isBn ? 'অফিসিয়াল স্টেশন বদলি নিশ্চিত ও কার্যকর হয়েছে' : 'Official Station Transfer Confirmed & Executed'}
           </span>
 
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">
-            AFO Station Transfer Completed
+            {isBn ? 'AFO স্টেশন বদলি সম্পন্ন হয়েছে' : 'AFO Station Transfer Completed'}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto mt-2">
-            Officer <strong className="text-slate-900 dark:text-white">{lastExecutedRecord.userName}</strong> has been officially reassigned to{' '}
+            {isBn ? 'কর্মকর্তা' : 'Officer'} <strong className="text-slate-900 dark:text-white">{lastExecutedRecord.userName}</strong> {isBn ? 'আনুষ্ঠানিকভাবে পুনঃনিযুক্ত হয়েছেন' : 'has been officially reassigned to'}{' '}
             <strong className="text-emerald-600 dark:text-emerald-400">{lastExecutedRecord.toOutletName}</strong>.
           </p>
         </div>
@@ -310,29 +312,29 @@ export const AfoTransferManagement: React.FC = () => {
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-rose-200 dark:border-rose-900/40">
               <span className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4" />
-                Previous Outlet Station
+                {isBn ? 'পূর্ববর্তী আউটলেট স্টেশন' : 'Previous Outlet Station'}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">
-                Access Revoked & Locked
+                {isBn ? 'অ্যাক্সেস প্রত্যাহার ও লক করা হয়েছে' : 'Access Revoked & Locked'}
               </span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Outlet Name</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেটের নাম' : 'Outlet Name'}</span>
                 <span className="text-base font-bold text-slate-800 dark:text-slate-100">{lastExecutedRecord.fromOutletName}</span>
               </div>
 
               {lastExecutedRecord.fromOutletCode && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Outlet Code</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেট কোড' : 'Outlet Code'}</span>
                   <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{lastExecutedRecord.fromOutletCode}</span>
                 </div>
               )}
 
               {lastExecutedRecord.fromOutletAddress && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Address</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'ঠিকানা' : 'Address'}</span>
                   <span className="text-slate-600 dark:text-slate-400">{lastExecutedRecord.fromOutletAddress}</span>
                 </div>
               )}
@@ -340,7 +342,7 @@ export const AfoTransferManagement: React.FC = () => {
 
             <div className="mt-4 pt-3 border-t border-rose-200 dark:border-rose-900/30 text-[11px] text-rose-700 dark:text-rose-300 flex items-start gap-1.5">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
-              <span>Officer credentials and prior session tokens have been revoked for this outlet. Officer cannot log into or submit entries for this station.</span>
+              <span>{isBn ? 'এই আউটলেটের জন্য কর্মকর্তার ক্রেডেনশিয়াল ও পূর্ববর্তী সেশন টোকেন প্রত্যাহার করা হয়েছে। কর্মকর্তা এই স্টেশনে লগইন বা এন্ট্রি জমা দিতে পারবেন না।' : 'Officer credentials and prior session tokens have been revoked for this outlet. Officer cannot log into or submit entries for this station.'}</span>
             </div>
           </div>
 
@@ -351,29 +353,29 @@ export const AfoTransferManagement: React.FC = () => {
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-emerald-200 dark:border-emerald-900/40">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                 <Building2 className="w-4 h-4" />
-                Newly Assigned Station
+                {isBn ? 'নতুন নির্ধারিত স্টেশন' : 'Newly Assigned Station'}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
-                Active Station Assignment
+                {isBn ? 'সক্রিয় স্টেশন নিয়োগ' : 'Active Station Assignment'}
               </span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Outlet Name</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেটের নাম' : 'Outlet Name'}</span>
                 <span className="text-base font-bold text-slate-800 dark:text-slate-100">{lastExecutedRecord.toOutletName}</span>
               </div>
 
               {lastExecutedRecord.toOutletCode && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Outlet Code</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেট কোড' : 'Outlet Code'}</span>
                   <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{lastExecutedRecord.toOutletCode}</span>
                 </div>
               )}
 
               {lastExecutedRecord.toOutletAddress && (
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Physical Address</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'ভৌত ঠিকানা' : 'Physical Address'}</span>
                   <span className="text-slate-600 dark:text-slate-400">{lastExecutedRecord.toOutletAddress}</span>
                 </div>
               )}
@@ -381,7 +383,7 @@ export const AfoTransferManagement: React.FC = () => {
 
             <div className="mt-4 pt-3 border-t border-emerald-200 dark:border-emerald-900/30 text-[11px] text-emerald-700 dark:text-emerald-300 flex items-start gap-1.5">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
-              <span>All loan portfolios, cheque dispatches, debit card tracking, and daily KPI registers are now routed exclusively to this station.</span>
+              <span>{isBn ? 'সব লোন পোর্টফোলিও, চেক ডিসপ্যাচ, ডেবিট কার্ড ট্র্যাকিং ও দৈনিক KPI রেজিস্টার এখন কেবল এই স্টেশনেই যাবে।' : 'All loan portfolios, cheque dispatches, debit card tracking, and daily KPI registers are now routed exclusively to this station.'}</span>
             </div>
           </div>
         </div>
@@ -392,28 +394,28 @@ export const AfoTransferManagement: React.FC = () => {
         }`}>
           <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-3">
             <FileText className="w-4 h-4 text-indigo-500" />
-            Administrative Transfer Memorandum
+            {isBn ? 'প্রশাসনিক বদলি স্মারক' : 'Administrative Transfer Memorandum'}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Authorized By</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'অনুমোদনকারী' : 'Authorized By'}</span>
               <span className="font-bold text-slate-800 dark:text-slate-200">{lastExecutedRecord.transferredBy}</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Execution Date & Time</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200">{new Date(lastExecutedRecord.transferredAt).toLocaleString()}</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'কার্যকরের তারিখ ও সময়' : 'Execution Date & Time'}</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">{new Date(lastExecutedRecord.transferredAt).toLocaleString(isBn ? 'bn-BD' : 'en-US')}</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Officer Employee ID</span>
-              <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{lastExecutedRecord.userEmployeeId || 'N/A'}</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'কর্মকর্তার এমপ্লয়ি আইডি' : 'Officer Employee ID'}</span>
+              <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{lastExecutedRecord.userEmployeeId || (isBn ? 'প্রযোজ্য নয়' : 'N/A')}</span>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
-            <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">Administrative Note / Directives</span>
+            <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">{isBn ? 'প্রশাসনিক নোট / নির্দেশনা' : 'Administrative Note / Directives'}</span>
             <p className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-medium">
-              "{lastExecutedRecord.adminNote || 'Administrative station transfer completed.'}"
+              "{lastExecutedRecord.adminNote || (isBn ? 'প্রশাসনিক স্টেশন বদলি সম্পন্ন হয়েছে।' : 'Administrative station transfer completed.')}"
             </p>
           </div>
         </div>
@@ -427,7 +429,7 @@ export const AfoTransferManagement: React.FC = () => {
             }`}
           >
             <Printer className="w-4 h-4 text-slate-500" />
-            Print Transfer Order Slip
+            {isBn ? 'বদলি আদেশের স্লিপ ছাপুন' : 'Print Transfer Order Slip'}
           </button>
 
           <button
@@ -435,7 +437,7 @@ export const AfoTransferManagement: React.FC = () => {
             className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4" />
-            OK - Return to AFO Transfer Directory
+            {isBn ? 'ঠিক আছে - AFO বদলি ডিরেক্টরিতে ফিরুন' : 'OK - Return to AFO Transfer Directory'}
           </button>
         </div>
       </div>
@@ -462,12 +464,12 @@ export const AfoTransferManagement: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25">
-                  Step 2 of 2: Select Target Station
+                  {isBn ? 'ধাপ ২ এর ২: লক্ষ্য স্টেশন নির্বাচন করুন' : 'Step 2 of 2: Select Target Station'}
                 </span>
-                <span className="text-xs text-slate-400">Total {outlets.length} Outlets Available</span>
+                <span className="text-xs text-slate-400">{isBn ? `মোট ${outlets.length.toLocaleString('bn-BD')}টি আউটলেট উপলব্ধ` : `Total ${outlets.length} Outlets Available`}</span>
               </div>
               <h2 className="text-xl font-extrabold text-slate-800 dark:text-white mt-1">
-                Choose Destination Outlet for {selectedOfficer.fullName}
+                {isBn ? `${selectedOfficer.fullName}-এর জন্য গন্তব্য আউটলেট নির্বাচন করুন` : `Choose Destination Outlet for ${selectedOfficer.fullName}`}
               </h2>
             </div>
           </div>
@@ -479,7 +481,7 @@ export const AfoTransferManagement: React.FC = () => {
                 isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
               }`}
             >
-              Cancel Transfer
+              {isBn ? 'বদলি বাতিল করুন' : 'Cancel Transfer'}
             </button>
           </div>
         </div>
@@ -502,14 +504,14 @@ export const AfoTransferManagement: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Current Assigned Station: <strong className="text-slate-700 dark:text-slate-200">{selectedOfficer.outletName}</strong> ({selectedOfficer.outletCode})
+                {isBn ? 'বর্তমান নির্ধারিত স্টেশন:' : 'Current Assigned Station:'} <strong className="text-slate-700 dark:text-slate-200">{selectedOfficer.outletName}</strong> ({selectedOfficer.outletCode})
               </p>
             </div>
           </div>
 
           <div className="text-right shrink-0">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Designation</span>
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{selectedOfficer.designation || 'Area Field Officer'}</span>
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'পদবি' : 'Designation'}</span>
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{selectedOfficer.designation || (isBn ? 'এরিয়া ফিল্ড অফিসার' : 'Area Field Officer')}</span>
           </div>
         </div>
 
@@ -523,7 +525,7 @@ export const AfoTransferManagement: React.FC = () => {
               type="text"
               value={destinationSearchQuery}
               onChange={(e) => setDestinationSearchQuery(e.target.value)}
-              placeholder="Search destination branch outlet by name, code, district, division, or manager name..."
+              placeholder={isBn ? 'নাম, কোড, জেলা, বিভাগ বা ম্যানেজারের নাম দিয়ে গন্তব্য শাখা আউটলেট খুঁজুন...' : 'Search destination branch outlet by name, code, district, division, or manager name...'}
               className={`w-full text-xs pl-10 pr-4 py-2.5 rounded-xl border transition-all ${
                 isDark ? 'bg-slate-900 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500' : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-indigo-500'
               }`}
@@ -532,7 +534,7 @@ export const AfoTransferManagement: React.FC = () => {
 
           {/* Division Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <span className="text-[11px] font-bold text-slate-400 mr-1 shrink-0">Division:</span>
+            <span className="text-[11px] font-bold text-slate-400 mr-1 shrink-0">{isBn ? 'বিভাগ:' : 'Division:'}</span>
             {DIVISIONS.map((div) => (
               <button
                 key={div}
@@ -546,7 +548,7 @@ export const AfoTransferManagement: React.FC = () => {
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                {div}
+                {trDiv(div)}
               </button>
             ))}
           </div>
@@ -556,11 +558,11 @@ export const AfoTransferManagement: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Available Target Outlets ({filteredDestinationOutlets.length})
+              {isBn ? `উপলব্ধ লক্ষ্য আউটলেট (${filteredDestinationOutlets.length.toLocaleString('bn-BD')})` : `Available Target Outlets (${filteredDestinationOutlets.length})`}
             </h3>
             {selectedTargetOutlet && (
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Selected: {selectedTargetOutlet.name}
+                <CheckCircle2 className="w-3.5 h-3.5" /> {isBn ? 'নির্বাচিত:' : 'Selected:'} {selectedTargetOutlet.name}
               </span>
             )}
           </div>
@@ -570,8 +572,8 @@ export const AfoTransferManagement: React.FC = () => {
               isDark ? 'bg-[#182338] border-slate-700 text-slate-400' : 'bg-white border-slate-200 text-slate-500'
             }`}>
               <Building2 className="w-10 h-10 mx-auto text-slate-400 mb-2 opacity-50" />
-              <p className="text-sm font-bold">No matching destination outlets found</p>
-              <p className="text-xs text-slate-400 mt-1">Try adjusting your search keywords or division filter.</p>
+              <p className="text-sm font-bold">{isBn ? 'মিলে এমন কোনো গন্তব্য আউটলেট পাওয়া যায়নি' : 'No matching destination outlets found'}</p>
+              <p className="text-xs text-slate-400 mt-1">{isBn ? 'আপনার অনুসন্ধানের শব্দ বা বিভাগ ফিল্টার বদলে দেখুন।' : 'Try adjusting your search keywords or division filter.'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -604,15 +606,15 @@ export const AfoTransferManagement: React.FC = () => {
 
                       {isCurrentStation ? (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-300 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                          Current Station
+                          {isBn ? 'বর্তমান স্টেশন' : 'Current Station'}
                         </span>
                       ) : isSelected ? (
                         <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white flex items-center gap-1 shadow-sm">
-                          <Check className="w-3 h-3" /> Selected Target
+                          <Check className="w-3 h-3" /> {isBn ? 'নির্বাচিত লক্ষ্য' : 'Selected Target'}
                         </span>
                       ) : (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                          {outlet.division}
+                          {trDiv(outlet.division)}
                         </span>
                       )}
                     </div>
@@ -625,18 +627,18 @@ export const AfoTransferManagement: React.FC = () => {
                     {/* Address */}
                     <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3 flex items-start gap-1">
                       <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
-                      <span>{outlet.address || `${outlet.district}, ${outlet.division}`}</span>
+                      <span>{outlet.address || `${trDiv(outlet.district)}, ${trDiv(outlet.division)}`}</span>
                     </p>
 
                     {/* Meta info: Manager & Capacity */}
                     <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1 truncate max-w-[140px]">
                         <User className="w-3 h-3 text-slate-400" />
-                        {outlet.managerName || 'Branch Manager'}
+                        {outlet.managerName || (isBn ? 'শাখা ম্যানেজার' : 'Branch Manager')}
                       </span>
                       <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                         <Users className="w-3 h-3 text-emerald-500" />
-                        {stationedCount} AFOs
+                        {isBn ? `${stationedCount.toLocaleString('bn-BD')} জন AFO` : `${stationedCount} AFOs`}
                       </span>
                     </div>
                   </div>
@@ -654,7 +656,7 @@ export const AfoTransferManagement: React.FC = () => {
             <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
               <ShieldCheck className="w-5 h-5 text-indigo-500" />
               <h3 className="text-sm font-bold text-slate-800 dark:text-white">
-                Transfer Governance & Security Policies
+                {isBn ? 'বদলি পরিচালনা ও নিরাপত্তা নীতিমালা' : 'Transfer Governance & Security Policies'}
               </h3>
             </div>
 
@@ -668,10 +670,10 @@ export const AfoTransferManagement: React.FC = () => {
               />
               <div className="text-xs">
                 <span className="font-bold text-slate-800 dark:text-white block">
-                  Enforce Prior Station Access Lock & Revocation (Recommended)
+                  {isBn ? 'পূর্ববর্তী স্টেশনের অ্যাক্সেস লক ও প্রত্যাহার কার্যকর করুন (প্রস্তাবিত)' : 'Enforce Prior Station Access Lock & Revocation (Recommended)'}
                 </span>
                 <span className="text-slate-500 dark:text-slate-400 block mt-0.5">
-                  When enabled, the officer’s previous station credentials are securely locked. The officer will not be able to log into or submit entries under <strong className="text-slate-700 dark:text-slate-300">{selectedOfficer.outletName}</strong>. All active workflows switch directly to <strong className="text-indigo-600 dark:text-indigo-400">{selectedTargetOutlet.name}</strong>.
+                  {isBn ? 'সক্রিয় থাকলে কর্মকর্তার পূর্ববর্তী স্টেশনের ক্রেডেনশিয়াল নিরাপদে লক হয়ে যাবে। কর্মকর্তা' : 'When enabled, the officer’s previous station credentials are securely locked. The officer will not be able to log into or submit entries under'} <strong className="text-slate-700 dark:text-slate-300">{selectedOfficer.outletName}</strong> {isBn ? 'এর অধীনে লগইন বা এন্ট্রি জমা দিতে পারবেন না। সব সক্রিয় কার্যপ্রবাহ সরাসরি চলে যাবে' : '. All active workflows switch directly to'} <strong className="text-indigo-600 dark:text-indigo-400">{selectedTargetOutlet.name}</strong>.
                 </span>
               </div>
             </label>
@@ -679,13 +681,13 @@ export const AfoTransferManagement: React.FC = () => {
             {/* Directive Remark Input */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Official Transfer Directive / Administrative Note
+                {isBn ? 'অফিসিয়াল বদলি নির্দেশনা / প্রশাসনিক নোট' : 'Official Transfer Directive / Administrative Note'}
               </label>
               <input
                 type="text"
                 value={transferNote}
                 onChange={(e) => setTransferNote(e.target.value)}
-                placeholder="e.g. Operational rotation order #2026-BBL or Regional Expansion deployment"
+                placeholder={isBn ? 'যেমন: কার্যক্রম আবর্তন আদেশ #2026-BBL বা আঞ্চলিক সম্প্রসারণ নিয়োগ' : 'e.g. Operational rotation order #2026-BBL or Regional Expansion deployment'}
                 className={`w-full text-xs px-3.5 py-2.5 rounded-xl border transition-all ${
                   isDark ? 'bg-slate-900 border-slate-700 text-white focus:border-indigo-500' : 'bg-slate-50 border-slate-300 text-slate-900 focus:border-indigo-500'
                 }`}
@@ -703,7 +705,7 @@ export const AfoTransferManagement: React.FC = () => {
               isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-sm'
             }`}
           >
-            Back to Officer Review
+            {isBn ? 'কর্মকর্তা পর্যালোচনায় ফিরুন' : 'Back to Officer Review'}
           </button>
 
           <button
@@ -717,7 +719,7 @@ export const AfoTransferManagement: React.FC = () => {
             }`}
           >
             <ArrowRightLeft className="w-4 h-4" />
-            Proceed to Confirm Transfer
+            {isBn ? 'বদলি নিশ্চিত করতে এগিয়ে যান' : 'Proceed to Confirm Transfer'}
           </button>
         </div>
 
@@ -732,35 +734,35 @@ export const AfoTransferManagement: React.FC = () => {
                   <ArrowRightLeft className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold">Confirm Official Station Transfer</h3>
-                  <p className="text-xs text-slate-400">Reassigning officer station in central banking directory</p>
+                  <h3 className="text-base font-bold">{isBn ? 'অফিসিয়াল স্টেশন বদলি নিশ্চিত করুন' : 'Confirm Official Station Transfer'}</h3>
+                  <p className="text-xs text-slate-400">{isBn ? 'কেন্দ্রীয় ব্যাংকিং ডিরেক্টরিতে কর্মকর্তার স্টেশন পুনঃনির্ধারণ করা হচ্ছে' : 'Reassigning officer station in central banking directory'}</p>
                 </div>
               </div>
 
               <div className="py-4 space-y-3 text-xs">
                 <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400 font-bold">Officer:</span>
+                    <span className="text-slate-400 font-bold">{isBn ? 'কর্মকর্তা:' : 'Officer:'}</span>
                     <span className="font-bold text-slate-800 dark:text-white">{selectedOfficer.fullName} ({selectedOfficer.employeeId})</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-rose-500 font-bold">From Current Station:</span>
+                    <span className="text-rose-500 font-bold">{isBn ? 'বর্তমান স্টেশন থেকে:' : 'From Current Station:'}</span>
                     <span className="font-bold text-slate-700 dark:text-slate-300">{selectedOfficer.outletName}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-emerald-500 font-bold">To Destination Station:</span>
+                    <span className="text-emerald-500 font-bold">{isBn ? 'গন্তব্য স্টেশনে:' : 'To Destination Station:'}</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">{selectedTargetOutlet.name} ({selectedTargetOutlet.code})</span>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-slate-600 dark:text-slate-300">
-                  <span className="font-bold block text-indigo-600 dark:text-indigo-400 mb-1">Security Directive Summary</span>
+                  <span className="font-bold block text-indigo-600 dark:text-indigo-400 mb-1">{isBn ? 'নিরাপত্তা নির্দেশনার সারসংক্ষেপ' : 'Security Directive Summary'}</span>
                   {revokePreviousOutletAccess ? (
                     <p>
-                      ✓ Prior station credentials for <strong>{selectedOfficer.outletName}</strong> will be <strong>revoked</strong>. The officer must operate strictly under <strong>{selectedTargetOutlet.name}</strong>.
+                      ✓ {isBn ? 'পূর্ববর্তী স্টেশনের ক্রেডেনশিয়াল' : 'Prior station credentials for'} <strong>{selectedOfficer.outletName}</strong> {isBn ? 'প্রত্যাহার করা হবে। কর্মকর্তাকে কঠোরভাবে কাজ করতে হবে' : 'will be'} {isBn ? '' : <strong>revoked</strong>} {isBn ? '' : '. The officer must operate strictly under'} <strong>{selectedTargetOutlet.name}</strong>{isBn ? ' এর অধীনে।' : '.'}
                     </p>
                   ) : (
-                    <p>Station assignment will be updated without explicit credential revocation.</p>
+                    <p>{isBn ? 'স্পষ্ট ক্রেডেনশিয়াল প্রত্যাহার ছাড়াই স্টেশন নিয়োগ আপডেট হবে।' : 'Station assignment will be updated without explicit credential revocation.'}</p>
                   )}
                 </div>
               </div>
@@ -771,7 +773,7 @@ export const AfoTransferManagement: React.FC = () => {
                   onClick={() => setIsConfirmModalOpen(false)}
                   className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 cursor-pointer"
                 >
-                  Cancel
+                  {isBn ? 'বাতিল' : 'Cancel'}
                 </button>
                 <button
                   type="button"
@@ -779,7 +781,7 @@ export const AfoTransferManagement: React.FC = () => {
                   className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md cursor-pointer flex items-center gap-1.5"
                 >
                   <Check className="w-4 h-4" />
-                  Confirm & Execute Transfer
+                  {isBn ? 'নিশ্চিত করুন ও বদলি কার্যকর করুন' : 'Confirm & Execute Transfer'}
                 </button>
               </div>
             </div>
@@ -809,11 +811,11 @@ export const AfoTransferManagement: React.FC = () => {
             }`}
           >
             <ArrowLeft className="w-4 h-4 text-indigo-500" />
-            Back to Transfer Directory
+            {isBn ? 'বদলি ডিরেক্টরিতে ফিরুন' : 'Back to Transfer Directory'}
           </button>
 
           <span className="text-xs font-bold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25">
-            Step 1 of 2: Officer Station Review
+            {isBn ? 'ধাপ ১ এর ২: কর্মকর্তার স্টেশন পর্যালোচনা' : 'Step 1 of 2: Officer Station Review'}
           </span>
         </div>
 
@@ -836,7 +838,7 @@ export const AfoTransferManagement: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {selectedOfficer.designation || 'Area Field Officer (AFO)'} • {selectedOfficer.email}
+                  {selectedOfficer.designation || (isBn ? 'এরিয়া ফিল্ড অফিসার (AFO)' : 'Area Field Officer (AFO)')} • {selectedOfficer.email}
                 </p>
                 <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
                   <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-slate-500" /> {selectedOfficer.phone}</span>
@@ -854,7 +856,7 @@ export const AfoTransferManagement: React.FC = () => {
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <ArrowRightLeft className="w-4 h-4" />
-              Transfer to Another Outlet
+              {isBn ? 'অন্য আউটলেটে বদলি করুন' : 'Transfer to Another Outlet'}
             </button>
           </div>
 
@@ -862,7 +864,7 @@ export const AfoTransferManagement: React.FC = () => {
           <div className="mt-6">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <Building2 className="w-4 h-4 text-emerald-500" />
-              Current Station Deployment Snapshot
+              {isBn ? 'বর্তমান স্টেশন নিয়োগের চিত্র' : 'Current Station Deployment Snapshot'}
             </h3>
 
             <div className={`p-5 rounded-2xl border ${
@@ -870,16 +872,16 @@ export const AfoTransferManagement: React.FC = () => {
             }`}>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Outlet Station</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেট স্টেশন' : 'Outlet Station'}</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">{selectedOfficer.outletName}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Outlet Code</span>
-                  <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{selectedOfficer.outletCode || 'N/A'}</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেট কোড' : 'Outlet Code'}</span>
+                  <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{selectedOfficer.outletCode || (isBn ? 'প্রযোজ্য নয়' : 'N/A')}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Reporting Manager</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">{selectedOfficer.supervisorName || officerOutlet?.managerName || 'Branch Manager'}</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'রিপোর্টিং ম্যানেজার' : 'Reporting Manager'}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{selectedOfficer.supervisorName || officerOutlet?.managerName || (isBn ? 'শাখা ম্যানেজার' : 'Branch Manager')}</span>
                 </div>
               </div>
 
@@ -896,14 +898,14 @@ export const AfoTransferManagement: React.FC = () => {
           <div className="mt-6">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <History className="w-4 h-4 text-indigo-500" />
-              Officer Station History ({officerTransfers.length} Recorded Transfers)
+              {isBn ? `কর্মকর্তার স্টেশন ইতিহাস (${officerTransfers.length.toLocaleString('bn-BD')}টি রেকর্ডকৃত বদলি)` : `Officer Station History (${officerTransfers.length} Recorded Transfers)`}
             </h3>
 
             {officerTransfers.length === 0 ? (
               <div className={`p-4 rounded-xl border text-center text-xs ${
                 isDark ? 'bg-slate-900/40 border-slate-800 text-slate-500' : 'bg-slate-50 border-slate-200 text-slate-500'
               }`}>
-                No prior transfers recorded for this officer. Currently stationed at initial deployment outlet.
+                {isBn ? 'এই কর্মকর্তার কোনো পূর্ববর্তী বদলি রেকর্ড নেই। বর্তমানে প্রাথমিক নিয়োগের আউটলেটে আছেন।' : 'No prior transfers recorded for this officer. Currently stationed at initial deployment outlet.'}
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -921,12 +923,12 @@ export const AfoTransferManagement: React.FC = () => {
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{rec.toOutletName}</span>
                       </div>
                       <p className="text-[11px] text-slate-400">
-                        Authorized by {rec.transferredBy} • {new Date(rec.transferredAt).toLocaleDateString()}
+                        {isBn ? 'অনুমোদনকারী' : 'Authorized by'} {rec.transferredBy} • {new Date(rec.transferredAt).toLocaleDateString(isBn ? 'bn-BD' : 'en-US')}
                       </p>
                     </div>
 
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 self-start sm:self-auto">
-                      {rec.revokePreviousOutletAccess ? 'Prior Access Locked' : 'Transferred'}
+                      {rec.revokePreviousOutletAccess ? (isBn ? 'পূর্ববর্তী অ্যাক্সেস লক করা' : 'Prior Access Locked') : (isBn ? 'বদলি হয়েছে' : 'Transferred')}
                     </span>
                   </div>
                 ))}
@@ -955,14 +957,14 @@ export const AfoTransferManagement: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight">
-                  AFO Station Transfer & Reassignment Center
+                  {isBn ? 'AFO স্টেশন বদলি ও পুনঃনিয়োগ কেন্দ্র' : 'AFO Station Transfer & Reassignment Center'}
                 </h1>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                  Live Operations
+                  {isBn ? 'লাইভ কার্যক্রম' : 'Live Operations'}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Reassign Field Officers across BRAC Bank outlet stations nationwide with automated credential locking and audit logs.
+                {isBn ? 'স্বয়ংক্রিয় ক্রেডেনশিয়াল লক ও অডিট লগসহ সারা দেশে BRAC ব্যাংক আউটলেট স্টেশনে ফিল্ড অফিসারদের পুনঃনিয়োগ করুন।' : 'Reassign Field Officers across BRAC Bank outlet stations nationwide with automated credential locking and audit logs.'}
               </p>
             </div>
           </div>
@@ -976,7 +978,7 @@ export const AfoTransferManagement: React.FC = () => {
             className="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition-all flex items-center gap-2 cursor-pointer self-start md:self-auto shrink-0"
           >
             <ArrowRightLeft className="w-4 h-4" />
-            Initiate Station Transfer
+            {isBn ? 'স্টেশন বদলি শুরু করুন' : 'Initiate Station Transfer'}
           </button>
         </div>
       </div>
@@ -1154,10 +1156,10 @@ export const AfoTransferManagement: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
               <Users className="w-4 h-4 text-emerald-500" />
-              AFO Field Officers Station Directory ({filteredOfficers.length})
+              {isBn ? `AFO ফিল্ড অফিসার স্টেশন ডিরেক্টরি (${filteredOfficers.length.toLocaleString('bn-BD')})` : `AFO Field Officers Station Directory (${filteredOfficers.length})`}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Select any officer to review deployment history or initiate an immediate station transfer.
+              {isBn ? 'নিয়োগের ইতিহাস দেখতে বা তাৎক্ষণিক স্টেশন বদলি শুরু করতে যেকোনো কর্মকর্তা নির্বাচন করুন।' : 'Select any officer to review deployment history or initiate an immediate station transfer.'}
             </p>
           </div>
 
@@ -1169,7 +1171,7 @@ export const AfoTransferManagement: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search officer name, ID, outlet..."
+                placeholder={isBn ? 'কর্মকর্তার নাম, আইডি, আউটলেট খুঁজুন...' : 'Search officer name, ID, outlet...'}
                 className={`w-full text-xs pl-9 pr-3 py-2 rounded-xl border transition-all ${
                   isDark ? 'bg-slate-900 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
                 }`}
@@ -1186,7 +1188,7 @@ export const AfoTransferManagement: React.FC = () => {
             >
               {DIVISIONS.map((d) => (
                 <option key={d} value={d}>
-                  {d === 'ALL' ? 'All Divisions' : d}
+                  {d === 'ALL' ? (isBn ? 'সব বিভাগ' : 'All Divisions') : trDiv(d)}
                 </option>
               ))}
             </select>
@@ -1199,9 +1201,9 @@ export const AfoTransferManagement: React.FC = () => {
                 isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
               }`}
             >
-              <option value="ALL">All Statuses</option>
-              <option value="TRANSFERRED">Transferred Officers</option>
-              <option value="SINGLE_STATION">Single Station Officers</option>
+              <option value="ALL">{isBn ? 'সব অবস্থা' : 'All Statuses'}</option>
+              <option value="TRANSFERRED">{isBn ? 'বদলিকৃত কর্মকর্তা' : 'Transferred Officers'}</option>
+              <option value="SINGLE_STATION">{isBn ? 'একক স্টেশনের কর্মকর্তা' : 'Single Station Officers'}</option>
             </select>
           </div>
         </div>
@@ -1210,8 +1212,8 @@ export const AfoTransferManagement: React.FC = () => {
         {filteredOfficers.length === 0 ? (
           <div className="py-12 text-center text-slate-400">
             <Users className="w-10 h-10 mx-auto mb-2 opacity-50 text-slate-400" />
-            <p className="text-sm font-bold">No AFO officers match the selected criteria</p>
-            <p className="text-xs text-slate-500 mt-1">Try clearing your search query or adjusting your filters.</p>
+            <p className="text-sm font-bold">{isBn ? 'নির্বাচিত শর্তের সাথে কোনো AFO কর্মকর্তা মিলছে না' : 'No AFO officers match the selected criteria'}</p>
+            <p className="text-xs text-slate-500 mt-1">{isBn ? 'আপনার অনুসন্ধান মুছে বা ফিল্টার বদলে দেখুন।' : 'Try clearing your search query or adjusting your filters.'}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1257,7 +1259,7 @@ export const AfoTransferManagement: React.FC = () => {
                     }`}>
                       <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         <span className="flex items-center gap-1">
-                          <Building2 className="w-3 h-3 text-emerald-500" /> Current Station
+                          <Building2 className="w-3 h-3 text-emerald-500" /> {isBn ? 'বর্তমান স্টেশন' : 'Current Station'}
                         </span>
                         {officer.outletCode && (
                           <span className="font-mono text-slate-500">{officer.outletCode}</span>
@@ -1270,14 +1272,14 @@ export const AfoTransferManagement: React.FC = () => {
 
                     {/* Transfer Status Badge */}
                     <div className="flex items-center justify-between text-xs mb-4">
-                      <span className="text-slate-400 text-[11px]">Deployment Status:</span>
+                      <span className="text-slate-400 text-[11px]">{isBn ? 'নিয়োগের অবস্থা:' : 'Deployment Status:'}</span>
                       {isTransferred ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 flex items-center gap-1">
-                          <ArrowRightLeft className="w-3 h-3" /> Transferred ({transferCount}x)
+                          <ArrowRightLeft className="w-3 h-3" /> {isBn ? `বদলি হয়েছে (${transferCount.toLocaleString('bn-BD')} বার)` : `Transferred (${transferCount}x)`}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                          Stationed
+                          {isBn ? 'নিযুক্ত' : 'Stationed'}
                         </span>
                       )}
                     </div>
@@ -1290,7 +1292,7 @@ export const AfoTransferManagement: React.FC = () => {
                       className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <ArrowRightLeft className="w-3.5 h-3.5" />
-                      Transfer Station
+                      {isBn ? 'স্টেশন বদলি করুন' : 'Transfer Station'}
                     </button>
                     <button
                       onClick={() => {
@@ -1298,7 +1300,7 @@ export const AfoTransferManagement: React.FC = () => {
                         setCurrentView('OFFICER_REVIEW');
                       }}
                       className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer"
-                      title="View Profile & Details"
+                      title={isBn ? 'প্রোফাইল ও বিবরণ দেখুন' : 'View Profile & Details'}
                     >
                       <Eye className="w-4 h-4" />
                     </button>
@@ -1323,9 +1325,9 @@ export const AfoTransferManagement: React.FC = () => {
                   <ArrowRightLeft className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold">Comprehensive AFO Station Transfer Logs</h3>
+                  <h3 className="text-lg font-bold">{isBn ? 'AFO স্টেশন বদলির পূর্ণাঙ্গ লগ' : 'Comprehensive AFO Station Transfer Logs'}</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Total {afoTransfers.length} official station rotation events recorded in bank system
+                    {isBn ? `ব্যাংক সিস্টেমে মোট ${afoTransfers.length.toLocaleString('bn-BD')}টি অফিসিয়াল স্টেশন আবর্তনের ঘটনা রেকর্ড হয়েছে` : `Total ${afoTransfers.length} official station rotation events recorded in bank system`}
                   </p>
                 </div>
               </div>
@@ -1346,7 +1348,7 @@ export const AfoTransferManagement: React.FC = () => {
                   type="text"
                   value={historySearchQuery}
                   onChange={(e) => setHistorySearchQuery(e.target.value)}
-                  placeholder="Search logs by officer name, employee ID, outlet names, or admin name..."
+                  placeholder={isBn ? 'কর্মকর্তার নাম, এমপ্লয়ি আইডি, আউটলেটের নাম বা অ্যাডমিনের নাম দিয়ে লগ খুঁজুন...' : 'Search logs by officer name, employee ID, outlet names, or admin name...'}
                   className={`w-full text-xs pl-10 pr-4 py-2 rounded-xl border ${
                     isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
                   }`}
@@ -1359,7 +1361,7 @@ export const AfoTransferManagement: React.FC = () => {
               {filteredHistoryRecords.length === 0 ? (
                 <div className="py-12 text-center text-slate-400">
                   <History className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm font-bold">No transfer records found</p>
+                  <p className="text-sm font-bold">{isBn ? 'কোনো বদলি রেকর্ড পাওয়া যায়নি' : 'No transfer records found'}</p>
                 </div>
               ) : (
                 filteredHistoryRecords.map((rec) => (
@@ -1374,13 +1376,13 @@ export const AfoTransferManagement: React.FC = () => {
                         {rec.userAvatarUrl && (
                           <img
                             src={rec.userAvatarUrl}
-                            alt={rec.userName || 'Officer'}
+                            alt={rec.userName || (isBn ? 'কর্মকর্তা' : 'Officer')}
                             className="w-10 h-10 rounded-xl object-cover border border-indigo-400/40"
                           />
                         )}
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-slate-800 dark:text-white">{rec.userName || 'Officer'}</span>
+                            <span className="font-bold text-sm text-slate-800 dark:text-white">{rec.userName || (isBn ? 'কর্মকর্তা' : 'Officer')}</span>
                             {rec.userEmployeeId && (
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                                 {rec.userEmployeeId}
@@ -1388,7 +1390,7 @@ export const AfoTransferManagement: React.FC = () => {
                             )}
                           </div>
                           <span className="text-[11px] text-slate-400">
-                            Transfer Date: {new Date(rec.transferredAt).toLocaleString()}
+                            {isBn ? 'বদলির তারিখ:' : 'Transfer Date:'} {new Date(rec.transferredAt).toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                           </span>
                         </div>
                       </div>
@@ -1398,19 +1400,19 @@ export const AfoTransferManagement: React.FC = () => {
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
                           : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25'
                       }`}>
-                        {rec.revokePreviousOutletAccess ? 'Prior Outlet Locked' : 'Transferred'}
+                        {rec.revokePreviousOutletAccess ? (isBn ? 'পূর্ববর্তী আউটলেট লক করা' : 'Prior Outlet Locked') : (isBn ? 'বদলি হয়েছে' : 'Transferred')}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-3 text-xs">
                       <div>
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">From Outlet Station</span>
+                        <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'আউটলেট স্টেশন থেকে' : 'From Outlet Station'}</span>
                         <span className="font-bold text-rose-600 dark:text-rose-400">{rec.fromOutletName}</span>
                         {rec.fromOutletCode && <span className="text-slate-400 font-mono ml-1">({rec.fromOutletCode})</span>}
                       </div>
 
                       <div>
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">To Destination Station</span>
+                        <span className="text-slate-400 block text-[10px] uppercase font-bold">{isBn ? 'গন্তব্য স্টেশনে' : 'To Destination Station'}</span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{rec.toOutletName}</span>
                         {rec.toOutletCode && <span className="text-slate-400 font-mono ml-1">({rec.toOutletCode})</span>}
                       </div>
@@ -1418,7 +1420,7 @@ export const AfoTransferManagement: React.FC = () => {
 
                     {rec.adminNote && (
                       <div className="pt-2 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-900/60 p-2.5 rounded-xl">
-                        <strong className="text-slate-700 dark:text-slate-300">Administrative Memo:</strong> {rec.adminNote}
+                        <strong className="text-slate-700 dark:text-slate-300">{isBn ? 'প্রশাসনিক মেমো:' : 'Administrative Memo:'}</strong> {rec.adminNote}
                       </div>
                     )}
                   </div>
@@ -1429,13 +1431,13 @@ export const AfoTransferManagement: React.FC = () => {
             {/* Modal Footer */}
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50 dark:bg-slate-900/50">
               <span className="text-xs text-slate-400">
-                Showing {filteredHistoryRecords.length} of {afoTransfers.length} events
+                {isBn ? `${afoTransfers.length.toLocaleString('bn-BD')}টি ঘটনার মধ্যে ${filteredHistoryRecords.length.toLocaleString('bn-BD')}টি দেখানো হচ্ছে` : `Showing ${filteredHistoryRecords.length} of ${afoTransfers.length} events`}
               </span>
               <button
                 onClick={() => setIsHistoryModalOpen(false)}
                 className="px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-700 cursor-pointer"
               >
-                Close Logs
+                {isBn ? 'লগ বন্ধ করুন' : 'Close Logs'}
               </button>
             </div>
           </div>

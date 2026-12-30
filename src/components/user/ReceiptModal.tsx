@@ -1,5 +1,6 @@
 import React from 'react';
 import { WorkSubmission } from '../../types';
+import { useApp } from '../../context/AppContext';
 import {
   X,
   Printer,
@@ -20,6 +21,23 @@ interface ReceiptModalProps {
 }
 
 export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose }) => {
+  const { userPreferences } = useApp();
+  const isBn = userPreferences.language === 'bn';
+  const statusBn: Record<string, string> = {
+    RECEIVED_AT_OUTLET: 'আউটলেটে গৃহীত',
+    VERIFIED_AND_APPROVED: 'যাচাই ও অনুমোদিত',
+    DELIVERED_TO_CUSTOMER: 'গ্রাহককে দেওয়া হয়েছে',
+    IN_TRANSIT_TO_HUB: 'আঞ্চলিক হাবে পাঠানো হচ্ছে',
+    REJECTED_ACTION_REQUIRED: 'প্রত্যাখ্যাত, ব্যবস্থা প্রয়োজন'
+  };
+  const categoryBn: Record<string, string> = {
+    CHEQUE_BOOK_DISPATCH: 'চেক বই পাঠানো',
+    DEBIT_CREDIT_CARD: 'ডেবিট / ক্রেডিট কার্ড',
+    ACCOUNT_OPENING_DOCS: 'অ্যাকাউন্ট খোলার নথি',
+    LOAN_KYC_VERIFICATION: 'লোন KYC যাচাইকরণ',
+    REMITTANCE_CLEARANCE: 'রেমিট্যান্স ছাড়পত্র',
+    MERCHANT_POS_SERVICES: 'মার্চেন্ট POS সেবা'
+  };
   const handlePrint = () => {
     window.print();
   };
@@ -41,13 +59,15 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
                 BRAC BANK LIMITED
               </h3>
               <p className="text-[10px] text-slate-400">
-                Official Outlet Work Acknowledgment Slip
+                {isBn ? 'অফিসিয়াল আউটলেট কাজের প্রাপ্তি স্লিপ' : 'Official Outlet Work Acknowledgment Slip'}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
+            title={isBn ? 'বন্ধ করুন' : 'Close'}
+            aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
@@ -61,7 +81,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
           <div className="flex items-center justify-between p-3.5 bg-[#F8FAFC] rounded-2xl border border-slate-100">
             <div>
               <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Official Tracking No
+                {isBn ? 'অফিসিয়াল ট্র্যাকিং নম্বর' : 'Official Tracking No'}
               </span>
               <span className="font-mono font-black text-sm text-slate-900">
                 {submission.trackingNo}
@@ -69,10 +89,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                Status
+                {isBn ? 'অবস্থা' : 'Status'}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">
-                {submission.status.replace(/_/g, ' ')}
+                {isBn ? (statusBn[submission.status] || submission.status.replace(/_/g, ' ')) : submission.status.replace(/_/g, ' ')}
               </span>
             </div>
           </div>
@@ -80,55 +100,55 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
           {/* Details Table */}
           <div className="space-y-2.5 divide-y divide-slate-100">
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Customer Name:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'গ্রাহকের নাম:' : 'Customer Name:'}</span>
               <span className="font-bold text-slate-900">{submission.customerName}</span>
             </div>
 
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Contact Phone:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'যোগাযোগের ফোন:' : 'Contact Phone:'}</span>
               <span className="font-mono font-medium">{submission.customerPhone}</span>
             </div>
 
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Service Category:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'সেবার ধরন:' : 'Service Category:'}</span>
               <span className="font-semibold text-slate-800">
-                {submission.serviceCategory.replace(/_/g, ' ')}
+                {isBn ? (categoryBn[submission.serviceCategory] || submission.serviceCategory.replace(/_/g, ' ')) : submission.serviceCategory.replace(/_/g, ' ')}
               </span>
             </div>
 
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Account / Card Number:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'অ্যাকাউন্ট / কার্ড নম্বর:' : 'Account / Card Number:'}</span>
               <span className="font-mono font-bold text-slate-900">{submission.accountOrCardNumber}</span>
             </div>
 
             {submission.chequeBookSeries && (
               <div className="pt-2 flex justify-between">
-                <span className="text-slate-400 font-medium">Cheque Book Series:</span>
-                <span className="font-mono font-medium">{submission.chequeBookSeries} ({submission.chequeLeavesCount} leaves)</span>
+                <span className="text-slate-400 font-medium">{isBn ? 'চেক বইয়ের সিরিজ:' : 'Cheque Book Series:'}</span>
+                <span className="font-mono font-medium">{submission.chequeBookSeries} ({submission.chequeLeavesCount} {isBn ? 'পাতা' : 'leaves'})</span>
               </div>
             )}
 
             {submission.cardType && (
               <div className="pt-2 flex justify-between">
-                <span className="text-slate-400 font-medium">Card Product & Expiry:</span>
+                <span className="text-slate-400 font-medium">{isBn ? 'কার্ড পণ্য ও মেয়াদ শেষ:' : 'Card Product & Expiry:'}</span>
                 <span className="font-medium">{submission.cardType} ({submission.cardExpiryMonthYear})</span>
               </div>
             )}
 
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Outlet Station:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'আউটলেট স্টেশন:' : 'Outlet Station:'}</span>
               <span className="font-medium text-slate-700">{submission.outletName}</span>
             </div>
 
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Recorded By Officer:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'রেকর্ড করেছেন অফিসার:' : 'Recorded By Officer:'}</span>
               <span className="font-medium text-slate-700">{submission.recordedByOfficer}</span>
             </div>
 
             <div className="pt-2 flex justify-between">
-              <span className="text-slate-400 font-medium">Submission Timestamp:</span>
+              <span className="text-slate-400 font-medium">{isBn ? 'জমা দেওয়ার সময়:' : 'Submission Timestamp:'}</span>
               <span className="font-mono text-slate-500">
-                {new Date(submission.submittedAt).toLocaleString()}
+                {new Date(submission.submittedAt).toLocaleString(isBn ? 'bn-BD' : undefined)}
               </span>
             </div>
           </div>
@@ -139,7 +159,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
               ||| | |||| || ||| ||||| |||| | |||
             </div>
             <p className="text-[10px] text-slate-400">
-              Digitally verified and logged to BRAC Bank Central Audit trail.
+              {isBn ? 'ডিজিটালভাবে যাচাই করা হয়েছে এবং BRAC Bank কেন্দ্রীয় অডিট ট্রেইলে রেকর্ড করা হয়েছে।' : 'Digitally verified and logged to BRAC Bank Central Audit trail.'}
             </p>
           </div>
         </div>
@@ -150,7 +170,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
             onClick={onClose}
             className="px-4 py-2 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition-colors cursor-pointer"
           >
-            Close
+            {isBn ? 'বন্ধ করুন' : 'Close'}
           </button>
 
           <button
@@ -158,7 +178,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ submission, onClose 
             className="px-5 py-2 rounded-full bg-[#18181B] hover:bg-black text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-[#D4F63D]" />
-            <span>Print Receipt Slip</span>
+            <span>{isBn ? 'রসিদ স্লিপ ছাপুন' : 'Print Receipt Slip'}</span>
           </button>
         </div>
 

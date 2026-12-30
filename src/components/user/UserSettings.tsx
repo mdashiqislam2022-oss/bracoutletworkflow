@@ -67,12 +67,12 @@ export const UserSettingsView: React.FC = () => {
             </div>
             <div>
               <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                {isBn ? 'ডিসপ্লে থিম (Theme)' : 'Display Theme'}
+                {isBn ? 'ডিসপ্লে থিম' : 'Display Theme'}
               </h4>
               <p className="text-[11px] text-slate-400">
                 {isDark 
-                  ? (isBn ? 'ডার্ক মোড সক্রিয় (Dark Mode Active)' : 'Dark UI Mode (Eye-safe & High Contrast)')
-                  : (isBn ? 'লাইট মোড সক্রিয় (Light Mode Active)' : 'Minimalist Light UI Mode')}
+                  ? (isBn ? 'ডার্ক মোড সক্রিয়' : 'Dark UI Mode (Eye-safe & High Contrast)')
+                  : (isBn ? 'লাইট মোড সক্রিয়' : 'Minimalist Light UI Mode')}
               </p>
             </div>
           </div>
@@ -117,7 +117,7 @@ export const UserSettingsView: React.FC = () => {
             </div>
             <div>
               <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Language / ভাষা
+                {isBn ? 'ভাষা' : 'Language / ভাষা'}
               </h4>
               <p className="text-[11px] text-slate-400">
                 {isBn ? 'ফিল্ড ইনটেক ও মেনুর ভাষা' : 'Preferred language for field intake labels'}
@@ -126,6 +126,7 @@ export const UserSettingsView: React.FC = () => {
           </div>
 
           <select
+            aria-label={isBn ? 'ভাষা নির্বাচন করুন' : 'Select language'}
             value={userPreferences.language}
             onChange={(e) => updateUserPreferences({ language: e.target.value as 'en' | 'bn' })}
             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer focus:outline-none ${
@@ -134,8 +135,8 @@ export const UserSettingsView: React.FC = () => {
                 : 'bg-[#F4F6F8] border-slate-200 text-slate-800'
             }`}
           >
-            <option value="en">English (Official)</option>
-            <option value="bn">বাংলা (Bengali)</option>
+            <option value="en">{isBn ? 'English (অফিসিয়াল)' : 'English (Official)'}</option>
+            <option value="bn">{isBn ? 'বাংলা' : 'বাংলা (Bengali)'}</option>
           </select>
         </div>
 
@@ -161,6 +162,7 @@ export const UserSettingsView: React.FC = () => {
             </div>
             <input
               type="checkbox"
+              aria-label={isBn ? 'গ্রাহক এসএমএস নোটিফিকেশন' : 'SMS Handover Alerts'}
               checked={userPreferences.smsAlerts}
               onChange={(e) => updateUserPreferences({ smsAlerts: e.target.checked })}
               className="w-5 h-5 rounded text-emerald-500 accent-emerald-500 cursor-pointer"
@@ -176,7 +178,7 @@ export const UserSettingsView: React.FC = () => {
               </div>
               <div>
                 <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  {isBn ? 'দৈনিক ৫:০০ PM কাট-অফ রিমাইন্ডার' : 'Daily Summary Reminder'}
+                  {isBn ? 'দৈনিক বিকাল ৫:০০ কাট-অফ রিমাইন্ডার' : 'Daily Summary Reminder'}
                 </h4>
                 <p className="text-[11px] text-slate-400">
                   {isBn 
@@ -187,6 +189,7 @@ export const UserSettingsView: React.FC = () => {
             </div>
             <input
               type="checkbox"
+              aria-label={isBn ? 'দৈনিক বিকাল ৫:০০ কাট-অফ রিমাইন্ডার' : 'Daily Summary Reminder'}
               checked={userPreferences.emailNotifications}
               onChange={(e) => updateUserPreferences({ emailNotifications: e.target.checked })}
               className="w-5 h-5 rounded text-emerald-500 accent-emerald-500 cursor-pointer"
@@ -213,6 +216,7 @@ export const UserSettingsView: React.FC = () => {
             </div>
             <input
               type="checkbox"
+              aria-label={isBn ? 'সাউন্ড ইফেক্ট ও অডিও' : 'Interactive Sound FX'}
               checked={userPreferences.soundEffects}
               onChange={(e) => updateUserPreferences({ soundEffects: e.target.checked })}
               className="w-5 h-5 rounded text-emerald-500 accent-emerald-500 cursor-pointer"

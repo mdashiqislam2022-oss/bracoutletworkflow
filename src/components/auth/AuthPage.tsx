@@ -42,6 +42,26 @@ const BANGLADESH_DISTRICTS = [
   'Sylhet', 'Tangail', 'Thakurgaon'
 ];
 
+const DISTRICT_NAMES_BN: Record<string, string> = {
+  'Bagerhat': 'বাগেরহাট', 'Bandarban': 'বান্দরবান', 'Barguna': 'বরগুনা', 'Barishal': 'বরিশাল',
+  'Bhola': 'ভোলা', 'Bogura': 'বগুড়া', 'Brahmanbaria': 'ব্রাহ্মণবাড়িয়া', 'Chandpur': 'চাঁদপুর',
+  'Chapainawabganj': 'চাঁপাইনবাবগঞ্জ', 'Chattogram': 'চট্টগ্রাম', 'Chuadanga': 'চুয়াডাঙ্গা',
+  "Cox's Bazar": 'কক্সবাজার', 'Cumilla': 'কুমিল্লা', 'Dhaka': 'ঢাকা', 'Dinajpur': 'দিনাজপুর',
+  'Faridpur': 'ফরিদপুর', 'Feni': 'ফেনী', 'Gaibandha': 'গাইবান্ধা', 'Gazipur': 'গাজীপুর',
+  'Gopalganj': 'গোপালগঞ্জ', 'Habiganj': 'হবিগঞ্জ', 'Jamalpur': 'জামালপুর', 'Jashore': 'যশোর',
+  'Jhalokati': 'ঝালকাঠি', 'Jhenaidah': 'ঝিনাইদহ', 'Joypurhat': 'জয়পুরহাট',
+  'Khagrachhari': 'খাগড়াছড়ি', 'Khulna': 'খুলনা', 'Kishoreganj': 'কিশোরগঞ্জ', 'Kurigram': 'কুড়িগ্রাম',
+  'Kushtia': 'কুষ্টিয়া', 'Lakshmipur': 'লক্ষ্মীপুর', 'Lalmonirhat': 'লালমনিরহাট', 'Madaripur': 'মাদারীপুর',
+  'Magura': 'মাগুরা', 'Manikganj': 'মানিকগঞ্জ', 'Meherpur': 'মেহেরপুর', 'Moulvibazar': 'মৌলভীবাজার',
+  'Munshiganj': 'মুন্সীগঞ্জ', 'Mymensingh': 'ময়মনসিংহ', 'Naogaon': 'নওগাঁ', 'Narail': 'নড়াইল',
+  'Narayanganj': 'নারায়ণগঞ্জ', 'Narsingdi': 'নরসিংদী', 'Natore': 'নাটোর', 'Netrokona': 'নেত্রকোণা',
+  'Nilphamari': 'নীলফামারী', 'Noakhali': 'নোয়াখালী', 'Pabna': 'পাবনা', 'Panchagarh': 'পঞ্চগড়',
+  'Patuakhali': 'পটুয়াখালী', 'Pirojpur': 'পিরোজপুর', 'Rajbari': 'রাজবাড়ী', 'Rajshahi': 'রাজশাহী',
+  'Rangamati': 'রাঙ্গামাটি', 'Rangpur': 'রংপুর', 'Satkhira': 'সাতক্ষীরা', 'Shariatpur': 'শরীয়তপুর',
+  'Sherpur': 'শেরপুর', 'Sirajganj': 'সিরাজগঞ্জ', 'Sunamganj': 'সুনামগঞ্জ', 'Sylhet': 'সিলেট',
+  'Tangail': 'টাঙ্গাইল', 'Thakurgaon': 'ঠাকুরগাঁও'
+};
+
 export const AuthPage: React.FC = () => {
   const {
     loginUserWithCredentials,
@@ -54,6 +74,7 @@ export const AuthPage: React.FC = () => {
   } = useApp();
 
   const isDark = userPreferences.theme === 'dark';
+  const isBn = userPreferences.language === 'bn';
 
   // Auth View Modes (No Admin Forgot mode)
   const [authView, setAuthView] = useState<AuthViewMode>('USER_LOGIN');
@@ -106,7 +127,7 @@ export const AuthPage: React.FC = () => {
                             google.accounts.id.cancel();
             } else {
               setGoogleEmailVerified(false);
-              alert('Please select a valid Gmail (@gmail.com) account.');
+              alert(isBn ? 'অনুগ্রহ করে একটি সঠিক Gmail (@gmail.com) অ্যাকাউন্ট নির্বাচন করুন।' : 'Please select a valid Gmail (@gmail.com) account.');
             }
           } catch {
             setGoogleEmailVerified(false);
@@ -119,7 +140,8 @@ export const AuthPage: React.FC = () => {
         theme: 'outline',
         size: 'large',
         width: 320,
-        text: 'continue_with'
+        text: 'continue_with',
+        ...(isBn ? { locale: 'bn' } : {})
       });
 
       return btnContainer.innerHTML.trim().length > 0;
@@ -139,7 +161,7 @@ export const AuthPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-    }, [authView, googleEmailVerified]);
+    }, [authView, googleEmailVerified, isBn]);
   // Simplified User Request Reset from Admin State (Single large note box)
   const [resetReqUserNote, setResetReqUserNote] = useState('');
   const [resetSuccessDetails, setResetSuccessDetails] = useState<{
@@ -157,6 +179,34 @@ export const AuthPage: React.FC = () => {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [shakeError, setShakeError] = useState(false);
 
+  // Localize auth result messages returned from the app context when in Bangla mode
+  const localizeAuthMessage = (msg?: string): string | undefined => {
+    if (!msg || !isBn) return msg;
+    const exact: Record<string, string> = {
+      'Please enter your username or Gmail address.': 'অনুগ্রহ করে আপনার ইউজারনেম বা Gmail ঠিকানা লিখুন।',
+      'No registered AFO account found with these credentials. Please check or sign up.': 'এই তথ্য দিয়ে কোনো নিবন্ধিত AFO অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে যাচাই করুন বা সাইন আপ করুন।',
+      'Your account has been temporarily suspended by BRAC Bank Operations.': 'BRAC ব্যাংক অপারেশনস দ্বারা আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে।',
+      'Incorrect password. Please verify your 4-digit password and try again.': 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।',
+      'Please enter a valid Gmail / Email address.': 'অনুগ্রহ করে একটি সঠিক Gmail / ইমেইল ঠিকানা লিখুন।',
+      'Please enter your full name.': 'অনুগ্রহ করে আপনার পুরো নাম লিখুন।',
+      'Please enter your mobile phone number.': 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।',
+      'An account with this email address already exists. Please login.': 'এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।',
+      'This username is already taken. Please choose another username.': 'এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য একটি ইউজারনেম বেছে নিন।',
+      'Invalid admin credentials. Access denied.': 'ভুল অ্যাডমিন তথ্য। প্রবেশাধিকার অস্বীকার করা হয়েছে।',
+      'This Admin access has been revoked or suspended.': 'এই অ্যাডমিন প্রবেশাধিকার বাতিল বা স্থগিত করা হয়েছে।'
+    };
+    if (exact[msg]) return exact[msg];
+    const alreadyLoggedIn = msg.match(/^Already logged in: (.+), this (?:AFO|Admin) account is currently active on another browser\/tab\. Please log out there first\.$/);
+    if (alreadyLoggedIn) {
+      return `ইতিমধ্যে লগইন করা আছে: ${alreadyLoggedIn[1]}, এই অ্যাকাউন্টটি বর্তমানে অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে প্রথমে সেখান থেকে লগআউট করুন।`;
+    }
+    const stationRestricted = msg.match(/^Station Access Restricted: You have been transferred from "(.+)"\. You cannot register for your former outlet\. Please select your assigned station: "(.+)"\.$/);
+    if (stationRestricted) {
+      return `স্টেশনে প্রবেশ সীমাবদ্ধ: আপনাকে "${stationRestricted[1]}" থেকে বদলি করা হয়েছে। আপনি আপনার পূর্ববর্তী আউটলেটের জন্য নিবন্ধন করতে পারবেন না। অনুগ্রহ করে আপনার নির্ধারিত স্টেশন নির্বাচন করুন: "${stationRestricted[2]}"।`;
+    }
+    return msg;
+  };
+
   // Trigger shake animation on error
   const triggerError = (msg: string) => {
     setErrorMessage(msg);
@@ -172,7 +222,7 @@ export const AuthPage: React.FC = () => {
       setSuccessMessage(null);
 
     if (!isCloudDataLoaded) {
-      triggerError('System is still loading your account data. Please wait a moment and try again.');
+      triggerError(isBn ? 'সিস্টেম এখনো আপনার অ্যাকাউন্টের তথ্য লোড করছে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' : 'System is still loading your account data. Please wait a moment and try again.');
       return;
     }
   
@@ -180,12 +230,12 @@ export const AuthPage: React.FC = () => {
       const cleanPass = loginPassword.trim();
   
       if (!cleanId) {
-        triggerError('Please enter your username or registered Gmail address.');
+        triggerError(isBn ? 'অনুগ্রহ করে আপনার ইউজারনেম বা নিবন্ধিত Gmail ঠিকানা লিখুন।' : 'Please enter your username or registered Gmail address.');
         return;
       }
 
     if (!cleanPass) {
-      triggerError('Please enter your 4-digit password.');
+      triggerError(isBn ? 'অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড লিখুন।' : 'Please enter your 4-digit password.');
       return;
     }
 
@@ -196,7 +246,7 @@ export const AuthPage: React.FC = () => {
       setIsLoggingIn(false);
 
       if (!res.success) {
-        triggerError(res.message || 'Invalid login credentials. Please check your username and 4-digit password.');
+        triggerError(localizeAuthMessage(res.message) || (isBn ? 'ভুল লগইন তথ্য। অনুগ্রহ করে আপনার ইউজারনেম ও ৪-সংখ্যার পাসওয়ার্ড যাচাই করুন।' : 'Invalid login credentials. Please check your username and 4-digit password.'));
         return;
       }
     }, 450);
@@ -209,49 +259,49 @@ export const AuthPage: React.FC = () => {
     setSuccessMessage(null);
 
         if (!signupOutletName.trim()) {
-      triggerError('Please enter your assigned BRAC Bank outlet name.');
+      triggerError(isBn ? 'অনুগ্রহ করে আপনার নির্ধারিত BRAC ব্যাংক আউটলেটের নাম লিখুন।' : 'Please enter your assigned BRAC Bank outlet name.');
       return;
     }
 
         if (!signupOutletCode.trim()) {
-      triggerError('Please enter your assigned BRAC Bank outlet code. This field is required.');
+      triggerError(isBn ? 'অনুগ্রহ করে আপনার নির্ধারিত BRAC ব্যাংক আউটলেট কোড লিখুন। এই ঘরটি আবশ্যক।' : 'Please enter your assigned BRAC Bank outlet code. This field is required.');
       return;
     }
 
     if (!signupDistrict.trim()) {
-      triggerError('Please select your assigned district.');
+      triggerError(isBn ? 'অনুগ্রহ করে আপনার নির্ধারিত জেলা নির্বাচন করুন।' : 'Please select your assigned district.');
       return;
     }
 
     if (!signupFullName.trim()) {
-      triggerError('Please enter your full name.');
+      triggerError(isBn ? 'অনুগ্রহ করে আপনার পুরো নাম লিখুন।' : 'Please enter your full name.');
       return;
     }
 
     if (!signupPhone.trim()) {
-      triggerError('Please enter your mobile phone number.');
+      triggerError(isBn ? 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।' : 'Please enter your mobile phone number.');
       return;
     }
 
     if (signupPhone.trim().length < 10) {
-      triggerError('Please enter a valid mobile number with at least 10 digits.');
+      triggerError(isBn ? 'অনুগ্রহ করে কমপক্ষে ১০ সংখ্যার একটি সঠিক মোবাইল নম্বর লিখুন।' : 'Please enter a valid mobile number with at least 10 digits.');
       return;
     }
 
         if (!signupEmail.trim() || !googleEmailVerified) {
-      triggerError('Please verify your Gmail address using the Google Sign-In button.');
+      triggerError(isBn ? 'অনুগ্রহ করে Google সাইন-ইন বোতাম ব্যবহার করে আপনার Gmail ঠিকানা যাচাই করুন।' : 'Please verify your Gmail address using the Google Sign-In button.');
       return;
     }
 
     const cleanUser = signupUsername.trim().toLowerCase();
     if (!cleanUser) {
-      triggerError('Please choose a username for login.');
+      triggerError(isBn ? 'অনুগ্রহ করে লগইনের জন্য একটি ইউজারনেম বেছে নিন।' : 'Please choose a username for login.');
       return;
     }
 
     const cleanPass = signupPassword.trim();
     if (!cleanPass || cleanPass.length !== 4) {
-      triggerError('Password must be exactly 4 digits.');
+      triggerError(isBn ? 'পাসওয়ার্ড অবশ্যই ঠিক ৪ সংখ্যার হতে হবে।' : 'Password must be exactly 4 digits.');
       return;
     }
 
@@ -272,7 +322,7 @@ export const AuthPage: React.FC = () => {
 
       if (!res.success) {
         setIsSigningUp(false);
-        triggerError(res.message || 'Signup failed. Please check the details entered.');
+        triggerError(localizeAuthMessage(res.message) || (isBn ? 'সাইন আপ ব্যর্থ হয়েছে। অনুগ্রহ করে লেখা তথ্যগুলো যাচাই করুন।' : 'Signup failed. Please check the details entered.'));
         return;
       }
 
@@ -293,7 +343,7 @@ export const AuthPage: React.FC = () => {
       setTimeout(() => {
         setSignupSuccess(false);
         setAuthView('USER_LOGIN');
-        setSuccessMessage(`Account created for ${signupFullName.trim()}! Please enter your credentials to log in.`);
+        setSuccessMessage(isBn ? `${signupFullName.trim()}-এর জন্য অ্যাকাউন্ট তৈরি হয়েছে! অনুগ্রহ করে লগইন করতে আপনার তথ্য লিখুন।` : `Account created for ${signupFullName.trim()}! Please enter your credentials to log in.`);
       }, 950);
     }, 500);
   };
@@ -306,7 +356,7 @@ export const AuthPage: React.FC = () => {
 
     const cleanNote = resetReqUserNote.trim();
     if (!cleanNote) {
-      triggerError('Please write your reset request note or message for the Central Admin.');
+      triggerError(isBn ? 'অনুগ্রহ করে কেন্দ্রীয় অ্যাডমিনের জন্য আপনার রিসেট অনুরোধের নোট বা বার্তা লিখুন।' : 'Please write your reset request note or message for the Central Admin.');
       return;
     }
 
@@ -317,7 +367,7 @@ export const AuthPage: React.FC = () => {
     });
 
     if (!res.success) {
-      triggerError(res.message || 'Could not submit reset request.');
+      triggerError(localizeAuthMessage(res.message) || (isBn ? 'রিসেট অনুরোধ জমা দেওয়া যায়নি।' : 'Could not submit reset request.'));
       return;
     }
 
@@ -352,7 +402,7 @@ export const AuthPage: React.FC = () => {
     setSuccessMessage(null);
 
     if (!isCloudDataLoaded) {
-      triggerError('System is still loading admin data. Please wait a moment and try again.');
+      triggerError(isBn ? 'সিস্টেম এখনো অ্যাডমিন তথ্য লোড করছে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' : 'System is still loading admin data. Please wait a moment and try again.');
       return;
     }
 
@@ -360,13 +410,13 @@ export const AuthPage: React.FC = () => {
     const cleanPass = adminPassword.trim();
 
     if (!cleanUser || !cleanPass) {
-      triggerError('Please enter both admin username and password.');
+      triggerError(isBn ? 'অনুগ্রহ করে অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড দুটোই লিখুন।' : 'Please enter both admin username and password.');
       return;
     }
 
         const res = await loginAdminByPin(cleanUser, cleanPass);
     if (!res.success) {
-      triggerError(res.message || 'Invalid admin credentials. Access denied.');
+      triggerError(localizeAuthMessage(res.message) || (isBn ? 'ভুল অ্যাডমিন তথ্য। প্রবেশাধিকার অস্বীকার করা হয়েছে।' : 'Invalid admin credentials. Access denied.'));
     }
   };
 
@@ -405,12 +455,12 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <h2 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            {authView === 'ADMIN_LOGIN' ? 'Central Admin Portal' : 'Outlet Work Data'}
+            {authView === 'ADMIN_LOGIN' ? (isBn ? 'কেন্দ্রীয় অ্যাডমিন পোর্টাল' : 'Central Admin Portal') : (isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data')}
           </h2>
           <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
             {authView === 'ADMIN_LOGIN'
-              ? 'Head Office Master Management Authorization'
-              : 'BRAC Bank Field Officer (AFO) Work Station'}
+              ? (isBn ? 'প্রধান কার্যালয়ের মাস্টার ব্যবস্থাপনা অনুমোদন' : 'Head Office Master Management Authorization')
+              : (isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station')}
           </p>
         </div>
 
@@ -453,7 +503,7 @@ export const AuthPage: React.FC = () => {
               <form id="user-login-form" onSubmit={handleUserLogin} className="space-y-4">
                 <div className="flex items-center justify-between pb-0.5">
                   <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    User Login
+                    {isBn ? 'ব্যবহারকারী লগইন' : 'User Login'}
                   </span>
                   <button
                     id="goto-register-link-btn"
@@ -465,7 +515,7 @@ export const AuthPage: React.FC = () => {
                     }}
                     className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1 transition-colors"
                   >
-                    <span>Register (Sign Up)</span>
+                    <span>{isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -473,7 +523,7 @@ export const AuthPage: React.FC = () => {
                 {/* Username / Gmail Field */}
                 <div>
                   <label className={`block text-[11px] font-semibold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    Username or Gmail *
+                    {isBn ? 'ইউজারনেম বা Gmail *' : 'Username or Gmail *'}
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -484,7 +534,7 @@ export const AuthPage: React.FC = () => {
                       autoComplete="username"
                       value={loginIdentifier}
                       onChange={(e) => setLoginIdentifier(e.target.value)}
-                      placeholder="Type your username or registered email"
+                      placeholder={isBn ? 'আপনার ইউজারনেম বা নিবন্ধিত ইমেইল লিখুন' : 'Type your username or registered email'}
                       className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                         isDark
                           ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -498,7 +548,7 @@ export const AuthPage: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className={`block text-[11px] font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      4-Digit Password *
+                      {isBn ? '৪-সংখ্যার পাসওয়ার্ড *' : '4-Digit Password *'}
                     </label>
                     <button
                       id="user-forgot-password-link"
@@ -511,7 +561,7 @@ export const AuthPage: React.FC = () => {
                       }}
                       className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                     >
-                      Forgot Password?
+                      {isBn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}
                     </button>
                   </div>
                   <div className="relative">
@@ -525,7 +575,7 @@ export const AuthPage: React.FC = () => {
                       autoComplete="current-password"
                       value={loginPassword}
                       onChange={handleNumericOnlyChange(setLoginPassword, 4)}
-                      placeholder="Enter 4-digit password"
+                      placeholder={isBn ? '৪-সংখ্যার পাসওয়ার্ড লিখুন' : 'Enter 4-digit password'}
                       className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                         isDark
                           ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -534,6 +584,7 @@ export const AuthPage: React.FC = () => {
                     />
                     <button
                       type="button"
+                      aria-label={showLoginPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
                       className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                     >
@@ -553,7 +604,7 @@ export const AuthPage: React.FC = () => {
                       className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900 cursor-pointer"
                     />
                     <span className={`text-[11px] font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                      Remember credentials
+                      {isBn ? 'লগইন তথ্য মনে রাখুন' : 'Remember credentials'}
                     </span>
                   </label>
                 </div>
@@ -569,7 +620,7 @@ export const AuthPage: React.FC = () => {
                       : 'bg-[#18181B] hover:bg-black text-white'
                   }`}
                 >
-                    <span>{!isCloudDataLoaded ? 'Loading...' : isLoggingIn ? 'Verifying...' : 'Login'}</span>
+                    <span>{!isCloudDataLoaded ? (isBn ? 'লোড হচ্ছে...' : 'Loading...') : isLoggingIn ? (isBn ? 'যাচাই করা হচ্ছে...' : 'Verifying...') : (isBn ? 'লগইন' : 'Login')}</span>
                   <motion.span
                     animate={{ x: isLoggingIn ? 14 : 0 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 20 }}
@@ -596,7 +647,7 @@ export const AuthPage: React.FC = () => {
               <form id="user-signup-form" onSubmit={handleUserSignup} className="space-y-3.5">
                 <div className="flex items-center justify-between pb-1">
                   <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
-                    Register (Sign Up)
+                    {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
                   </span>
                   <button
                     id="back-to-login-link"
@@ -608,7 +659,7 @@ export const AuthPage: React.FC = () => {
                     }}
                     className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1"
                   >
-                    <span>Already have an account? Login</span>
+                    <span>{isBn ? 'ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন' : 'Already have an account? Login'}</span>
                   </button>
                 </div>
 
@@ -616,7 +667,7 @@ export const AuthPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="sm:col-span-2 transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                     <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      1. Assigned Outlet Name *
+                      {isBn ? '১. নির্ধারিত আউটলেটের নাম *' : '1. Assigned Outlet Name *'}
                     </label>
                     <div className="relative">
                       <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -626,7 +677,7 @@ export const AuthPage: React.FC = () => {
                         required
                         value={signupOutletName}
                         onChange={handleTextOnlyChange(setSignupOutletName)}
-                        placeholder="Type your assigned outlet name"
+                        placeholder={isBn ? 'আপনার নির্ধারিত আউটলেটের নাম লিখুন' : 'Type your assigned outlet name'}
                         className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -638,7 +689,7 @@ export const AuthPage: React.FC = () => {
 
                   <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                                         <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      Outlet Code *
+                      {isBn ? 'আউটলেট কোড *' : 'Outlet Code *'}
                     </label>
                     <div className="relative">
                       <Hash className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
@@ -649,7 +700,7 @@ export const AuthPage: React.FC = () => {
                         inputMode="numeric"
                         value={signupOutletCode}
                         onChange={handleNumericOnlyChange(setSignupOutletCode, 10)}
-                        placeholder="Type outlet code (numbers only)"
+                        placeholder={isBn ? 'আউটলেট কোড লিখুন (শুধুমাত্র সংখ্যা)' : 'Type outlet code (numbers only)'}
                         className={`w-full pl-8 pr-2.5 py-2.5 rounded-xl border text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -663,7 +714,7 @@ export const AuthPage: React.FC = () => {
                 {/* Assigned District Dropdown */}
                 <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    Assigned District *
+                    {isBn ? 'নির্ধারিত জেলা *' : 'Assigned District *'}
                   </label>
                   <select
                     id="signup-district-input"
@@ -676,9 +727,9 @@ export const AuthPage: React.FC = () => {
                         : 'bg-[#F8FAFC] border-slate-200 text-slate-900 focus:border-slate-800 focus:ring-slate-900/10'
                     }`}
                   >
-                    <option value="">Select your district</option>
+                    <option value="">{isBn ? 'আপনার জেলা নির্বাচন করুন' : 'Select your district'}</option>
                     {BANGLADESH_DISTRICTS.map((d) => (
-                      <option key={d} value={d}>{d}</option>
+                      <option key={d} value={d}>{isBn ? (DISTRICT_NAMES_BN[d] || d) : d}</option>
                     ))}
                   </select>
                 </div>
@@ -686,7 +737,7 @@ export const AuthPage: React.FC = () => {
                 {/* 2. Full Name (Hover Zoom) */}
                 <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    2. Full Name *
+                    {isBn ? '২. পুরো নাম *' : '2. Full Name *'}
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -696,7 +747,7 @@ export const AuthPage: React.FC = () => {
                       required
                       value={signupFullName}
                       onChange={handleTextOnlyChange(setSignupFullName)}
-                      placeholder="Type your full name"
+                      placeholder={isBn ? 'আপনার পুরো নাম লিখুন' : 'Type your full name'}
                       className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                         isDark
                           ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -709,7 +760,7 @@ export const AuthPage: React.FC = () => {
                 {/* 3. Mobile Number (Hover Zoom) */}
                 <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    3. Mobile Number *
+                    {isBn ? '৩. মোবাইল নম্বর *' : '3. Mobile Number *'}
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -721,7 +772,7 @@ export const AuthPage: React.FC = () => {
                       maxLength={14}
                       value={signupPhone}
                       onChange={handleNumericOnlyChange(setSignupPhone, 14)}
-                      placeholder="Type your mobile number"
+                      placeholder={isBn ? 'আপনার মোবাইল নম্বর লিখুন' : 'Type your mobile number'}
                       className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                         isDark
                           ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -734,7 +785,7 @@ export const AuthPage: React.FC = () => {
                                 {/* 4. Gmail Address (Verified via Google Sign-In) */}
                 <div>
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    4. Gmail Address (Verify with Google) *
+                    {isBn ? '৪. Gmail ঠিকানা (Google দিয়ে যাচাই করুন) *' : '4. Gmail Address (Verify with Google) *'}
                   </label>
                   {googleEmailVerified && signupEmail ? (
                                         <div key="google-email-verified" className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-semibold ${
@@ -751,7 +802,7 @@ export const AuthPage: React.FC = () => {
                         }}
                         className="text-[10px] underline opacity-80 hover:opacity-100 cursor-pointer"
                       >
-                        Change
+                        {isBn ? 'পরিবর্তন করুন' : 'Change'}
                       </button>
                     </div>
                   ) : (
@@ -763,7 +814,7 @@ export const AuthPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                     <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      5. Login Username *
+                      {isBn ? '৫. লগইন ইউজারনেম *' : '5. Login Username *'}
                     </label>
                     <div className="relative">
                       <AtSign className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -773,7 +824,7 @@ export const AuthPage: React.FC = () => {
                         required
                         value={signupUsername}
                         onChange={(e) => setSignupUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
-                        placeholder="Type your username"
+                        placeholder={isBn ? 'আপনার ইউজারনেম লিখুন' : 'Type your username'}
                         className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -785,7 +836,7 @@ export const AuthPage: React.FC = () => {
 
                   <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                     <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      6. 4-Digit Password *
+                      {isBn ? '৬. ৪-সংখ্যার পাসওয়ার্ড *' : '6. 4-Digit Password *'}
                     </label>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -797,7 +848,7 @@ export const AuthPage: React.FC = () => {
                         maxLength={4}
                         value={signupPassword}
                         onChange={handleNumericOnlyChange(setSignupPassword, 4)}
-                        placeholder="Enter 4-digit password"
+                        placeholder={isBn ? '৪-সংখ্যার পাসওয়ার্ড লিখুন' : 'Enter 4-digit password'}
                         className={`w-full pl-10 pr-9 py-2.5 rounded-xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -806,6 +857,7 @@ export const AuthPage: React.FC = () => {
                       />
                       <button
                         type="button"
+                        aria-label={showSignupPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
                         onClick={() => setShowSignupPassword(!showSignupPassword)}
                         className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                       >
@@ -826,7 +878,7 @@ export const AuthPage: React.FC = () => {
                       className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900 cursor-pointer"
                     />
                     <span className={`text-[11px] font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                      Save credentials for fast future login
+                      {isBn ? 'দ্রুত ভবিষ্যৎ লগইনের জন্য তথ্য সংরক্ষণ করুন' : 'Save credentials for fast future login'}
                     </span>
                   </label>
                 </div>
@@ -849,7 +901,7 @@ export const AuthPage: React.FC = () => {
                   {isSigningUp ? (
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                      <span>Creating Account...</span>
+                      <span>{isBn ? 'অ্যাকাউন্ট তৈরি করা হচ্ছে...' : 'Creating Account...'}</span>
                     </div>
                   ) : signupSuccess ? (
                     <motion.div
@@ -858,12 +910,12 @@ export const AuthPage: React.FC = () => {
                       className="flex items-center gap-2"
                     >
                       <CheckCircle2 className="w-4 h-4 text-emerald-300 animate-bounce" />
-                      <span>Registered Successfully! Directing to Login...</span>
+                      <span>{isBn ? 'সফলভাবে নিবন্ধিত হয়েছে! লগইনে নিয়ে যাওয়া হচ্ছে...' : 'Registered Successfully! Directing to Login...'}</span>
                     </motion.div>
                   ) : (
                     <>
                       <UserCheck className="w-4 h-4" />
-                      <span>Complete Sign Up</span>
+                      <span>{isBn ? 'সাইন আপ সম্পন্ন করুন' : 'Complete Sign Up'}</span>
                     </>
                   )}
                 </motion.button>
@@ -886,7 +938,7 @@ export const AuthPage: React.FC = () => {
               <div className="flex items-center justify-between pb-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   <RotateCcw className="w-4 h-4" />
-                  <span>Request Reset from Central Admin</span>
+                  <span>{isBn ? 'কেন্দ্রীয় অ্যাডমিনের কাছে রিসেটের অনুরোধ' : 'Request Reset from Central Admin'}</span>
                 </div>
                 <button
                   id="back-to-user-login-from-forgot-btn"
@@ -899,7 +951,7 @@ export const AuthPage: React.FC = () => {
                   className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Back to Login</span>
+                  <span>{isBn ? 'লগইনে ফিরে যান' : 'Back to Login'}</span>
                 </button>
               </div>
 
@@ -909,16 +961,16 @@ export const AuthPage: React.FC = () => {
                 }`}>
                   <p className="font-semibold text-slate-900 dark:text-white mb-1 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                    Write a Note for Admin
+                    {isBn ? 'অ্যাডমিনের জন্য একটি নোট লিখুন' : 'Write a Note for Admin'}
                   </p>
-                  Type your password reset request, reason, or account information below. It will be sent directly to the Admin notification center for review.
+                  {isBn ? 'নিচে আপনার পাসওয়ার্ড রিসেটের অনুরোধ, কারণ বা অ্যাকাউন্টের তথ্য লিখুন। এটি পর্যালোচনার জন্য সরাসরি অ্যাডমিন নোটিফিকেশন সেন্টারে পাঠানো হবে।' : 'Type your password reset request, reason, or account information below. It will be sent directly to the Admin notification center for review.'}
                 </div>
 
                 <form id="user-reset-request-to-admin-form" onSubmit={handleSubmitResetRequestToAdmin} className="space-y-3.5">
                   {/* Single Big Note Box */}
                   <div>
                     <label className={`block text-[11px] font-semibold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      Note for Central Admin *
+                      {isBn ? 'কেন্দ্রীয় অ্যাডমিনের জন্য নোট *' : 'Note for Central Admin *'}
                     </label>
                     <div className="relative">
                       <textarea
@@ -927,7 +979,7 @@ export const AuthPage: React.FC = () => {
                         required
                         value={resetReqUserNote}
                         onChange={(e) => setResetReqUserNote(e.target.value)}
-                        placeholder="Type your reset request note, reason, username or mobile number here for Admin review..."
+                        placeholder={isBn ? 'অ্যাডমিনের পর্যালোচনার জন্য এখানে আপনার রিসেট অনুরোধের নোট, কারণ, ইউজারনেম বা মোবাইল নম্বর লিখুন...' : 'Type your reset request note, reason, username or mobile number here for Admin review...'}
                         className={`w-full p-3.5 rounded-2xl border text-xs leading-relaxed font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 resize-none transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -948,7 +1000,7 @@ export const AuthPage: React.FC = () => {
                     }`}
                   >
                     <Send className="w-4 h-4" />
-                    <span>Send Request to Admin Desk</span>
+                    <span>{isBn ? 'অ্যাডমিন ডেস্কে অনুরোধ পাঠান' : 'Send Request to Admin Desk'}</span>
                   </button>
                 </form>
               </div>
@@ -975,18 +1027,18 @@ export const AuthPage: React.FC = () => {
               {/* Status Header */}
               <div className="space-y-1.5">
                 <h3 className={`text-xl font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  Submit Request Sent
+                  {isBn ? 'অনুরোধ পাঠানো হয়েছে' : 'Submit Request Sent'}
                 </h3>
 
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   <Clock className="w-3.5 h-3.5 animate-pulse" />
-                  <span>Wait for admin reply</span>
+                  <span>{isBn ? 'অ্যাডমিনের উত্তরের জন্য অপেক্ষা করুন' : 'Wait for admin reply'}</span>
                 </div>
               </div>
 
               {/* Message Explanation */}
               <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                Your password reset request note has been successfully sent to the Central Admin Desk. Please wait for the admin to review and update your credentials.
+                {isBn ? 'আপনার পাসওয়ার্ড রিসেট অনুরোধের নোটটি সফলভাবে কেন্দ্রীয় অ্যাডমিন ডেস্কে পাঠানো হয়েছে। অনুগ্রহ করে অ্যাডমিনের পর্যালোচনা ও আপনার তথ্য হালনাগাদের জন্য অপেক্ষা করুন।' : 'Your password reset request note has been successfully sent to the Central Admin Desk. Please wait for the admin to review and update your credentials.'}
               </p>
 
               {/* Submitted Note Card (Clean - Ticket REF removed) */}
@@ -994,7 +1046,7 @@ export const AuthPage: React.FC = () => {
                 <div className={`p-3 rounded-2xl border text-left text-[11px] space-y-1 ${
                   isDark ? 'bg-slate-900/80 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Submitted Note:</span>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'জমা দেওয়া নোট:' : 'Submitted Note:'}</span>
                   <p className="line-clamp-3 text-slate-600 dark:text-slate-300 italic">"{resetSuccessDetails.note}"</p>
                 </div>
               )}
@@ -1010,7 +1062,7 @@ export const AuthPage: React.FC = () => {
                     : 'bg-[#18181B] hover:bg-black text-white'
                 }`}
               >
-                <span>OK (Back to Login)</span>
+                <span>{isBn ? 'ঠিক আছে (লগইনে ফিরে যান)' : 'OK (Back to Login)'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </motion.div>
@@ -1031,7 +1083,7 @@ export const AuthPage: React.FC = () => {
               <div className="flex items-center justify-between pb-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Central Admin Authorization</span>
+                  <span>{isBn ? 'কেন্দ্রীয় অ্যাডমিন অনুমোদন' : 'Central Admin Authorization'}</span>
                 </div>
                 <button
                   id="back-to-user-from-admin-btn"
@@ -1044,7 +1096,7 @@ export const AuthPage: React.FC = () => {
                   className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Back to User Login</span>
+                  <span>{isBn ? 'ব্যবহারকারী লগইনে ফিরে যান' : 'Back to User Login'}</span>
                 </button>
               </div>
 
@@ -1052,7 +1104,7 @@ export const AuthPage: React.FC = () => {
                 {/* Admin Username (Instructional placeholder only) */}
                 <div>
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    Admin Username *
+                    {isBn ? 'অ্যাডমিন ইউজারনেম *' : 'Admin Username *'}
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -1063,7 +1115,7 @@ export const AuthPage: React.FC = () => {
                       autoComplete="username"
                       value={adminUsername}
                       onChange={(e) => setAdminUsername(e.target.value)}
-                      placeholder="Type your admin username"
+                      placeholder={isBn ? 'আপনার অ্যাডমিন ইউজারনেম লিখুন' : 'Type your admin username'}
                       className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                         isDark
                           ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -1076,7 +1128,7 @@ export const AuthPage: React.FC = () => {
                 {/* Admin 4-Digit PIN (Instructional placeholder only) */}
                 <div>
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    Admin 4-Digit Password / PIN *
+                    {isBn ? 'অ্যাডমিন ৪-সংখ্যার পাসওয়ার্ড / PIN *' : 'Admin 4-Digit Password / PIN *'}
                   </label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -1089,7 +1141,7 @@ export const AuthPage: React.FC = () => {
                       autoComplete="current-password"
                       value={adminPassword}
                       onChange={handleNumericOnlyChange(setAdminPassword, 4)}
-                      placeholder="Enter 4-digit PIN"
+                      placeholder={isBn ? '৪-সংখ্যার PIN লিখুন' : 'Enter 4-digit PIN'}
                       className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                         isDark
                           ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
@@ -1098,6 +1150,7 @@ export const AuthPage: React.FC = () => {
                     />
                     <button
                       type="button"
+                      aria-label={showAdminPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
                       onClick={() => setShowAdminPassword(!showAdminPassword)}
                       className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                     >
@@ -1118,7 +1171,7 @@ export const AuthPage: React.FC = () => {
                   }`}
                 >
                   <KeyRound className="w-4 h-4" />
-                  <span>Authorize Admin Portal</span>
+                  <span>{isBn ? 'অ্যাডমিন পোর্টালে প্রবেশ করুন' : 'Authorize Admin Portal'}</span>
                 </button>
               </form>
             </motion.div>
@@ -1141,7 +1194,7 @@ export const AuthPage: React.FC = () => {
               className="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors inline-flex items-center gap-1 cursor-pointer py-1 px-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60"
             >
               <KeyRound className="w-3 h-3 opacity-60" />
-              <span>admin</span>
+              <span>{isBn ? 'অ্যাডমিন' : 'admin'}</span>
             </button>
           </div>
         )}

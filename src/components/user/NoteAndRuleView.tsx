@@ -157,6 +157,8 @@ export const NoteAndRuleView: React.FC = () => {
                       setContentHtml('');
                     }}
                     className="text-slate-400"
+                    title={isBn ? 'বন্ধ করুন' : 'Close'}
+                    aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
                   >
                     <X size={15} />
                   </button>
@@ -297,7 +299,7 @@ export const NoteAndRuleView: React.FC = () => {
                     <Calendar size={11} /> {formatDate(n.noteDate)}
                   </div>
                 </div>
-                <button onClick={() => setViewNoteId(null)} className="text-slate-400">
+                <button onClick={() => setViewNoteId(null)} className="text-slate-400" title={isBn ? 'বন্ধ করুন' : 'Close'} aria-label={isBn ? 'বন্ধ করুন' : 'Close'}>
                   <X size={18} />
                 </button>
               </div>

@@ -207,22 +207,22 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
 
   const validateCheque = () => {
     const errs: Record<string, string> = {};
-    if (!chequeForm.accountTitle.trim()) errs.accountTitle = 'Account Title is required (letters only)';
-    if (!chequeForm.accountNumber.trim()) errs.accountNumber = 'Account Number is required (numbers only)';
-    if (!chequeForm.mobileNumber.trim()) errs.mobileNumber = 'Mobile Number is required (numbers only)';
-    if (!chequeForm.receivedDate) errs.receivedDate = 'Received Date is required';
-    if (!chequeForm.startCchNumber.trim()) errs.startCchNumber = 'Start CCH Number is required';
-    if (!chequeForm.endCchNumber.trim()) errs.endCchNumber = 'End CCH Number is required';
+    if (!chequeForm.accountTitle.trim()) errs.accountTitle = isBn ? 'অ্যাকাউন্ট টাইটেল আবশ্যক (শুধু অক্ষর)' : 'Account Title is required (letters only)';
+    if (!chequeForm.accountNumber.trim()) errs.accountNumber = isBn ? 'অ্যাকাউন্ট নম্বর আবশ্যক (শুধু সংখ্যা)' : 'Account Number is required (numbers only)';
+    if (!chequeForm.mobileNumber.trim()) errs.mobileNumber = isBn ? 'মোবাইল নম্বর আবশ্যক (শুধু সংখ্যা)' : 'Mobile Number is required (numbers only)';
+    if (!chequeForm.receivedDate) errs.receivedDate = isBn ? 'গ্রহণের তারিখ আবশ্যক' : 'Received Date is required';
+    if (!chequeForm.startCchNumber.trim()) errs.startCchNumber = isBn ? 'শুরুর CCH নম্বর আবশ্যক' : 'Start CCH Number is required';
+    if (!chequeForm.endCchNumber.trim()) errs.endCchNumber = isBn ? 'শেষের CCH নম্বর আবশ্যক' : 'End CCH Number is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateCard = () => {
     const errs: Record<string, string> = {};
-    if (!cardForm.cardName.trim()) errs.cardName = 'Cardholder Name is required (letters only)';
-    if (!cardForm.accountNumber.trim()) errs.accountNumber = 'Account Number is required (numbers only)';
-    if (!cardForm.mobileNumber.trim()) errs.mobileNumber = 'Mobile Number is required (numbers only)';
-    if (!cardForm.receivedDate) errs.receivedDate = 'Received Date is required';
+    if (!cardForm.cardName.trim()) errs.cardName = isBn ? 'কার্ডধারীর নাম আবশ্যক (শুধু অক্ষর)' : 'Cardholder Name is required (letters only)';
+    if (!cardForm.accountNumber.trim()) errs.accountNumber = isBn ? 'অ্যাকাউন্ট নম্বর আবশ্যক (শুধু সংখ্যা)' : 'Account Number is required (numbers only)';
+    if (!cardForm.mobileNumber.trim()) errs.mobileNumber = isBn ? 'মোবাইল নম্বর আবশ্যক (শুধু সংখ্যা)' : 'Mobile Number is required (numbers only)';
+    if (!cardForm.receivedDate) errs.receivedDate = isBn ? 'গ্রহণের তারিখ আবশ্যক' : 'Received Date is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -313,7 +313,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     ? 'border-slate-700 hover:bg-slate-700 text-slate-300'
                     : 'border-slate-300 hover:bg-slate-200 text-slate-800 bg-white'
                 }`}
-                title="Go back to selection"
+                title={isBn ? 'নির্বাচনে ফিরে যান' : 'Go back to selection'}
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -352,14 +352,14 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                   : selectedType === 'CHEQUE'
                   ? isEditing
                     ? isBn
-                      ? 'চেক বই তথ্য পরিবর্তন (Edit)'
+                      ? 'চেক বইয়ের তথ্য পরিবর্তন করুন'
                       : 'Edit Cheque Book Entry'
                     : isBn
                     ? 'চেক বই তথ্য এন্ট্রি'
                     : 'Cheque Book Entry'
                   : isEditing
                   ? isBn
-                    ? 'ডেবিট কার্ড তথ্য পরিবর্তন (Edit)'
+                    ? 'ডেবিট কার্ডের তথ্য পরিবর্তন করুন'
                     : 'Edit Debit Card Entry'
                   : isBn
                   ? 'ডেবিট কার্ড তথ্য এন্ট্রি'
@@ -377,6 +377,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
 
           <button
             onClick={onClose}
+            aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
               isDark
                 ? 'hover:bg-slate-700 text-slate-400 hover:text-white'
@@ -436,7 +437,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         isDark ? 'text-white group-hover:text-emerald-400' : 'text-slate-900 group-hover:text-emerald-800'
                       }`}
                     >
-                      Cheque Book Entry
+                      {isBn ? 'চেক বই এন্ট্রি' : 'Cheque Book Entry'}
                     </h4>
                     <p
                       className={`text-xs font-bold mt-0.5 ${
@@ -470,7 +471,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         isDark ? 'text-white group-hover:text-blue-400' : 'text-slate-900 group-hover:text-blue-800'
                       }`}
                     >
-                      Debit Card Entry
+                      {isBn ? 'ডেবিট কার্ড এন্ট্রি' : 'Debit Card Entry'}
                     </h4>
                     <p
                       className={`text-xs font-bold mt-0.5 ${
@@ -495,8 +496,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     isDark ? 'text-slate-200' : 'text-slate-900'
                   }`}
                 >
-                  1) Account Title / Customer Name <span className="text-rose-500">*</span>
-                  <span className="text-[10px] font-normal text-slate-400 ml-1.5">(Letters only, no digits)</span>
+                  {isBn ? '1) অ্যাকাউন্ট টাইটেল / গ্রাহকের নাম' : '1) Account Title / Customer Name'} <span className="text-rose-500">*</span>
+                  <span className="text-[10px] font-normal text-slate-400 ml-1.5">{isBn ? '(শুধু অক্ষর, সংখ্যা নয়)' : '(Letters only, no digits)'}</span>
                 </label>
                 <div className="relative">
                   <User
@@ -512,7 +513,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       const textOnly = e.target.value.replace(/[0-9]/g, '');
                       setChequeForm({ ...chequeForm, accountTitle: textOnly });
                     }}
-                    placeholder="e.g. Md. Rafiqul Islam / Rahim Trading"
+                    placeholder={isBn ? 'যেমন: মো. রফিকুল ইসলাম / রহিম ট্রেডিং' : 'e.g. Md. Rafiqul Islam / Rahim Trading'}
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                       errors.accountTitle
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -533,8 +534,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       isDark ? 'text-slate-200' : 'text-slate-900'
                     }`}
                   >
-                    2) Account Number <span className="text-rose-500">*</span>
-                    <span className="text-[10px] font-normal text-slate-400 ml-1">(Numbers only)</span>
+                    {isBn ? '2) অ্যাকাউন্ট নম্বর' : '2) Account Number'} <span className="text-rose-500">*</span>
+                    <span className="text-[10px] font-normal text-slate-400 ml-1">{isBn ? '(শুধু সংখ্যা)' : '(Numbers only)'}</span>
                   </label>
                   <div className="relative">
                     <Hash
@@ -551,7 +552,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         const digitsOnly = e.target.value.replace(/\D/g, '');
                         setChequeForm({ ...chequeForm, accountNumber: digitsOnly });
                       }}
-                      placeholder="16-digit Account No"
+                      placeholder={isBn ? '16 সংখ্যার অ্যাকাউন্ট নম্বর' : '16-digit Account No'}
                       className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                         errors.accountNumber
                           ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -570,8 +571,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       isDark ? 'text-slate-200' : 'text-slate-900'
                     }`}
                   >
-                    3) Mobile Number (BD) <span className="text-rose-500">*</span>
-                    <span className="text-[10px] font-normal text-slate-400 ml-1">(Numbers only)</span>
+                    {isBn ? '3) মোবাইল নম্বর (BD)' : '3) Mobile Number (BD)'} <span className="text-rose-500">*</span>
+                    <span className="text-[10px] font-normal text-slate-400 ml-1">{isBn ? '(শুধু সংখ্যা)' : '(Numbers only)'}</span>
                   </label>
                   <div className="relative">
                     <Phone
@@ -606,7 +607,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <CustomDatePicker
-                    label="4) Received Date"
+                    label={isBn ? '4) গ্রহণের তারিখ' : '4) Received Date'}
                     required
                     value={chequeForm.receivedDate}
                     onChange={(newDate) => setChequeForm({ ...chequeForm, receivedDate: newDate })}
@@ -621,7 +622,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       isDark ? 'text-slate-200' : 'text-slate-900'
                     }`}
                   >
-                    5) LVS (Leaf Count Selection) <span className="text-rose-500">*</span>
+                    {isBn ? '5) পাতার সংখ্যা নির্বাচন (LVS)' : '5) LVS (Leaf Count Selection)'} <span className="text-rose-500">*</span>
                   </label>
                   <button
                     type="button"
@@ -640,7 +641,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         isDark ? 'text-slate-400' : 'text-slate-600'
                       }`}
                     />
-                    <span>{chequeForm.leafCount} Leaves (LVS)</span>
+                    <span>{chequeForm.leafCount} {isBn ? 'পাতা (LVS)' : 'Leaves (LVS)'}</span>
                     <ChevronDown size={14} className={`transition-transform ${leafCountDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
@@ -651,7 +652,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       }`}
                     >
                       <label className={`block text-[10px] font-bold mb-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        Type Custom Leaf Count
+                        {isBn ? 'পাতার সংখ্যা নিজে লিখুন' : 'Type Custom Leaf Count'}
                       </label>
                       <input
                         type="number"
@@ -665,14 +666,14 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                             handleLeafCountChange(num);
                           }
                         }}
-                        placeholder="e.g. 30"
+                        placeholder={isBn ? 'যেমন: 30' : 'e.g. 30'}
                         className={`w-full px-3 py-1.5 rounded-lg border text-xs font-bold mb-2 focus:outline-none ${
                           isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
                         }`}
                       />
 
                       <div className={`text-[10px] font-bold px-1 pb-1 uppercase tracking-wide ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Or Choose Preset
+                        {isBn ? 'অথবা নির্দিষ্ট সংখ্যা বেছে নিন' : 'Or Choose Preset'}
                       </div>
                       <div className="grid grid-cols-3 gap-1.5">
                         {[10, 20, 25, 50, 100].map((count) => (
@@ -702,7 +703,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         onClick={() => setLeafCountDropdownOpen(false)}
                         className="w-full mt-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white"
                       >
-                        Done
+                        {isBn ? 'সম্পন্ন' : 'Done'}
                       </button>
                     </div>
                   )}
@@ -717,14 +718,14 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       isDark ? 'text-slate-200' : 'text-slate-900'
                     }`}
                   >
-                    6) START CCH NUMBER <span className="text-rose-500">*</span>
+                    {isBn ? '6) শুরুর CCH নম্বর' : '6) START CCH NUMBER'} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={chequeForm.startCchNumber}
                     onChange={(e) => handleStartCchChange(e.target.value)}
-                    placeholder="e.g. CCH-9021401"
+                    placeholder={isBn ? 'যেমন: CCH-9021401' : 'e.g. CCH-9021401'}
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono font-bold focus:outline-none focus:ring-2 transition-all ${
                       errors.startCchNumber
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -742,14 +743,14 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       isDark ? 'text-slate-200' : 'text-slate-900'
                     }`}
                   >
-                    7) END CCH NUMBER <span className="text-rose-500">*</span>
+                    {isBn ? '7) শেষের CCH নম্বর' : '7) END CCH NUMBER'} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={chequeForm.endCchNumber}
                     onChange={(e) => setChequeForm({ ...chequeForm, endCchNumber: e.target.value })}
-                    placeholder="e.g. CCH-9021425"
+                    placeholder={isBn ? 'যেমন: CCH-9021425' : 'e.g. CCH-9021425'}
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono font-bold focus:outline-none focus:ring-2 transition-all ${
                       errors.endCchNumber
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -769,13 +770,13 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     isDark ? 'text-slate-200' : 'text-slate-900'
                   }`}
                 >
-                  Remarks / Notes (Optional)
+                  {isBn ? 'মন্তব্য / নোট (ঐচ্ছিক)' : 'Remarks / Notes (Optional)'}
                 </label>
                 <textarea
                   rows={2}
                   value={chequeForm.notes}
                   onChange={(e) => setChequeForm({ ...chequeForm, notes: e.target.value })}
-                  placeholder="e.g. Received via courier dispatch"
+                  placeholder={isBn ? 'যেমন: কুরিয়ারে পাঠানোর মাধ্যমে গৃহীত' : 'e.g. Received via courier dispatch'}
                   className={`w-full px-3.5 py-2 rounded-xl border text-xs font-semibold focus:outline-none focus:ring-2 transition-all resize-none ${
                     isDark
                       ? 'bg-slate-900 border-slate-700 focus:border-emerald-500 text-white placeholder-slate-500'
@@ -795,14 +796,14 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       : 'border-slate-300 text-slate-800 bg-slate-100 hover:bg-slate-200'
                   }`}
                 >
-                  {isEditing ? 'Cancel' : 'Back'}
+                  {isEditing ? (isBn ? 'বাতিল' : 'Cancel') : (isBn ? 'ফিরে যান' : 'Back')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isEditing ? 'Update Cheque Book Entry' : 'Save Cheque Book Entry'}</span>
+                  <span>{isEditing ? (isBn ? 'চেক বই এন্ট্রি আপডেট করুন' : 'Update Cheque Book Entry') : (isBn ? 'চেক বই এন্ট্রি সংরক্ষণ করুন' : 'Save Cheque Book Entry')}</span>
                 </button>
               </div>
             </form>
@@ -818,8 +819,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     isDark ? 'text-slate-200' : 'text-slate-900'
                   }`}
                 >
-                  1) Card Name (Name on Card) <span className="text-rose-500">*</span>
-                  <span className="text-[10px] font-normal text-slate-400 ml-1.5">(Letters only, no digits)</span>
+                  {isBn ? '1) কার্ডের নাম (কার্ডে ছাপা নাম)' : '1) Card Name (Name on Card)'} <span className="text-rose-500">*</span>
+                  <span className="text-[10px] font-normal text-slate-400 ml-1.5">{isBn ? '(শুধু অক্ষর, সংখ্যা নয়)' : '(Letters only, no digits)'}</span>
                 </label>
                 <div className="relative">
                   <User
@@ -835,7 +836,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       const textOnly = e.target.value.replace(/[0-9]/g, '').toUpperCase();
                       setCardForm({ ...cardForm, cardName: textOnly });
                     }}
-                    placeholder="e.g. TARIQUL ISLAM CHOWDHURY"
+                    placeholder={isBn ? 'যেমন: তারিকুল ইসলাম চৌধুরী' : 'e.g. TARIQUL ISLAM CHOWDHURY'}
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-extrabold tracking-wide uppercase focus:outline-none focus:ring-2 transition-all ${
                       errors.cardName
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -855,8 +856,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     isDark ? 'text-slate-200' : 'text-slate-900'
                   }`}
                 >
-                  2) Account Number <span className="text-rose-500">*</span>
-                  <span className="text-[10px] font-normal text-slate-400 ml-1">(Numbers only)</span>
+                  {isBn ? '2) অ্যাকাউন্ট নম্বর' : '2) Account Number'} <span className="text-rose-500">*</span>
+                  <span className="text-[10px] font-normal text-slate-400 ml-1">{isBn ? '(শুধু সংখ্যা)' : '(Numbers only)'}</span>
                 </label>
                 <div className="relative">
                   <Hash
@@ -873,7 +874,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       const digitsOnly = e.target.value.replace(/\D/g, '');
                       setCardForm({ ...cardForm, accountNumber: digitsOnly });
                     }}
-                    placeholder="16-digit Account No linked to this Card"
+                    placeholder={isBn ? 'এই কার্ডের সঙ্গে যুক্ত 16 সংখ্যার অ্যাকাউন্ট নম্বর' : '16-digit Account No linked to this Card'}
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                       errors.accountNumber
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -894,8 +895,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       isDark ? 'text-slate-200' : 'text-slate-900'
                     }`}
                   >
-                    3) Mobile Number (BD) <span className="text-rose-500">*</span>
-                    <span className="text-[10px] font-normal text-slate-400 ml-1">(Numbers only)</span>
+                    {isBn ? '3) মোবাইল নম্বর (BD)' : '3) Mobile Number (BD)'} <span className="text-rose-500">*</span>
+                    <span className="text-[10px] font-normal text-slate-400 ml-1">{isBn ? '(শুধু সংখ্যা)' : '(Numbers only)'}</span>
                   </label>
                   <div className="relative">
                     <Phone
@@ -927,7 +928,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
 
                 <div>
                   <CustomDatePicker
-                    label="4) Received Date"
+                    label={isBn ? '4) গ্রহণের তারিখ' : '4) Received Date'}
                     required
                     value={cardForm.receivedDate}
                     onChange={(newDate) => setCardForm({ ...cardForm, receivedDate: newDate })}
@@ -944,7 +945,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     isDark ? 'text-slate-200' : 'text-slate-900'
                   }`}
                 >
-                  Card Type / Product
+                  {isBn ? 'কার্ডের ধরন / প্রোডাক্ট' : 'Card Type / Product'}
                 </label>
                 <button
                   type="button"
@@ -972,7 +973,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                           autoFocus
                           value={cardTypeSearch}
                           onChange={(e) => setCardTypeSearch(e.target.value)}
-                          placeholder="Search card type..."
+                          placeholder={isBn ? 'কার্ডের ধরন খুঁজুন...' : 'Search card type...'}
                           className={`w-full pl-8 pr-2 py-1.5 rounded-lg border text-xs font-semibold focus:outline-none ${
                             isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
                           }`}
@@ -1009,7 +1010,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         return (
                           <div key={g.group}>
                             <div className={`px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wide ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                              {g.group}
+                              {isBn ? ({ 'Visa Credit Cards': 'Visa ক্রেডিট কার্ড', 'Visa Debit Cards': 'Visa ডেবিট কার্ড', 'Visa Prepaid Cards': 'Visa প্রিপেইড কার্ড' } as Record<string, string>)[g.group] || g.group : g.group}
                             </div>
                             {matchedItems.map((item) => (
                               <button
@@ -1041,7 +1042,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                         CARD_TYPE_GROUPS.every(
                           (g) => g.items.filter((item) => item.toLowerCase().includes(cardTypeSearch.trim().toLowerCase())).length === 0
                         ) && (
-                          <div className="text-xs text-slate-500 text-center py-4">No matching card type found.</div>
+                          <div className="text-xs text-slate-500 text-center py-4">{isBn ? 'মিলে যাওয়া কোনো কার্ডের ধরন পাওয়া যায়নি।' : 'No matching card type found.'}</div>
                         )}
                     </div>
                   </div>
@@ -1055,13 +1056,13 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     isDark ? 'text-slate-200' : 'text-slate-900'
                   }`}
                 >
-                  Remarks (Optional)
+                  {isBn ? 'মন্তব্য (ঐচ্ছিক)' : 'Remarks (Optional)'}
                 </label>
                 <textarea
                   rows={2}
                   value={cardForm.notes}
                   onChange={(e) => setCardForm({ ...cardForm, notes: e.target.value })}
-                  placeholder="e.g. Pin mailer attached"
+                  placeholder={isBn ? 'যেমন: পিন মেইলার সংযুক্ত' : 'e.g. Pin mailer attached'}
                   className={`w-full px-3.5 py-2 rounded-xl border text-xs font-semibold focus:outline-none focus:ring-2 transition-all resize-none ${
                     isDark
                       ? 'bg-slate-900 border-slate-700 focus:border-blue-500 text-white placeholder-slate-500'
@@ -1081,14 +1082,14 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       : 'border-slate-300 text-slate-800 bg-slate-100 hover:bg-slate-200'
                   }`}
                 >
-                  {isEditing ? 'Cancel' : 'Back'}
+                  {isEditing ? (isBn ? 'বাতিল' : 'Cancel') : (isBn ? 'ফিরে যান' : 'Back')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2.5 rounded-xl text-xs font-black bg-blue-600 hover:bg-blue-500 text-white shadow-md transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isEditing ? 'Update Debit Card Entry' : 'Save Debit Card Entry'}</span>
+                  <span>{isEditing ? (isBn ? 'ডেবিট কার্ড এন্ট্রি আপডেট করুন' : 'Update Debit Card Entry') : (isBn ? 'ডেবিট কার্ড এন্ট্রি সংরক্ষণ করুন' : 'Save Debit Card Entry')}</span>
                 </button>
               </div>
             </form>

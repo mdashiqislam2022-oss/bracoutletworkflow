@@ -53,6 +53,10 @@ const monthNamesList = [
   'November',
   'December'
 ];
+const bnMonthNamesList = [
+  'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+  'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+];
 const yearOptionsList = Array.from({ length: 20 }, (_, i) => 2020 + i);
 
 // Only letters, spaces, and common name punctuation allowed
@@ -64,6 +68,7 @@ export const SupportingView: React.FC = () => {
   const { currentUser, userPreferences, supportingRecords, addSupportingRecord, markSupportingRecovered, showToast } = useApp();
     const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
+  const monthNames = isBn ? bnMonthNamesList : monthNamesList;
   const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
   const inputBg = isDark
     ? 'bg-[#0F172A] border-slate-700 text-slate-100'
@@ -312,7 +317,7 @@ export const SupportingView: React.FC = () => {
                       <div className="space-y-1.5">
                         {DENOM_LEFT.map((d) => (
                           <div key={d.key} className="flex items-center gap-1.5">
-                            <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                            <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                             <input
                               type="number"
                               min={0}
@@ -327,7 +332,7 @@ export const SupportingView: React.FC = () => {
                       <div className="space-y-1.5">
                         {DENOM_RIGHT.map((d) => (
                           <div key={d.key} className="flex items-center gap-1.5">
-                            <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                            <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                             <input
                               type="number"
                               min={0}
@@ -390,7 +395,7 @@ export const SupportingView: React.FC = () => {
                     >
                       <Calendar size={11} className="text-emerald-500" />
                       {supportingDate
-                        ? new Date(supportingDate + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                        ? new Date(supportingDate + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                         : (isBn ? 'তারিখ নির্বাচন করুন' : 'Select Date')}
                       <ChevronDown size={11} className="text-slate-400" />
                     </button>
@@ -422,7 +427,7 @@ export const SupportingView: React.FC = () => {
                                 isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
                               }`}
                             >
-                              {monthNamesList[entryCalendarMonth.month]}
+                              {monthNames[entryCalendarMonth.month]}
                               <span className="text-[9px] opacity-60">▼</span>
                             </button>
                             {entryMonthDropdownOpen && (
@@ -431,7 +436,7 @@ export const SupportingView: React.FC = () => {
                                   isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
                                 }`}
                               >
-                                {monthNamesList.map((mName, idx) => (
+                                {monthNames.map((mName, idx) => (
                                   <button
                                     key={mName}
                                     type="button"
@@ -509,7 +514,7 @@ export const SupportingView: React.FC = () => {
                       </div>
 
                       <div className="grid grid-cols-7 gap-1 mb-1">
-                        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
+                        {(isBn ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d, i) => (
                           <div
                             key={d}
                             className={`text-center text-[10px] font-bold ${i === 5 || i === 6 ? 'text-rose-500' : 'text-slate-400'}`}
@@ -644,8 +649,8 @@ export const SupportingView: React.FC = () => {
             <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
               <div className={`flex items-center justify-between rounded-lg border px-3 py-2 text-[11px] font-bold ${inputBg}`}>
                 <span>
-                  Total ({historyDateFilter
-                    ? new Date(historyDateFilter + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                  {isBn ? 'মোট' : 'Total'} ({historyDateFilter
+                    ? new Date(historyDateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                     : (isBn ? 'সকল তারিখ' : 'All Dates')})
                 </span>
                                 <span className="ml-2">৳ {filteredHistory.reduce((s, r) => s + r.amount, 0).toLocaleString()}</span>
@@ -671,8 +676,8 @@ export const SupportingView: React.FC = () => {
                 >
                   <Calendar size={12} className="text-emerald-500" />
                   {historyDateFilter
-                    ? new Date(historyDateFilter + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                    : 'All Dates'}
+                    ? new Date(historyDateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : (isBn ? 'সকল তারিখ' : 'All Dates')}
                   <ChevronDown size={12} className="text-slate-400" />
                 </button>
 
@@ -703,7 +708,7 @@ export const SupportingView: React.FC = () => {
                             isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
                           }`}
                         >
-                          {monthNamesList[historyCalendarMonth.month]}
+                          {monthNames[historyCalendarMonth.month]}
                           <span className="text-[9px] opacity-60">▼</span>
                         </button>
                         {historyMonthDropdownOpen && (
@@ -712,7 +717,7 @@ export const SupportingView: React.FC = () => {
                               isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
                             }`}
                           >
-                            {monthNamesList.map((mName, idx) => (
+                            {monthNames.map((mName, idx) => (
                               <button
                                 key={mName}
                                 type="button"
@@ -884,7 +889,7 @@ export const SupportingView: React.FC = () => {
                             : 'bg-purple-500/10 text-purple-600'
                         }`}
                       >
-                        {r.fundingSource}
+                        {isBn ? (r.fundingSource === 'CASH' ? 'নগদ' : 'ব্যালেন্স') : r.fundingSource}
                       </span>
                       <span
                         className={`ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold align-middle ${
@@ -893,12 +898,12 @@ export const SupportingView: React.FC = () => {
                             : 'bg-amber-500/10 text-amber-600'
                         }`}
                       >
-                        {r.status}
+                        {isBn ? (r.status === 'RECOVERED' ? 'আদায় হয়েছে' : 'বকেয়া') : r.status}
                       </span>
                       <div className="text-slate-500">
-                        {new Date(r.supportingDate + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        {r.smeOfficerName ? ` · SME: ${r.smeOfficerName}` : ''}
-                        {r.notes ? ` · Note: ${r.notes}` : ''}
+                        {new Date(r.supportingDate + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {r.smeOfficerName ? ` · SME${isBn ? ' কর্মকর্তা' : ''}: ${r.smeOfficerName}` : ''}
+                        {r.notes ? ` · ${isBn ? 'নোট' : 'Note'}: ${r.notes}` : ''}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
@@ -917,7 +922,7 @@ export const SupportingView: React.FC = () => {
                         </button>
                       ) : (
                         <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-semibold">
-                          <Clock3 size={11} /> {r.recoveredAt ? new Date(r.recoveredAt).toLocaleDateString('en-GB') : ''}
+                          <Clock3 size={11} /> {r.recoveredAt ? new Date(r.recoveredAt).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB') : ''}
                         </div>
                       )}
                     </div>
@@ -940,8 +945,8 @@ export const SupportingView: React.FC = () => {
              {isBn
                 ? `৳ ${(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()} এর সাপোর্টিং-এর টাকা সঠিকভাবে আদায় হয়েছে কি?`
                 : `Has the supporting amount of ৳ ${(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()} been properly recovered?`}
-              {(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()}{' '}
-              been properly recovered?
+              {!isBn && <>{(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()}{' '}
+              been properly recovered?</>}
             </div>
 
             <div className="text-xs font-bold flex items-center gap-1.5 text-slate-500 mb-1.5">
@@ -978,7 +983,7 @@ export const SupportingView: React.FC = () => {
                     <div className="space-y-1.5">
                       {DENOM_LEFT.map((d) => (
                         <div key={d.key} className="flex items-center gap-1.5">
-                          <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                          <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                           <input
                             type="number"
                             min={0}
@@ -993,7 +998,7 @@ export const SupportingView: React.FC = () => {
                     <div className="space-y-1.5">
                       {DENOM_RIGHT.map((d) => (
                         <div key={d.key} className="flex items-center gap-1.5">
-                          <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                          <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                           <input
                             type="number"
                             min={0}
@@ -1038,10 +1043,10 @@ export const SupportingView: React.FC = () => {
               ) : (
                 <div className="text-xs text-slate-500 mb-3">
                                     {isBn
-                    ? `সম্পূর্ণ সাপোর্টিং পরিমাণ ৳ ${(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()} Mother Amount-এ ফেরত যোগ হবে।`
+                    ? `সম্পূর্ণ সাপোর্টিং পরিমাণ ৳ ${(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()} মাদার অ্যামাউন্টে ফেরত যোগ হবে।`
                     : `The full supporting amount of ৳ ${(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()} will be added back to Mother Amount.`}
-                  {(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()}{' '}
-                  will be added back to Mother Amount.
+                  {!isBn && <>{(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()}{' '}
+                  will be added back to Mother Amount.</>}
                 </div>
               )}
             </div>

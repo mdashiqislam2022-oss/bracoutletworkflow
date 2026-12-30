@@ -12,41 +12,55 @@ import {
 } from 'lucide-react';
 import { AdminPermission } from '../../types';
 
-const ALL_PERMISSIONS: { id: AdminPermission; label: string; description: string }[] = [
+const ALL_PERMISSIONS: { id: AdminPermission; label: string; labelBn: string; description: string; descriptionBn: string }[] = [
   {
     id: 'SECTION_DASHBOARD',
     label: 'Dashboard',
-    description: 'View overall summary, quick find, and live stats'
+    labelBn: 'ড্যাশবোর্ড',
+    description: 'View overall summary, quick find, and live stats',
+    descriptionBn: 'সামগ্রিক সারসংক্ষেপ, কুইক ফাইন্ড ও লাইভ পরিসংখ্যান দেখুন'
   },
   {
     id: 'SECTION_AFO_DIRECTORY',
     label: 'AFO Directory',
-    description: 'View and manage field officers across assigned outlets'
+    labelBn: 'AFO ডিরেক্টরি',
+    description: 'View and manage field officers across assigned outlets',
+    descriptionBn: 'নির্ধারিত আউটলেটের ফিল্ড অফিসারদের দেখুন ও পরিচালনা করুন'
   },
   {
     id: 'SECTION_AFO_TRANSFER',
     label: 'AFO Transfer',
-    description: 'Transfer field officers between outlets'
+    labelBn: 'AFO বদলি',
+    description: 'Transfer field officers between outlets',
+    descriptionBn: 'আউটলেটের মধ্যে ফিল্ড অফিসার বদলি করুন'
   },
   {
     id: 'SECTION_OUTLET_DETAILS',
     label: 'Outlet Details',
-    description: 'View and manage outlet registry information'
+    labelBn: 'আউটলেটের বিবরণ',
+    description: 'View and manage outlet registry information',
+    descriptionBn: 'আউটলেট রেজিস্ট্রির তথ্য দেখুন ও পরিচালনা করুন'
   },
   {
     id: 'SECTION_CASH_ANALYSIS',
     label: 'Cash Analysis',
-    description: 'View denomination segregation and cash counting entries'
+    labelBn: 'নগদ বিশ্লেষণ',
+    description: 'View denomination segregation and cash counting entries',
+    descriptionBn: 'নোটের বিভাজন ও নগদ গণনার এন্ট্রি দেখুন'
   },
   {
     id: 'SECTION_SETTINGS',
     label: 'Settings',
-    description: 'Access system and profile settings'
+    labelBn: 'সেটিংস',
+    description: 'Access system and profile settings',
+    descriptionBn: 'সিস্টেম ও প্রোফাইল সেটিংসে প্রবেশ করুন'
   },
   {
     id: 'SECTION_SQL_RLS',
     label: 'SQL RLS',
-    description: 'Access database schema and RLS reference page'
+    labelBn: 'SQL RLS',
+    description: 'Access database schema and RLS reference page',
+    descriptionBn: 'ডাটাবেস স্কিমা ও RLS রেফারেন্স পেজে প্রবেশ করুন'
   }
 ];
 
@@ -54,6 +68,7 @@ export const AccessDelegation: React.FC = () => {
    const { admins, currentAdmin, delegateAdminAccess, revokeAdminDelegation, userPreferences, outlets } = useApp();
 
   const isDark = userPreferences.theme === 'dark';
+  const isBn = userPreferences.language === 'bn';
 
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
@@ -99,22 +114,22 @@ export const AccessDelegation: React.FC = () => {
     setError(null);
 
     if (!email.trim() || !fullName.trim() || !username.trim() || !pin.trim()) {
-      setError('Please fill in all delegated admin parameters.');
+      setError((isBn ? 'অনুগ্রহ করে অর্পিত অ্যাডমিনের সব তথ্য পূরণ করুন।' : 'Please fill in all delegated admin parameters.'));
       return;
     }
 
     if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-      setError('Security PIN must be exactly 4 numeric digits.');
+      setError((isBn ? 'সিকিউরিটি PIN অবশ্যই ঠিক ৪টি সংখ্যার হতে হবে।' : 'Security PIN must be exactly 4 numeric digits.'));
       return;
     }
 
     if (pin !== confirmPin) {
-      setError('PIN confirmations do not match.');
+      setError((isBn ? 'PIN নিশ্চিতকরণ মিলছে না।' : 'PIN confirmations do not match.'));
       return;
     }
 
     if (selectedPermissions.length === 0) {
-      setError('At least one operational permission must be selected.');
+      setError((isBn ? 'অন্তত একটি কার্যক্রমের অনুমতি নির্বাচন করতে হবে।' : 'At least one operational permission must be selected.'));
       return;
     }
 
@@ -134,7 +149,7 @@ export const AccessDelegation: React.FC = () => {
       setConfirmPin('');
       setError(null);
     } else {
-      setError(res.message || 'Delegation failed.');
+      setError(res.message || (isBn ? 'দায়িত্ব অর্পণ ব্যর্থ হয়েছে।' : 'Delegation failed.'));
     }
   };
 
@@ -152,15 +167,15 @@ export const AccessDelegation: React.FC = () => {
               ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
               : 'bg-[#F4F6F8] text-slate-700 border border-slate-200'
           }`}>
-            Access Control Protocol
+            {isBn ? 'অ্যাক্সেস নিয়ন্ত্রণ প্রোটোকল' : 'Access Control Protocol'}
           </span>
           <h2 className={`text-xl sm:text-2xl font-extrabold mt-1 tracking-tight ${
             isDark ? 'text-white' : 'text-slate-900'
           }`}>
-            Admin Access Delegation
+            {isBn ? 'অ্যাডমিন অ্যাক্সেস অর্পণ' : 'Admin Access Delegation'}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Grant secondary supervisory admin access with granular permission scoping and 4-Digit Security PINs.
+            {isBn ? 'সূক্ষ্ম অনুমতির পরিধি ও ৪-সংখ্যার সিকিউরিটি PIN সহ সহকারী তত্ত্বাবধায়ক অ্যাডমিন অ্যাক্সেস দিন।' : 'Grant secondary supervisory admin access with granular permission scoping and 4-Digit Security PINs.'}
           </p>
         </div>
       </div>
@@ -177,7 +192,7 @@ export const AccessDelegation: React.FC = () => {
           }`}>
             <UserPlus className={`w-4 h-4 ${isDark ? 'text-emerald-400' : 'text-slate-700'}`} />
             <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Grant New Admin Authority
+              {isBn ? 'নতুন অ্যাডমিন ক্ষমতা দিন' : 'Grant New Admin Authority'}
             </h3>
           </div>
 
@@ -196,7 +211,7 @@ export const AccessDelegation: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={`block font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  Officer Gmail Address *
+                  {isBn ? 'অফিসারের Gmail ঠিকানা *' : 'Officer Gmail Address *'}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -217,7 +232,7 @@ export const AccessDelegation: React.FC = () => {
 
               <div>
                 <label className={`block font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  Full Name & Designation *
+                  {isBn ? 'পূর্ণ নাম ও পদবি *' : 'Full Name & Designation *'}
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -226,7 +241,7 @@ export const AccessDelegation: React.FC = () => {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Shamsun Nahar"
+                    placeholder={isBn ? 'যেমন: শামসুন নাহার' : (isBn ? 'যেমন: শামসুন নাহার' : 'e.g. Shamsun Nahar')}
                     className={`w-full pl-9 pr-3 py-2.5 rounded-xl border text-xs focus:outline-none transition-colors ${
                       isDark
                         ? 'bg-slate-950/80 border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500'
@@ -238,14 +253,14 @@ export const AccessDelegation: React.FC = () => {
 
               <div>
                 <label className={`block font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  Admin Username *
+                  {isBn ? 'অ্যাডমিন ইউজারনেম *' : 'Admin Username *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. ops_supervisor_dhaka"
+                  placeholder={isBn ? 'যেমন: ops_supervisor_dhaka' : (isBn ? 'যেমন: ops_supervisor_dhaka' : 'e.g. ops_supervisor_dhaka')}
                   className={`w-full px-3 py-2.5 rounded-xl border text-xs font-mono focus:outline-none transition-colors ${
                     isDark
                       ? 'bg-slate-950/80 border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500'
@@ -257,7 +272,7 @@ export const AccessDelegation: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className={`block font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    4-Digit PIN *
+                    {isBn ? '৪-সংখ্যার PIN *' : '4-Digit PIN *'}
                   </label>
                   <input
                     type="password"
@@ -275,7 +290,7 @@ export const AccessDelegation: React.FC = () => {
                 </div>
                 <div>
                   <label className={`block font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    Confirm PIN *
+                    {isBn ? 'PIN নিশ্চিত করুন *' : 'Confirm PIN *'}
                   </label>
                   <input
                     type="password"
@@ -298,7 +313,7 @@ export const AccessDelegation: React.FC = () => {
             <div className={`pt-3 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
               <div className="flex items-center justify-between mb-3">
                 <label className={`font-bold uppercase tracking-wider text-[11px] ${isDark ? 'text-slate-300' : 'text-slate-800'}`}>
-                  Permission Scope:
+                  {isBn ? 'অনুমতির পরিধি:' : 'Permission Scope:'}
                 </label>
                 <div className={`flex items-center gap-1.5 p-1 rounded-full border ${
                   isDark ? 'bg-slate-950/80 border-slate-800' : 'bg-[#F4F6F8] border-slate-200'
@@ -312,7 +327,7 @@ export const AccessDelegation: React.FC = () => {
                         : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600'
                     }`}
                   >
-                    Limited
+                    {isBn ? 'সীমিত' : 'Limited'}
                   </button>
                   <button
                     type="button"
@@ -323,7 +338,7 @@ export const AccessDelegation: React.FC = () => {
                         : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600'
                     }`}
                   >
-                    Full Access
+                    {isBn ? 'পূর্ণ অ্যাক্সেস' : 'Full Access'}
                   </button>
                 </div>
               </div>
@@ -352,10 +367,10 @@ export const AccessDelegation: React.FC = () => {
                       />
                       <div>
                         <span className={`font-semibold block ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                          {p.label}
+                          {isBn ? p.labelBn : p.label}
                         </span>
                         <span className="text-[10px] text-slate-400">
-                          {p.description}
+                          {isBn ? p.descriptionBn : p.description}
                         </span>
                       </div>
                     </label>
@@ -367,10 +382,10 @@ export const AccessDelegation: React.FC = () => {
             {/* Outlet Scope Selection */}
             <div className={`pt-3 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
               <label className={`font-bold uppercase tracking-wider text-[11px] block mb-1 ${isDark ? 'text-slate-300' : 'text-slate-800'}`}>
-                Outlet Scope:
+                {isBn ? 'আউটলেটের পরিধি:' : 'Outlet Scope:'}
               </label>
               <p className="text-[10px] text-slate-400 mb-3">
-                Select the outlets this admin should see. Leave empty for no outlet restriction (visible only if permitted elsewhere).
+                {isBn ? 'এই অ্যাডমিন কোন আউটলেটগুলো দেখতে পাবেন তা নির্বাচন করুন। আউটলেটের কোনো সীমাবদ্ধতা না রাখতে খালি রাখুন (অন্যত্র অনুমতি থাকলেই কেবল দৃশ্যমান হবে)।' : 'Select the outlets this admin should see. Leave empty for no outlet restriction (visible only if permitted elsewhere).'}
               </p>
               <div className={`max-h-56 overflow-y-auto space-y-1.5 p-2 rounded-2xl border ${
                 isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-[#F8FAFC] border-slate-100'
@@ -405,7 +420,7 @@ export const AccessDelegation: React.FC = () => {
                 className="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer transition-all"
               >
                 <CheckCircle2 className="w-4 h-4 text-white" />
-                Authorize & Issue Delegated PIN
+                {isBn ? 'অনুমোদন করুন ও অর্পিত PIN জারি করুন' : 'Authorize & Issue Delegated PIN'}
               </button>
             </div>
           </form>
@@ -423,13 +438,13 @@ export const AccessDelegation: React.FC = () => {
               <div className="flex items-center gap-2">
                 <ShieldCheck className={`w-4 h-4 ${isDark ? 'text-emerald-400' : 'text-slate-700'}`} />
                 <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  Active Admin Authorities
+                  {isBn ? 'সক্রিয় অ্যাডমিন কর্তৃপক্ষ' : 'Active Admin Authorities'}
                 </h3>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
                 isDark ? 'bg-slate-800 text-slate-300' : 'bg-[#F4F6F8] text-slate-600'
               }`}>
-                {admins.length} Total
+                {admins.length} {isBn ? 'মোট' : 'Total'}
               </span>
             </div>
 
@@ -451,13 +466,13 @@ export const AccessDelegation: React.FC = () => {
                         </span>
                         {adm.isMainAdmin ? (
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-600 text-white">
-                            MASTER
+                            {isBn ? 'মাস্টার' : 'MASTER'}
                           </span>
                         ) : (
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
                             isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-200 text-slate-700'
                           }`}>
-                            DELEGATED
+                            {isBn ? 'অর্পিত' : 'DELEGATED'}
                           </span>
                         )}
                       </div>
@@ -470,7 +485,7 @@ export const AccessDelegation: React.FC = () => {
                       <button
                         onClick={() => revokeAdminDelegation(adm.id)}
                         className="p-1.5 rounded-full hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer"
-                        title="Revoke Admin Access"
+                        title={isBn ? 'অ্যাডমিন অ্যাক্সেস প্রত্যাহার করুন' : (isBn ? 'অ্যাডমিন অ্যাক্সেস প্রত্যাহার করুন' : 'Revoke Admin Access')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -480,14 +495,14 @@ export const AccessDelegation: React.FC = () => {
                   <div className="flex flex-wrap gap-1 pt-1">
                     {adm.permissions.map((perm) => (
                       <span
-                        key={perm}
+                        key={(() => { const found = ALL_PERMISSIONS.find((p) => p.id === perm); return found ? (isBn ? found.labelBn : found.label) : perm; })()}
                         className={`px-1.5 py-0.5 rounded-md text-[9px] font-mono border ${
                           isDark
                             ? 'bg-slate-900 border-slate-700 text-slate-300'
                             : 'bg-white border-slate-200 text-slate-600'
                         }`}
                       >
-                        {perm}
+                        {(() => { const found = ALL_PERMISSIONS.find((p) => p.id === perm); return found ? (isBn ? found.labelBn : found.label) : perm; })()}
                       </span>
                     ))}
                   </div>

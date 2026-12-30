@@ -38,6 +38,7 @@ import {
 } from '../types';
 import {
   SupabaseService,
+  setSupabaseServiceLanguage,
   mapDbToChequeCardEntry,
   mapDbToLoanRecord,
   mapDbToSubmission,
@@ -465,6 +466,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [submissions, setSubmissions] = useState<WorkSubmission[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [userPreferences, setUserPreferences] = useState<UserPreferences>(defaultPreferences);
+  // Bangla localization for strings produced here (toasts, returned messages,
+  // notifications, mail, audit details). English branch is the original text.
+  const isBn = userPreferences.language === 'bn';
+  const L = (en: string, bn: string): string => (isBn ? bn : en);
+  const bnStatusLabel = (status: string): string =>
+    ({
+      ACTIVE: 'সক্রিয়',
+      SUSPENDED: 'স্থগিত',
+      INACTIVE: 'নিষ্ক্রিয়',
+      PENDING: 'অপেক্ষমাণ',
+      RECEIVED_AT_OUTLET: 'আউটলেটে গৃহীত',
+      VERIFIED_AND_APPROVED: 'যাচাই ও অনুমোদিত',
+      DELIVERED_TO_CUSTOMER: 'গ্রাহককে হস্তান্তরিত',
+      IN_TRANSIT_TO_HUB: 'হাবে পাঠানোর পথে',
+      REJECTED_ACTION_REQUIRED: 'প্রত্যাখ্যাত — পদক্ষেপ প্রয়োজন',
+      RECEIVED: 'গৃহীত',
+      RETURNED: 'ফেরত দেওয়া হয়েছে',
+      DESTROYED_EXPIRED: 'মেয়াদোত্তীর্ণ — নষ্ট করা হয়েছে',
+      RESOLVED: 'সমাধান হয়েছে',
+      REJECTED: 'প্রত্যাখ্যাত',
+      CANCELLED: 'বাতিল',
+      RECOVERED: 'উদ্ধার হয়েছে'
+    } as Record<string, string>)[status] || status;
+  useEffect(() => {
+    setSupabaseServiceLanguage(userPreferences.language);
+  }, [userPreferences.language]);
   const [mailMessages, setMailMessages] = useState<StationMailMessage[]>([]);
   const [notifications, setNotifications] = useState<StationNotification[]>([]);
   const [chequeCardEntries, setChequeCardEntries] = useState<ChequeCardEntry[]>([]);
@@ -540,7 +567,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       }).catch((err) => console.warn('Refresh error:', err));
     }
     showToast({
-      message: 'Dashboard and live metric cache refreshed from Supabase!',
+      message: L('Dashboard and live metric cache refreshed from Supabase!', 'ড্যাশবোর্ড ও লাইভ মেট্রিক ক্যাশ Supabase থেকে রিফ্রেশ হয়েছে!'),
       type: 'success'
     });
   };
@@ -892,7 +919,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
 
     // Credential Security: Admin username/password change korle shathe shathe force logout
     if (latest.password !== currentUser.password || latest.username !== currentUser.username) {
-      showToast({ message: 'Your login credentials were updated by Admin. Please log in again with your new username and password.', type: 'info' });
+      showToast({ message: L('Your login credentials were updated by Admin. Please log in again with your new username and password.', 'অ্যাডমিন আপনার লগইন তথ্য আপডেট করেছেন। অনুগ্রহ করে নতুন ইউজারনেম ও পাসওয়ার্ড দিয়ে আবার লগইন করুন।'), type: 'info' });
       try {
   sessionStorage.removeItem('brac_afo_active_user_id');
 } catch {
@@ -1042,7 +1069,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
 
   const addAuditEntry = (action: string, details: string, outletName?: string) => {
     const actorEmail = currentAdmin?.email || currentUser?.email || 'system@bracbank.com';
-    const actorName = currentAdmin?.fullName || currentUser?.fullName || 'System Event';
+    const actorName = currentAdmin?.fullName || currentUser?.fullName || L('System Event', 'সিস্টেম ইভেন্ট');
     const actorRole = currentAdmin ? (currentAdmin.isMainAdmin ? 'ADMIN' : 'DELEGATED_ADMIN') : (currentUser ? 'USER' : 'USER');
     
     const newLog: AuditLog = {
@@ -1052,7 +1079,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       actorRole,
       action,
       details,
-      outletName: outletName || currentUser?.outletName || 'Headquarters Control',
+      outletName: outletName || currentUser?.outletName || L('Headquarters Control', 'হেড অফিস নিয়ন্ত্রণ'),
       ipAddress: '103.114.' + Math.floor(Math.random() * 200 + 10) + '.' + Math.floor(Math.random() * 200 + 10),
       timestamp: new Date().toISOString()
     };
@@ -1064,7 +1091,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
    const loginUserWithCredentials = async (usernameOrEmail: string, password?: string) => {
      const rawIdentifier = (usernameOrEmail || '').trim(); const cleanIdentifier = rawIdentifier.toLowerCase();
     if (!cleanIdentifier) {
-      return { success: false, message: 'Please enter your username or Gmail address.' };
+      return { success: false, message: L('Please enter your username or Gmail address.', 'অনুগ্রহ করে আপনার ইউজারনেম বা Gmail ঠিকানা লিখুন।') };
     }
 
     const existingUser = users.find(
@@ -1078,13 +1105,13 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       return { 
         success: false, 
         needsSignup: true, 
-        message: 'No registered AFO account found with these credentials. Please check or sign up.' 
+        message: L('No registered AFO account found with these credentials. Please check or sign up.', 'এই তথ্য দিয়ে কোনো নিবন্ধিত AFO অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে যাচাই করুন বা সাইন আপ করুন।') 
       };
     }
 
         if (existingUser.status === 'SUSPENDED') {
-      showToast({ message: 'Access Suspended: Contact Head Office Administrator.', type: 'error' });
-      return { success: false, message: 'Your account has been temporarily suspended by BRAC Bank Operations.' };
+      showToast({ message: L('Access Suspended: Contact Head Office Administrator.', 'অ্যাক্সেস স্থগিত: হেড অফিস অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।'), type: 'error' });
+      return { success: false, message: L('Your account has been temporarily suspended by BRAC Bank Operations.', 'BRAC ব্যাংক অপারেশনস আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করেছে।') };
     }
 
        // Verify password server-side via RPC (never trust client-side password field)
@@ -1093,7 +1120,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       if (!isValid) {
         return {
           success: false,
-          message: 'Incorrect password. Please verify your 4-digit password and try again.'
+          message: L('Incorrect password. Please verify your 4-digit password and try again.', 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।')
         };
       }
     }
@@ -1121,7 +1148,7 @@ const sessionStatus = await SupabaseService.checkUserActiveSession(existingUser.
 if (sessionStatus.isActive) {
   return {
     success: false,
-    message: `Already logged in: ${existingUser.fullName}, this AFO account is currently active on another browser/tab. Please log out there first.`
+    message: L(`Already logged in: ${existingUser.fullName}, this AFO account is currently active on another browser/tab. Please log out there first.`, `ইতিমধ্যে লগইন করা আছে: ${existingUser.fullName}, এই AFO অ্যাকাউন্টটি অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে আগে সেখান থেকে লগআউট করুন।`)
   };
 }
 
@@ -1148,13 +1175,13 @@ if (sessionStatus.isActive) {
   // Ignore sessionStorage errors.
 }
     setActiveNavTab('dashboard');
-    addAuditEntry('USER_LOGIN', `AFO ${updatedUser.fullName} logged into ${updatedUser.outletName} (${updatedUser.username || updatedUser.email})`, updatedUser.outletName);
+    addAuditEntry('USER_LOGIN', L(`AFO ${updatedUser.fullName} logged into ${updatedUser.outletName} (${updatedUser.username || updatedUser.email})`, `AFO ${updatedUser.fullName} ${updatedUser.outletName}-এ লগইন করেছেন (${updatedUser.username || updatedUser.email})`), updatedUser.outletName);
 
     if (hasPendingResetNotice) {
       // User logged in using admin-reset credentials -> send celebratory welcome notification exclusively to this user!
       sendNotificationNote({
-        title: '🎉 Congratulations! Login Successful',
-        message: `Welcome back, ${updatedUser.fullName}! You have successfully logged in with your updated credentials provided by Central Admin. Your account is now fully active, verified, and secured.`,
+        title: L('🎉 Congratulations! Login Successful', '🎉 অভিনন্দন! লগইন সফল হয়েছে'),
+        message: L(`Welcome back, ${updatedUser.fullName}! You have successfully logged in with your updated credentials provided by Central Admin. Your account is now fully active, verified, and secured.`, `আবার স্বাগতম, ${updatedUser.fullName}! সেন্ট্রাল অ্যাডমিনের দেওয়া হালনাগাদ তথ্য দিয়ে আপনি সফলভাবে লগইন করেছেন। আপনার অ্যাকাউন্ট এখন সম্পূর্ণ সক্রিয়, যাচাইকৃত ও সুরক্ষিত।`),
         type: 'APPROVAL',
         priority: 'HIGH',
         targetUserId: updatedUser.id,
@@ -1167,9 +1194,9 @@ if (sessionStatus.isActive) {
       } catch {
         // safe fallback
       }
-      showToast({ message: `🎉 Congratulations ${updatedUser.fullName}! Logged in with updated credentials.`, type: 'success' });
+      showToast({ message: L(`🎉 Congratulations ${updatedUser.fullName}! Logged in with updated credentials.`, `🎉 অভিনন্দন ${updatedUser.fullName}! হালনাগাদ তথ্য দিয়ে লগইন হয়েছে।`), type: 'success' });
     } else {
-      showToast({ message: `Welcome back, ${updatedUser.fullName}! (${updatedUser.outletName})`, type: 'success' });
+      showToast({ message: L(`Welcome back, ${updatedUser.fullName}! (${updatedUser.outletName})`, `আবার স্বাগতম, ${updatedUser.fullName}! (${updatedUser.outletName})`), type: 'success' });
     }
 
     return { success: true };
@@ -1210,15 +1237,15 @@ if (sessionStatus.isActive) {
     const cleanUsername = (username || cleanEmail.split('@')[0] || '').trim().toLowerCase();
 
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      return { success: false, message: 'Please enter a valid Gmail / Email address.' };
+      return { success: false, message: L('Please enter a valid Gmail / Email address.', 'অনুগ্রহ করে একটি সঠিক Gmail / ইমেইল ঠিকানা লিখুন।') };
     }
 
     if (!fullName || !fullName.trim()) {
-      return { success: false, message: 'Please enter your full name.' };
+      return { success: false, message: L('Please enter your full name.', 'অনুগ্রহ করে আপনার পুরো নাম লিখুন।') };
     }
 
     if (!phone || !phone.trim()) {
-      return { success: false, message: 'Please enter your mobile phone number.' };
+      return { success: false, message: L('Please enter your mobile phone number.', 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।') };
     }
 
     // Check if user already exists
@@ -1255,7 +1282,7 @@ if (sessionStatus.isActive) {
       if (existingUser.previousOutletIds?.some((prevId) => prevId === outlet!.id)) {
         return {
           success: false,
-          message: `Station Access Restricted: You have been transferred from "${outlet!.name}". You cannot register for your former outlet. Please select your assigned station: "${existingUser.outletName}".`
+          message: L(`Station Access Restricted: You have been transferred from "${outlet!.name}". You cannot register for your former outlet. Please select your assigned station: "${existingUser.outletName}".`, `স্টেশন অ্যাক্সেস সীমাবদ্ধ: আপনাকে "${outlet!.name}" থেকে বদলি করা হয়েছে। আপনি আপনার আগের আউটলেটে নিবন্ধন করতে পারবেন না। অনুগ্রহ করে আপনার নির্ধারিত স্টেশন নির্বাচন করুন: "${existingUser.outletName}"।`)
         };
       }
 
@@ -1286,16 +1313,16 @@ if (sessionStatus.isActive) {
           setActiveNavTab('dashboard');
         }
 
-        addAuditEntry('USER_SIGNUP', `Transferred AFO ${updatedUser.fullName} activated new station credentials for ${assignedOutlet.name}`, assignedOutlet.name);
-        showToast({ message: `Station credentials activated for ${assignedOutlet.name}!`, type: 'success' });
-        return { success: true, user: updatedUser, message: 'Station credentials registered successfully.' };
+        addAuditEntry('USER_SIGNUP', L(`Transferred AFO ${updatedUser.fullName} activated new station credentials for ${assignedOutlet.name}`, `বদলিকৃত AFO ${updatedUser.fullName} ${assignedOutlet.name}-এর জন্য নতুন স্টেশন তথ্য সক্রিয় করেছেন`), assignedOutlet.name);
+        showToast({ message: L(`Station credentials activated for ${assignedOutlet.name}!`, `${assignedOutlet.name}-এর জন্য স্টেশন তথ্য সক্রিয় হয়েছে!`), type: 'success' });
+        return { success: true, user: updatedUser, message: L('Station credentials registered successfully.', 'স্টেশন তথ্য সফলভাবে নিবন্ধিত হয়েছে।') };
       }
 
-      return { success: false, message: 'An account with this email address already exists. Please login.' };
+      return { success: false, message: L('An account with this email address already exists. Please login.', 'এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।') };
     }
 
     if (cleanUsername && users.some((u) => u.username && u.username.toLowerCase() === cleanUsername)) {
-      return { success: false, message: 'This username is already taken. Please choose another username.' };
+      return { success: false, message: L('This username is already taken. Please choose another username.', 'এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য ইউজারনেম বেছে নিন।') };
     }
 
     const finalOutletCode = outletCode || outlet.code || 'BBL-OUT-101';
@@ -1337,7 +1364,7 @@ if (sessionStatus.isActive) {
       setActiveNavTab('dashboard');
     }
 
-    addAuditEntry('USER_SIGNUP', `New AFO registered: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}) assigned to ${outlet.name}`, outlet.name);
+    addAuditEntry('USER_SIGNUP', L(`New AFO registered: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}) assigned to ${outlet.name}`, `নতুন AFO নিবন্ধিত: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}), ${outlet.name}-এ নিযুক্ত`), outlet.name);
     
     try {
       confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
@@ -1345,7 +1372,7 @@ if (sessionStatus.isActive) {
       // safe fallback
     }
 
-    showToast({ message: `Account created successfully! Welcome, ${newUser.fullName}.`, type: 'success' });
+    showToast({ message: L(`Account created successfully! Welcome, ${newUser.fullName}.`, `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! স্বাগতম, ${newUser.fullName}।`), type: 'success' });
     return { success: true, user: newUser };
   };
 
@@ -1367,7 +1394,7 @@ if (sessionStatus.isActive) {
     if (userIndex === -1) {
       return {
         success: false,
-        message: 'No registered user found matching this Gmail or Phone number.'
+        message: L('No registered user found matching this Gmail or Phone number.', 'এই Gmail বা ফোন নম্বরের সাথে মিলে এমন কোনো নিবন্ধিত ব্যবহারকারী পাওয়া যায়নি।')
       };
     }
 
@@ -1382,7 +1409,7 @@ if (sessionStatus.isActive) {
       if (usernameExists) {
         return {
           success: false,
-          message: `The username "${requestedUsername}" is already in use by another account. Please choose a different username.`
+          message: L(`The username "${requestedUsername}" is already in use by another account. Please choose a different username.`, `"${requestedUsername}" ইউজারনেমটি অন্য একটি অ্যাকাউন্টে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য ইউজারনেম বেছে নিন।`)
         };
       }
     }
@@ -1398,13 +1425,13 @@ if (sessionStatus.isActive) {
     newUsers[userIndex] = updatedUser;
     setUsers(newUsers);
 
-    addAuditEntry('USER_PASSWORD_RESET', `Profile credentials updated for AFO ${matchedUser.fullName} (@${updatedUser.username})`);
-    showToast({ message: `Credentials updated successfully for ${matchedUser.fullName}. You can now login.`, type: 'success' });
+    addAuditEntry('USER_PASSWORD_RESET', L(`Profile credentials updated for AFO ${matchedUser.fullName} (@${updatedUser.username})`, `AFO ${matchedUser.fullName}-এর প্রোফাইল তথ্য আপডেট হয়েছে (@${updatedUser.username})`));
+    showToast({ message: L(`Credentials updated successfully for ${matchedUser.fullName}. You can now login.`, `${matchedUser.fullName}-এর তথ্য সফলভাবে আপডেট হয়েছে। এখন আপনি লগইন করতে পারবেন।`), type: 'success' });
 
     return {
       success: true,
       username: updatedUser.username || matchedUser.email,
-      message: 'Account updated successfully! Your username is: ' + (updatedUser.username || matchedUser.email)
+      message: L('Account updated successfully! Your username is: ', 'অ্যাকাউন্ট সফলভাবে আপডেট হয়েছে! আপনার ইউজারনেম: ') + (updatedUser.username || matchedUser.email)
     };
   };
 
@@ -1438,7 +1465,7 @@ if (sessionStatus.isActive) {
       outletId: data.outletId || matchedUser?.outletId || outlets[0].id,
       outletName: data.outletName || matchedUser?.outletName || outlets[0].name,
       outletCode: data.outletCode || matchedUser?.outletCode || 'BBL-OUT-101',
-      userNote: data.userNote || 'User forgot password/username and requested reset from Central Admin.',
+      userNote: data.userNote || L('User forgot password/username and requested reset from Central Admin.', 'ব্যবহারকারী পাসওয়ার্ড/ইউজারনেম ভুলে গেছেন এবং সেন্ট্রাল অ্যাডমিনের কাছে রিসেটের অনুরোধ করেছেন।'),
       requestedAt: new Date().toISOString(),
       status: 'PENDING'
     };
@@ -1448,8 +1475,8 @@ if (sessionStatus.isActive) {
 
     // Send a station notification to Admin ONLY (will not appear in user notification list)
     sendNotificationNote({
-      title: `🔑 Password Reset Request: ${newRequest.fullName}`,
-      message: `${newRequest.fullName} (${newRequest.emailOrPhone}, Outlet: ${newRequest.outletName}) submitted a password reset request. Note: ${newRequest.userNote}`,
+      title: L(`🔑 Password Reset Request: ${newRequest.fullName}`, `🔑 পাসওয়ার্ড রিসেট অনুরোধ: ${newRequest.fullName}`),
+      message: L(`${newRequest.fullName} (${newRequest.emailOrPhone}, Outlet: ${newRequest.outletName}) submitted a password reset request. Note: ${newRequest.userNote}`, `${newRequest.fullName} (${newRequest.emailOrPhone}, আউটলেট: ${newRequest.outletName}) পাসওয়ার্ড রিসেটের অনুরোধ জমা দিয়েছেন। নোট: ${newRequest.userNote}`),
       type: 'ALERT',
       priority: 'HIGH',
       targetAudience: 'ADMIN_ONLY',
@@ -1458,19 +1485,19 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'PASSWORD_RESET_REQUESTED',
-      `Officer ${newRequest.fullName} (${newRequest.emailOrPhone}) submitted a reset request to Admin. Ticket: ${newRequest.id}`,
+      L(`Officer ${newRequest.fullName} (${newRequest.emailOrPhone}) submitted a reset request to Admin. Ticket: ${newRequest.id}`, `অফিসার ${newRequest.fullName} (${newRequest.emailOrPhone}) অ্যাডমিনের কাছে রিসেট অনুরোধ জমা দিয়েছেন। টিকেট: ${newRequest.id}`),
       newRequest.outletName
     );
 
     showToast({
-      message: `Reset request submitted to Central Admin. Ticket #${newRequest.id}`,
+      message: L(`Reset request submitted to Central Admin. Ticket #${newRequest.id}`, `রিসেট অনুরোধ সেন্ট্রাল অ্যাডমিনের কাছে জমা হয়েছে। টিকেট #${newRequest.id}`),
       type: 'success'
     });
 
     return {
       success: true,
       requestId: newRequest.id,
-      message: `Your reset request has been forwarded to the Central Admin desk. Ticket #${newRequest.id}`
+      message: L(`Your reset request has been forwarded to the Central Admin desk. Ticket #${newRequest.id}`, `আপনার রিসেট অনুরোধ সেন্ট্রাল অ্যাডমিন ডেস্কে পাঠানো হয়েছে। টিকেট #${newRequest.id}`)
     };
   };
 
@@ -1486,7 +1513,7 @@ if (sessionStatus.isActive) {
   ) => {
     const requestIndex = passwordResetRequests.findIndex((r) => r.id === requestId);
     if (requestIndex === -1) {
-      return { success: false, message: 'Password reset request not found.' };
+      return { success: false, message: L('Password reset request not found.', 'পাসওয়ার্ড রিসেট অনুরোধ পাওয়া যায়নি।') };
     }
 
     const req = passwordResetRequests[requestIndex];
@@ -1552,9 +1579,9 @@ if (sessionStatus.isActive) {
       ...req,
       status: 'RESOLVED',
       resolvedAt: new Date().toISOString(),
-      resolvedBy: currentAdmin ? `${currentAdmin.fullName} (Admin)` : 'Central Administrator',
+      resolvedBy: currentAdmin ? `${currentAdmin.fullName} (${L('Admin', 'অ্যাডমিন')})` : L('Central Administrator', 'সেন্ট্রাল অ্যাডমিনিস্ট্রেটর'),
       assignedUsername: updatedTargetUser.username,
-      adminNote: updates.adminNote || `Password reset to 4-digit PIN by admin. Username: ${updatedTargetUser.username}`
+      adminNote: updates.adminNote || L(`Password reset to 4-digit PIN by admin. Username: ${updatedTargetUser.username}`, `অ্যাডমিন পাসওয়ার্ড ৪-সংখ্যার PIN-এ রিসেট করেছেন। ইউজারনেম: ${updatedTargetUser.username}`)
     };
 
     const newReqs = [...passwordResetRequests];
@@ -1564,18 +1591,18 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'PASSWORD_RESET_RESOLVED',
-      `Admin resolved reset request #${requestId} for ${req.fullName}. New username: @${updatedTargetUser.username}, password updated.`,
+      L(`Admin resolved reset request #${requestId} for ${req.fullName}. New username: @${updatedTargetUser.username}, password updated.`, `অ্যাডমিন ${req.fullName}-এর রিসেট অনুরোধ #${requestId} সমাধান করেছেন। নতুন ইউজারনেম: @${updatedTargetUser.username}, পাসওয়ার্ড আপডেট হয়েছে।`),
       req.outletName
     );
 
     showToast({
-      message: `Credentials updated for ${req.fullName}! Username: @${updatedTargetUser.username}`,
+      message: L(`Credentials updated for ${req.fullName}! Username: @${updatedTargetUser.username}`, `${req.fullName}-এর তথ্য আপডেট হয়েছে! ইউজারনেম: @${updatedTargetUser.username}`),
       type: 'success'
     });
 
     return {
       success: true,
-      message: `Password reset successfully! User ${req.fullName} can now login with Username: "${updatedTargetUser.username}" and new PIN.`
+      message: L(`Password reset successfully! User ${req.fullName} can now login with Username: "${updatedTargetUser.username}" and new PIN.`, `পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! ব্যবহারকারী ${req.fullName} এখন ইউজারনেম "${updatedTargetUser.username}" ও নতুন PIN দিয়ে লগইন করতে পারবেন।`)
     };
   };
 
@@ -1583,7 +1610,7 @@ if (sessionStatus.isActive) {
   const rejectPasswordResetRequest = (requestId: string, adminNote?: string) => {
     const requestIndex = passwordResetRequests.findIndex((r) => r.id === requestId);
     if (requestIndex === -1) {
-      return { success: false, message: 'Request not found.' };
+      return { success: false, message: L('Request not found.', 'অনুরোধ পাওয়া যায়নি।') };
     }
 
     const req = passwordResetRequests[requestIndex];
@@ -1591,8 +1618,8 @@ if (sessionStatus.isActive) {
       ...req,
       status: 'REJECTED',
       resolvedAt: new Date().toISOString(),
-      resolvedBy: currentAdmin?.fullName || 'Central Administrator',
-      adminNote: adminNote || 'Request rejected by Admin after verification.'
+      resolvedBy: currentAdmin?.fullName || L('Central Administrator', 'সেন্ট্রাল অ্যাডমিনিস্ট্রেটর'),
+      adminNote: adminNote || L('Request rejected by Admin after verification.', 'যাচাইয়ের পর অ্যাডমিন অনুরোধটি প্রত্যাখ্যান করেছেন।')
     };
 
     const newReqs = [...passwordResetRequests];
@@ -1600,17 +1627,17 @@ if (sessionStatus.isActive) {
     setPasswordResetRequests(newReqs);
     SupabaseService.savePasswordResetRequest(updatedRequest);
 
-    addAuditEntry('PASSWORD_RESET_REJECTED', `Admin rejected reset request for ${req.fullName}`);
-    showToast({ message: `Reset request for ${req.fullName} rejected.`, type: 'info' });
+    addAuditEntry('PASSWORD_RESET_REJECTED', L(`Admin rejected reset request for ${req.fullName}`, `অ্যাডমিন ${req.fullName}-এর রিসেট অনুরোধ প্রত্যাখ্যান করেছেন`));
+    showToast({ message: L(`Reset request for ${req.fullName} rejected.`, `${req.fullName}-এর রিসেট অনুরোধ প্রত্যাখ্যান করা হয়েছে।`), type: 'info' });
 
-    return { success: true, message: 'Request marked as rejected.' };
+    return { success: true, message: L('Request marked as rejected.', 'অনুরোধটি প্রত্যাখ্যাত হিসেবে চিহ্নিত করা হয়েছে।') };
   };
 
   // Cancel a password reset request
   const cancelPasswordResetRequest = (requestId: string, adminNote?: string) => {
     const requestIndex = passwordResetRequests.findIndex((r) => r.id === requestId);
     if (requestIndex === -1) {
-      return { success: false, message: 'Request not found.' };
+      return { success: false, message: L('Request not found.', 'অনুরোধ পাওয়া যায়নি।') };
     }
 
     const req = passwordResetRequests[requestIndex];
@@ -1618,8 +1645,8 @@ if (sessionStatus.isActive) {
       ...req,
       status: 'CANCELLED',
       resolvedAt: new Date().toISOString(),
-      resolvedBy: currentAdmin?.fullName || 'Central Administrator',
-      adminNote: adminNote || 'Request cancelled by Admin.'
+      resolvedBy: currentAdmin?.fullName || L('Central Administrator', 'সেন্ট্রাল অ্যাডমিনিস্ট্রেটর'),
+      adminNote: adminNote || L('Request cancelled by Admin.', 'অ্যাডমিন অনুরোধটি বাতিল করেছেন।')
     };
 
     const newReqs = [...passwordResetRequests];
@@ -1627,17 +1654,17 @@ if (sessionStatus.isActive) {
     setPasswordResetRequests(newReqs);
     SupabaseService.savePasswordResetRequest(updatedRequest);
 
-    addAuditEntry('PASSWORD_RESET_CANCELLED', `Admin cancelled reset request for ${req.fullName}`);
-    showToast({ message: `Reset request for ${req.fullName} cancelled.`, type: 'info' });
+    addAuditEntry('PASSWORD_RESET_CANCELLED', L(`Admin cancelled reset request for ${req.fullName}`, `অ্যাডমিন ${req.fullName}-এর রিসেট অনুরোধ বাতিল করেছেন`));
+    showToast({ message: L(`Reset request for ${req.fullName} cancelled.`, `${req.fullName}-এর রিসেট অনুরোধ বাতিল করা হয়েছে।`), type: 'info' });
 
-    return { success: true, message: 'Request cancelled successfully.' };
+    return { success: true, message: L('Request cancelled successfully.', 'অনুরোধ সফলভাবে বাতিল করা হয়েছে।') };
   };
 
   // Re-open / Retrieve a cancelled reset request
   const reopenPasswordResetRequest = (requestId: string) => {
     const requestIndex = passwordResetRequests.findIndex((r) => r.id === requestId);
     if (requestIndex === -1) {
-      return { success: false, message: 'Request not found.' };
+      return { success: false, message: L('Request not found.', 'অনুরোধ পাওয়া যায়নি।') };
     }
 
     const req = passwordResetRequests[requestIndex];
@@ -1654,17 +1681,17 @@ if (sessionStatus.isActive) {
     setPasswordResetRequests(newReqs);
     SupabaseService.savePasswordResetRequest(updatedRequest);
 
-    addAuditEntry('PASSWORD_RESET_REOPENED', `Admin retrieved and re-opened reset request for ${req.fullName}`);
-    showToast({ message: `Reset request for ${req.fullName} retrieved and moved back to Pending!`, type: 'success' });
+    addAuditEntry('PASSWORD_RESET_REOPENED', L(`Admin retrieved and re-opened reset request for ${req.fullName}`, `অ্যাডমিন ${req.fullName}-এর রিসেট অনুরোধ ফিরিয়ে এনে আবার খুলেছেন`));
+    showToast({ message: L(`Reset request for ${req.fullName} retrieved and moved back to Pending!`, `${req.fullName}-এর রিসেট অনুরোধ ফিরিয়ে অপেক্ষমাণ অবস্থায় নেওয়া হয়েছে!`), type: 'success' });
 
-    return { success: true, message: 'Request retrieved successfully.', request: updatedRequest };
+    return { success: true, message: L('Request retrieved successfully.', 'অনুরোধ সফলভাবে ফিরিয়ে আনা হয়েছে।'), request: updatedRequest };
   };
 
   // Admin updates ANY user profile details (including avatar, password, username, outletCode)
   const adminUpdateUserProfile = (userId: string, updates: Partial<UserProfile>) => {
     const userIndex = users.findIndex((u) => u.id === userId);
     if (userIndex === -1) {
-      return { success: false, message: 'User account not found.' };
+      return { success: false, message: L('User account not found.', 'ব্যবহারকারীর অ্যাকাউন্ট পাওয়া যায়নি।') };
     }
 
     const targetUser = users[userIndex];
@@ -1685,12 +1712,12 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'ADMIN_USER_PROFILE_UPDATED',
-      `Admin updated profile & photo for ${targetUser.fullName} (@${updatedUser.username || targetUser.username})`,
+      L(`Admin updated profile & photo for ${targetUser.fullName} (@${updatedUser.username || targetUser.username})`, `অ্যাডমিন ${targetUser.fullName}-এর প্রোফাইল ও ছবি আপডেট করেছেন (@${updatedUser.username || targetUser.username})`),
       updatedUser.outletName
     );
 
-    showToast({ message: `Profile & photo updated for ${targetUser.fullName}!`, type: 'success' });
-    return { success: true, message: 'User profile updated successfully.' };
+    showToast({ message: L(`Profile & photo updated for ${targetUser.fullName}!`, `${targetUser.fullName}-এর প্রোফাইল ও ছবি আপডেট হয়েছে!`), type: 'success' });
+    return { success: true, message: L('User profile updated successfully.', 'ব্যবহারকারীর প্রোফাইল সফলভাবে আপডেট হয়েছে।') };
   };
 
   // Reset Admin Credentials (Password / Username / Avatar)
@@ -1711,7 +1738,7 @@ if (sessionStatus.isActive) {
     if (adminIndex === -1 && cleanId !== 'admin' && !cleanId.includes('admin')) {
       return {
         success: false,
-        message: 'No admin account found matching this Gmail or Phone number.'
+        message: L('No admin account found matching this Gmail or Phone number.', 'এই Gmail বা ফোন নম্বরের সাথে মিলে এমন কোনো অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।')
       };
     }
 
@@ -1753,13 +1780,13 @@ if (sessionStatus.isActive) {
     setAdmins(newAdmins);
     SupabaseService.saveAdminAccount(updatedAdmin);
 
-    addAuditEntry('ADMIN_PASSWORD_RESET', `Admin credentials updated for ${targetAdmin.fullName} (@${updatedAdmin.username})`);
-    showToast({ message: `Admin credentials updated successfully. Username: ${updatedAdmin.username}`, type: 'success' });
+    addAuditEntry('ADMIN_PASSWORD_RESET', L(`Admin credentials updated for ${targetAdmin.fullName} (@${updatedAdmin.username})`, `${targetAdmin.fullName}-এর অ্যাডমিন তথ্য আপডেট হয়েছে (@${updatedAdmin.username})`));
+    showToast({ message: L(`Admin credentials updated successfully. Username: ${updatedAdmin.username}`, `অ্যাডমিন তথ্য সফলভাবে আপডেট হয়েছে। ইউজারনেম: ${updatedAdmin.username}`), type: 'success' });
 
     return {
       success: true,
       username: updatedAdmin.username,
-      message: `Admin credentials updated successfully! Username: ${updatedAdmin.username}`
+      message: L(`Admin credentials updated successfully! Username: ${updatedAdmin.username}`, `অ্যাডমিন তথ্য সফলভাবে আপডেট হয়েছে! ইউজারনেম: ${updatedAdmin.username}`)
     };
   };
 
@@ -1796,8 +1823,8 @@ if (sessionStatus.isActive) {
     setCurrentUser(null);
     setAuthMode('ADMIN');
     setActiveNavTab('dashboard');
-    addAuditEntry('ADMIN_LOGIN_SUCCESS', `Admin ${admin.fullName} logged into Master Control Center`);
-    showToast({ message: `Authenticated as ${admin.fullName} (Master Administrator)`, type: 'success' });
+    addAuditEntry('ADMIN_LOGIN_SUCCESS', L(`Admin ${admin.fullName} logged into Master Control Center`, `অ্যাডমিন ${admin.fullName} মাস্টার কন্ট্রোল সেন্টারে লগইন করেছেন`));
+    showToast({ message: L(`Authenticated as ${admin.fullName} (Master Administrator)`, `${admin.fullName} হিসেবে যাচাই সম্পন্ন (মাস্টার অ্যাডমিনিস্ট্রেটর)`), type: 'success' });
     return { success: true };
   };
 
@@ -1813,10 +1840,10 @@ if (sessionStatus.isActive) {
     const matchingAdmin = admins.find((a) => a.username.toLowerCase() === cleanUser);
 
     if (!matchingAdmin) {
-      addAuditEntry('ADMIN_AUTH_FAILED', `Failed admin login attempt with user: "${username}"`);
+      addAuditEntry('ADMIN_AUTH_FAILED', L(`Failed admin login attempt with user: "${username}"`, `ব্যর্থ অ্যাডমিন লগইন চেষ্টা, ব্যবহারকারী: "${username}"`));
       return { 
         success: false, 
-        message: 'Invalid admin credentials. Access denied.' 
+        message: L('Invalid admin credentials. Access denied.', 'ভুল অ্যাডমিন তথ্য। অ্যাক্সেস অস্বীকার করা হয়েছে।') 
       };
     }
 
@@ -1824,17 +1851,17 @@ if (sessionStatus.isActive) {
        const derivedPassword = derivePinPassword(matchingAdmin.username.toLowerCase(), cleanPin);
     const authResult = await SupabaseService.signInWithAuth(matchingAdmin.email, derivedPassword);
     if (!authResult.success) {
-      addAuditEntry('ADMIN_AUTH_FAILED', `Failed admin login attempt with user: "${username}"`);
+      addAuditEntry('ADMIN_AUTH_FAILED', L(`Failed admin login attempt with user: "${username}"`, `ব্যর্থ অ্যাডমিন লগইন চেষ্টা, ব্যবহারকারী: "${username}"`));
       return {
         success: false,
-        message: 'Invalid admin credentials. Access denied.'
+        message: L('Invalid admin credentials. Access denied.', 'ভুল অ্যাডমিন তথ্য। অ্যাক্সেস অস্বীকার করা হয়েছে।')
       };
     }
 
     const admin = matchingAdmin;
 
        if (admin.status === 'SUSPENDED') {
-      return { success: false, message: 'This Admin access has been revoked or suspended.' };
+      return { success: false, message: L('This Admin access has been revoked or suspended.', 'এই অ্যাডমিন অ্যাক্সেস বাতিল বা স্থগিত করা হয়েছে।') };
     }
 
     // Same browser tab hard-refresh check.
@@ -1855,7 +1882,7 @@ if (sessionStatus.isActive) {
     if (adminSessionStatus.isActive) {
       return {
         success: false,
-        message: `Already logged in: ${admin.fullName}, this Admin account is currently active on another browser/tab. Please log out there first.`
+        message: L(`Already logged in: ${admin.fullName}, this Admin account is currently active on another browser/tab. Please log out there first.`, `ইতিমধ্যে লগইন করা আছে: ${admin.fullName}, এই অ্যাডমিন অ্যাকাউন্টটি অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে আগে সেখান থেকে লগআউট করুন।`)
       };
     }
 
@@ -1880,8 +1907,8 @@ if (sessionStatus.isActive) {
       // Ignore sessionStorage errors.
     }
     await SupabaseService.updateAdminHeartbeat(updatedAdmin.id);
-    addAuditEntry('ADMIN_LOGIN_SUCCESS', `Admin ${admin.fullName} logged into Master Control Center`);
-    showToast({ message: `Authenticated as ${admin.fullName} (Master Admin)`, type: 'success' });
+    addAuditEntry('ADMIN_LOGIN_SUCCESS', L(`Admin ${admin.fullName} logged into Master Control Center`, `অ্যাডমিন ${admin.fullName} মাস্টার কন্ট্রোল সেন্টারে লগইন করেছেন`));
+    showToast({ message: L(`Authenticated as ${admin.fullName} (Master Admin)`, `${admin.fullName} হিসেবে যাচাই সম্পন্ন (মাস্টার অ্যাডমিন)`), type: 'success' });
     return { success: true };
   };
 
@@ -1901,7 +1928,7 @@ if (sessionStatus.isActive) {
     const cleanUsername = username.trim().toLowerCase();
 
     if (admins.some((a) => a.username.toLowerCase() === cleanUsername)) {
-      return { success: false, message: 'Username is already taken. Choose another username.' };
+      return { success: false, message: L('Username is already taken. Choose another username.', 'ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অন্য ইউজারনেম বেছে নিন।') };
     }
 
     const newAdmin: AdminAccount = {
@@ -1923,8 +1950,8 @@ if (sessionStatus.isActive) {
     setCurrentUser(null);
     setAuthMode('ADMIN');
     setActiveNavTab('dashboard');
-    addAuditEntry('ADMIN_SETUP', `New Admin configured: ${newAdmin.fullName} (@${newAdmin.username})`);
-    showToast({ message: `Admin security setup complete! Welcome ${newAdmin.fullName}`, type: 'success' });
+    addAuditEntry('ADMIN_SETUP', L(`New Admin configured: ${newAdmin.fullName} (@${newAdmin.username})`, `নতুন অ্যাডমিন সেটআপ হয়েছে: ${newAdmin.fullName} (@${newAdmin.username})`));
+    showToast({ message: L(`Admin security setup complete! Welcome ${newAdmin.fullName}`, `অ্যাডমিন সিকিউরিটি সেটআপ সম্পন্ন! স্বাগতম ${newAdmin.fullName}`), type: 'success' });
     return { success: true };
   };
 
@@ -1938,12 +1965,12 @@ if (sessionStatus.isActive) {
     }
       
     if (currentUser) {
-      addAuditEntry('USER_LOGOUT', `AFO ${currentUser.fullName} logged out.`);
+      addAuditEntry('USER_LOGOUT', L(`AFO ${currentUser.fullName} logged out.`, `AFO ${currentUser.fullName} লগআউট করেছেন।`));
       const offlineUser = { ...currentUser, isOnline: false };
       setUsers((prev) => prev.map((u) => (u.id === offlineUser.id ? offlineUser : u)));
       SupabaseService.saveUserProfile(offlineUser);
         } else if (currentAdmin) {
-      addAuditEntry('ADMIN_LOGOUT', `Admin ${currentAdmin.fullName} logged out.`);
+      addAuditEntry('ADMIN_LOGOUT', L(`Admin ${currentAdmin.fullName} logged out.`, `অ্যাডমিন ${currentAdmin.fullName} লগআউট করেছেন।`));
       SupabaseService.setAdminOffline(currentAdmin.id);
       try {
         sessionStorage.removeItem('brac_admin_active_id');
@@ -1958,7 +1985,7 @@ if (sessionStatus.isActive) {
     setCurrentAdmin(null);
     setAuthMode('NONE');
     setActiveNavTab('dashboard');
-    showToast({ message: 'Logged out securely.', type: 'info' });
+    showToast({ message: L('Logged out securely.', 'নিরাপদে লগআউট হয়েছে।'), type: 'info' });
   };
 
   // User Profile Update
@@ -1971,13 +1998,13 @@ if (sessionStatus.isActive) {
     setCurrentUser(updated);
     setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     SupabaseService.saveUserProfile(updated);
-    addAuditEntry('PROFILE_UPDATED', `AFO ${currentUser.fullName} updated profile personal information`, currentUser.outletName);
-    showToast({ message: 'Banking profile updated successfully!', type: 'success' });
+    addAuditEntry('PROFILE_UPDATED', L(`AFO ${currentUser.fullName} updated profile personal information`, `AFO ${currentUser.fullName} প্রোফাইলের ব্যক্তিগত তথ্য আপডেট করেছেন`), currentUser.outletName);
+    showToast({ message: L('Banking profile updated successfully!', 'ব্যাংকিং প্রোফাইল সফলভাবে আপডেট হয়েছে!'), type: 'success' });
   };
 
   // Create Submission
   const createNewSubmission = (data: any): WorkSubmission => {
-    if (!currentUser) throw new Error('Must be logged in as AFO to submit work data');
+    if (!currentUser) throw new Error(L('Must be logged in as AFO to submit work data', 'কাজের তথ্য জমা দিতে AFO হিসেবে লগইন থাকতে হবে'));
 
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const newSubmission: WorkSubmission = {
@@ -2001,7 +2028,7 @@ if (sessionStatus.isActive) {
     SupabaseService.saveSubmission(newSubmission);
     addAuditEntry(
       'WORK_DATA_SUBMITTED',
-      `Registered ${newSubmission.serviceCategory} for customer ${newSubmission.customerName} (Track: ${newSubmission.trackingNo})`,
+      L(`Registered ${newSubmission.serviceCategory} for customer ${newSubmission.customerName} (Track: ${newSubmission.trackingNo})`, `গ্রাহক ${newSubmission.customerName}-এর জন্য ${newSubmission.serviceCategory} নিবন্ধিত হয়েছে (ট্র্যাক: ${newSubmission.trackingNo})`),
       currentUser.outletName
     );
 
@@ -2011,7 +2038,7 @@ if (sessionStatus.isActive) {
       // safe fallback
     }
 
-    showToast({ message: `Entry recorded successfully! Tracking No: ${newSubmission.trackingNo}`, type: 'success' });
+    showToast({ message: L(`Entry recorded successfully! Tracking No: ${newSubmission.trackingNo}`, `এন্ট্রি সফলভাবে রেকর্ড হয়েছে! ট্র্যাকিং নং: ${newSubmission.trackingNo}`), type: 'success' });
     return newSubmission;
   };
 
@@ -2030,7 +2057,7 @@ if (sessionStatus.isActive) {
           };
           addAuditEntry(
             'SUBMISSION_STATUS_CHANGE',
-            `Status of ${sub.trackingNo} changed to ${status} by ${actorName}`,
+            L(`Status of ${sub.trackingNo} changed to ${status} by ${actorName}`, `${actorName} ${sub.trackingNo}-এর স্ট্যাটাস ${bnStatusLabel(status)}-এ পরিবর্তন করেছেন`),
             sub.outletName
           );
           SupabaseService.saveSubmission(updated);
@@ -2039,7 +2066,7 @@ if (sessionStatus.isActive) {
         return sub;
       })
     );
-    showToast({ message: `Tracking status updated to ${status.replace(/_/g, ' ')}`, type: 'success' });
+    showToast({ message: L(`Tracking status updated to ${status.replace(/_/g, ' ')}`, `ট্র্যাকিং স্ট্যাটাস আপডেট হয়েছে: ${bnStatusLabel(status)}`), type: 'success' });
   };
 
   // Admin Management Actions
@@ -2047,7 +2074,7 @@ if (sessionStatus.isActive) {
     setUsers((prev) =>
       prev.map((u) => {
         if (u.id === userId) {
-          addAuditEntry('USER_STATUS_CHANGE', `Admin changed ${u.fullName} status to ${status}`);
+          addAuditEntry('USER_STATUS_CHANGE', L(`Admin changed ${u.fullName} status to ${status}`, `অ্যাডমিন ${u.fullName}-এর স্ট্যাটাস ${bnStatusLabel(status)} করেছেন`));
           const updated = { ...u, status };
           SupabaseService.saveUserProfile(updated);
           return updated;
@@ -2055,7 +2082,7 @@ if (sessionStatus.isActive) {
         return u;
       })
     );
-    showToast({ message: `User account status updated to ${status}`, type: 'info' });
+    showToast({ message: L(`User account status updated to ${status}`, `ব্যবহারকারীর অ্যাকাউন্ট স্ট্যাটাস আপডেট হয়েছে: ${bnStatusLabel(status)}`), type: 'info' });
   };
 
   const updateUserOutletAssignment = (userId: string, outletId: string) => {
@@ -2065,7 +2092,7 @@ if (sessionStatus.isActive) {
     setUsers((prev) =>
       prev.map((u) => {
         if (u.id === userId) {
-          addAuditEntry('OUTLET_REASSIGNED', `AFO ${u.fullName} transferred to outlet: ${outlet.name}`);
+          addAuditEntry('OUTLET_REASSIGNED', L(`AFO ${u.fullName} transferred to outlet: ${outlet.name}`, `AFO ${u.fullName}-কে আউটলেটে বদলি করা হয়েছে: ${outlet.name}`));
           const updated = {
             ...u,
             outletId: outlet.id,
@@ -2079,7 +2106,7 @@ if (sessionStatus.isActive) {
         return u;
       })
     );
-    showToast({ message: `Outlet reassigned to ${outlet.name}`, type: 'success' });
+    showToast({ message: L(`Outlet reassigned to ${outlet.name}`, `আউটলেট পুনর্নির্ধারণ হয়েছে: ${outlet.name}`), type: 'success' });
   };
 
   // Delegate Admin Access
@@ -2102,14 +2129,14 @@ if (sessionStatus.isActive) {
     const cleanUsername = username.trim().toLowerCase();
 
     if (admins.some((a) => a.username.toLowerCase() === cleanUsername || a.email.toLowerCase() === cleanEmail)) {
-      return { success: false, message: 'An admin with this email or username already exists.' };
+      return { success: false, message: L('An admin with this email or username already exists.', 'এই ইমেইল বা ইউজারনেম দিয়ে ইতিমধ্যে একজন অ্যাডমিন আছেন।') };
     }
 
     // Create the REAL Supabase Auth login first — if this fails, we don't create the local record either.
     const derivedPassword = derivePinPassword(cleanUsername, pin);
     const authProvisionResult = await SupabaseService.createDelegatedAdminAuth(cleanEmail, derivedPassword);
     if (!authProvisionResult.success) {
-      return { success: false, message: authProvisionResult.error || 'Failed to create admin login credentials.' };
+      return { success: false, message: authProvisionResult.error || L('Failed to create admin login credentials.', 'অ্যাডমিন লগইন তথ্য তৈরি করা যায়নি।') };
     }
 
     const newDelegatedAdmin: AdminAccount = {
@@ -2133,9 +2160,9 @@ if (sessionStatus.isActive) {
     SupabaseService.saveAdminAccount(newDelegatedAdmin);
     addAuditEntry(
       'ADMIN_DELEGATION_GRANTED',
-      `Main Admin delegated ${permissions.length} permissions to ${newDelegatedAdmin.email} (@${newDelegatedAdmin.username})`
+      L(`Main Admin delegated ${permissions.length} permissions to ${newDelegatedAdmin.email} (@${newDelegatedAdmin.username})`, `প্রধান অ্যাডমিন ${newDelegatedAdmin.email}-কে ${permissions.length}টি অনুমতি দিয়েছেন (@${newDelegatedAdmin.username})`)
     );
-    showToast({ message: `Admin delegation successfully granted to ${fullName}!`, type: 'success' });
+    showToast({ message: L(`Admin delegation successfully granted to ${fullName}!`, `${fullName}-কে সফলভাবে অ্যাডমিন দায়িত্ব দেওয়া হয়েছে!`), type: 'success' });
     return { success: true };
   };
 
@@ -2143,13 +2170,13 @@ if (sessionStatus.isActive) {
     const target = admins.find((a) => a.id === adminId);
     if (!target) return;
     if (target.isMainAdmin) {
-      showToast({ message: 'Cannot revoke Primary Master Administrator.', type: 'error' });
+      showToast({ message: L('Cannot revoke Primary Master Administrator.', 'প্রাথমিক মাস্টার অ্যাডমিনিস্ট্রেটরের দায়িত্ব বাতিল করা যাবে না।'), type: 'error' });
       return;
     }
 
     setAdmins((prev) => prev.filter((a) => a.id !== adminId));
-    addAuditEntry('ADMIN_DELEGATION_REVOKED', `Revoked delegated admin credentials for ${target.fullName} (@${target.username})`);
-    showToast({ message: `Admin delegation revoked for ${target.fullName}.`, type: 'info' });
+    addAuditEntry('ADMIN_DELEGATION_REVOKED', L(`Revoked delegated admin credentials for ${target.fullName} (@${target.username})`, `${target.fullName}-এর অর্পিত অ্যাডমিন তথ্য বাতিল করা হয়েছে (@${target.username})`));
+    showToast({ message: L(`Admin delegation revoked for ${target.fullName}.`, `${target.fullName}-এর অ্যাডমিন দায়িত্ব বাতিল করা হয়েছে।`), type: 'info' });
   };
 
   const updateAdminProfile = (updates: Partial<AdminAccount>) => {
@@ -2176,9 +2203,9 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'ADMIN_PROFILE_UPDATED',
-      `Master Administrator updated profile details (${updates.fullName || currentAdmin?.fullName || 'Admin'})`
+      L(`Master Administrator updated profile details (${updates.fullName || currentAdmin?.fullName || 'Admin'})`, `মাস্টার অ্যাডমিনিস্ট্রেটর প্রোফাইলের বিবরণ আপডেট করেছেন (${updates.fullName || currentAdmin?.fullName || 'অ্যাডমিন'})`)
     );
-    showToast({ message: 'Admin profile updated successfully!', type: 'success' });
+    showToast({ message: L('Admin profile updated successfully!', 'অ্যাডমিন প্রোফাইল সফলভাবে আপডেট হয়েছে!'), type: 'success' });
   };
 
   const addOutlet = (outletData: Omit<BRACBankOutlet, 'id'>) => {
@@ -2188,14 +2215,14 @@ if (sessionStatus.isActive) {
     };
     setOutlets((prev) => [...prev, newOutlet]);
     SupabaseService.saveOutlet(newOutlet);
-    addAuditEntry('OUTLET_CREATED', `Added new BRAC Bank outlet: ${newOutlet.name} (${newOutlet.code})`);
-    showToast({ message: `Outlet "${newOutlet.name}" registered successfully!`, type: 'success' });
+    addAuditEntry('OUTLET_CREATED', L(`Added new BRAC Bank outlet: ${newOutlet.name} (${newOutlet.code})`, `নতুন BRAC ব্যাংক আউটলেট যোগ হয়েছে: ${newOutlet.name} (${newOutlet.code})`));
+    showToast({ message: L(`Outlet "${newOutlet.name}" registered successfully!`, `"${newOutlet.name}" আউটলেট সফলভাবে নিবন্ধিত হয়েছে!`), type: 'success' });
   };
 
   const updateOutlet = (outletId: string, updates: Partial<BRACBankOutlet>) => {
     const outletIndex = outlets.findIndex((o) => o.id === outletId);
     if (outletIndex === -1) {
-      return { success: false, message: 'Outlet not found.' };
+      return { success: false, message: L('Outlet not found.', 'আউটলেট পাওয়া যায়নি।') };
     }
 
     const oldOutlet = outlets[outletIndex];
@@ -2229,17 +2256,17 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'OUTLET_UPDATED',
-      `Admin updated outlet profile: ${updatedOutlet.name} (${updatedOutlet.code})`
+      L(`Admin updated outlet profile: ${updatedOutlet.name} (${updatedOutlet.code})`, `অ্যাডমিন আউটলেট প্রোফাইল আপডেট করেছেন: ${updatedOutlet.name} (${updatedOutlet.code})`)
     );
-    showToast({ message: `Outlet "${updatedOutlet.name}" updated successfully!`, type: 'success' });
-    return { success: true, message: 'Outlet details updated successfully.' };
+    showToast({ message: L(`Outlet "${updatedOutlet.name}" updated successfully!`, `"${updatedOutlet.name}" আউটলেট সফলভাবে আপডেট হয়েছে!`), type: 'success' });
+    return { success: true, message: L('Outlet details updated successfully.', 'আউটলেটের বিবরণ সফলভাবে আপডেট হয়েছে।') };
   };
 
   const suspendOutlet = (outletId: string, reason?: string) => {
     const target = outlets.find((o) => o.id === outletId);
     if (!target) return;
 
-    const suspendReason = reason || 'Temporarily suspended by Central Administrator';
+    const suspendReason = reason || L('Temporarily suspended by Central Administrator', 'সেন্ট্রাল অ্যাডমিনিস্ট্রেটর কর্তৃক সাময়িকভাবে স্থগিত');
     const suspendedOutlet: BRACBankOutlet = {
       ...target,
       isActive: false,
@@ -2255,10 +2282,10 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'OUTLET_SUSPENDED',
-      `Admin suspended branch outlet: ${target.name} (${target.code}). Reason: ${suspendReason}`,
+      L(`Admin suspended branch outlet: ${target.name} (${target.code}). Reason: ${suspendReason}`, `অ্যাডমিন শাখা আউটলেট স্থগিত করেছেন: ${target.name} (${target.code})। কারণ: ${suspendReason}`),
       target.name
     );
-    showToast({ message: `Outlet "${target.name}" suspended. Operational node is now inactive.`, type: 'info' });
+    showToast({ message: L(`Outlet "${target.name}" suspended. Operational node is now inactive.`, `"${target.name}" আউটলেট স্থগিত করা হয়েছে। এটি এখন নিষ্ক্রিয়।`), type: 'info' });
   };
 
   const reactivateOutlet = (outletId: string) => {
@@ -2280,10 +2307,10 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'OUTLET_REACTIVATED',
-      `Admin reactivated branch outlet: ${target.name} (${target.code})`,
+      L(`Admin reactivated branch outlet: ${target.name} (${target.code})`, `অ্যাডমিন শাখা আউটলেট পুনরায় সক্রিয় করেছেন: ${target.name} (${target.code})`),
       target.name
     );
-    showToast({ message: `Outlet "${target.name}" reactivated! Operational node is online.`, type: 'success' });
+    showToast({ message: L(`Outlet "${target.name}" reactivated! Operational node is online.`, `"${target.name}" আউটলেট পুনরায় সক্রিয় হয়েছে! এটি এখন অনলাইনে আছে।`), type: 'success' });
   };
 
   const deleteOutlet = (outletId: string, purgeData: boolean = true) => {
@@ -2297,7 +2324,7 @@ if (sessionStatus.isActive) {
       isDeleted: true,
       status: 'INACTIVE',
       deletedAt: new Date().toISOString(),
-      deletedReason: 'Permanently removed from active stations by Administrator'
+      deletedReason: L('Permanently removed from active stations by Administrator', 'অ্যাডমিনিস্ট্রেটর কর্তৃক সক্রিয় স্টেশন থেকে স্থায়ীভাবে সরানো হয়েছে')
     };
 
     // Keep in deletedOutlets register for counting & audit/recovery
@@ -2322,9 +2349,9 @@ if (sessionStatus.isActive) {
           const updated = {
             ...u,
             outletId: fallbackOutlet?.id || 'OUT-UNASSIGNED',
-            outletName: fallbackOutlet ? `${fallbackOutlet.name} (Station Reassigned)` : 'Unassigned (Station Deleted)',
+            outletName: fallbackOutlet ? `${fallbackOutlet.name} (${L('Station Reassigned', 'স্টেশন পুনর্নির্ধারিত')})` : L('Unassigned (Station Deleted)', 'অনির্ধারিত (স্টেশন মুছে ফেলা হয়েছে)'),
             outletCode: fallbackOutlet?.code || 'UNASSIGNED',
-            outletLocation: fallbackOutlet?.address || 'Pending Central Reassignment'
+            outletLocation: fallbackOutlet?.address || L('Pending Central Reassignment', 'সেন্ট্রাল পুনর্নির্ধারণ অপেক্ষমাণ')
           };
           SupabaseService.saveUserProfile(updated);
           return updated;
@@ -2333,8 +2360,8 @@ if (sessionStatus.isActive) {
       })
     );
 
-    addAuditEntry('OUTLET_DELETED', `Admin deleted outlet: ${target.name} (${target.code})`, target.name);
-    showToast({ message: `Outlet "${target.name}" deleted and purged from active stations.`, type: 'info' });
+    addAuditEntry('OUTLET_DELETED', L(`Admin deleted outlet: ${target.name} (${target.code})`, `অ্যাডমিন আউটলেট মুছে ফেলেছেন: ${target.name} (${target.code})`), target.name);
+    showToast({ message: L(`Outlet "${target.name}" deleted and purged from active stations.`, `"${target.name}" আউটলেট মুছে সক্রিয় স্টেশন থেকে সরানো হয়েছে।`), type: 'info' });
   };
 
   const restoreDeletedOutlet = (outletId: string) => {
@@ -2355,13 +2382,13 @@ if (sessionStatus.isActive) {
     setOutlets((prev) => [restoredOutlet, ...prev]);
     SupabaseService.saveOutlet(restoredOutlet);
 
-    addAuditEntry('OUTLET_RESTORED', `Admin restored previously deleted outlet: ${target.name} (${target.code})`, target.name);
-    showToast({ message: `Outlet "${target.name}" restored to active directory!`, type: 'success' });
+    addAuditEntry('OUTLET_RESTORED', L(`Admin restored previously deleted outlet: ${target.name} (${target.code})`, `অ্যাডমিন আগে মুছে ফেলা আউটলেট পুনরুদ্ধার করেছেন: ${target.name} (${target.code})`), target.name);
+    showToast({ message: L(`Outlet "${target.name}" restored to active directory!`, `"${target.name}" আউটলেট সক্রিয় ডিরেক্টরিতে পুনরুদ্ধার হয়েছে!`), type: 'success' });
   };
 
   const permanentlyPurgeDeletedOutlet = (outletId: string) => {
     setDeletedOutlets((prev) => prev.filter((d) => d.id !== outletId));
-    showToast({ message: 'Deleted outlet record purged from archive.', type: 'info' });
+    showToast({ message: L('Deleted outlet record purged from archive.', 'মুছে ফেলা আউটলেটের রেকর্ড আর্কাইভ থেকে সরানো হয়েছে।'), type: 'info' });
   };
 
   const transferAfoToOutlet = (
@@ -2371,12 +2398,12 @@ if (sessionStatus.isActive) {
   ) => {
     const user = users.find((u) => u.id === userId);
     if (!user) {
-      return { success: false, message: 'User officer not found.' };
+      return { success: false, message: L('User officer not found.', 'ব্যবহারকারী অফিসার পাওয়া যায়নি।') };
     }
 
     const targetOutlet = outlets.find((o) => o.id === targetOutletId);
     if (!targetOutlet) {
-      return { success: false, message: 'Target outlet station not found.' };
+      return { success: false, message: L('Target outlet station not found.', 'লক্ষ্য আউটলেট স্টেশন পাওয়া যায়নি।') };
     }
 
     const previousOutletId = user.outletId;
@@ -2384,7 +2411,7 @@ if (sessionStatus.isActive) {
     const previousOutletCode = user.outletCode;
 
     const shouldRevoke = options?.revokePreviousOutletAccess ?? true;
-    const adminNote = options?.adminNote?.trim() || 'Administrative station transfer & operational reassignment.';
+    const adminNote = options?.adminNote?.trim() || L('Administrative station transfer & operational reassignment.', 'প্রশাসনিক স্টেশন বদলি ও কার্যক্রম পুনর্নির্ধারণ।');
 
     const transferRecord: AfoTransferRecord = {
       id: createUniqueId('TRF'),
@@ -2403,7 +2430,7 @@ if (sessionStatus.isActive) {
       toOutletCode: targetOutlet.code,
       toOutletAddress: targetOutlet.address,
       transferredAt: new Date().toISOString(),
-      transferredBy: currentAdmin?.fullName || 'Central Administrator',
+      transferredBy: currentAdmin?.fullName || L('Central Administrator', 'সেন্ট্রাল অ্যাডমিনিস্ট্রেটর'),
       revokePreviousOutletAccess: shouldRevoke,
       adminNote
     };
@@ -2435,8 +2462,8 @@ if (sessionStatus.isActive) {
 
     // Send direct notification to AFO
     sendNotificationNote({
-      title: '📋 Official Station Transfer Order',
-      message: `You have been officially transferred to ${targetOutlet.name} (${targetOutlet.code}). All station workflows, delivery logs, and KYC registers are now connected to your new station. ${shouldRevoke ? 'Prior station credentials and access tokens have been securely revoked by Central Administration.' : ''}`,
+      title: L('📋 Official Station Transfer Order', '📋 অফিসিয়াল স্টেশন বদলির আদেশ'),
+      message: L(`You have been officially transferred to ${targetOutlet.name} (${targetOutlet.code}). All station workflows, delivery logs, and KYC registers are now connected to your new station. ${shouldRevoke ? 'Prior station credentials and access tokens have been securely revoked by Central Administration.' : ''}`, `আপনাকে আনুষ্ঠানিকভাবে ${targetOutlet.name} (${targetOutlet.code})-এ বদলি করা হয়েছে। সব স্টেশন কার্যক্রম, ডেলিভারি লগ ও KYC রেজিস্টার এখন আপনার নতুন স্টেশনের সাথে যুক্ত। ${shouldRevoke ? 'সেন্ট্রাল প্রশাসন আগের স্টেশনের তথ্য ও অ্যাক্সেস টোকেন নিরাপদে বাতিল করেছে।' : ''}`),
       type: 'ADMIN_NOTE',
       priority: 'HIGH',
       targetUserId: user.id,
@@ -2449,26 +2476,26 @@ if (sessionStatus.isActive) {
     sendMailMessage({
       recipientUserId: user.id,
       recipientOutletId: targetOutlet.id,
-      subject: `OFFICIAL DIRECTIVE: Station Reassignment to ${targetOutlet.name}`,
-      content: `Assalamu Alaikum ${user.fullName},\n\nThis is an official administrative directive from BRAC Bank Operations HQ. Your field deployment station has been transferred from "${previousOutletName}" to "${targetOutlet.name}" (${targetOutlet.code}).\n\nReporting Supervisor: ${targetOutlet.managerName}\nStation Address: ${targetOutlet.address}\n\nSecurity Directive: ${shouldRevoke ? 'Access to previous station ID has been permanently locked and revoked. You may continue to login using your existing credentials, with all permissions bound strictly to your new station.' : 'Station access updated.'}\n\nAdmin Remarks: ${adminNote}\n\nBest regards,\nHead of Branch Operations & Central Admin`,
+      subject: L(`OFFICIAL DIRECTIVE: Station Reassignment to ${targetOutlet.name}`, `অফিসিয়াল নির্দেশনা: ${targetOutlet.name}-এ স্টেশন পুনর্নির্ধারণ`),
+      content: L(`Assalamu Alaikum ${user.fullName},\n\nThis is an official administrative directive from BRAC Bank Operations HQ. Your field deployment station has been transferred from "${previousOutletName}" to "${targetOutlet.name}" (${targetOutlet.code}).\n\nReporting Supervisor: ${targetOutlet.managerName}\nStation Address: ${targetOutlet.address}\n\nSecurity Directive: ${shouldRevoke ? 'Access to previous station ID has been permanently locked and revoked. You may continue to login using your existing credentials, with all permissions bound strictly to your new station.' : 'Station access updated.'}\n\nAdmin Remarks: ${adminNote}\n\nBest regards,\nHead of Branch Operations & Central Admin`, `আসসালামু আলাইকুম ${user.fullName},\n\nএটি BRAC ব্যাংক অপারেশনস হেড অফিসের একটি অফিসিয়াল প্রশাসনিক নির্দেশনা। আপনার ফিল্ড কর্মস্থল "${previousOutletName}" থেকে "${targetOutlet.name}" (${targetOutlet.code})-এ বদলি করা হয়েছে।\n\nরিপোর্টিং সুপারভাইজার: ${targetOutlet.managerName}\nস্টেশনের ঠিকানা: ${targetOutlet.address}\n\nনিরাপত্তা নির্দেশনা: ${shouldRevoke ? 'আগের স্টেশন আইডির অ্যাক্সেস স্থায়ীভাবে লক ও বাতিল করা হয়েছে। আপনি আপনার বিদ্যমান তথ্য দিয়ে লগইন চালিয়ে যেতে পারবেন, সব অনুমতি শুধু আপনার নতুন স্টেশনের সাথে যুক্ত থাকবে।' : 'স্টেশন অ্যাক্সেস আপডেট হয়েছে।'}\n\nঅ্যাডমিন মন্তব্য: ${adminNote}\n\nশুভেচ্ছান্তে,\nশাখা অপারেশনস প্রধান ও সেন্ট্রাল অ্যাডমিন`),
       priority: 'URGENT',
       category: 'DIRECT_MEMO'
     });
 
     addAuditEntry(
       'AFO_STATION_TRANSFERRED',
-      `Admin transferred AFO ${user.fullName} (${user.employeeId}) from ${previousOutletName} to ${targetOutlet.name}. Prior station access revoked: ${shouldRevoke ? 'YES' : 'NO'}.`,
+      L(`Admin transferred AFO ${user.fullName} (${user.employeeId}) from ${previousOutletName} to ${targetOutlet.name}. Prior station access revoked: ${shouldRevoke ? 'YES' : 'NO'}.`, `অ্যাডমিন AFO ${user.fullName} (${user.employeeId})-কে ${previousOutletName} থেকে ${targetOutlet.name}-এ বদলি করেছেন। আগের স্টেশন অ্যাক্সেস বাতিল: ${shouldRevoke ? 'হ্যাঁ' : 'না'}।`),
       targetOutlet.name
     );
 
     showToast({
-      message: `AFO ${user.fullName} transferred to ${targetOutlet.name}! ${shouldRevoke ? 'Previous outlet access restricted.' : ''}`,
+      message: L(`AFO ${user.fullName} transferred to ${targetOutlet.name}! ${shouldRevoke ? 'Previous outlet access restricted.' : ''}`, `AFO ${user.fullName}-কে ${targetOutlet.name}-এ বদলি করা হয়েছে! ${shouldRevoke ? 'আগের আউটলেটের অ্যাক্সেস সীমাবদ্ধ করা হয়েছে।' : ''}`),
       type: 'success'
     });
 
     return {
       success: true,
-      message: `AFO officer ${user.fullName} transferred to ${targetOutlet.name} successfully.`
+      message: L(`AFO officer ${user.fullName} transferred to ${targetOutlet.name} successfully.`, `AFO অফিসার ${user.fullName}-কে সফলভাবে ${targetOutlet.name}-এ বদলি করা হয়েছে।`)
     };
   };
 
@@ -2490,7 +2517,7 @@ if (sessionStatus.isActive) {
     const cleanUsername = (data.username || data.fullName.toLowerCase().replace(/\s+/g, '_')).trim().toLowerCase();
 
     if (users.some((u) => u.email.toLowerCase() === cleanEmail || (u.username && u.username.toLowerCase() === cleanUsername))) {
-      return { success: false, message: 'An officer with this email or username already exists.' };
+      return { success: false, message: L('An officer with this email or username already exists.', 'এই ইমেইল বা ইউজারনেম দিয়ে ইতিমধ্যে একজন অফিসার আছেন।') };
     }
 
     const assignedOutlet = outlets.find((o) => o.id === data.outletId) || outlets[0];
@@ -2525,11 +2552,11 @@ if (sessionStatus.isActive) {
     SupabaseService.saveUserProfile(newOfficer);
     addAuditEntry(
       'AFO_CREATED_BY_ADMIN',
-      `Admin enrolled new officer: ${newOfficer.fullName} (${newOfficer.employeeId}) at ${assignedOutlet.name}`,
+      L(`Admin enrolled new officer: ${newOfficer.fullName} (${newOfficer.employeeId}) at ${assignedOutlet.name}`, `অ্যাডমিন নতুন অফিসার নথিভুক্ত করেছেন: ${newOfficer.fullName} (${newOfficer.employeeId}), ${assignedOutlet.name}-এ`),
       assignedOutlet.name
     );
-    showToast({ message: `AFO Officer ${newOfficer.fullName} registered successfully!`, type: 'success' });
-    return { success: true, message: 'Officer enrolled successfully.', user: newOfficer };
+    showToast({ message: L(`AFO Officer ${newOfficer.fullName} registered successfully!`, `AFO অফিসার ${newOfficer.fullName} সফলভাবে নিবন্ধিত হয়েছেন!`), type: 'success' });
+    return { success: true, message: L('Officer enrolled successfully.', 'অফিসার সফলভাবে নথিভুক্ত হয়েছেন।'), user: newOfficer };
   };
 
   const deleteUser = (userId: string) => {
@@ -2537,8 +2564,8 @@ if (sessionStatus.isActive) {
     if (!target) return;
     setUsers((prev) => prev.filter((u) => u.id !== userId));
     SupabaseService.deleteUserProfile(userId);
-    addAuditEntry('USER_DELETED', `Admin deleted AFO account: ${target.fullName} (${target.employeeId})`);
-    showToast({ message: `AFO account "${target.fullName}" removed.`, type: 'info' });
+    addAuditEntry('USER_DELETED', L(`Admin deleted AFO account: ${target.fullName} (${target.employeeId})`, `অ্যাডমিন AFO অ্যাকাউন্ট মুছে ফেলেছেন: ${target.fullName} (${target.employeeId})`));
+    showToast({ message: L(`AFO account "${target.fullName}" removed.`, `"${target.fullName}"-এর AFO অ্যাকাউন্ট সরানো হয়েছে।`), type: 'info' });
   };
 
   const toggleOutletStatus = (outletId: string) => {
@@ -2546,7 +2573,7 @@ if (sessionStatus.isActive) {
       prev.map((o) => {
         if (o.id === outletId) {
           const updated = { ...o, isActive: !o.isActive };
-          addAuditEntry('OUTLET_STATUS_TOGGLE', `Outlet ${o.name} status set to ${updated.isActive ? 'ACTIVE' : 'INACTIVE'}`);
+          addAuditEntry('OUTLET_STATUS_TOGGLE', L(`Outlet ${o.name} status set to ${updated.isActive ? 'ACTIVE' : 'INACTIVE'}`, `${o.name} আউটলেটের স্ট্যাটাস ${updated.isActive ? 'সক্রিয়' : 'নিষ্ক্রিয়'} করা হয়েছে`));
           return updated;
         }
         return o;
@@ -2557,10 +2584,10 @@ if (sessionStatus.isActive) {
   const updateGovernanceSettings = (updates: Partial<PortalGovernanceSettings>) => {
     setGovernanceSettings((prev) => {
       const next = { ...prev, ...updates };
-      addAuditEntry('GOVERNANCE_SETTINGS_UPDATED', `Portal governance policies modified`);
+      addAuditEntry('GOVERNANCE_SETTINGS_UPDATED', L(`Portal governance policies modified`, `পোর্টাল পরিচালনা নীতি পরিবর্তন করা হয়েছে`));
       return next;
     });
-    showToast({ message: 'Portal governance settings saved.', type: 'success' });
+    showToast({ message: L('Portal governance settings saved.', 'পোর্টাল পরিচালনা সেটিংস সংরক্ষিত হয়েছে।'), type: 'success' });
   };
 
   const updateAdminProfileAndCredentials = (updates: {
@@ -2571,17 +2598,17 @@ if (sessionStatus.isActive) {
     phone?: string;
     avatarUrl?: string;
   }) => {
-    if (!currentAdmin) return { success: false, message: 'No active admin session.' };
+    if (!currentAdmin) return { success: false, message: L('No active admin session.', 'কোনো সক্রিয় অ্যাডমিন সেশন নেই।') };
 
     const cleanUsername = updates.username?.trim().toLowerCase();
     const cleanEmail = updates.email?.trim().toLowerCase();
 
     // Check duplicate username/email in other admins
     if (cleanUsername && admins.some((a) => a.id !== currentAdmin.id && a.username.toLowerCase() === cleanUsername)) {
-      return { success: false, message: 'Username is already in use by another admin.' };
+      return { success: false, message: L('Username is already in use by another admin.', 'ইউজারনেমটি অন্য একজন অ্যাডমিন ব্যবহার করছেন।') };
     }
     if (cleanEmail && admins.some((a) => a.id !== currentAdmin.id && a.email.toLowerCase() === cleanEmail)) {
-      return { success: false, message: 'Email is already in use by another admin.' };
+      return { success: false, message: L('Email is already in use by another admin.', 'ইমেইলটি অন্য একজন অ্যাডমিন ব্যবহার করছেন।') };
     }
 
     const updatedAdmin: AdminAccount = {
@@ -2597,8 +2624,8 @@ if (sessionStatus.isActive) {
 
     setAdmins((prev) => prev.map((a) => (a.id === currentAdmin.id ? updatedAdmin : a)));
     setCurrentAdmin(updatedAdmin);
-    addAuditEntry('ADMIN_PROFILE_UPDATED', `Admin credentials/profile updated for ${updatedAdmin.fullName} (@${updatedAdmin.username})`);
-    showToast({ message: 'Admin profile & credentials updated successfully!', type: 'success' });
+    addAuditEntry('ADMIN_PROFILE_UPDATED', L(`Admin credentials/profile updated for ${updatedAdmin.fullName} (@${updatedAdmin.username})`, `${updatedAdmin.fullName}-এর অ্যাডমিন তথ্য/প্রোফাইল আপডেট হয়েছে (@${updatedAdmin.username})`));
+    showToast({ message: L('Admin profile & credentials updated successfully!', 'অ্যাডমিন প্রোফাইল ও তথ্য সফলভাবে আপডেট হয়েছে!'), type: 'success' });
     return { success: true };
   };
 
@@ -2613,7 +2640,7 @@ if (sessionStatus.isActive) {
     }
     setUserPreferences((prev) => ({ ...prev, ...updates }));
     if (!updates.theme) {
-      showToast({ message: 'Preferences saved successfully.', type: 'info' });
+      showToast({ message: (updates.language ?? userPreferences.language) === 'bn' ? 'পছন্দসমূহ সফলভাবে সংরক্ষিত হয়েছে।' : 'Preferences saved successfully.', type: 'info' });
     }
   };
 
@@ -2626,7 +2653,7 @@ if (sessionStatus.isActive) {
     priority?: 'NORMAL' | 'IMPORTANT' | 'URGENT';
     category?: 'CIRCULAR' | 'OPERATION_UPDATE' | 'AUDIT_NOTICE' | 'DIRECT_MEMO';
   }) => {
-    const senderName = currentAdmin?.fullName || currentUser?.fullName || 'Central Operations';
+    const senderName = currentAdmin?.fullName || currentUser?.fullName || L('Central Operations', 'সেন্ট্রাল অপারেশনস');
     const senderEmail = currentAdmin?.email || currentUser?.email || 'admin@bracbank.com';
     const senderRole = currentAdmin ? (currentAdmin.isMainAdmin ? 'ADMIN' : 'HEAD_OFFICE') : 'USER';
     
@@ -2647,8 +2674,8 @@ if (sessionStatus.isActive) {
 
     setMailMessages((prev) => [newMail, ...prev]);
     SupabaseService.saveMailMessage(newMail);
-    addAuditEntry('MAIL_DISPATCHED', `Sent message: "${msg.subject}"`);
-    showToast({ message: 'Mail / Memo dispatched successfully!', type: 'success' });
+    addAuditEntry('MAIL_DISPATCHED', L(`Sent message: "${msg.subject}"`, `বার্তা পাঠানো হয়েছে: "${msg.subject}"`));
+    showToast({ message: L('Mail / Memo dispatched successfully!', 'মেইল / মেমো সফলভাবে পাঠানো হয়েছে!'), type: 'success' });
   };
 
   const markMailAsRead = (id: string) => {
@@ -2668,13 +2695,13 @@ if (sessionStatus.isActive) {
       });
       return updated;
     });
-    showToast({ message: 'All messages marked as read.', type: 'info' });
+    showToast({ message: L('All messages marked as read.', 'সব বার্তা পঠিত হিসেবে চিহ্নিত করা হয়েছে।'), type: 'info' });
   };
 
   const deleteMailMessage = (id: string) => {
     setMailMessages((prev) => prev.filter((m) => m.id !== id));
     SupabaseService.deleteMailMessage(id);
-    showToast({ message: 'Message removed from inbox.', type: 'info' });
+    showToast({ message: L('Message removed from inbox.', 'বার্তা ইনবক্স থেকে সরানো হয়েছে।'), type: 'info' });
   };
 
   // Notifications logic
@@ -2704,8 +2731,8 @@ if (sessionStatus.isActive) {
 
     setNotifications((prev) => [newNotification, ...prev]);
     SupabaseService.saveNotification(newNotification);
-    addAuditEntry('NOTIFICATION_BROADCAST', `Admin Note broadcasted: "${note.title}"`);
-    showToast({ message: 'Broadcast note sent to station notifications!', type: 'success' });
+    addAuditEntry('NOTIFICATION_BROADCAST', L(`Admin Note broadcasted: "${note.title}"`, `অ্যাডমিন নোট সম্প্রচার করা হয়েছে: "${note.title}"`));
+    showToast({ message: L('Broadcast note sent to station notifications!', 'সম্প্রচার নোট স্টেশন নোটিফিকেশনে পাঠানো হয়েছে!'), type: 'success' });
   };
 
     const markNotificationAsRead = (id: string) => {
@@ -2750,7 +2777,7 @@ if (sessionStatus.isActive) {
         return updated;
       });
     }
-    showToast({ message: 'All notifications marked as read.', type: 'info' });
+    showToast({ message: L('All notifications marked as read.', 'সব নোটিফিকেশন পঠিত হিসেবে চিহ্নিত করা হয়েছে।'), type: 'info' });
   };
 
     const clearNotifications = () => {
@@ -2782,7 +2809,7 @@ if (sessionStatus.isActive) {
         return [];
       });
     }
-    showToast({ message: 'Cleared notification center.', type: 'info' });
+    showToast({ message: L('Cleared notification center.', 'নোটিফিকেশন সেন্টার পরিষ্কার করা হয়েছে।'), type: 'info' });
   };
 
     const unreadMailCount = useMemo(() => {
@@ -2942,7 +2969,7 @@ if (sessionStatus.isActive) {
       chequeSerialEnd: data.endCchNumber,
       deliveryAcknowledgmentSigned: false,
       priorityLevel: 'NORMAL',
-      notes: `Cheque Book Received (${data.leafCount} Leaves, ${data.startCchNumber} - ${data.endCchNumber})`,
+      notes: L(`Cheque Book Received (${data.leafCount} Leaves, ${data.startCchNumber} - ${data.endCchNumber})`, `চেক বই গৃহীত হয়েছে (${data.leafCount}টি পাতা, ${data.startCchNumber} - ${data.endCchNumber})`),
       submittedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       processedBy: user.fullName
@@ -2952,7 +2979,7 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'CHEQUE_BOOK_REGISTERED',
-      `Received Cheque Book (${data.leafCount} LVS): ${data.accountTitle} (Acc: ${data.accountNumber}, CCH: ${data.startCchNumber} to ${data.endCchNumber})`,
+      L(`Received Cheque Book (${data.leafCount} LVS): ${data.accountTitle} (Acc: ${data.accountNumber}, CCH: ${data.startCchNumber} to ${data.endCchNumber})`, `চেক বই গৃহীত হয়েছে (${data.leafCount}টি পাতা): ${data.accountTitle} (অ্যাকাউন্ট: ${data.accountNumber}, CCH: ${data.startCchNumber} থেকে ${data.endCchNumber})`),
       user.outletName
     );
 
@@ -2960,7 +2987,7 @@ if (sessionStatus.isActive) {
       confetti({ particleCount: 45, spread: 50, origin: { y: 0.8 } });
     } catch {}
 
-    showToast({ message: `Cheque Book for "${data.accountTitle}" registered successfully!`, type: 'success' });
+    showToast({ message: L(`Cheque Book for "${data.accountTitle}" registered successfully!`, `"${data.accountTitle}"-এর চেক বই সফলভাবে নিবন্ধিত হয়েছে!`), type: 'success' });
     return newRecord;
   };
 
@@ -3019,7 +3046,7 @@ if (sessionStatus.isActive) {
       status: 'RECEIVED_AT_OUTLET',
       deliveryAcknowledgmentSigned: false,
       priorityLevel: 'NORMAL',
-      notes: `Debit Card Received for ${data.cardName} (Acc: ${data.accountNumber})`,
+      notes: L(`Debit Card Received for ${data.cardName} (Acc: ${data.accountNumber})`, `${data.cardName}-এর ডেবিট কার্ড গৃহীত হয়েছে (অ্যাকাউন্ট: ${data.accountNumber})`),
       submittedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       processedBy: user.fullName
@@ -3029,7 +3056,7 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'DEBIT_CARD_REGISTERED',
-      `Received Debit Card: ${data.cardName} (Acc: ${data.accountNumber}, Mobile: ${data.mobileNumber})`,
+      L(`Received Debit Card: ${data.cardName} (Acc: ${data.accountNumber}, Mobile: ${data.mobileNumber})`, `ডেবিট কার্ড গৃহীত হয়েছে: ${data.cardName} (অ্যাকাউন্ট: ${data.accountNumber}, মোবাইল: ${data.mobileNumber})`),
       user.outletName
     );
 
@@ -3037,7 +3064,7 @@ if (sessionStatus.isActive) {
       confetti({ particleCount: 45, spread: 50, origin: { y: 0.8 } });
     } catch {}
 
-    showToast({ message: `Debit Card for "${data.cardName}" recorded successfully!`, type: 'success' });
+    showToast({ message: L(`Debit Card for "${data.cardName}" recorded successfully!`, `"${data.cardName}"-এর ডেবিট কার্ড সফলভাবে রেকর্ড হয়েছে!`), type: 'success' });
     return newRecord;
   };
 
@@ -3081,9 +3108,9 @@ if (sessionStatus.isActive) {
     });
     addAuditEntry(
       'REGISTRY_ENTRY_UPDATED',
-      `Updated details for ${updatedEntry.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} (${'accountTitle' in updatedEntry ? updatedEntry.accountTitle : updatedEntry.cardName})`
+      L(`Updated details for ${updatedEntry.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} (${'accountTitle' in updatedEntry ? updatedEntry.accountTitle : updatedEntry.cardName})`, `${updatedEntry.type === 'CHEQUE' ? 'চেক বই' : 'ডেবিট কার্ড'}-এর বিবরণ আপডেট হয়েছে (${'accountTitle' in updatedEntry ? updatedEntry.accountTitle : updatedEntry.cardName})`)
     );
-    showToast({ message: 'Entry updated successfully!', type: 'success' });
+    showToast({ message: L('Entry updated successfully!', 'এন্ট্রি সফলভাবে আপডেট হয়েছে!'), type: 'success' });
   };
 
   const updateChequeCardStatus = (
@@ -3111,7 +3138,7 @@ if (sessionStatus.isActive) {
                 : undefined,
             destructionReason:
               status === 'DESTROYED_EXPIRED'
-                ? (destructionData?.destructionReason || 'Expired: 90+ days pending without customer collection')
+                ? (destructionData?.destructionReason || L('Expired: 90+ days pending without customer collection', 'মেয়াদোত্তীর্ণ: গ্রাহক সংগ্রহ না করায় ৯০+ দিন অপেক্ষমাণ ছিল'))
                 : undefined,
                         notes: notes !== undefined ? notes : item.notes,
             ...(extraFields || {})
@@ -3119,7 +3146,7 @@ if (sessionStatus.isActive) {
           updatedToSave = updated;
           addAuditEntry(
             'REGISTRY_STATUS_CHANGED',
-            `${item.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} (${'accountTitle' in item ? item.accountTitle : item.cardName}) marked as ${status}${deliveryDate ? ` (Delivery Date: ${deliveryDate})` : ''}${destructionData?.destroyedAt ? ` (Destroyed Date: ${destructionData.destroyedAt})` : ''}`
+            L(`${item.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} (${'accountTitle' in item ? item.accountTitle : item.cardName}) marked as ${status}${deliveryDate ? ` (Delivery Date: ${deliveryDate})` : ''}${destructionData?.destroyedAt ? ` (Destroyed Date: ${destructionData.destroyedAt})` : ''}`, `${item.type === 'CHEQUE' ? 'চেক বই' : 'ডেবিট কার্ড'} (${'accountTitle' in item ? item.accountTitle : item.cardName}) ${bnStatusLabel(status)} হিসেবে চিহ্নিত হয়েছে${deliveryDate ? ` (হস্তান্তরের তারিখ: ${deliveryDate})` : ''}${destructionData?.destroyedAt ? ` (নষ্ট করার তারিখ: ${destructionData.destroyedAt})` : ''}`)
           );
           return updated;
         }
@@ -3130,15 +3157,26 @@ if (sessionStatus.isActive) {
       SupabaseService.saveChequeCardEntry(updatedToSave);
     }
     showToast({
-      message: `Status updated to ${
-        status === 'DELIVERED_TO_CUSTOMER'
-          ? 'Delivered'
-          : status === 'RECEIVED'
-          ? 'Pending in Vault'
-          : status === 'DESTROYED_EXPIRED'
-          ? 'Marked as Destroyed (90+ Days Expired)'
-          : status
-      }`,
+      message: L(
+        `Status updated to ${
+          status === 'DELIVERED_TO_CUSTOMER'
+            ? 'Delivered'
+            : status === 'RECEIVED'
+            ? 'Pending in Vault'
+            : status === 'DESTROYED_EXPIRED'
+            ? 'Marked as Destroyed (90+ Days Expired)'
+            : status
+        }`,
+        `স্ট্যাটাস আপডেট হয়েছে: ${
+          status === 'DELIVERED_TO_CUSTOMER'
+            ? 'হস্তান্তরিত'
+            : status === 'RECEIVED'
+            ? 'ভল্টে অপেক্ষমাণ'
+            : status === 'DESTROYED_EXPIRED'
+            ? 'নষ্ট হিসেবে চিহ্নিত (৯০+ দিন মেয়াদোত্তীর্ণ)'
+            : bnStatusLabel(status)
+        }`
+      ),
       type: 'success'
     });
   };
@@ -3146,7 +3184,7 @@ if (sessionStatus.isActive) {
   const deleteChequeCardEntry = (id: string) => {
     setChequeCardEntries((prev) => prev.filter((item) => item.id !== id));
     SupabaseService.deleteChequeCardEntry(id);
-    showToast({ message: 'Entry removed from registry.', type: 'info' });
+    showToast({ message: L('Entry removed from registry.', 'এন্ট্রি রেজিস্ট্রি থেকে সরানো হয়েছে।'), type: 'info' });
   };
 
   // Loan Account CRUD Operations
@@ -3165,7 +3203,7 @@ if (sessionStatus.isActive) {
   }) => {
     if (!currentUser) {
       showToast({
-        message: 'Please log in to add an account.',
+        message: L('Please log in to add an account.', 'অ্যাকাউন্ট যোগ করতে অনুগ্রহ করে লগইন করুন।'),
         type: 'error'
       });
       return;
@@ -3220,7 +3258,7 @@ if (sessionStatus.isActive) {
     SupabaseService.saveAllAccount(newAccount);
 
         showToast({
-      message: 'Outlet Account added successfully.',
+      message: L('Outlet Account added successfully.', 'আউটলেট অ্যাকাউন্ট সফলভাবে যোগ হয়েছে।'),
       type: 'success'
     });
   };
@@ -3249,7 +3287,7 @@ if (sessionStatus.isActive) {
 
     if (!existingAccount) {
       showToast({
-        message: 'Retail Account not found.',
+        message: L('Retail Account not found.', 'রিটেইল অ্যাকাউন্ট পাওয়া যায়নি।'),
         type: 'error'
       });
       return false;
@@ -3291,7 +3329,7 @@ if (sessionStatus.isActive) {
       );
 
       showToast({
-        message: 'Retail Account updated successfully.',
+        message: L('Retail Account updated successfully.', 'রিটেইল অ্যাকাউন্ট সফলভাবে আপডেট হয়েছে।'),
         type: 'success'
       });
 
@@ -3300,7 +3338,7 @@ if (sessionStatus.isActive) {
       console.error('Retail Account update failed:', error);
 
       showToast({
-        message: 'Account update failed. Please try again.',
+        message: L('Account update failed. Please try again.', 'অ্যাকাউন্ট আপডেট ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'),
         type: 'error'
       });
 
@@ -3381,7 +3419,7 @@ if (sessionStatus.isActive) {
 
     addAuditEntry(
       'LOAN_ACCOUNT_REGISTERED',
-      `Registered Loan Account: ${newRecord.accountTitle} (Loan Acc: ${newRecord.loanAccountNumber}, Amount: ৳${newRecord.loanAmount.toLocaleString()}, Tenure: ${newRecord.loanTenureYears}y @ ${newRecord.interestRate}%)`,
+      L(`Registered Loan Account: ${newRecord.accountTitle} (Loan Acc: ${newRecord.loanAccountNumber}, Amount: ৳${newRecord.loanAmount.toLocaleString()}, Tenure: ${newRecord.loanTenureYears}y @ ${newRecord.interestRate}%)`, `ঋণ অ্যাকাউন্ট নিবন্ধিত হয়েছে: ${newRecord.accountTitle} (ঋণ অ্যাকাউন্ট: ${newRecord.loanAccountNumber}, পরিমাণ: ৳${newRecord.loanAmount.toLocaleString()}, মেয়াদ: ${newRecord.loanTenureYears} বছর @ ${newRecord.interestRate}%)`),
       user.outletName
     );
 
@@ -3389,7 +3427,7 @@ if (sessionStatus.isActive) {
       confetti({ particleCount: 45, spread: 50, origin: { y: 0.8 } });
     } catch {}
 
-    showToast({ message: `Loan Account for "${data.accountTitle}" registered successfully!`, type: 'success' });
+    showToast({ message: L(`Loan Account for "${data.accountTitle}" registered successfully!`, `"${data.accountTitle}"-এর ঋণ অ্যাকাউন্ট সফলভাবে নিবন্ধিত হয়েছে!`), type: 'success' });
     return newRecord;
   };
 
@@ -3436,15 +3474,15 @@ if (sessionStatus.isActive) {
     });
     addAuditEntry(
       'LOAN_ACCOUNT_UPDATED',
-      `Updated loan record details for ${updatedRecord.accountTitle} (Loan Acc: ${updatedRecord.loanAccountNumber})`
+      L(`Updated loan record details for ${updatedRecord.accountTitle} (Loan Acc: ${updatedRecord.loanAccountNumber})`, `${updatedRecord.accountTitle}-এর ঋণ রেকর্ডের বিবরণ আপডেট হয়েছে (ঋণ অ্যাকাউন্ট: ${updatedRecord.loanAccountNumber})`)
     );
-    showToast({ message: 'Loan record updated successfully!', type: 'success' });
+    showToast({ message: L('Loan record updated successfully!', 'ঋণ রেকর্ড সফলভাবে আপডেট হয়েছে!'), type: 'success' });
   };
 
   const deleteLoanRecord = (id: string) => {
     setLoanRecords((prev) => prev.filter((item) => item.id !== id));
     SupabaseService.deleteLoanRecord(id);
-    showToast({ message: 'Loan account removed from registry.', type: 'info' });
+    showToast({ message: L('Loan account removed from registry.', 'ঋণ অ্যাকাউন্ট রেজিস্ট্রি থেকে সরানো হয়েছে।'), type: 'info' });
   };
   
   // Denomination Segregation Module — Customer Account (Savings/Current)
@@ -3503,10 +3541,10 @@ if (sessionStatus.isActive) {
     });
     addAuditEntry(
       'CUSTOMER_ACCOUNT_ADDED',
-      `New ${data.accountCategory} account added: ${data.accountTitle} (Acc: ${data.accountNumber})`,
+      L(`New ${data.accountCategory} account added: ${data.accountTitle} (Acc: ${data.accountNumber})`, `নতুন ${data.accountCategory} অ্যাকাউন্ট যোগ হয়েছে: ${data.accountTitle} (অ্যাকাউন্ট: ${data.accountNumber})`),
       user.outletName
     );
-    showToast({ message: `Account for "${data.accountTitle}" added successfully!`, type: 'success' });
+    showToast({ message: L(`Account for "${data.accountTitle}" added successfully!`, `"${data.accountTitle}"-এর অ্যাকাউন্ট সফলভাবে যোগ হয়েছে!`), type: 'success' });
     return newRecord;
   };
 
@@ -3604,7 +3642,7 @@ if (sessionStatus.isActive) {
         addMotherAmount({
           outletId: effectiveOutletId,
           amount: updatedMotherForSeg,
-          note: `Auto-adjusted from ${data.transactionType} transaction (${data.accountTitle})`
+          note: L(`Auto-adjusted from ${data.transactionType} transaction (${data.accountTitle})`, `${data.transactionType} লেনদেন থেকে স্বয়ংক্রিয়ভাবে সমন্বয় হয়েছে (${data.accountTitle})`)
         });
       }
 
@@ -3624,21 +3662,21 @@ if (sessionStatus.isActive) {
         addMotherAmount({
           outletId: otherOutletId,
           amount: updatedMotherForOther,
-          note: `Cross-outlet adjustment for ${data.transactionType} transaction (${data.accountTitle})`
+          note: L(`Cross-outlet adjustment for ${data.transactionType} transaction (${data.accountTitle})`, `${data.transactionType} লেনদেনের জন্য অন্য আউটলেটের সাথে সমন্বয় (${data.accountTitle})`)
         });
       }
     }
     addAuditEntry(
       'DENOMINATION_SEGREGATION_SAVED',
-      `Segregation (${data.transactionType}) saved for ${data.accountTitle} (Acc: ${data.accountNumber}) — Amount: ৳${data.actualAmount}${
+      L(`Segregation (${data.transactionType}) saved for ${data.accountTitle} (Acc: ${data.accountNumber}) — Amount: ৳${data.actualAmount}${
         crossOutlet ? ` [Cross-Outlet: ${crossOutlet.name}, ${data.crossOutletDirection}]` : ''
-      }`,
+      }`, `সেগ্রিগেশন (${data.transactionType}) সংরক্ষিত হয়েছে: ${data.accountTitle} (অ্যাকাউন্ট: ${data.accountNumber}) — পরিমাণ: ৳${data.actualAmount}${crossOutlet ? ` [অন্য আউটলেট: ${crossOutlet.name}, ${data.crossOutletDirection}]` : ''}`),
       user.outletName
     );
     try {
       confetti({ particleCount: 45, spread: 50, origin: { y: 0.8 } });
     } catch {}
-       showToast({ message: `Transaction saved successfully for "${data.accountTitle}"!`, type: 'success' });
+       showToast({ message: L(`Transaction saved successfully for "${data.accountTitle}"!`, `"${data.accountTitle}"-এর লেনদেন সফলভাবে সংরক্ষিত হয়েছে!`), type: 'success' });
     return newRecord;
   };
 
@@ -3667,8 +3705,8 @@ if (sessionStatus.isActive) {
     };
     setMotherAmounts((prev) => [newRecord, ...prev]);
     SupabaseService.saveMotherAmount(newRecord);
-    addAuditEntry('MOTHER_AMOUNT_SET', `Mother Amount set to ৳${data.amount} for ${outlet?.name}`, outlet?.name);
-    showToast({ message: `Mother Amount updated for ${outlet?.name}.`, type: 'success' });
+    addAuditEntry('MOTHER_AMOUNT_SET', L(`Mother Amount set to ৳${data.amount} for ${outlet?.name}`, `${outlet?.name}-এর জন্য মাদার অ্যামাউন্ট ৳${data.amount} নির্ধারণ করা হয়েছে`), outlet?.name);
+    showToast({ message: L(`Mother Amount updated for ${outlet?.name}.`, `${outlet?.name}-এর মাদার অ্যামাউন্ট আপডেট হয়েছে।`), type: 'success' });
     return newRecord;
   };
 
@@ -3687,8 +3725,8 @@ if (sessionStatus.isActive) {
     };
     setOutletTransfers((prev) => [newRecord, ...prev]);
     SupabaseService.saveOutletTransfer(newRecord);
-    addAuditEntry('OUTLET_TRANSFER_ADDED', `Transfer entry of ৳${data.amount} added for ${outlet?.name}`, outlet?.name);
-    showToast({ message: `Transfer entry added for ${outlet?.name}.`, type: 'success' });
+    addAuditEntry('OUTLET_TRANSFER_ADDED', L(`Transfer entry of ৳${data.amount} added for ${outlet?.name}`, `${outlet?.name}-এর জন্য ৳${data.amount} ট্রান্সফার এন্ট্রি যোগ হয়েছে`), outlet?.name);
+    showToast({ message: L(`Transfer entry added for ${outlet?.name}.`, `${outlet?.name}-এর জন্য ট্রান্সফার এন্ট্রি যোগ হয়েছে।`), type: 'success' });
     return newRecord;
   };
 
@@ -3707,8 +3745,8 @@ if (sessionStatus.isActive) {
     };
     setOutletVaults((prev) => [newRecord, ...prev]);
     SupabaseService.saveOutletVault(newRecord);
-    addAuditEntry('OUTLET_VAULT_SET', `Vault Amount set to ৳${data.amount} for ${outlet?.name}`, outlet?.name);
-    showToast({ message: `Vault Amount updated for ${outlet?.name}.`, type: 'success' });
+    addAuditEntry('OUTLET_VAULT_SET', L(`Vault Amount set to ৳${data.amount} for ${outlet?.name}`, `${outlet?.name}-এর জন্য ভল্ট অ্যামাউন্ট ৳${data.amount} নির্ধারণ করা হয়েছে`), outlet?.name);
+    showToast({ message: L(`Vault Amount updated for ${outlet?.name}.`, `${outlet?.name}-এর ভল্ট অ্যামাউন্ট আপডেট হয়েছে।`), type: 'success' });
     return newRecord;
   };
   
@@ -3757,10 +3795,10 @@ if (sessionStatus.isActive) {
     SupabaseService.saveDenominationAdjustment(newRecord);
     addAuditEntry(
       'DENOMINATION_MANUALLY_ADJUSTED',
-      `${data.denomKey} count for ${outlet?.name} changed from ${previousCount} to ${data.newCount} (৳${changeAmount >= 0 ? '+' : ''}${changeAmount.toLocaleString()})`,
+      L(`${data.denomKey} count for ${outlet?.name} changed from ${previousCount} to ${data.newCount} (৳${changeAmount >= 0 ? '+' : ''}${changeAmount.toLocaleString()})`, `${outlet?.name}-এর জন্য ${data.denomKey} সংখ্যা ${previousCount} থেকে ${data.newCount}-এ পরিবর্তন হয়েছে (৳${changeAmount >= 0 ? '+' : ''}${changeAmount.toLocaleString()})`),
       outlet?.name
     );
-    showToast({ message: `${data.denomKey} updated for ${outlet?.name}.`, type: 'success' });
+    showToast({ message: L(`${data.denomKey} updated for ${outlet?.name}.`, `${outlet?.name}-এর জন্য ${data.denomKey} আপডেট হয়েছে।`), type: 'success' });
     return newRecord;
   };
   
@@ -3780,14 +3818,14 @@ if (sessionStatus.isActive) {
     };
     setNotes((prev) => [newRecord, ...prev]);
     SupabaseService.saveNote(newRecord);
-    showToast({ message: 'Note saved successfully!', type: 'success' });
+    showToast({ message: L('Note saved successfully!', 'নোট সফলভাবে সংরক্ষিত হয়েছে!'), type: 'success' });
     return newRecord;
   };
 
   const deleteNote = (id: string) => {
     setNotes((prev) => prev.filter((n) => n.id !== id));
     SupabaseService.deleteNote(id);
-    showToast({ message: 'Note deleted.', type: 'info' });
+    showToast({ message: L('Note deleted.', 'নোট মুছে ফেলা হয়েছে।'), type: 'info' });
   };
     const updateNote = (id: string, data: { title: string; contentHtml: string; noteDate: string }) => {
     setNotes((prev) =>
@@ -3798,7 +3836,7 @@ if (sessionStatus.isActive) {
         return updated;
       })
     );
-    showToast({ message: 'Note updated successfully!', type: 'success' });
+    showToast({ message: L('Note updated successfully!', 'নোট সফলভাবে আপডেট হয়েছে!'), type: 'success' });
   };
 
   const addRule = (data: {
@@ -3822,8 +3860,8 @@ if (sessionStatus.isActive) {
     };
     setRules((prev) => [newRecord, ...prev]);
     SupabaseService.saveRule(newRecord);
-    addAuditEntry('RULE_ADDED', `New rule "${data.title}" added for ${data.outletIds.length} outlet(s)`);
-    showToast({ message: 'Rule saved successfully!', type: 'success' });
+    addAuditEntry('RULE_ADDED', L(`New rule "${data.title}" added for ${data.outletIds.length} outlet(s)`, `${data.outletIds.length}টি আউটলেটের জন্য নতুন নিয়ম "${data.title}" যোগ হয়েছে`));
+    showToast({ message: L('Rule saved successfully!', 'নিয়ম সফলভাবে সংরক্ষিত হয়েছে!'), type: 'success' });
     return newRecord;
   };
 
@@ -3837,13 +3875,13 @@ if (sessionStatus.isActive) {
         return updated;
       })
     );
-    showToast({ message: 'Rule assigned to additional outlet(s).', type: 'success' });
+    showToast({ message: L('Rule assigned to additional outlet(s).', 'নিয়মটি অতিরিক্ত আউটলেটে নির্ধারণ করা হয়েছে।'), type: 'success' });
   };
   
   const deleteRule = (id: string) => {
     setRules((prev) => prev.filter((r) => r.id !== id));
     SupabaseService.deleteRule(id);
-    showToast({ message: 'Rule deleted.', type: 'info' });
+    showToast({ message: L('Rule deleted.', 'নিয়ম মুছে ফেলা হয়েছে।'), type: 'info' });
   };
   
        const addCashTransfer = (data: { outletId: string; transferType: CashTransferType; amount: number; chargeAmount?: number; denominations?: DenominationCounts; note?: string; destinationOutletId?: string }): CashTransferRecord => {
@@ -3877,7 +3915,7 @@ if (sessionStatus.isActive) {
       addMotherAmount({
         outletId: data.outletId,
         amount: currentMotherAmount - data.amount,
-        note: `Move Money transfer of ৳${data.amount}`
+        note: L(`Move Money transfer of ৳${data.amount}`, `৳${data.amount} মুভ মানি ট্রান্সফার`)
       });
     }
       
@@ -3894,20 +3932,25 @@ if (sessionStatus.isActive) {
         outletId: data.outletId,
         amount: currentMotherAmountRtgs + rtgsNetAmount,
         note: rtgsChargeAmt > 0
-          ? `RTGS transfer of ৳${data.amount} (Charge: ৳${rtgsChargeAmt}, Net: ৳${rtgsNetAmount})`
-          : `RTGS transfer of ৳${data.amount}`
+          ? L(`RTGS transfer of ৳${data.amount} (Charge: ৳${rtgsChargeAmt}, Net: ৳${rtgsNetAmount})`, `৳${data.amount} RTGS ট্রান্সফার (চার্জ: ৳${rtgsChargeAmt}, নেট: ৳${rtgsNetAmount})`)
+          : L(`RTGS transfer of ৳${data.amount}`, `৳${data.amount} RTGS ট্রান্সফার`)
       });
     }
 
     addAuditEntry(
       'CASH_TRANSFER_ADDED',
-      `${data.transferType} transfer of ৳${data.amount} added for ${outlet?.name}${destinationOutlet ? ` → ${destinationOutlet.name}` : ''}`,
+      L(`${data.transferType} transfer of ৳${data.amount} added for ${outlet?.name}${destinationOutlet ? ` → ${destinationOutlet.name}` : ''}`, `${outlet?.name}-এর জন্য ৳${data.amount} ${data.transferType} ট্রান্সফার যোগ হয়েছে${destinationOutlet ? ` → ${destinationOutlet.name}` : ''}`),
       outlet?.name
     );
     showToast({
-      message: `${
-        data.transferType === 'RTGS' ? 'RTGS' : data.transferType === 'MOVE_MONEY' ? 'Move Money' : 'Transfer to Outlet'
-      } transfer saved.`,
+      message: L(
+        `${
+          data.transferType === 'RTGS' ? 'RTGS' : data.transferType === 'MOVE_MONEY' ? 'Move Money' : 'Transfer to Outlet'
+        } transfer saved.`,
+        `${
+          data.transferType === 'RTGS' ? 'RTGS' : data.transferType === 'MOVE_MONEY' ? 'মুভ মানি' : 'আউটলেটে ট্রান্সফার'
+        } সংরক্ষিত হয়েছে।`
+      ),
             type: 'success'
     });
     return newRecord;
@@ -3969,16 +4012,16 @@ if (sessionStatus.isActive) {
       addMotherAmount({
         outletId: data.outletId,
         amount: currentMotherAmount - data.amount,
-        note: `Supporting to ${data.recipientName} (Balance) - ৳${data.amount}`
+        note: L(`Supporting to ${data.recipientName} (Balance) - ৳${data.amount}`, `${data.recipientName}-কে সাপোর্টিং (ব্যালেন্স) - ৳${data.amount}`)
       });
     }
 
     addAuditEntry(
       'SUPPORTING_ADDED',
-      `Supporting of ৳${data.amount} (${data.fundingSource}) given to ${data.recipientName} from ${outlet?.name}`,
+      L(`Supporting of ৳${data.amount} (${data.fundingSource}) given to ${data.recipientName} from ${outlet?.name}`, `${outlet?.name} থেকে ${data.recipientName}-কে ৳${data.amount} সাপোর্টিং দেওয়া হয়েছে (${data.fundingSource})`),
       outlet?.name
     );
-    showToast({ message: 'Supporting record saved.', type: 'success' });
+    showToast({ message: L('Supporting record saved.', 'সাপোর্টিং রেকর্ড সংরক্ষিত হয়েছে।'), type: 'success' });
     return newRecord;
   };
 
@@ -4024,18 +4067,23 @@ if (sessionStatus.isActive) {
       addMotherAmount({
         outletId: target.outletId,
         amount: currentMotherAmount + (target.amount || 0),
-        note: `Supporting recovered from ${target.recipientName} (Balance) + ৳${target.amount}`
+        note: L(`Supporting recovered from ${target.recipientName} (Balance) + ৳${target.amount}`, `${target.recipientName}-এর কাছ থেকে সাপোর্টিং উদ্ধার হয়েছে (ব্যালেন্স) + ৳${target.amount}`)
       });
     }
 
     addAuditEntry(
       'SUPPORTING_RECOVERED',
-      `Supporting of ৳${target?.amount || 0} to ${target?.recipientName || ''} marked recovered (${data.recoveredFundingSource}${
-        data.recoveredFundingSource === 'CASH' ? ` - ৳${recoveredAmt}` : ''
-      })`,
+      L(
+        `Supporting of ৳${target?.amount || 0} to ${target?.recipientName || ''} marked recovered (${data.recoveredFundingSource}${
+          data.recoveredFundingSource === 'CASH' ? ` - ৳${recoveredAmt}` : ''
+        })`,
+        `${target?.recipientName || ''}-কে দেওয়া ৳${target?.amount || 0} সাপোর্টিং উদ্ধার হিসেবে চিহ্নিত হয়েছে (${data.recoveredFundingSource}${
+          data.recoveredFundingSource === 'CASH' ? ` - ৳${recoveredAmt}` : ''
+        })`
+      ),
       target?.outletName
     );
-    showToast({ message: 'Supporting marked as recovered.', type: 'success' });
+    showToast({ message: L('Supporting marked as recovered.', 'সাপোর্টিং উদ্ধার হিসেবে চিহ্নিত করা হয়েছে।'), type: 'success' });
   };
 
   const resetAllDemoData = () => {
@@ -4058,7 +4106,7 @@ if (sessionStatus.isActive) {
         }
       }).catch((e) => console.warn('Supabase sync error:', e));
     }
-    showToast({ message: 'Synchronized with Supabase Cloud Database.', type: 'info' });
+    showToast({ message: L('Synchronized with Supabase Cloud Database.', 'Supabase ক্লাউড ডাটাবেসের সাথে সিঙ্ক হয়েছে।'), type: 'info' });
   };
 
   // Outlet-Based Data Scoping & Multi-Tenancy Architecture:

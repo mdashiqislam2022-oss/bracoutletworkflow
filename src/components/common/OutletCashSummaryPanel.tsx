@@ -24,7 +24,8 @@ interface OutletCashSummaryPanelProps {
 }
 
 export const OutletCashSummaryPanel: React.FC<OutletCashSummaryPanelProps> = ({ outletId, isDark }) => {
- const { segregationRecords, motherAmounts, outletTransfers, cashTransfers, supportingRecords, denominationAdjustments } = useApp();
+ const { segregationRecords, motherAmounts, outletTransfers, cashTransfers, supportingRecords, denominationAdjustments, userPreferences } = useApp();
+  const isBn = userPreferences.language === 'bn';
 
   const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
 
@@ -146,35 +147,35 @@ export const OutletCashSummaryPanel: React.FC<OutletCashSummaryPanelProps> = ({ 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <div className={`rounded-xl border p-3 ${cardBg}`}>
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-            <Landmark size={13} /> Total Mother Amount
+            <Landmark size={13} /> {isBn ? 'মোট মাদার অ্যামাউন্ট' : 'Total Mother Amount'}
           </div>
           <div className="text-lg font-extrabold mt-1 text-blue-500">৳ {totals.mother.toLocaleString()}</div>
         </div>
         <div className="rounded-xl border p-3 border-emerald-500/40 bg-emerald-500/10">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
-            <Wallet size={13} /> Total AFO Cash Amount
+            <Wallet size={13} /> {isBn ? 'AFO-এর মোট নগদ টাকা' : 'Total AFO Cash Amount'}
           </div>
           <div className="text-lg font-extrabold mt-1 text-emerald-600">৳ {totals.afoCash.toLocaleString()}</div>
         </div>
                 <div className="rounded-xl border p-3 border-amber-500/40 bg-amber-500/10">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-600">
-            <ArrowRightLeft size={13} /> Total Amount Received From Outlet
+            <ArrowRightLeft size={13} /> {isBn ? 'আউটলেট থেকে প্রাপ্ত মোট টাকা' : 'Total Amount Received From Outlet'}
           </div>
           <div className="text-lg font-extrabold mt-1 text-amber-600">৳ {totals.receivedFromOutlet.toLocaleString()}</div>
         </div>
         <div className="rounded-xl border p-3 border-purple-500/40 bg-purple-500/10">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-600">
-            <Vault size={13} /> Total Vault Amount
+            <Vault size={13} /> {isBn ? 'মোট ভল্টের টাকা' : 'Total Vault Amount'}
           </div>
           <div className="text-lg font-extrabold mt-1 text-purple-600">৳ {totals.vault.toLocaleString()}</div>
         </div>
       </div>
 
-      <div className="text-xs font-bold text-slate-500 mb-2">Denomination-wise Note Count</div>
+      <div className="text-xs font-bold text-slate-500 mb-2">{isBn ? 'নোটের মান অনুযায়ী সংখ্যা' : 'Denomination-wise Note Count'}</div>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {DENOM_LIST.map((d) => (
           <div key={d.key} className={`rounded-xl border p-3 ${cardBg}`}>
-            <div className="text-[11px] font-semibold text-slate-500 mb-1">Tk{d.value}</div>
+            <div className="text-[11px] font-semibold text-slate-500 mb-1">{isBn ? `টাকা ${d.value}` : `Tk${d.value}`}</div>
             <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
               {denomTotals[d.key].toLocaleString()}
             </div>

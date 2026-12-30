@@ -55,6 +55,7 @@ export const Header: React.FC = () => {
   const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
   const langText = t[currentLang] || t.en;
+  const isBn = currentLang === 'bn';
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isMailModalOpen, setIsMailModalOpen] = useState(false);
@@ -149,7 +150,7 @@ export const Header: React.FC = () => {
   const adminPills = [
     { id: 'dashboard', label: langText.dashboard, icon: LayoutDashboard },
     { id: 'users', label: langText.userDirectory, icon: Users },
-    { id: 'afo_transfer', label: langText.afoTransfer || 'AFO Transfer', icon: ArrowRightLeft },
+    { id: 'afo_transfer', label: langText.afoTransfer || (isBn ? 'AFO ট্রান্সফার' : 'AFO Transfer'), icon: ArrowRightLeft },
     { id: 'delegation', label: langText.delegation, icon: KeyRound },
     { id: 'system_settings', label: langText.settings, icon: SlidersHorizontal },
     { id: 'sql_schema', label: langText.sqlSchema, icon: Code2 }
@@ -158,9 +159,9 @@ export const Header: React.FC = () => {
   const pills = authMode === 'ADMIN' ? adminPills : userPills;
 
   // Profile data
-  const displayName = currentUser?.fullName || currentAdmin?.fullName || 'Officer';
-  const displayDesignation = currentUser?.designation || (currentAdmin?.isMainAdmin ? 'Master Administrator' : 'Delegated Admin');
-  const displayOutlet = currentUser?.outletName || 'BRAC Bank Central HQ';
+  const displayName = currentUser?.fullName || currentAdmin?.fullName || (isBn ? 'অফিসার' : 'Officer');
+  const displayDesignation = currentUser?.designation || (currentAdmin?.isMainAdmin ? (isBn ? 'মাস্টার অ্যাডমিনিস্ট্রেটর' : 'Master Administrator') : (isBn ? 'ডেলিগেটেড অ্যাডমিন' : 'Delegated Admin'));
+  const displayOutlet = currentUser?.outletName || (isBn ? 'BRAC ব্যাংক কেন্দ্রীয় প্রধান কার্যালয়' : 'BRAC Bank Central HQ');
   const avatarUrl = currentUser?.avatarUrl || currentAdmin?.avatarUrl || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80';
 
   const handleEditProfileClick = () => {
@@ -207,8 +208,8 @@ export const Header: React.FC = () => {
               </span>
                            <span className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
                 {authMode === 'ADMIN'
-                  ? 'Control Center'
-                  : `${currentUser?.outletName || 'Field Operations'}${currentUser?.outletCode ? ` · ${currentUser.outletCode}` : ''}`}
+                  ? (isBn ? 'কন্ট্রোল সেন্টার' : 'Control Center')
+                  : `${currentUser?.outletName || (isBn ? 'মাঠ পর্যায়ের কার্যক্রম' : 'Field Operations')}${currentUser?.outletCode ? ` · ${currentUser.outletCode}` : ''}`}
               </span>
             </div>
           </div>
@@ -285,7 +286,8 @@ export const Header: React.FC = () => {
                 ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
                 : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200/80'
             } ${totalNotificationCount > 0 ? (courierAlertCount > 0 ? 'ring-2 ring-red-500/40' : 'ring-2 ring-emerald-500/30') : ''}`}
-            title={totalNotificationCount > 0 ? `${totalNotificationCount} Notifications` : 'Notifications'}
+            title={totalNotificationCount > 0 ? (isBn ? `${totalNotificationCount}টি নোটিফিকেশন` : `${totalNotificationCount} Notifications`) : (isBn ? 'নোটিফিকেশন' : 'Notifications')}
+            aria-label={totalNotificationCount > 0 ? (isBn ? `${totalNotificationCount}টি নোটিফিকেশন` : `${totalNotificationCount} Notifications`) : (isBn ? 'নোটিফিকেশন' : 'Notifications')}
           >
             <Bell className={`w-4 h-4 ${totalNotificationCount > 0 ? `animate-bell-shake ${courierAlertCount > 0 ? 'text-red-500' : 'text-emerald-500'}` : ''}`} />
             {totalNotificationCount > 0 && (
@@ -303,7 +305,8 @@ export const Header: React.FC = () => {
                 ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
                 : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200/80'
             } ${unreadMailCount > 0 ? 'ring-2 ring-emerald-500/30' : ''}`}
-            title={unreadMailCount > 0 ? `${unreadMailCount} Unread Mails` : 'Messages / Mail'}
+            title={unreadMailCount > 0 ? (isBn ? `${unreadMailCount}টি অপঠিত মেইল` : `${unreadMailCount} Unread Mails`) : (isBn ? 'মেসেজ / মেইল' : 'Messages / Mail')}
+            aria-label={unreadMailCount > 0 ? (isBn ? `${unreadMailCount}টি অপঠিত মেইল` : `${unreadMailCount} Unread Mails`) : (isBn ? 'মেসেজ / মেইল' : 'Messages / Mail')}
           >
             <Mail className={`w-4 h-4 ${unreadMailCount > 0 ? 'animate-mail-pulse text-emerald-500' : ''}`} />
             {unreadMailCount > 0 && (
@@ -478,7 +481,7 @@ export const Header: React.FC = () => {
         {/* Subtle Developer Attribution */}
         <div className="hidden sm:flex items-center gap-1.5 pr-1 select-none opacity-40 hover:opacity-80 transition-opacity">
           <span className="text-[9px] font-medium tracking-wide text-slate-400 dark:text-slate-500">
-            developed by <span className="font-semibold text-slate-500 dark:text-slate-400">Ashiq</span>
+            {isBn ? 'ডেভেলপ করেছেন' : 'developed by'} <span className="font-semibold text-slate-500 dark:text-slate-400">Ashiq</span>
           </span>
         </div>
       </div>

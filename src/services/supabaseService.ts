@@ -26,6 +26,14 @@ import {
   RuleRecord,
   SupportingRecord
 } from '../types';
+
+// UI language for user-visible error/alert text produced here.
+// AppContext keeps this in sync with userPreferences.language.
+let serviceLanguage: 'en' | 'bn' = 'en';
+export const setSupabaseServiceLanguage = (language: string) => {
+  serviceLanguage = language === 'bn' ? 'bn' : 'en';
+};
+const L = (en: string, bn: string): string => (serviceLanguage === 'bn' ? bn : en);
 /**
  * Maps database snake_case or JSON record to TypeScript ChequeCardEntry
  */
@@ -912,12 +920,12 @@ export const SupabaseService = {
   // Calls the secure Edge Function to create a REAL Supabase Auth login for a newly delegated admin.
   // Only succeeds if the caller is currently logged in as the Master Administrator (checked server-side).
   async createDelegatedAdminAuth(email: string, password: string): Promise<{ success: boolean; error?: string }> {
-    if (!this.isAvailable() || !supabase) return { success: false, error: 'Supabase not available' };
+    if (!this.isAvailable() || !supabase) return { success: false, error: L('Supabase not available', 'Supabase উপলব্ধ নয়') };
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const accessToken = sessionData?.session?.access_token;
       if (!accessToken) {
-        return { success: false, error: 'No active session found. Please log in again.' };
+        return { success: false, error: L('No active session found. Please log in again.', 'কোনো সক্রিয় সেশন পাওয়া যায়নি। অনুগ্রহ করে আবার লগইন করুন।') };
       }
 
       const response = await fetch(`${supabaseUrl}/functions/v1/create-delegated-admin`, {
@@ -931,17 +939,17 @@ export const SupabaseService = {
 
       const result = await response.json();
       if (!response.ok) {
-        return { success: false, error: result?.error || 'Failed to create admin login.' };
+        return { success: false, error: result?.error || L('Failed to create admin login.', 'অ্যাডমিন লগইন তৈরি করা যায়নি।') };
       }
       return { success: true };
     } catch (err) {
       console.warn('Error creating delegated admin auth:', err);
-      return { success: false, error: 'Unexpected error while creating admin login.' };
+      return { success: false, error: L('Unexpected error while creating admin login.', 'অ্যাডমিন লগইন তৈরির সময় অপ্রত্যাশিত ত্রুটি হয়েছে।') };
     }
   },
     // Sign in using Supabase Auth (new secure system)
   async signInWithAuth(email: string, password: string) {
-    if (!this.isAvailable() || !supabase) return { success: false, error: 'Supabase not available' };
+    if (!this.isAvailable() || !supabase) return { success: false, error: L('Supabase not available', 'Supabase উপলব্ধ নয়') };
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
@@ -951,7 +959,7 @@ export const SupabaseService = {
       return { success: true, session: data.session, user: data.user };
     } catch (err) {
       console.warn('Error during Supabase Auth sign-in:', err);
-      return { success: false, error: 'Unexpected error during sign-in' };
+      return { success: false, error: L('Unexpected error during sign-in', 'লগইনের সময় অপ্রত্যাশিত ত্রুটি হয়েছে') };
     }
   },
   
@@ -1209,7 +1217,7 @@ export const SupabaseService = {
            const { error } = await supabase.from('cheque_card_registry').upsert(dbRow);
       if (error) {
         console.error('Supabase cheque_card_registry save FAILED:', error.message, error);
-        alert('Database save failed: ' + error.message);
+        alert(L('Database save failed: ', 'ডাটাবেসে সংরক্ষণ ব্যর্থ হয়েছে: ') + error.message);
       }
     } catch (err) {
       console.warn('Error saving cheque card to Supabase:', err);
@@ -1260,7 +1268,7 @@ export const SupabaseService = {
     // Save All Account and its Signature
 async saveAllAccount(record: AllAccountRecord): Promise<void> {
   if (!this.isAvailable() || !supabase) {
-    throw new Error('Supabase connection is not available.');
+    throw new Error(L('Supabase connection is not available.', 'Supabase সংযোগ উপলব্ধ নয়।'));
   }
 
   try {
@@ -1278,7 +1286,7 @@ async saveAllAccount(record: AllAccountRecord): Promise<void> {
       );
 
       if (!uploadedPath) {
-        throw new Error('Signature upload failed.');
+        throw new Error(L('Signature upload failed.', 'স্বাক্ষর আপলোড ব্যর্থ হয়েছে।'));
       }
 
       record.signaturePath = uploadedPath;
@@ -1608,7 +1616,7 @@ async acquireAfoSession(userId: string, sessionId: string): Promise<{
   if (!this.isAvailable() || !supabase) {
     return {
       success: false,
-      message: 'Supabase is not available.'
+      message: L('Supabase is not available.', 'Supabase উপলব্ধ নয়।')
     };
   }
 
@@ -1622,7 +1630,7 @@ async acquireAfoSession(userId: string, sessionId: string): Promise<{
       console.error('Error acquiring AFO session:', error);
       return {
         success: false,
-        message: 'Unable to verify the active session.'
+        message: L('Unable to verify the active session.', 'সক্রিয় সেশন যাচাই করা যায়নি।')
       };
     }
 
@@ -1636,7 +1644,7 @@ async acquireAfoSession(userId: string, sessionId: string): Promise<{
 
     return {
       success: false,
-      message: 'Unable to verify the active session.'
+      message: L('Unable to verify the active session.', 'সক্রিয় সেশন যাচাই করা যায়নি।')
     };
   }
 },

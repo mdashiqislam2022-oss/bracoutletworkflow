@@ -21,13 +21,14 @@ interface CustomDatePickerProps {
 export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   value,
   onChange,
-  label = 'Received Date',
+  label,
   required = false,
   isDark = false,
   error
 }) => {
   const { userPreferences } = useApp();
   const isBn = userPreferences.language === 'bn';
+  const displayLabel = label === undefined ? (isBn ? 'গ্রহণের তারিখ' : 'Received Date') : label;
 
   const [isOpen, setIsOpen] = useState(false);
   const [pickerView, setPickerView] = useState<'DATE' | 'MONTH' | 'YEAR'>('DATE');
@@ -154,6 +155,10 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         'December'
       ];
 
+  const monthShortNames = isBn
+    ? ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে']
+    : monthNames.map((m) => m.slice(0, 3));
+
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDayOfWeek = new Date(year, month, 1).getDay(); // 0 = Sun
 
@@ -176,9 +181,9 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
 
   return (
     <div className="relative" ref={containerRef}>
-      {label && (
+      {displayLabel && (
         <label className="block text-xs font-bold mb-1.5 text-slate-800 dark:text-slate-200">
-          {label} {required && <span className="text-rose-500">*</span>}
+          {displayLabel} {required && <span className="text-rose-500">*</span>}
         </label>
       )}
 
@@ -258,7 +263,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                     isDark ? 'bg-slate-900 hover:bg-slate-800 text-white' : 'bg-slate-50 hover:bg-slate-100 text-slate-900'
                   }`}
                 >
-                  {monthNames[month].slice(0, 3)}
+                  {monthShortNames[month]}
                 </button>
               )}
               <button
@@ -331,7 +336,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                       : 'text-slate-800 hover:bg-slate-100'
                   }`}
                 >
-                  {mName.slice(0, 3)}
+                  {monthShortNames[idx]}
                 </button>
               ))}
             </div>

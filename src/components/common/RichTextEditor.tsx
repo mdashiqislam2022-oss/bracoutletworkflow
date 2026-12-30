@@ -145,6 +145,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   setShowColorPalette(false);
                 }}
                 className="w-6 h-6 rounded-full border border-slate-400"
+                title={isBn ? `রং নির্বাচন করুন: ${color}` : `Select color ${color}`}
+                aria-label={isBn ? `রং নির্বাচন করুন: ${color}` : `Select color ${color}`}
                 style={{ backgroundColor: color }}
               />
             ))}

@@ -26,15 +26,15 @@ interface Props {
 }
 
 const SCHEMES = [
-  ['SBA', 'Savings Bank Account'],
-  ['CAA', 'Current Account - Agent/Individual'],
-  ['SPPRB', 'Savings Probashi Poribar Remittance Beneficiary'],
-  ['ABSAD', 'Agent Banking Savings Account - Digital'],
-  ['ABSDN', 'Agent Banking Savings Deposit Normal'],
-  ['SRPPT', 'Savings Remittance Probashi Poribar TARA'],
-  ['SRTHM', 'Savings Remittance TARA Homemaker'],
-  ['CSTUG', 'Current Account - SME TARA Uddokta Group'],
-  ['SRPPR', 'Savings Remittance Probashi Poribar Receiver']
+  ['SBA', 'Savings Bank Account', 'সঞ্চয়ী ব্যাংক অ্যাকাউন্ট'],
+  ['CAA', 'Current Account - Agent/Individual', 'চলতি অ্যাকাউন্ট - এজেন্ট/ব্যক্তি'],
+  ['SPPRB', 'Savings Probashi Poribar Remittance Beneficiary', 'সঞ্চয়ী প্রবাসী পরিবার রেমিট্যান্স সুবিধাভোগী'],
+  ['ABSAD', 'Agent Banking Savings Account - Digital', 'এজেন্ট ব্যাংকিং সঞ্চয়ী অ্যাকাউন্ট - ডিজিটাল'],
+  ['ABSDN', 'Agent Banking Savings Deposit Normal', 'এজেন্ট ব্যাংকিং সঞ্চয়ী আমানত সাধারণ'],
+  ['SRPPT', 'Savings Remittance Probashi Poribar TARA', 'সঞ্চয়ী রেমিট্যান্স প্রবাসী পরিবার তারা'],
+  ['SRTHM', 'Savings Remittance TARA Homemaker', 'সঞ্চয়ী রেমিট্যান্স তারা গৃহিণী'],
+  ['CSTUG', 'Current Account - SME TARA Uddokta Group', 'চলতি অ্যাকাউন্ট - SME তারা উদ্যোক্তা গ্রুপ'],
+  ['SRPPR', 'Savings Remittance Probashi Poribar Receiver', 'সঞ্চয়ী রেমিট্যান্স প্রবাসী পরিবার গ্রহীতা']
 ];
 
 const today = () => {
@@ -139,7 +139,7 @@ export const OutletAccountModal: React.FC<Props> = ({
       if (image.width !== 300 || image.height !== 100) {
         setSignatureError(
           isBn
-            ? 'Signature ছবির মাপ অবশ্যই 300 × 100 pixels হতে হবে।'
+            ? 'স্বাক্ষরের ছবির মাপ অবশ্যই 300 × 100 পিক্সেল হতে হবে।'
             : 'Signature image must be exactly 300 × 100 pixels.'
         );
 
@@ -337,7 +337,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                       <span>
                         {SCHEMES.find(
                           ([code]) => code === form.accountType
-                        )?.[1]}
+                        )?.[isBn ? 2 : 1]}
                       </span>
                     </>
                   ) : (
@@ -363,7 +363,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                 value={form.accountType}
                 onChange={() => {}}
                 tabIndex={-1}
-                aria-label="Selected account type"
+                aria-label={isBn ? 'নির্বাচিত অ্যাকাউন্টের ধরন' : 'Selected account type'}
                 className="absolute w-px h-px opacity-0 pointer-events-none"
               />
 
@@ -371,7 +371,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                 <>
                   <button
                     type="button"
-                    aria-label="Close account type dropdown"
+                    aria-label={isBn ? 'অ্যাকাউন্টের ধরনের তালিকা বন্ধ করুন' : 'Close account type dropdown'}
                     onClick={() => setIsSchemeDropdownOpen(false)}
                     className="fixed inset-0 z-[115] cursor-default"
                   />
@@ -385,7 +385,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                         : 'bg-white border-slate-200'
                     }`}
                   >
-                    {SCHEMES.map(([code, name]) => {
+                    {SCHEMES.map(([code, name, nameBn]) => {
                       const selected = form.accountType === code;
 
                       return (
@@ -417,7 +417,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                           </span>
 
                           <span className="flex-1 min-w-0 text-xs font-semibold leading-relaxed">
-                            {name}
+                            {isBn ? nameBn : name}
                           </span>
 
                           {selected && (
@@ -542,7 +542,7 @@ export const OutletAccountModal: React.FC<Props> = ({
 
                 <p className="text-xs text-slate-500 mt-1">
                       {isBn
-                    ? 'ঐচ্ছিক • JPG / JPEG / PNG ছবি • 300 × 100 pixels'
+                    ? 'ঐচ্ছিক • JPG / JPEG / PNG ছবি • 300 × 100 পিক্সেল'
                     : 'Optional • JPG / JPEG / PNG image • 300 × 100 pixels'}
                 </p>
               </div>
@@ -574,7 +574,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                   <div className="max-w-full overflow-hidden rounded-lg bg-white p-2 border border-slate-200">
                     <img
                       src={signaturePreview}
-                      alt="Account holder signature"
+                      alt={isBn ? 'অ্যাকাউন্টধারীর স্বাক্ষর' : 'Account holder signature'}
                       width={300}
                       height={100}
                       className="block max-w-full h-auto object-contain"

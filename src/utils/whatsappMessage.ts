@@ -8,7 +8,7 @@ const parseYmd = (s: string): Date => {
 };
 
 const formatDate = (d: Date): string =>
-  d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  d.toLocaleDateString('bn-BD', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const toBanglaDigits = (n: number): string =>
   String(n).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]);
@@ -38,8 +38,8 @@ export const generateWhatsAppMessage = (
     const deadline = parseYmd(item.receivedDate);
     deadline.setDate(deadline.getDate() + 90);
     return {
-      typeLabel: isCheque ? 'Cheque Book' : 'Debit Card',
-      nameLabel: isCheque ? 'Cheque Name' : 'Card Name',
+      typeLabel: isCheque ? 'চেক বই' : 'ডেবিট কার্ড',
+      nameLabel: isCheque ? 'চেকের নাম' : 'কার্ডের নাম',
       name: isCheque ? (item as any).accountTitle : (item as any).cardName,
       receivedLabel: formatDate(received),
       deadlineLabel: formatDate(deadline)
@@ -78,7 +78,7 @@ export const generateWhatsAppMessage = (
   lines.push('');
   lines.push('ধন্যবাদ');
   lines.push(meta.officerName);
-  lines.push(`AFO, ${meta.outletName} Outlet`);
+  lines.push(`AFO, ${meta.outletName} আউটলেট`);
 
   return lines.join('\n');
 };
@@ -105,7 +105,7 @@ export const generateReminderMessage = (
     const daysWaiting = Math.max(0, Math.floor((today.getTime() - received.getTime()) / DAY_MS));
     const daysLeft = Math.max(0, Math.floor((deadline.getTime() - today.getTime()) / DAY_MS));
     return {
-      typeLabel: isCheque ? 'Cheque Book' : 'Debit Card',
+      typeLabel: isCheque ? 'চেক বই' : 'ডেবিট কার্ড',
       name: isCheque ? (item as any).accountTitle : (item as any).cardName,
       daysWaiting,
       daysLeft,
@@ -130,13 +130,13 @@ export const generateReminderMessage = (
   });
 
   lines.push('');
-  lines.push('নির্ধারিত সময়ের মধ্যে সংগ্রহ না করলে নিয়ম অনুযায়ী আইটেমটি নষ্ট (destroy) করে ফেলা হবে। অনুগ্রহ করে দ্রুত আউটলেট থেকে সংগ্রহ করে নেবেন।');
+  lines.push('নির্ধারিত সময়ের মধ্যে সংগ্রহ না করলে নিয়ম অনুযায়ী আইটেমটি নষ্ট করে ফেলা হবে। অনুগ্রহ করে দ্রুত আউটলেট থেকে সংগ্রহ করে নেবেন।');
   lines.push('');
   lines.push(`যোগাযোগ: ${OFFICE_CONTACT_NUMBER}`);
   lines.push('');
   lines.push('ধন্যবাদ');
   lines.push(meta.officerName);
-  lines.push(`AFO, ${meta.outletName} Outlet`);
+  lines.push(`AFO, ${meta.outletName} আউটলেট`);
 
   return lines.join('\n');
 };

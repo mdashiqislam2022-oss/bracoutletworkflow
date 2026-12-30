@@ -30,6 +30,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
   } = useApp();
 
   const isDark = userPreferences.theme === 'dark';
+  const isBn = userPreferences.language === 'bn';
   const [expandedMailId, setExpandedMailId] = useState<string | null>(null);
   const [isComposing, setIsComposing] = useState(false);
   const [composeSubject, setComposeSubject] = useState('');
@@ -55,7 +56,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
   const formatDate = (isoString: string) => {
     try {
       const d = new Date(isoString);
-      return d.toLocaleString('en-US', {
+      return d.toLocaleString(isBn ? 'bn-BD' : 'en-US', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -77,7 +78,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
 
   const handleSendToAdmin = () => {
     if (!composeSubject.trim() || !composeContent.trim()) {
-      showToast({ message: 'Please write both a subject and a message.', type: 'error' });
+      showToast({ message: isBn ? 'অনুগ্রহ করে বিষয় ও বার্তা দুটোই লিখুন।' : 'Please write both a subject and a message.', type: 'error' });
       return;
     }
     sendMailMessage({
@@ -116,10 +117,10 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
             </div>
             <div>
               <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Mail & Messages
+                {isBn ? 'মেইল ও মেসেজ' : 'Mail & Messages'}
               </h3>
               <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                Official communications from Admin & Headquarters
+                {isBn ? 'অ্যাডমিন ও প্রধান কার্যালয় থেকে অফিসিয়াল যোগাযোগ' : 'Official communications from Admin & Headquarters'}
               </p>
             </div>
           </div>
@@ -132,7 +133,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
                   isDark ? 'text-emerald-400' : 'text-emerald-600'
                 }`}
               >
-                {isComposing ? 'Cancel' : 'Message Admin'}
+                {isComposing ? (isBn ? 'বাতিল করুন' : 'Cancel') : (isBn ? 'অ্যাডমিনকে মেসেজ করুন' : 'Message Admin')}
               </button>
             )}
             {relevantMessages.some((m) => !m.isRead) && (
@@ -142,11 +143,12 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
                   isDark ? 'text-emerald-400' : 'text-emerald-600'
                 }`}
               >
-                Mark all read
+                {isBn ? 'সব পড়া হয়েছে হিসেবে চিহ্নিত করুন' : 'Mark all read'}
               </button>
             )}
             <button
               onClick={onClose}
+              aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 isDark ? 'hover:bg-slate-800 text-slate-400 hover:text-white' : 'hover:bg-slate-100 text-slate-500 hover:text-slate-900'
               }`}
@@ -165,7 +167,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               type="text"
               value={composeSubject}
               onChange={(e) => setComposeSubject(e.target.value)}
-              placeholder="Subject"
+              placeholder={isBn ? 'বিষয়' : 'Subject'}
               className={`w-full px-3 py-2 rounded-xl text-xs border outline-none ${
                 isDark
                   ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-500'
@@ -175,7 +177,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
             <textarea
               value={composeContent}
               onChange={(e) => setComposeContent(e.target.value)}
-              placeholder="Describe your issue or question for Admin..."
+              placeholder={isBn ? 'অ্যাডমিনের জন্য আপনার সমস্যা বা প্রশ্ন বর্ণনা করুন...' : 'Describe your issue or question for Admin...'}
               rows={3}
               className={`w-full px-3 py-2 rounded-xl text-xs border outline-none resize-none ${
                 isDark
@@ -188,7 +190,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              Send to Admin
+              {isBn ? 'অ্যাডমিনের কাছে পাঠান' : 'Send to Admin'}
             </button>
           </div>
         )}
@@ -240,12 +242,12 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
                     isDark ? 'border-slate-700/70 text-slate-400' : 'border-slate-200 text-slate-500'
                   }`}>
                     <span className="italic">
-                      {isExpanded ? 'Click to collapse' : 'Click to read full message'}
+                      {isExpanded ? (isBn ? 'সংকুচিত করতে ক্লিক করুন' : 'Click to collapse') : (isBn ? 'পুরো বার্তা পড়তে ক্লিক করুন' : 'Click to read full message')}
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="flex items-center gap-1 font-medium">
                         <Clock className={`w-3.5 h-3.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
-                        <span>Sent: {formatDate(mail.timestamp)}</span>
+                        <span>{isBn ? 'পাঠানো হয়েছে:' : 'Sent:'} {formatDate(mail.timestamp)}</span>
                       </span>
                       <button
                         onClick={(e) => {
@@ -255,7 +257,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
                         className={`hover:text-rose-500 transition-colors p-1 cursor-pointer ${
                           isDark ? 'text-slate-400' : 'text-slate-500'
                         }`}
-                        title="Delete message"
+                        title={isBn ? 'বার্তা মুছে ফেলুন' : 'Delete message'}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -276,8 +278,8 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               }`}>
                 <Mail className="w-5 h-5" />
               </div>
-              <p className={`font-bold text-xs ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>No Messages</p>
-              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Your mail inbox is empty.</p>
+              <p className={`font-bold text-xs ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'কোনো বার্তা নেই' : 'No Messages'}</p>
+              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{isBn ? 'আপনার মেইল ইনবক্স খালি।' : 'Your mail inbox is empty.'}</p>
             </div>
           )}
         </div>

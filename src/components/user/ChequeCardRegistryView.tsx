@@ -435,14 +435,14 @@ export const ChequeCardRegistryView: React.FC = () => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
-    setToast({ message: `Copied to clipboard: ${text}`, type: 'info' });
+    setToast({ message: isBn ? `ক্লিপবোর্ডে কপি হয়েছে: ${text}` : `Copied to clipboard: ${text}`, type: 'info' });
   };
 
    const handleConfirmDelivery = (id: string) => {
     const entry = chequeCardEntries.find((item) => item.id === id);
 
     if (!entry) {
-      setToast({ message: 'Account entry not found!', type: 'error' });
+      setToast({ message: isBn ? 'অ্যাকাউন্ট এন্ট্রি পাওয়া যায়নি!' : 'Account entry not found!', type: 'error' });
       return;
     }
 
@@ -450,7 +450,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     if (entry.type === 'CARD') {
       if (!/^\d{16}$/.test(deliveryCardNumber)) {
         setToast({
-          message: 'Card Number must contain exactly 16 digits!',
+          message: isBn ? 'কার্ড নম্বরে ঠিক 16টি সংখ্যা থাকতে হবে!' : 'Card Number must contain exactly 16 digits!',
           type: 'error'
         });
         return;
@@ -459,7 +459,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             // CCV is optional. If typed, it must be 3 or 4 digits. CCV is never saved.
       if (deliveryCvv && !/^\d{3}$/.test(deliveryCvv)) {
                 setToast({
-          message: 'CCV must be exactly 3 digits (or leave it empty)!',
+          message: isBn ? 'CCV ঠিক 3 সংখ্যার হতে হবে (অথবা খালি রাখুন)!' : 'CCV must be exactly 3 digits (or leave it empty)!',
           type: 'error'
         });
         return;
@@ -488,7 +488,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     setIsDeliveryPickerOpen(false);
 
     setToast({
-      message: 'Marked as Delivered with delivery date recorded!',
+      message: isBn ? 'ডেলিভারির তারিখসহ ডেলিভার্ড হিসেবে চিহ্নিত করা হয়েছে!' : 'Marked as Delivered with delivery date recorded!',
       type: 'success'
     });
   };
@@ -497,7 +497,7 @@ export const ChequeCardRegistryView: React.FC = () => {
   const handleRevertToPending = (entry: ChequeCardEntry) => {
     updateChequeCardStatus(entry.id, 'RECEIVED');
     setToast({
-      message: `Reverted ${entry.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} (${entry.accountNumber}) back to Pending in Vault!`,
+      message: isBn ? `${entry.type === 'CHEQUE' ? 'চেক বই' : 'ডেবিট কার্ড'} (${entry.accountNumber}) আবার ভল্টে পেন্ডিং অবস্থায় ফেরত নেওয়া হয়েছে!` : `Reverted ${entry.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} (${entry.accountNumber}) back to Pending in Vault!`,
       type: 'success'
     });
   };
@@ -516,7 +516,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       }
     );
     setToast({
-      message: `Asset marked as Destroyed: ${destroyPromptEntry.accountNumber} on ${destructionDate || todayStr}`,
+      message: isBn ? `ধ্বংস হিসেবে চিহ্নিত করা হয়েছে: ${destroyPromptEntry.accountNumber}, তারিখ ${destructionDate || todayStr}` : `Asset marked as Destroyed: ${destroyPromptEntry.accountNumber} on ${destructionDate || todayStr}`,
       type: 'success'
     });
     setDestroyPromptEntry(null);
@@ -525,7 +525,7 @@ export const ChequeCardRegistryView: React.FC = () => {
   const handleConfirmDelete = () => {
     if (!deletingEntry) return;
     deleteChequeCardEntry(deletingEntry.id);
-    setToast({ message: `Record deleted: ${deletingEntry.accountNumber}`, type: 'success' });
+    setToast({ message: isBn ? `রেকর্ড মুছে ফেলা হয়েছে: ${deletingEntry.accountNumber}` : `Record deleted: ${deletingEntry.accountNumber}`, type: 'success' });
     setDeletingEntry(null);
   };
 
@@ -550,7 +550,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       case 'DELIVERED_DATE': return isBn ? `বিতরণ তারিখ: ${deliveredFilterDate}` : `Delivered on Date: ${deliveredFilterDate}`;
       case 'DELIVERED_CHEQUE': return isBn ? 'বিতরণকৃত চেক বই সমূহ' : 'Delivered Cheque Books';
       case 'DELIVERED_CARD': return isBn ? 'বিতরণকৃত ডেবিট কার্ড সমূহ' : 'Delivered Debit Cards';
-      default: return 'Filtered Records';
+      default: return isBn ? 'ফিল্টার করা রেকর্ড' : 'Filtered Records';
     }
   };
 
@@ -569,11 +569,11 @@ export const ChequeCardRegistryView: React.FC = () => {
       outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
       outletCode: (currentUser as any)?.outletCode || 'SME-1029',
       outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || 'Station Officer',
+      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
       officerId: currentUser?.employeeId || 'AFO-001',
       officerPhone: currentUser?.phone || '',
       reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - চেক বই ও ডেবিট কার্ড মাস্টার রেজিস্ট্রি রিপোর্ট' : 'BRAC BANK PLC - CHEQUE BOOK & DEBIT CARD ASSET REGISTRY REPORT',
-      filterScopeName: getFilterScopeName() + (searchQuery.trim() ? ` (Search: "${searchQuery}")` : '')
+      filterScopeName: getFilterScopeName() + (searchQuery.trim() ? (isBn ? ` (অনুসন্ধান: "${searchQuery}")` : ` (Search: "${searchQuery}")`) : '')
     });
 
     const fileSuffix = activeFilter !== 'ALL' ? activeFilter.toLowerCase() : 'master';
@@ -599,7 +599,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
       outletCode: (currentUser as any)?.outletCode || 'SME-1029',
       outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || 'Station Officer',
+      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
       officerId: currentUser?.employeeId || 'AFO-001',
       officerPhone: currentUser?.phone || '',
       reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - সম্পূর্ণ চেক বই ও ডেবিট কার্ড মাস্টার রেজিস্ট্রি' : 'BRAC BANK PLC - COMPLETE CHEQUE BOOK & DEBIT CARD MASTER REGISTRY',
@@ -629,7 +629,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
       outletCode: (currentUser as any)?.outletCode || 'SME-1029',
       outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || 'Station Officer',
+      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
       officerId: currentUser?.employeeId || 'AFO-001',
       officerPhone: currentUser?.phone || '',
       reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - স্টেশন ভল্ট পেন্ডিং চেক ও ডেবিট কার্ড রিপোর্ট' : 'BRAC BANK PLC - STATION VAULT PENDING CHEQUE & CARD DETAILS REPORT',
@@ -661,7 +661,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
       outletCode: (currentUser as any)?.outletCode || 'SME-1029',
       outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || 'Station Officer',
+      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
       officerId: currentUser?.employeeId || 'AFO-001',
       officerPhone: currentUser?.phone || '',
       reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - সফলভাবে বিতরণকৃত চেক ও ডেবিট কার্ড রিপোর্ট' : 'BRAC BANK PLC - DELIVERED CHEQUE & DEBIT CARD DISPATCH REPORT',
@@ -688,10 +688,11 @@ export const ChequeCardRegistryView: React.FC = () => {
   ) => {
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
-    const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
+    const monthNames = isBn
+      ? ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+         'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর']
+      : ['January', 'February', 'March', 'April', 'May', 'June',
+         'July', 'August', 'September', 'October', 'November', 'December'];
     const yearOptions = Array.from({ length: 20 }, (_, i) => 2020 + i);
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -826,7 +827,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
         {/* Days Header */}
         <div className="grid grid-cols-7 gap-0.5 text-center mb-1">
-          {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
+          {(isBn ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d, i) => (
             <div
               key={d}
               className={`text-[9px] font-bold ${
@@ -889,14 +890,14 @@ export const ChequeCardRegistryView: React.FC = () => {
             }}
             className="text-[11px] font-semibold text-emerald-500 cursor-pointer"
           >
-            Today
+            {isBn ? 'আজ' : 'Today'}
           </button>
           <button
             type="button"
             onClick={() => onClose()}
             className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
           >
-            Close
+            {isBn ? 'বন্ধ করুন' : 'Close'}
           </button>
         </div>
       </div>
@@ -918,7 +919,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                Station Asset Vault
+                {isBn ? 'স্টেশন সম্পদ ভল্ট' : 'Station Asset Vault'}
               </span>
               <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 • {currentUser?.outletName || 'Motijheel Commercial SME Outlet'}
@@ -1080,7 +1081,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>+ Cheque Entry</span>
+              <span>{isBn ? '+ চেক এন্ট্রি' : '+ Cheque Entry'}</span>
             </button>
 
             <button
@@ -1089,19 +1090,19 @@ export const ChequeCardRegistryView: React.FC = () => {
               className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md transition-all cursor-pointer"
             >
               <CreditCard className="w-3.5 h-3.5" />
-              <span>+ Card Entry</span>
+              <span>{isBn ? '+ কার্ড এন্ট্রি' : '+ Card Entry'}</span>
             </button>
           </div>
         </div>
 
         {/* Metric Highlights (5 Interactive Analysis Cards including Validity Cross Section) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" role="region" aria-label="Cheque and Debit Card statistics summary">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" role="region" aria-label={isBn ? 'চেক ও ডেবিট কার্ডের পরিসংখ্যান সামারি' : 'Cheque and Debit Card statistics summary'}>
           {/* Metric 1: Cheque Books */}
           <div
             id="metric-card-cheque"
             role="button"
             tabIndex={0}
-            aria-label={`${totalCheques} Cheque Books total, ${pendingCheques} pending in vault, ${deliveredCheques} delivered. Click to filter cheques.`}
+            aria-label={isBn ? `মোট ${totalCheques}টি চেক বই, ভল্টে ${pendingCheques}টি পেন্ডিং, ${deliveredCheques}টি ডেলিভার্ড। চেক ফিল্টার করতে ক্লিক করুন।` : `${totalCheques} Cheque Books total, ${pendingCheques} pending in vault, ${deliveredCheques} delivered. Click to filter cheques.`}
             onClick={() => setActiveFilter('CHEQUE')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('CHEQUE'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
@@ -1114,7 +1115,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           >
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                Cheque Books
+                {isBn ? 'চেক বই' : 'Cheque Books'}
               </span>
               <div className="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center" aria-hidden="true">
                 <BookOpen className="w-3.5 h-3.5" />
@@ -1127,7 +1128,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label={`Filter ${pendingCheques} pending cheques`}
+                  aria-label={isBn ? `${pendingCheques}টি পেন্ডিং চেক ফিল্টার করুন` : `Filter ${pendingCheques} pending cheques`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveFilter('PENDING_CHEQUE');
@@ -1138,11 +1139,11 @@ export const ChequeCardRegistryView: React.FC = () => {
                       : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   }`}
                 >
-                  P: {pendingCheques}
+                  {isBn ? 'পেন্ডিং:' : 'P:'} {pendingCheques}
                 </button>
                 <button
                   type="button"
-                  aria-label={`Filter ${deliveredCheques} delivered cheques`}
+                  aria-label={isBn ? `${deliveredCheques}টি ডেলিভার্ড চেক ফিল্টার করুন` : `Filter ${deliveredCheques} delivered cheques`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveFilter('DELIVERED_CHEQUE');
@@ -1153,12 +1154,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                       : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
                   }`}
                 >
-                  D: {deliveredCheques}
+                  {isBn ? 'ডেলিভার্ড:' : 'D:'} {deliveredCheques}
                 </button>
               </div>
             </div>
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              {totalLeavesReceived} cheque leaves in stock
+              {totalLeavesReceived} {isBn ? 'টি চেকের পাতা স্টকে আছে' : 'cheque leaves in stock'}
             </div>
           </div>
 
@@ -1167,7 +1168,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             id="metric-card-card"
             role="button"
             tabIndex={0}
-            aria-label={`${totalCards} Debit Cards total, ${pendingCards} pending in vault, ${deliveredCards} delivered. Click to filter debit cards.`}
+            aria-label={isBn ? `মোট ${totalCards}টি ডেবিট কার্ড, ভল্টে ${pendingCards}টি পেন্ডিং, ${deliveredCards}টি ডেলিভার্ড। ডেবিট কার্ড ফিল্টার করতে ক্লিক করুন।` : `${totalCards} Debit Cards total, ${pendingCards} pending in vault, ${deliveredCards} delivered. Click to filter debit cards.`}
             onClick={() => setActiveFilter('CARD')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('CARD'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
@@ -1180,7 +1181,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           >
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                Debit Cards
+                {isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
               </span>
               <div className="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center" aria-hidden="true">
                 <CreditCard className="w-3.5 h-3.5" />
@@ -1193,7 +1194,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label={`Filter ${pendingCards} pending cards`}
+                  aria-label={isBn ? `${pendingCards}টি পেন্ডিং কার্ড ফিল্টার করুন` : `Filter ${pendingCards} pending cards`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveFilter('PENDING_CARD');
@@ -1204,11 +1205,11 @@ export const ChequeCardRegistryView: React.FC = () => {
                       : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   }`}
                 >
-                  P: {pendingCards}
+                  {isBn ? 'পেন্ডিং:' : 'P:'} {pendingCards}
                 </button>
                 <button
                   type="button"
-                  aria-label={`Filter ${deliveredCards} delivered cards`}
+                  aria-label={isBn ? `${deliveredCards}টি ডেলিভার্ড কার্ড ফিল্টার করুন` : `Filter ${deliveredCards} delivered cards`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveFilter('DELIVERED_CARD');
@@ -1219,12 +1220,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                       : 'bg-blue-500/15 text-blue-800 dark:text-blue-300'
                   }`}
                 >
-                  D: {deliveredCards}
+                  {isBn ? 'ডেলিভার্ড:' : 'D:'} {deliveredCards}
                 </button>
               </div>
             </div>
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Active card consignments
+              {isBn ? 'সক্রিয় কার্ড চালান' : 'Active card consignments'}
             </div>
           </div>
 
@@ -1234,7 +1235,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             ref={intakePickerRef}
             role="button"
             tabIndex={0}
-            aria-label={`${intakeCountOnDate} assets received on intake date ${intakeFilterDate}. Click to view intake records.`}
+            aria-label={isBn ? `${intakeFilterDate} তারিখে ${intakeCountOnDate}টি আইটেম গ্রহণ করা হয়েছে। গ্রহণের রেকর্ড দেখতে ক্লিক করুন।` : `${intakeCountOnDate} assets received on intake date ${intakeFilterDate}. Click to view intake records.`}
             onClick={() => setActiveFilter('INTAKE_DATE')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('INTAKE_DATE'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
@@ -1247,12 +1248,12 @@ export const ChequeCardRegistryView: React.FC = () => {
           >
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                Intake Date
+                {isBn ? 'গ্রহণের তারিখ' : 'Intake Date'}
               </span>
 
               <button
                 type="button"
-                aria-label={`Select intake date, currently ${intakeFilterDate}`}
+                aria-label={isBn ? `গ্রহণের তারিখ নির্বাচন করুন, বর্তমানে ${intakeFilterDate}` : `Select intake date, currently ${intakeFilterDate}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsIntakePickerOpen(!isIntakePickerOpen);
@@ -1261,7 +1262,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Calendar className="w-2.5 h-2.5" aria-hidden="true" />
-                <span>{intakeFilterDate === todayStr ? 'Today' : intakeFilterDate.slice(5)}</span>
+                <span>{intakeFilterDate === todayStr ? (isBn ? 'আজ' : 'Today') : intakeFilterDate.slice(5)}</span>
               </button>
             </div>
 
@@ -1270,14 +1271,14 @@ export const ChequeCardRegistryView: React.FC = () => {
                 {intakeCountOnDate}
               </div>
               <div className="flex items-center gap-1 text-[9px] font-bold text-slate-500 dark:text-slate-400">
-                <span className="text-emerald-600 dark:text-emerald-400">{intakeChequesOnDate} Chq</span>
+                <span className="text-emerald-600 dark:text-emerald-400">{intakeChequesOnDate} {isBn ? 'চেক' : 'Chq'}</span>
                 <span>•</span>
-                <span className="text-blue-600 dark:text-blue-400">{intakeCardsOnDate} Crd</span>
+                <span className="text-blue-600 dark:text-blue-400">{intakeCardsOnDate} {isBn ? 'কার্ড' : 'Crd'}</span>
               </div>
             </div>
 
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Received on <span className="font-mono">{intakeFilterDate}</span>
+              {isBn ? 'গ্রহণ করা হয়েছে' : 'Received on'} <span className="font-mono">{intakeFilterDate}</span>
             </div>
 
             {isIntakePickerOpen &&
@@ -1288,7 +1289,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 (dateStr) => {
                   setIntakeFilterDate(dateStr);
                   setActiveFilter('INTAKE_DATE');
-                  setToast({ message: `Showing intake consignments for: ${dateStr}`, type: 'info' });
+                  setToast({ message: isBn ? `${dateStr} তারিখে গ্রহণ করা চালান দেখানো হচ্ছে` : `Showing intake consignments for: ${dateStr}`, type: 'info' });
                 },
                 () => setIsIntakePickerOpen(false)
               )}
@@ -1300,7 +1301,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             ref={deliveredPickerRef}
             role="button"
             tabIndex={0}
-            aria-label={`${activeFilter === 'DELIVERED_DATE' ? deliveredCountOnDate : totalDelivered} delivered assets, ${totalPending} pending in vault. Click to view delivered assets.`}
+            aria-label={isBn ? `${activeFilter === 'DELIVERED_DATE' ? deliveredCountOnDate : totalDelivered}টি ডেলিভার্ড আইটেম, ভল্টে ${totalPending}টি পেন্ডিং। ডেলিভার্ড আইটেম দেখতে ক্লিক করুন।` : `${activeFilter === 'DELIVERED_DATE' ? deliveredCountOnDate : totalDelivered} delivered assets, ${totalPending} pending in vault. Click to view delivered assets.`}
             onClick={() => setActiveFilter('DELIVERED_ALL')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('DELIVERED_ALL'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
@@ -1313,12 +1314,12 @@ export const ChequeCardRegistryView: React.FC = () => {
           >
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                Delivered
+                {isBn ? 'ডেলিভার্ড' : 'Delivered'}
               </span>
 
               <button
                 type="button"
-                aria-label={`Select delivery date, currently ${deliveredFilterDate}`}
+                aria-label={isBn ? `ডেলিভারির তারিখ নির্বাচন করুন, বর্তমানে ${deliveredFilterDate}` : `Select delivery date, currently ${deliveredFilterDate}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsDeliveredPickerOpen(!isDeliveredPickerOpen);
@@ -1327,7 +1328,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-purple-500/15 text-purple-800 dark:text-purple-300 hover:bg-purple-500/25 border border-purple-500/30 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <CalendarCheck className="w-2.5 h-2.5" aria-hidden="true" />
-                <span>{deliveredFilterDate === todayStr ? 'Today' : deliveredFilterDate.slice(5)}</span>
+                <span>{deliveredFilterDate === todayStr ? (isBn ? 'আজ' : 'Today') : deliveredFilterDate.slice(5)}</span>
               </button>
             </div>
 
@@ -1337,18 +1338,18 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
 
               <span className="text-[9px] font-extrabold text-purple-700 dark:text-purple-300 bg-purple-500/10 px-1.5 py-0.5 rounded">
-                {totalPending} In Vault
+                {totalPending} {isBn ? 'টি ভল্টে আছে' : 'In Vault'}
               </span>
             </div>
 
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Handed over to client
+              {isBn ? 'গ্রাহকের কাছে হস্তান্তর করা হয়েছে' : 'Handed over to client'}
             </div>
                         {activeFilter === 'DELIVERED_DATE' && (
               <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-purple-500/20">
                 <div className="rounded-lg bg-emerald-500/10 px-2 py-1.5">
                   <p className="text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
-                    Cheque Books
+                    {isBn ? 'চেক বই' : 'Cheque Books'}
                   </p>
                   <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">
                     {deliveredChequesOnDate}
@@ -1356,7 +1357,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 </div>
                 <div className="rounded-lg bg-blue-500/10 px-2 py-1.5">
                   <p className="text-[9px] font-bold text-blue-700 dark:text-blue-300">
-                    Debit Cards
+                    {isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
                   </p>
                   <p className="text-sm font-black text-blue-700 dark:text-blue-300">
                     {deliveredCardsOnDate}
@@ -1373,7 +1374,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 (dateStr) => {
                   setDeliveredFilterDate(dateStr);
                   setActiveFilter('DELIVERED_DATE');
-                  setToast({ message: `Showing assets delivered on: ${dateStr}`, type: 'info' });
+                  setToast({ message: isBn ? `${dateStr} তারিখে ডেলিভারি দেওয়া আইটেম দেখানো হচ্ছে` : `Showing assets delivered on: ${dateStr}`, type: 'info' });
                 },
                 () => setIsDeliveredPickerOpen(false)
               )}
@@ -1385,7 +1386,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             ref={destroyedPickerRef}
             role="button"
             tabIndex={0}
-            aria-label={`${validityCrossCount} validity crossed items over 90 days. Click to review validity cross list.`}
+            aria-label={isBn ? `90 দিনের বেশি মেয়াদ পার হওয়া ${validityCrossCount}টি আইটেম। তালিকা দেখতে ক্লিক করুন।` : `${validityCrossCount} validity crossed items over 90 days. Click to review validity cross list.`}
             onClick={() => setActiveFilter('VALIDITY_CROSS')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('VALIDITY_CROSS'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
@@ -1403,25 +1404,25 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
                 <span className={`text-xs font-bold ${validityCrossCount > 0 ? 'text-rose-600 dark:text-rose-400' : isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                  Validity Cross (90+d)
+                  {isBn ? 'মেয়াদ পার (90+ দিন)' : 'Validity Cross (90+d)'}
                 </span>
               </div>
 
               {/* Destruction Date Trigger */}
               <button
                 type="button"
-                aria-label={`Select destruction date, currently ${destroyedFilterDate}`}
+                aria-label={isBn ? `ধ্বংসের তারিখ নির্বাচন করুন, বর্তমানে ${destroyedFilterDate}` : `Select destruction date, currently ${destroyedFilterDate}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsDestroyedPickerOpen(!isDestroyedPickerOpen);
                   setIsIntakePickerOpen(false);
                   setIsDeliveredPickerOpen(false);
                 }}
-                title="Select Destruction Date to view destroyed records"
+                title={isBn ? 'ধ্বংসের রেকর্ড দেখতে ধ্বংসের তারিখ নির্বাচন করুন' : 'Select Destruction Date to view destroyed records'}
                 className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-rose-500/15 text-rose-800 dark:text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Calendar className="w-2.5 h-2.5" aria-hidden="true" />
-                <span>{destroyedFilterDate === todayStr ? 'Today' : destroyedFilterDate.slice(5)}</span>
+                <span>{destroyedFilterDate === todayStr ? (isBn ? 'আজ' : 'Today') : destroyedFilterDate.slice(5)}</span>
               </button>
             </div>
 
@@ -1431,48 +1432,48 @@ export const ChequeCardRegistryView: React.FC = () => {
                   {validityCrossCount}
                 </div>
                 <span className="text-[9px] font-bold text-rose-600 dark:text-rose-400">
-                  Overdue
+                  {isBn ? 'ওভারডিউ' : 'Overdue'}
                 </span>
               </div>
 
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label={`Filter items destroyed on ${destroyedFilterDate}: ${destroyedCountOnDate}`}
+                  aria-label={isBn ? `${destroyedFilterDate} তারিখে ধ্বংস করা আইটেম ফিল্টার করুন: ${destroyedCountOnDate}টি` : `Filter items destroyed on ${destroyedFilterDate}: ${destroyedCountOnDate}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveFilter('DESTROYED_DATE');
                   }}
-                  title={`View items destroyed on ${destroyedFilterDate}`}
+                  title={isBn ? `${destroyedFilterDate} তারিখে ধ্বংস করা আইটেম দেখুন` : `View items destroyed on ${destroyedFilterDate}`}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'DESTROYED_DATE'
                       ? 'bg-rose-600 text-white'
                       : 'bg-rose-500/15 text-rose-800 dark:text-rose-300'
                   }`}
                 >
-                  On Date: {destroyedCountOnDate}
+                  {isBn ? 'ঐ তারিখে:' : 'On Date:'} {destroyedCountOnDate}
                 </button>
                 <button
                   type="button"
-                  aria-label={`Filter all destroyed items: ${totalDestroyed}`}
+                  aria-label={isBn ? `সকল ধ্বংস করা আইটেম ফিল্টার করুন: ${totalDestroyed}টি` : `Filter all destroyed items: ${totalDestroyed}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveFilter('DESTROYED');
                   }}
-                  title="View all items marked as Destroyed"
+                  title={isBn ? 'ধ্বংস হিসেবে চিহ্নিত সকল আইটেম দেখুন' : 'View all items marked as Destroyed'}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'DESTROYED'
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  All: {totalDestroyed}
+                  {isBn ? 'সকল:' : 'All:'} {totalDestroyed}
                 </button>
               </div>
             </div>
 
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${validityCrossCount > 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              {validityCrossCount > 0 ? '⚠️ Immediate destruction required' : `Destroyed on ${destroyedFilterDate.slice(5)}: ${destroyedCountOnDate}`}
+              {validityCrossCount > 0 ? (isBn ? '⚠️ অবিলম্বে ধ্বংস করা প্রয়োজন' : '⚠️ Immediate destruction required') : (isBn ? `${destroyedFilterDate.slice(5)} তারিখে ধ্বংস: ${destroyedCountOnDate}টি` : `Destroyed on ${destroyedFilterDate.slice(5)}: ${destroyedCountOnDate}`)}
             </div>
 
             {isDestroyedPickerOpen &&
@@ -1483,7 +1484,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 (dateStr) => {
                   setDestroyedFilterDate(dateStr);
                   setActiveFilter('DESTROYED_DATE');
-                  setToast({ message: `Showing assets destroyed on: ${dateStr}`, type: 'info' });
+                  setToast({ message: isBn ? `${dateStr} তারিখে ধ্বংস করা আইটেম দেখানো হচ্ছে` : `Showing assets destroyed on: ${dateStr}`, type: 'info' });
                 },
                 () => setIsDestroyedPickerOpen(false)
               )}
@@ -1497,32 +1498,32 @@ export const ChequeCardRegistryView: React.FC = () => {
           }`}
         >
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none" role="tablist" aria-label="Cheque and card status filters">
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none" role="tablist" aria-label={isBn ? 'চেক ও কার্ড স্ট্যাটাস ফিল্টার' : 'Cheque and card status filters'}>
             {[
-              { id: 'ALL', label: `All (${chequeCardEntries.length})` },
-              { id: 'PENDING_ALL', label: `Pending All (${totalPending})` },
-              { id: 'PENDING_CHEQUE', label: `Pending Chq (${pendingCheques})` },
-              { id: 'PENDING_CARD', label: `Pending Crd (${pendingCards})` },
+              { id: 'ALL', label: isBn ? `সকল (${chequeCardEntries.length})` : `All (${chequeCardEntries.length})` },
+              { id: 'PENDING_ALL', label: isBn ? `সকল পেন্ডিং (${totalPending})` : `Pending All (${totalPending})` },
+              { id: 'PENDING_CHEQUE', label: isBn ? `পেন্ডিং চেক (${pendingCheques})` : `Pending Chq (${pendingCheques})` },
+              { id: 'PENDING_CARD', label: isBn ? `পেন্ডিং কার্ড (${pendingCards})` : `Pending Crd (${pendingCards})` },
               {
                 id: 'VALIDITY_CROSS',
-                label: `⚠️ Validity Cross: 90+d (${validityCrossCount})`,
+                label: isBn ? `⚠️ মেয়াদ পার: 90+ দিন (${validityCrossCount})` : `⚠️ Validity Cross: 90+d (${validityCrossCount})`,
                 alert: validityCrossCount > 0
               },
-              { id: 'DESTROYED', label: `🔥 All Destroyed (${totalDestroyed})` },
+              { id: 'DESTROYED', label: isBn ? `🔥 সকল ধ্বংসকৃত (${totalDestroyed})` : `🔥 All Destroyed (${totalDestroyed})` },
               {
                 id: 'DESTROYED_DATE',
-                label: `📅 Destroyed on ${destroyedFilterDate.slice(5)} (${destroyedCountOnDate})`
+                label: isBn ? `📅 ${destroyedFilterDate.slice(5)} তারিখে ধ্বংস (${destroyedCountOnDate})` : `📅 Destroyed on ${destroyedFilterDate.slice(5)} (${destroyedCountOnDate})`
               },
-              { id: 'DELIVERED_ALL', label: `Delivered (${totalDelivered})` },
-              { id: 'CHEQUE', label: `Cheques (${totalCheques})` },
-              { id: 'CARD', label: `Cards (${totalCards})` }
+              { id: 'DELIVERED_ALL', label: isBn ? `ডেলিভার্ড (${totalDelivered})` : `Delivered (${totalDelivered})` },
+              { id: 'CHEQUE', label: isBn ? `চেক (${totalCheques})` : `Cheques (${totalCheques})` },
+              { id: 'CARD', label: isBn ? `কার্ড (${totalCards})` : `Cards (${totalCards})` }
             ].map((tab) => (
               <button
                 key={tab.id}
                 id={`filter-tab-${tab.id}`}
                 role="tab"
                 aria-selected={activeFilter === tab.id}
-                aria-label={`Filter by ${tab.label}`}
+                aria-label={isBn ? `${tab.label} অনুযায়ী ফিল্টার করুন` : `Filter by ${tab.label}`}
                 onClick={() => setActiveFilter(tab.id as RegistryFilterType)}
                 className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
                   activeFilter === tab.id
@@ -1547,10 +1548,10 @@ export const ChequeCardRegistryView: React.FC = () => {
             <input
               id="registry-search-input"
               type="text"
-              aria-label="Search registry by name, account number, mobile, or CCH"
+              aria-label={isBn ? 'নাম, অ্যাকাউন্ট নম্বর, মোবাইল বা CCH দিয়ে রেজিস্ট্রি খুঁজুন' : 'Search registry by name, account number, mobile, or CCH'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by Name, Account, Mobile, CCH..."
+              placeholder={isBn ? 'নাম, অ্যাকাউন্ট, মোবাইল, CCH দিয়ে খুঁজুন...' : 'Search by Name, Account, Mobile, CCH...'}
               className={`w-full pl-9 pr-3.5 py-2 rounded-2xl border text-xs font-semibold focus:outline-none focus:ring-2 transition-all ${
                 isDark
                   ? 'bg-slate-900 border-slate-700 focus:border-emerald-500 focus:ring-emerald-500/20 text-white placeholder-slate-500'
@@ -1571,7 +1572,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           onSelectDestroyedDate={(dateStr) => {
             setDestroyedFilterDate(dateStr);
             setActiveFilter('DESTROYED_DATE');
-            setToast({ message: `Filtered destruction records for: ${dateStr}`, type: 'info' });
+            setToast({ message: isBn ? `${dateStr} তারিখের ধ্বংসের রেকর্ড ফিল্টার করা হয়েছে` : `Filtered destruction records for: ${dateStr}`, type: 'info' });
           }}
           destroyedChequesCountOnDate={destroyedChequesOnDate}
           destroyedCardsCountOnDate={destroyedCardsOnDate}
@@ -1595,14 +1596,14 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs sm:text-sm font-black text-rose-700 dark:text-rose-300">
-                  ⚠️ AUDIT WARNING: {validityCrossCount} Vault Item{validityCrossCount > 1 ? 's' : ''} Crossed 90 Days Expiry!
+                  {isBn ? `⚠️ অডিট সতর্কবার্তা: ভল্টের ${validityCrossCount}টি আইটেমের 90 দিনের মেয়াদ পার হয়ে গেছে!` : `⚠️ AUDIT WARNING: ${validityCrossCount} Vault Item${validityCrossCount > 1 ? 's' : ''} Crossed 90 Days Expiry!`}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">
-                  Action: Destruction Required / ধ্বংস করতে হবে
+                  {isBn ? 'ব্যবস্থা: ধ্বংস করতে হবে' : 'Action: Destruction Required / ধ্বংস করতে হবে'}
                 </span>
               </div>
               <p className="text-xs text-rose-800 dark:text-rose-200 mt-0.5">
-                These cheque books / debit cards have been pending uncollected in the vault for 90+ days. According to BRAC Bank SOP, they must be physically shredded & logged as destroyed.
+                {isBn ? 'এই চেক বই / ডেবিট কার্ডগুলো 90+ দিন ধরে ভল্টে অসংগৃহীত পেন্ডিং আছে। BRAC Bank-এর SOP অনুযায়ী এগুলো শারীরিকভাবে ছিঁড়ে ধ্বংস হিসেবে লগ করতে হবে।' : 'These cheque books / debit cards have been pending uncollected in the vault for 90+ days. According to BRAC Bank SOP, they must be physically shredded & logged as destroyed.'}
               </p>
             </div>
           </div>
@@ -1614,7 +1615,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               className="px-3.5 py-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-md cursor-pointer transition-all flex items-center gap-1.5"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Review & Destroy {validityCrossCount} Items</span>
+              <span>{isBn ? `${validityCrossCount}টি আইটেম পর্যালোচনা ও ধ্বংস করুন` : `Review & Destroy ${validityCrossCount} Items`}</span>
             </button>
           </div>
         </div>
@@ -1624,7 +1625,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       <div
         id="registry-table-container"
         role="region"
-        aria-label="Cheque book and debit card registry records table"
+        aria-label={isBn ? 'চেক বই ও ডেবিট কার্ড রেজিস্ট্রি রেকর্ডের টেবিল' : 'Cheque book and debit card registry records table'}
         className={`rounded-3xl border overflow-hidden no-print shadow-xs ${
           isDark ? 'bg-[#182234] border-slate-800' : 'bg-white border-slate-200/80'
         }`}
@@ -1634,36 +1635,36 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400 mb-3" aria-hidden="true">
               <Filter className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No records found</h3>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">{isBn ? 'কোনো রেকর্ড পাওয়া যায়নি' : 'No records found'}</h3>
             <p className={`text-xs mt-1 max-w-sm mx-auto ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              No cheque book or debit card entry matched your current filter criteria.
+              {isBn ? 'বর্তমান ফিল্টারের সঙ্গে কোনো চেক বই বা ডেবিট কার্ড এন্ট্রি মেলেনি।' : 'No cheque book or debit card entry matched your current filter criteria.'}
             </p>
             <button
               onClick={() => openAddEntryModal()}
-              aria-label="Record new entry modal"
+              aria-label={isBn ? 'নতুন এন্ট্রি রেকর্ড করুন' : 'Record new entry modal'}
               className="mt-4 px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Record New Entry</span>
+              <span>{isBn ? 'নতুন এন্ট্রি রেকর্ড করুন' : 'Record New Entry'}</span>
             </button>
           </div>
         ) : (
           <div className="overflow-x-auto max-h-[620px] overflow-y-auto relative scrollbar-thin">
-            <table className="w-full text-left border-collapse text-xs" aria-label="Cheque and debit card records directory table">
+            <table className="w-full text-left border-collapse text-xs" aria-label={isBn ? 'চেক ও ডেবিট কার্ড রেকর্ড ডিরেক্টরি টেবিল' : 'Cheque and debit card records directory table'}>
               <thead className="sticky top-0 z-20 shadow-xs">
                 <tr
                   className={`border-b text-[11px] font-black uppercase tracking-wider ${
                     isDark ? 'border-slate-700 bg-[#1E293B] text-slate-200' : 'border-slate-200 bg-[#F1F5F9] text-slate-800'
                   }`}
                 >
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Asset Type</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Account Title / Cardholder</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Account Number</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Mobile (BD)</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Received Date & Live Days</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Specifications / CCH</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">Status & Verification</th>
-                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20 text-right">Actions</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'সম্পদের ধরন' : 'Asset Type'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'অ্যাকাউন্ট টাইটেল / কার্ডধারী' : 'Account Title / Cardholder'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'মোবাইল (BD)' : 'Mobile (BD)'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'গ্রহণের তারিখ ও চলমান দিন' : 'Received Date & Live Days'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'বিবরণ / CCH' : 'Specifications / CCH'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'স্ট্যাটাস ও যাচাই' : 'Status & Verification'}</th>
+                  <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20 text-right">{isBn ? 'অ্যাকশন' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1713,7 +1714,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           </div>
                           <div>
                             <span className="font-extrabold text-slate-900 dark:text-white block">
-                              {isCheque ? 'Cheque Book' : 'Debit Card'}
+                              {isCheque ? (isBn ? 'চেক বই' : 'Cheque Book') : (isBn ? 'ডেবিট কার্ড' : 'Debit Card')}
                             </span>
                             <div className="text-[10px] font-mono text-slate-400">
                               {item.id}
@@ -1733,7 +1734,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <div className="mt-1 flex items-center gap-1">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-2xs animate-pulse">
                               <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                              <span>⚠️ 90+ DAYS EXPIRED — MUST DESTROY (৯০+ দিন পার হয়েছে - ধ্বংস করতে হবে)</span>
+                              <span>{isBn ? '⚠️ ৯০+ দিন পার হয়েছে — ধ্বংস করতে হবে' : '⚠️ 90+ DAYS EXPIRED — MUST DESTROY (৯০+ দিন পার হয়েছে - ধ্বংস করতে হবে)'}</span>
                             </span>
                           </div>
                         )}
@@ -1757,13 +1758,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 hover:bg-blue-500/20 cursor-pointer"
                               >
                                                                <Link2 className="w-2.5 h-2.5" />
-                                + Has Debit Card
+                                {isBn ? '+ ডেবিট কার্ড আছে' : '+ Has Debit Card'}
                                 {crossRef.cardEntry.status === 'DELIVERED_TO_CUSTOMER' && (
                                   <CheckCircle2
                                     className="w-4 h-4 text-blue-600 dark:text-blue-400"
                                     strokeWidth={2.5}
-                                    aria-label="Delivered"
-                                    title="Debit card already delivered"
+                                    aria-label={isBn ? 'ডেলিভার্ড' : 'Delivered'}
+                                    title={isBn ? 'ডেবিট কার্ড ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে' : 'Debit card already delivered'}
                                   />
                                 )}
                               </button>
@@ -1788,13 +1789,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 cursor-pointer"
                               >
                                                                <Link2 className="w-2.5 h-2.5" />
-                                + Has Cheque Book
+                                {isBn ? '+ চেক বই আছে' : '+ Has Cheque Book'}
                                 {crossRef.chequeEntry.status === 'DELIVERED_TO_CUSTOMER' && (
                                   <CheckCircle2
                                     className="w-4 h-4 text-blue-600 dark:text-blue-400"
                                     strokeWidth={2.5}
-                                    aria-label="Delivered"
-                                    title="Cheque book already delivered"
+                                    aria-label={isBn ? 'ডেলিভার্ড' : 'Delivered'}
+                                    title={isBn ? 'চেক বই ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে' : 'Cheque book already delivered'}
                                   />
                                 )}
                               </button>
@@ -1809,8 +1810,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <span>{item.accountNumber}</span>
                           <button
                             onClick={() => handleCopy(item.accountNumber, item.id + '-acc')}
-                            aria-label={`Copy account number ${item.accountNumber}`}
-                            title="Copy Account Number"
+                            aria-label={isBn ? `অ্যাকাউন্ট নম্বর ${item.accountNumber} কপি করুন` : `Copy account number ${item.accountNumber}`}
+                            title={isBn ? 'অ্যাকাউন্ট নম্বর কপি করুন' : 'Copy Account Number'}
                             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
                           >
                             {copiedId === item.id + '-acc' ? (
@@ -1835,13 +1836,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                         <div className="flex flex-col items-start gap-1.5">
                           <div className="flex flex-col gap-1">
                             <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                              Received Date
+                              {isBn ? 'গ্রহণের তারিখ' : 'Received Date'}
                             </span>
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-800 dark:text-blue-300 font-mono text-[11px] font-extrabold shadow-sm">
                               <Calendar className="w-3 h-3" />
                               {item.receivedDate}
                               {item.receivedDate === todayStr && (
-                                <span className="text-[9px] font-black text-amber-600 dark:text-amber-400">TODAY</span>
+                                <span className="text-[9px] font-black text-amber-600 dark:text-amber-400">{isBn ? 'আজ' : 'TODAY'}</span>
                               )}
                             </span>
                           </div>
@@ -1851,12 +1852,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                               {isValidityCrossed ? (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">
                                   <Flame className="w-2.5 h-2.5" />
-                                  {daysInVault}d in Vault (+{daysOverdue}d Expired)
+                                  {isBn ? `ভল্টে ${daysInVault} দিন (+${daysOverdue} দিন মেয়াদোত্তীর্ণ)` : `${daysInVault}d in Vault (+${daysOverdue}d Expired)`}
                                 </span>
                               ) : (
                                 <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                   <Clock className="w-2.5 h-2.5" />
-                                  {daysInVault} days in vault
+                                  {isBn ? `ভল্টে ${daysInVault} দিন` : `${daysInVault} days in vault`}
                                 </span>
                               )}
                             </div>
@@ -1869,7 +1870,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <div className="space-y-0.5">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
                               <Layers className="w-2.5 h-2.5" aria-hidden="true" />
-                              {(item as ChequeBookRecord).leafCount} LVS
+                              {(item as ChequeBookRecord).leafCount} {isBn ? 'পাতা' : 'LVS'}
                             </span>
                             <div className="text-[11px] font-mono text-slate-700 dark:text-slate-300 font-extrabold">
                               {(item as ChequeBookRecord).startCchNumber} ➔ {(item as ChequeBookRecord).endCchNumber}
@@ -1878,7 +1879,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                         ) : (
                           <div>
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/20">
-                              {(item as DebitCardRecord).cardType || 'VISA Contactless Debit'}
+                              {(item as DebitCardRecord).cardType || (isBn ? 'VISA কন্টাক্টলেস ডেবিট' : 'VISA Contactless Debit')}
                             </span>
                           </div>
                         )}
@@ -1886,7 +1887,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                       {/* Status & Verification Details */}
                       <td className="py-3.5 px-4">
-                        <div className="space-y-1" role="status" aria-label={`Status: ${item.status}`}>
+                        <div className="space-y-1" role="status" aria-label={isBn ? `স্ট্যাটাস: ${item.status === 'DELIVERED_TO_CUSTOMER' ? 'ডেলিভার্ড' : item.status === 'DESTROYED_EXPIRED' ? 'ধ্বংসকৃত' : 'ভল্টে পেন্ডিং'}` : `Status: ${item.status}`}>
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
@@ -1910,12 +1911,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                               )}
                               <span>
                                 {isDelivered
-                                  ? 'DELIVERED'
+                                  ? (isBn ? 'ডেলিভার্ড' : 'DELIVERED')
                                   : isDestroyed
-                                  ? 'DESTROYED (90+d SOP)'
+                                  ? (isBn ? 'ধ্বংসকৃত (90+ দিন SOP)' : 'DESTROYED (90+d SOP)')
                                   : isValidityCrossed
-                                  ? 'VALIDITY CROSSED (90+d)'
-                                  : 'IN STATION VAULT'}
+                                  ? (isBn ? 'মেয়াদ পার (90+ দিন)' : 'VALIDITY CROSSED (90+d)')
+                                  : (isBn ? 'স্টেশন ভল্টে আছে' : 'IN STATION VAULT')}
                               </span>
                             </span>
                           </div>
@@ -1924,7 +1925,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                                                     {isDelivered && (
                             <div className="mt-1 flex flex-col items-start gap-1">
                               <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Delivered Date
+                                {isBn ? 'ডেলিভারির তারিখ' : 'Delivered Date'}
                               </span>
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-mono text-[11px] font-extrabold shadow-sm">
                                 <CalendarCheck className="w-3 h-3" />
@@ -1935,14 +1936,14 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                           {isDestroyed && (
                             <div className="text-[10px] text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1">
-                              <span>Destroyed on:</span>
-                              <span className="font-mono font-bold">{item.destroyedAt || 'Recorded'}</span>
+                              <span>{isBn ? 'ধ্বংসের তারিখ:' : 'Destroyed on:'}</span>
+                              <span className="font-mono font-bold">{item.destroyedAt || (isBn ? 'রেকর্ড করা হয়েছে' : 'Recorded')}</span>
                             </div>
                           )}
 
                           {isPending && !isValidityCrossed && (
                             <div className="text-[10px] font-medium text-slate-500">
-                              Pending customer collection
+                              {isBn ? 'গ্রাহকের সংগ্রহের অপেক্ষায়' : 'Pending customer collection'}
                             </div>
                           )}
                         </div>
@@ -1959,12 +1960,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 setCustomDeliveryDate(todayStr);
                                 setDeliveryDatePromptId(item.id);
                               }}
-                              aria-label={`Mark ${titleOrName} as delivered to customer`}
-                              title="Mark as Delivered to Customer"
+                              aria-label={isBn ? `${titleOrName}-কে গ্রাহকের কাছে ডেলিভার্ড হিসেবে চিহ্নিত করুন` : `Mark ${titleOrName} as delivered to customer`}
+                              title={isBn ? 'গ্রাহকের কাছে ডেলিভার্ড হিসেবে চিহ্নিত করুন' : 'Mark as Delivered to Customer'}
                               className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1"
                             >
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              <span>Deliver</span>
+                              <span>{isBn ? 'ডেলিভারি দিন' : 'Deliver'}</span>
                             </button>
                           )}
 
@@ -1973,8 +1974,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <button
                               id={`revert-pending-btn-${item.id}`}
                               onClick={() => setRevertToPendingPromptEntry(item)}
-                              aria-label={`Revert ${titleOrName} delivered status back to pending in vault`}
-                              title="Revert Delivered status back to Pending in Vault"
+                              aria-label={isBn ? `${titleOrName}-এর ডেলিভার্ড স্ট্যাটাস আবার ভল্টে পেন্ডিং অবস্থায় ফেরান` : `Revert ${titleOrName} delivered status back to pending in vault`}
+                              title={isBn ? 'ডেলিভার্ড স্ট্যাটাস আবার ভল্টে পেন্ডিং অবস্থায় ফেরান' : 'Revert Delivered status back to Pending in Vault'}
                               className="p-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center"
                             >
                               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1985,8 +1986,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <button
                               id={`destroy-btn-${item.id}`}
                               onClick={() => setDestroyPromptEntry(item)}
-                              aria-label={`Record physical destruction for ${titleOrName}`}
-                              title="Record physical destruction of uncollected asset (90+ Days SOP)"
+                              aria-label={isBn ? `${titleOrName}-এর শারীরিক ধ্বংস রেকর্ড করুন` : `Record physical destruction for ${titleOrName}`}
+                              title={isBn ? 'অসংগৃহীত সম্পদের শারীরিক ধ্বংস রেকর্ড করুন (90+ দিন SOP)' : 'Record physical destruction of uncollected asset (90+ Days SOP)'}
                               className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 ${
                                 isValidityCrossed
                                   ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-md animate-pulse'
@@ -1994,7 +1995,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               }`}
                             >
                               <Flame className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{isValidityCrossed ? 'Destroy (ধ্বংস)' : 'Destroy'}</span>
+                              <span>{isBn ? 'ধ্বংস করুন' : isValidityCrossed ? 'Destroy (ধ্বংস)' : 'Destroy'}</span>
                             </button>
                           )}
 
@@ -2002,12 +2003,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                           {isDestroyed && (
                             <button
                               onClick={() => handleRevertToPending(item)}
-                              aria-label={`Restore destroyed item ${titleOrName} back to pending in vault`}
-                              title="Restore Destroyed item back to Pending in Vault"
+                              aria-label={isBn ? `ধ্বংস করা ${titleOrName} আবার ভল্টে পেন্ডিং অবস্থায় ফেরান` : `Restore destroyed item ${titleOrName} back to pending in vault`}
+                              title={isBn ? 'ধ্বংস করা আইটেম আবার ভল্টে পেন্ডিং অবস্থায় ফেরান' : 'Restore Destroyed item back to Pending in Vault'}
                               className="px-2 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors cursor-pointer flex items-center gap-1"
                             >
                               <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                              <span>Restore</span>
+                              <span>{isBn ? 'ফেরত আনুন' : 'Restore'}</span>
                             </button>
                           )}
 
@@ -2016,8 +2017,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <button
                               id={`whatsapp-btn-${item.id}`}
                               onClick={() => handleWhatsAppMessage(item)}
-                              aria-label={`Send WhatsApp message to ${titleOrName}`}
-                              title="Send pending notice on WhatsApp"
+                              aria-label={isBn ? `${titleOrName}-কে WhatsApp বার্তা পাঠান` : `Send WhatsApp message to ${titleOrName}`}
+                              title={isBn ? 'WhatsApp-এ পেন্ডিং নোটিশ পাঠান' : 'Send pending notice on WhatsApp'}
                               className="p-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 transition-colors cursor-pointer"
                             >
                               <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2030,18 +2031,18 @@ export const ChequeCardRegistryView: React.FC = () => {
                               <button
                                 id={`reminder-wa-btn-${item.id}`}
                                 onClick={() => handleReminderMessage(item, 'WHATSAPP')}
-                                aria-label={`Send ${daysInVault} day reminder on WhatsApp to ${titleOrName}`}
-                                title={`${daysInVault} days pending - send WhatsApp reminder`}
+                                aria-label={isBn ? `${titleOrName}-কে WhatsApp-এ ${daysInVault} দিনের রিমাইন্ডার পাঠান` : `Send ${daysInVault} day reminder on WhatsApp to ${titleOrName}`}
+                                title={isBn ? `${daysInVault} দিন পেন্ডিং — WhatsApp রিমাইন্ডার পাঠান` : `${daysInVault} days pending - send WhatsApp reminder`}
                                 className="px-2 py-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Remind</span>
+                                <span>{isBn ? 'রিমাইন্ডার' : 'Remind'}</span>
                               </button>
                               <button
                                 id={`reminder-sms-btn-${item.id}`}
                                 onClick={() => handleReminderMessage(item, 'SMS')}
-                                aria-label={`Send ${daysInVault} day reminder by SMS to ${titleOrName}`}
-                                title={`${daysInVault} days pending - send SMS reminder`}
+                                aria-label={isBn ? `${titleOrName}-কে SMS-এ ${daysInVault} দিনের রিমাইন্ডার পাঠান` : `Send ${daysInVault} day reminder by SMS to ${titleOrName}`}
+                                title={isBn ? `${daysInVault} দিন পেন্ডিং — SMS রিমাইন্ডার পাঠান` : `${daysInVault} days pending - send SMS reminder`}
                                 className="p-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer"
                               >
                                 <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2053,8 +2054,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <button
                             id={`edit-btn-${item.id}`}
                             onClick={() => openEditEntryModal(item)}
-                            aria-label={`Edit record for ${titleOrName}`}
-                            title="Edit Record"
+                            aria-label={isBn ? `${titleOrName}-এর রেকর্ড এডিট করুন` : `Edit record for ${titleOrName}`}
+                            title={isBn ? 'রেকর্ড এডিট করুন' : 'Edit Record'}
                             className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
                               isDark
                                 ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
@@ -2068,8 +2069,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <button
                             id={`view-slip-btn-${item.id}`}
                             onClick={() => { setSelectedEntry(item); setShowFullCardNumber(false); }}
-                            aria-label={`View full delivery or destruction slip for ${titleOrName}`}
-                            title="View Full Delivery/Destruction Slip & Print"
+                            aria-label={isBn ? `${titleOrName}-এর সম্পূর্ণ ডেলিভারি বা ধ্বংসের স্লিপ দেখুন` : `View full delivery or destruction slip for ${titleOrName}`}
+                            title={isBn ? 'সম্পূর্ণ ডেলিভারি/ধ্বংসের স্লিপ দেখুন ও প্রিন্ট করুন' : 'View Full Delivery/Destruction Slip & Print'}
                             className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
                               isDark
                                 ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
@@ -2083,8 +2084,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <button
                             id={`delete-btn-${item.id}`}
                             onClick={() => setDeletingEntry(item)}
-                            aria-label={`Delete record for ${titleOrName}`}
-                            title="Delete Record"
+                            aria-label={isBn ? `${titleOrName}-এর রেকর্ড মুছুন` : `Delete record for ${titleOrName}`}
+                            title={isBn ? 'রেকর্ড মুছুন' : 'Delete Record'}
                             className="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2116,33 +2117,33 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  Confirm Permanent Delete?
+                  {isBn ? 'স্থায়ীভাবে মুছে ফেলা নিশ্চিত করুন?' : 'Confirm Permanent Delete?'}
                 </h3>
-                <p className="text-[11px] font-semibold text-slate-500">Record removal from station vault</p>
+                <p className="text-[11px] font-semibold text-slate-500">{isBn ? 'স্টেশন ভল্ট থেকে রেকর্ড সরানো' : 'Record removal from station vault'}</p>
               </div>
             </div>
 
             <div className="my-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Customer Title:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">{isBn ? 'গ্রাহকের টাইটেল:' : 'Customer Title:'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white">
                   {deletingEntry.type === 'CHEQUE' ? deletingEntry.accountTitle : deletingEntry.cardName}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Account No:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">{isBn ? 'অ্যাকাউন্ট নম্বর:' : 'Account No:'}</span>
                 <span className="font-mono font-extrabold text-slate-900 dark:text-white">{deletingEntry.accountNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Asset Type:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">{isBn ? 'সম্পদের ধরন:' : 'Asset Type:'}</span>
                 <span className="font-bold text-rose-700 dark:text-rose-300">
-                  {deletingEntry.type === 'CHEQUE' ? 'Cheque Book Consignment' : 'Debit Card Consignment'}
+                  {deletingEntry.type === 'CHEQUE' ? (isBn ? 'চেক বই চালান' : 'Cheque Book Consignment') : (isBn ? 'ডেবিট কার্ড চালান' : 'Debit Card Consignment')}
                 </span>
               </div>
             </div>
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
-              Are you sure you want to permanently delete this consignment entry? This action cannot be undone.
+              {isBn ? 'আপনি কি নিশ্চিতভাবে এই চালানের এন্ট্রিটি স্থায়ীভাবে মুছে ফেলতে চান? এই কাজটি আর ফেরানো যাবে না।' : 'Are you sure you want to permanently delete this consignment entry? This action cannot be undone.'}
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -2155,7 +2156,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                     : 'border-slate-300 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                Cancel
+                {isBn ? 'বাতিল' : 'Cancel'}
               </button>
               <button
                 type="button"
@@ -2163,7 +2164,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className="px-4 py-2 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-500 text-white shadow-md cursor-pointer flex items-center gap-1.5 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Yes, Delete Record</span>
+                <span>{isBn ? 'হ্যাঁ, রেকর্ড মুছুন' : 'Yes, Delete Record'}</span>
               </button>
             </div>
           </div>
@@ -2185,14 +2186,14 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  Revert to Pending?
+                  {isBn ? 'পেন্ডিং অবস্থায় ফেরাবেন?' : 'Revert to Pending?'}
                 </h3>
-                <p className="text-[11px] font-semibold text-slate-500">Confirm status change</p>
+                <p className="text-[11px] font-semibold text-slate-500">{isBn ? 'স্ট্যাটাস পরিবর্তন নিশ্চিত করুন' : 'Confirm status change'}</p>
               </div>
             </div>
 
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-5">
-              This {revertToPendingPromptEntry.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} has already been delivered. Do you want to revert it back to Pending status?
+              {isBn ? `এই ${revertToPendingPromptEntry.type === 'CHEQUE' ? 'চেক বইটি' : 'ডেবিট কার্ডটি'} ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে। এটিকে আবার পেন্ডিং স্ট্যাটাসে ফেরাতে চান?` : `This ${revertToPendingPromptEntry.type === 'CHEQUE' ? 'Cheque Book' : 'Debit Card'} has already been delivered. Do you want to revert it back to Pending status?`}
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -2205,7 +2206,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                No
+                {isBn ? 'না' : 'No'}
               </button>
               <button
                 type="button"
@@ -2216,7 +2217,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className="px-4 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-white shadow-md cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Yes, Revert</span>
+                <span>{isBn ? 'হ্যাঁ, ফেরান' : 'Yes, Revert'}</span>
               </button>
             </div>
           </div>
@@ -2239,16 +2240,16 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  Confirm Delivery to Customer
+                  {isBn ? 'গ্রাহকের কাছে ডেলিভারি নিশ্চিত করুন' : 'Confirm Delivery to Customer'}
                 </h3>
-                <p className="text-[11px] font-semibold text-slate-500">Record delivery handover date</p>
+                <p className="text-[11px] font-semibold text-slate-500">{isBn ? 'ডেলিভারি হস্তান্তরের তারিখ রেকর্ড করুন' : 'Record delivery handover date'}</p>
               </div>
             </div>
 
                         <div className="space-y-3 my-4">
               <div ref={deliveryPickerRef} className="relative">
                 <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
-                  Select Delivery Date:
+                  {isBn ? 'ডেলিভারির তারিখ নির্বাচন করুন:' : 'Select Delivery Date:'}
                 </label>
 
                 {/* Custom Date Trigger Button */}
@@ -2268,8 +2269,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <Calendar className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
                     <span className="font-mono">
                       {customDeliveryDate
-                        ? new Date(customDeliveryDate + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-                        : 'Select Date'}
+                        ? new Date(customDeliveryDate + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                        : (isBn ? 'তারিখ নির্বাচন করুন' : 'Select Date')}
                     </span>
                   </span>
                   <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isDeliveryPickerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -2283,7 +2284,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                     setDeliveryViewDate,
                     (dateStr) => {
                       setCustomDeliveryDate(dateStr);
-                      setToast({ message: `Delivery date selected: ${dateStr}`, type: 'info' });
+                      setToast({ message: isBn ? `ডেলিভারির তারিখ নির্বাচিত: ${dateStr}` : `Delivery date selected: ${dateStr}`, type: 'info' });
                     },
                     () => setIsDeliveryPickerOpen(false)
                   )}
@@ -2294,7 +2295,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 <div className="grid grid-cols-1 gap-3 mt-4">
                   <div>
                     <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
-                      Debit Card Number (16 Digits) *
+                      {isBn ? 'ডেবিট কার্ড নম্বর (16 সংখ্যা) *' : 'Debit Card Number (16 Digits) *'}
                     </label>
                     <input
                       type="text"
@@ -2307,7 +2308,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           e.target.value.replace(/\D/g, '').slice(0, 16)
                         )
                       }
-                      placeholder="Enter 16 digit card number"
+                      placeholder={isBn ? '16 সংখ্যার কার্ড নম্বর লিখুন' : 'Enter 16 digit card number'}
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
                         isDark
                           ? 'bg-slate-900 border-slate-700 text-white'
@@ -2315,13 +2316,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                       }`}
                     />
                     <p className="text-[10px] text-slate-500 mt-1">
-                      {deliveryCardNumber.length}/16 digits
+                      {deliveryCardNumber.length}/16 {isBn ? 'সংখ্যা' : 'digits'}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
-                    CCV / CVV Number (Optional)
+                    {isBn ? 'CCV / CVV নম্বর (ঐচ্ছিক)' : 'CCV / CVV Number (Optional)'}
                     </label>
                     <input
                                             type="text"
@@ -2338,7 +2339,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           e.target.value.replace(/\D/g, '').slice(0, 3)
                         )
                       }
-                       placeholder="Enter 3 digit CCV (optional)"
+                       placeholder={isBn ? '3 সংখ্যার CCV লিখুন (ঐচ্ছিক)' : 'Enter 3 digit CCV (optional)'}
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
                         isDark
                           ? 'bg-slate-900 border-slate-700 text-white'
@@ -2360,7 +2361,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                     : 'border-slate-300 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                Cancel
+                {isBn ? 'বাতিল' : 'Cancel'}
               </button>
               <button
                 type="button"
@@ -2368,7 +2369,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Mark Delivered</span>
+                <span>{isBn ? 'ডেলিভার্ড হিসেবে চিহ্নিত করুন' : 'Mark Delivered'}</span>
               </button>
             </div>
           </div>
@@ -2382,7 +2383,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 <MessageSquareText className="w-4 h-4 text-emerald-500" />
                 {isBn ? 'পেন্ডিং SMS রিপোর্ট' : 'Pending SMS Report'}
               </h3>
-              <button onClick={() => setIsSmsPopupOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsSmsPopupOpen(false)} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="text-slate-400 hover:text-slate-600">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2433,7 +2434,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                    {selectedEntry.type === 'CHEQUE' ? 'Cheque Book Consignment Slip' : 'Debit Card Delivery Slip'}
+                    {selectedEntry.type === 'CHEQUE' ? (isBn ? 'চেক বই চালানের স্লিপ' : 'Cheque Book Consignment Slip') : (isBn ? 'ডেবিট কার্ড ডেলিভারি স্লিপ' : 'Debit Card Delivery Slip')}
                   </h3>
                   <p className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">{selectedEntry.id}</p>
                 </div>
@@ -2449,25 +2450,25 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Name / Account Title:</span>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'নাম / অ্যাকাউন্ট টাইটেল:' : 'Name / Account Title:'}</span>
                   <span className="font-extrabold text-slate-900 dark:text-white text-xs">
                     {selectedEntry.type === 'CHEQUE' ? selectedEntry.accountTitle : selectedEntry.cardName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Account Number:</span>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'অ্যাকাউন্ট নম্বর:' : 'Account Number:'}</span>
                   <span className="font-mono font-extrabold text-slate-900 dark:text-white text-xs">{selectedEntry.accountNumber}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Mobile Number (BD):</span>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'মোবাইল নম্বর (BD):' : 'Mobile Number (BD):'}</span>
                   <span className="font-extrabold text-emerald-700 dark:text-emerald-400 text-xs">{selectedEntry.mobileNumber}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Received Date:</span>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'গ্রহণের তারিখ:' : 'Received Date:'}</span>
                   <span className="font-extrabold text-slate-900 dark:text-white text-xs">{selectedEntry.receivedDate}</span>
                 </div>
                 <div className="col-span-2 pt-1 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Vault & Status Tracking:</span>
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{isBn ? 'ভল্ট ও স্ট্যাটাস ট্র্যাকিং:' : 'Vault & Status Tracking:'}</span>
                   <span className={`px-2 py-0.5 rounded-md font-mono font-black text-xs ${
                     selectedEntry.status === 'DELIVERED_TO_CUSTOMER'
                       ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
@@ -2476,10 +2477,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                       : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
                   }`}>
                     {selectedEntry.status === 'DELIVERED_TO_CUSTOMER'
-                      ? `DELIVERED: ${selectedEntry.deliveryDate || selectedEntry.receivedDate}`
+                      ? (isBn ? `ডেলিভার্ড: ${selectedEntry.deliveryDate || selectedEntry.receivedDate}` : `DELIVERED: ${selectedEntry.deliveryDate || selectedEntry.receivedDate}`)
                       : selectedEntry.status === 'DESTROYED_EXPIRED'
-                      ? `DESTROYED ON: ${selectedEntry.destroyedAt || 'Recorded'}`
-                      : `${getDaysInVault(selectedEntry.receivedDate)} Days in Vault (Pending)`}
+                      ? (isBn ? `ধ্বংসের তারিখ: ${selectedEntry.destroyedAt || 'রেকর্ড করা হয়েছে'}` : `DESTROYED ON: ${selectedEntry.destroyedAt || 'Recorded'}`)
+                      : (isBn ? `ভল্টে ${getDaysInVault(selectedEntry.receivedDate)} দিন (পেন্ডিং)` : `${getDaysInVault(selectedEntry.receivedDate)} Days in Vault (Pending)`)}
                   </span>
                 </div>
               </div>
@@ -2487,16 +2488,16 @@ export const ChequeCardRegistryView: React.FC = () => {
               {selectedEntry.type === 'CHEQUE' && (
                 <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                   <div className="flex justify-between items-center mb-1">
-                    <span className="font-bold">Cheque Book Details:</span>
+                    <span className="font-bold">{isBn ? 'চেক বইয়ের বিবরণ:' : 'Cheque Book Details:'}</span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px]">
-                      {(selectedEntry as ChequeBookRecord).leafCount} Leaves (LVS)
+                      {(selectedEntry as ChequeBookRecord).leafCount} {isBn ? 'পাতা (LVS)' : 'Leaves (LVS)'}
                     </span>
                   </div>
                   <div className="font-mono text-xs">
-                    Start CCH: <span className="font-bold">{(selectedEntry as ChequeBookRecord).startCchNumber}</span>
+                    {isBn ? 'শুরুর CCH:' : 'Start CCH:'} <span className="font-bold">{(selectedEntry as ChequeBookRecord).startCchNumber}</span>
                   </div>
                   <div className="font-mono text-xs">
-                    End CCH: <span className="font-bold">{(selectedEntry as ChequeBookRecord).endCchNumber}</span>
+                    {isBn ? 'শেষের CCH:' : 'End CCH:'} <span className="font-bold">{(selectedEntry as ChequeBookRecord).endCchNumber}</span>
                   </div>
                 </div>
               )}
@@ -2505,16 +2506,16 @@ export const ChequeCardRegistryView: React.FC = () => {
                 <div className="space-y-2">
                   <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300">
                     <div className="flex justify-between items-center">
-                      <span className="font-bold">Card Product:</span>
+                      <span className="font-bold">{isBn ? 'কার্ড প্রোডাক্ট:' : 'Card Product:'}</span>
                       <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold text-[10px]">
-                        {(selectedEntry as DebitCardRecord).cardType || 'VISA Debit'}
+                        {(selectedEntry as DebitCardRecord).cardType || (isBn ? 'VISA ডেবিট' : 'VISA Debit')}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <p className="text-[10px] font-bold uppercase text-slate-500">
-                      Debit Card Number
+                      {isBn ? 'ডেবিট কার্ড নম্বর' : 'Debit Card Number'}
                     </p>
                                         <div className="mt-1 flex items-center justify-between gap-2">
                       <p className="text-sm font-extrabold font-mono tracking-widest text-slate-900 dark:text-white">
@@ -2528,7 +2529,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setShowFullCardNumber((v) => !v)}
-                          title={showFullCardNumber ? 'Hide card number' : 'Show full card number'}
+                          title={showFullCardNumber ? (isBn ? 'কার্ড নম্বর লুকান' : 'Hide card number') : (isBn ? 'সম্পূর্ণ কার্ড নম্বর দেখান' : 'Show full card number')}
                           className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                         >
                           {showFullCardNumber ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -2544,7 +2545,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       </div>
                     )}
                     <p className="mt-1 text-[10px] text-slate-500">
-                      Click the eye icon to show or hide the card number and CCV.
+                      {isBn ? 'কার্ড নম্বর ও CCV দেখাতে বা লুকাতে চোখের আইকনে ক্লিক করুন।' : 'Click the eye icon to show or hide the card number and CCV.'}
                     </p>
                   </div>
                 </div>
@@ -2552,22 +2553,22 @@ export const ChequeCardRegistryView: React.FC = () => {
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5 font-medium">
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Station Outlet:</span>
+                  <span className="text-slate-600 dark:text-slate-400">{isBn ? 'স্টেশন আউটলেট:' : 'Station Outlet:'}</span>
                   <span className="font-bold text-slate-900 dark:text-white">{selectedEntry.outletName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Recorded By AFO:</span>
+                  <span className="text-slate-600 dark:text-slate-400">{isBn ? 'রেকর্ড করেছেন AFO:' : 'Recorded By AFO:'}</span>
                   <span className="font-bold text-slate-900 dark:text-white">{selectedEntry.userName}</span>
                 </div>
                 {selectedEntry.status === 'DESTROYED_EXPIRED' && selectedEntry.destructionReason && (
                   <div className="flex justify-between text-rose-600 dark:text-rose-400">
-                    <span className="font-bold">Destruction Reason:</span>
+                    <span className="font-bold">{isBn ? 'ধ্বংসের কারণ:' : 'Destruction Reason:'}</span>
                     <span className="font-semibold">{selectedEntry.destructionReason}</span>
                   </div>
                 )}
                 {selectedEntry.notes && (
                   <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
-                    <span className="font-bold text-slate-800 dark:text-slate-200">Notes:</span> {selectedEntry.notes}
+                    <span className="font-bold text-slate-800 dark:text-slate-200">{isBn ? 'নোট:' : 'Notes:'}</span> {selectedEntry.notes}
                   </div>
                 )}
               </div>
@@ -2583,14 +2584,14 @@ export const ChequeCardRegistryView: React.FC = () => {
                 }`}
               >
                 <Printer className="w-4 h-4 text-emerald-600" />
-                <span>Print Slip</span>
+                <span>{isBn ? 'স্লিপ প্রিন্ট করুন' : 'Print Slip'}</span>
               </button>
 
               <button
                 onClick={() => setSelectedEntry(null)}
                 className="px-5 py-2 rounded-xl text-xs font-bold bg-[#18181B] text-white dark:bg-white dark:text-slate-900 shadow-md cursor-pointer"
               >
-                Close
+                {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
             </div>
           </div>

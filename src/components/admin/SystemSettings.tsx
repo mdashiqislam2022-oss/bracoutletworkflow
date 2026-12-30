@@ -47,6 +47,7 @@ export const SystemSettings: React.FC = () => {
 
   const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
+  const isBn = currentLang === 'bn';
   const langText = t[currentLang] || t.en;
 
   // Admin Profile Customization State
@@ -72,18 +73,18 @@ export const SystemSettings: React.FC = () => {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      showToast({ message: 'Image size should be less than 2MB', type: 'error' });
+      showToast({ message: (isBn ? 'ছবির আকার ২MB-এর কম হতে হবে' : 'Image size should be less than 2MB'), type: 'error' });
       return;
     }
 
     const ownerId = currentAdmin?.id || currentUser?.id || 'admin';
-    showToast({ message: 'Uploading photo...', type: 'info' });
+    showToast({ message: (isBn ? 'ছবি আপলোড হচ্ছে...' : 'Uploading photo...'), type: 'info' });
     const uploadedUrl = await SupabaseService.uploadAvatar(file, ownerId);
     if (uploadedUrl) {
       setAdminAvatarUrl(uploadedUrl);
-      showToast({ message: 'Photo uploaded! Click Save to apply.', type: 'success' });
+      showToast({ message: (isBn ? 'ছবি আপলোড হয়েছে! প্রয়োগ করতে সংরক্ষণে ক্লিক করুন।' : 'Photo uploaded! Click Save to apply.'), type: 'success' });
     } else {
-      showToast({ message: 'Photo upload failed. Please try again.', type: 'error' });
+      showToast({ message: (isBn ? 'ছবি আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।' : 'Photo upload failed. Please try again.'), type: 'error' });
     }
   };
 
@@ -92,7 +93,7 @@ export const SystemSettings: React.FC = () => {
     if (!customImageUrl.trim()) return;
     setAdminAvatarUrl(customImageUrl.trim());
     setCustomImageUrl('');
-    showToast({ message: 'Avatar image URL applied to preview.', type: 'info' });
+    showToast({ message: (isBn ? 'অ্যাভাটার ছবির URL প্রিভিউতে প্রয়োগ করা হয়েছে।' : 'Avatar image URL applied to preview.'), type: 'info' });
   };
 
   const handleSaveAdminProfile = (e: React.FormEvent) => {
@@ -204,7 +205,7 @@ export const SystemSettings: React.FC = () => {
             <div className="relative group shrink-0">
               <img
                 src={adminAvatarUrl}
-                alt="Admin Avatar Preview"
+                alt={isBn ? 'অ্যাডমিন অ্যাভাটার প্রিভিউ' : 'Admin Avatar Preview'}
                 className="w-24 h-24 rounded-2xl object-cover border-3 border-indigo-500 shadow-lg transition-transform group-hover:scale-105"
               />
               <label
@@ -241,7 +242,7 @@ export const SystemSettings: React.FC = () => {
                           : 'border-transparent opacity-70 hover:opacity-100 hover:scale-105'
                       }`}
                     >
-                      <img src={url} alt={`Preset ${i + 1}`} className="w-full h-full object-cover" />
+                      <img src={url} alt={isBn ? `প্রিসেট ${(i + 1).toLocaleString('bn-BD')}` : `Preset ${i + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -378,7 +379,7 @@ export const SystemSettings: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="Outlet Name (e.g. Uttara Sector 3 Outlet)"
+                  placeholder={isBn ? 'আউটলেটের নাম (যেমন: উত্তরা সেক্টর ৩ আউটলেট)' : 'Outlet Name (e.g. Uttara Sector 3 Outlet)'}
                   value={newOutletName}
                   onChange={(e) => setNewOutletName(e.target.value)}
                   className={`px-3 py-2 rounded-xl border text-xs focus:outline-none transition-colors ${
@@ -390,7 +391,7 @@ export const SystemSettings: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="Outlet Code (e.g. BBL-UTT-01)"
+                  placeholder={isBn ? 'আউটলেট কোড (যেমন: BBL-UTT-01)' : 'Outlet Code (e.g. BBL-UTT-01)'}
                   value={newOutletCode}
                   onChange={(e) => setNewOutletCode(e.target.value)}
                   className={`px-3 py-2 rounded-xl border text-xs font-mono focus:outline-none transition-colors ${
@@ -408,17 +409,17 @@ export const SystemSettings: React.FC = () => {
                       : 'bg-white border-slate-200 text-slate-900'
                   }`}
                 >
-                  <option value="Dhaka">Dhaka District</option>
-                  <option value="Chittagong">Chittagong District</option>
-                  <option value="Sylhet">Sylhet District</option>
-                  <option value="Rajshahi">Rajshahi District</option>
-                  <option value="Khulna">Khulna District</option>
-                  <option value="Barisal">Barisal District</option>
-                  <option value="Rangpur">Rangpur District</option>
+                  <option value="Dhaka">{isBn ? 'ঢাকা জেলা' : 'Dhaka District'}</option>
+                  <option value="Chittagong">{isBn ? 'চট্টগ্রাম জেলা' : 'Chittagong District'}</option>
+                  <option value="Sylhet">{isBn ? 'সিলেট জেলা' : 'Sylhet District'}</option>
+                  <option value="Rajshahi">{isBn ? 'রাজশাহী জেলা' : 'Rajshahi District'}</option>
+                  <option value="Khulna">{isBn ? 'খুলনা জেলা' : 'Khulna District'}</option>
+                  <option value="Barisal">{isBn ? 'বরিশাল জেলা' : 'Barisal District'}</option>
+                  <option value="Rangpur">{isBn ? 'রংপুর জেলা' : 'Rangpur District'}</option>
                 </select>
                 <input
                   type="text"
-                  placeholder="Physical Address"
+                  placeholder={isBn ? 'ভৌত ঠিকানা' : 'Physical Address'}
                   value={newOutletAddress}
                   onChange={(e) => setNewOutletAddress(e.target.value)}
                   className={`px-3 py-2 rounded-xl border text-xs focus:outline-none transition-colors ${
@@ -470,7 +471,7 @@ export const SystemSettings: React.FC = () => {
                     ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                     : 'bg-[#E8F5E9] text-[#2E7D32]'
                 }`}>
-                  {outlet.status}
+                  {isBn ? ({ ACTIVE: 'সক্রিয়', SUSPENDED: 'স্থগিত', INACTIVE: 'নিষ্ক্রিয়', DELETED: 'মুছে ফেলা' } as Record<string, string>)[outlet.status] || outlet.status : outlet.status}
                 </span>
               </div>
             ))}
@@ -492,22 +493,22 @@ export const SystemSettings: React.FC = () => {
 
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>PostgreSQL Cloud DB</span>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>{isBn ? 'PostgreSQL ক্লাউড DB' : 'PostgreSQL Cloud DB'}</span>
                 <span className={`font-semibold flex items-center gap-1 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Connected
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {isBn ? 'সংযুক্ত' : 'Connected'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>RLS Security Status</span>
-                <span className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Enforced</span>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>{isBn ? 'RLS নিরাপত্তার অবস্থা' : 'RLS Security Status'}</span>
+                <span className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{isBn ? 'কার্যকর' : 'Enforced'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>Sync Interval</span>
-                <span className={`font-mono ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Real-time</span>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>{isBn ? 'সিঙ্কের ব্যবধান' : 'Sync Interval'}</span>
+                <span className={`font-mono ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'রিয়েল-টাইম' : 'Real-time'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>App Version</span>
-                <span className={`font-mono ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>v2.4.0 (Aesthetic)</span>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>{isBn ? 'অ্যাপের সংস্করণ' : 'App Version'}</span>
+                <span className={`font-mono ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'v২.৪.০ (নান্দনিক)' : 'v2.4.0 (Aesthetic)'}</span>
               </div>
                         </div>
           </div>
@@ -520,11 +521,11 @@ export const SystemSettings: React.FC = () => {
             <h3 className={`text-sm font-bold pb-2 border-b ${
               isDark ? 'text-white border-slate-800' : 'text-slate-900 border-slate-100'
             }`}>
-              Denomination Manual Edit
+              {isBn ? 'নোটের সংখ্যা ম্যানুয়াল সম্পাদনা' : 'Denomination Manual Edit'}
             </h3>
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-slate-400 leading-relaxed">
-                Allow admins to manually edit denomination note counts from the Cash Analysis section.
+                {isBn ? 'অ্যাডমিনদের নগদ বিশ্লেষণ অংশ থেকে ম্যানুয়ালি নোটের সংখ্যা সম্পাদনা করতে দিন।' : 'Allow admins to manually edit denomination note counts from the Cash Analysis section.'}
               </p>
               <button
                 onClick={() =>

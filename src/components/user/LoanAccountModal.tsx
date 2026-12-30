@@ -139,7 +139,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
     const newErrors: { [key: string]: string } = {};
 
     if (!accountTitle.trim()) {
-      newErrors.accountTitle = isBn ? 'অ্যাকাউন্ট টাইটেল লিখুন (শুধুমাত্র টেক্সট)' : 'Account title is required (words only)';
+      newErrors.accountTitle = isBn ? 'অ্যাকাউন্টের শিরোনাম লিখুন (শুধুমাত্র শব্দ)' : 'Account title is required (words only)';
     }
     if (!customerName.trim()) {
       newErrors.customerName = isBn ? 'গ্রাহকের নাম লিখুন' : 'Customer name is required';
@@ -151,7 +151,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
       newErrors.loanAccountNumber = isBn ? 'লোন অ্যাকাউন্ট নম্বর দিন (শুধুমাত্র সংখ্যা)' : 'Loan account number required (numbers only)';
     }
     if (!loanAmount || Number(loanAmount) <= 0) {
-      newErrors.loanAmount = isBn ? 'লোন অ্যামাউন্ট লিখুন' : 'Valid loan amount required';
+      newErrors.loanAmount = isBn ? 'লোনের পরিমাণ লিখুন' : 'Valid loan amount required';
     }
     if (!monthlyInstallment || Number(monthlyInstallment) <= 0) {
       newErrors.monthlyInstallment = isBn ? 'মাসিক কিস্তি (ইএমআই) লিখুন' : 'Monthly installment required';
@@ -205,7 +205,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
             <div>
               <h2 className="text-lg font-black tracking-tight">
                 {initialData
-                  ? isBn ? 'লোন অ্যাকাউন্ট এডিট করুন' : 'Edit Loan Account'
+                  ? isBn ? 'লোন অ্যাকাউন্ট সম্পাদনা করুন' : 'Edit Loan Account'
                   : isBn ? 'নতুন লোন ফাইল এন্ট্রি করুন' : 'New Loan File Entry'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -217,6 +217,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            title={isBn ? 'বন্ধ করুন' : 'Close'}
+            aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
               isDark ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-100 text-slate-500'
             }`}
@@ -231,8 +233,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-700 dark:text-slate-300">
-                1) {isBn ? 'গ্রাহক অ্যাকাউন্ট টাইটেল' : 'Customer Acc Title'} <span className="text-rose-500">*</span>
-                <span className="text-[10px] font-normal text-slate-400 ml-1">({isBn ? 'শুধুমাত্র শব্দ/Text' : 'Only Word'})</span>
+                1) {isBn ? 'গ্রাহকের অ্যাকাউন্টের শিরোনাম' : 'Customer Acc Title'} <span className="text-rose-500">*</span>
+                <span className="text-[10px] font-normal text-slate-400 ml-1">({isBn ? 'শুধুমাত্র শব্দ' : 'Only Word'})</span>
               </label>
               <div className="relative">
                 <input
@@ -257,7 +259,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-700 dark:text-slate-300">
-                2) {isBn ? 'গ্রাহকের নাম (Customer Name)' : 'Customer Name'} <span className="text-rose-500">*</span>
+                2) {isBn ? 'গ্রাহকের নাম' : 'Customer Name'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -342,7 +344,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-700 dark:text-slate-300">
-                4) {isBn ? 'লোন অ্যামাউন্ট (টাকা)' : 'Loan Amount (BDT)'} <span className="text-rose-500">*</span>
+                4) {isBn ? 'লোনের পরিমাণ (টাকা)' : 'Loan Amount (BDT)'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-amber-500">৳</span>
@@ -364,7 +366,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
               </div>
               {loanAmount && (
                 <p className="text-[10px] text-slate-400 mt-1 font-mono">
-                  {isBn ? 'ইন ওয়ার্ডস' : 'Amount'}: ৳{Number(loanAmount).toLocaleString()} BDT
+                  {isBn ? 'পরিমাণ' : 'Amount'}: ৳{Number(loanAmount).toLocaleString()} {isBn ? 'টাকা' : 'BDT'}
                 </p>
               )}
               {errors.loanAmount && (
@@ -375,7 +377,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  5) {isBn ? 'মাসিক কিস্তি (Monthly Installment)' : 'Monthly Installment (EMI)'} <span className="text-rose-500">*</span>
+                  5) {isBn ? 'মাসিক কিস্তি (ইএমআই)' : 'Monthly Installment (EMI)'} <span className="text-rose-500">*</span>
                 </label>
                 <button
                   type="button"
@@ -404,7 +406,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
               </div>
               {monthlyInstallment && (
                 <p className="text-[10px] text-slate-400 mt-1 font-mono">
-                  {isBn ? 'প্রতি মাসে প্রদান' : 'Per Month'}: ৳{Number(monthlyInstallment).toLocaleString()} BDT
+                  {isBn ? 'প্রতি মাসে প্রদান' : 'Per Month'}: ৳{Number(monthlyInstallment).toLocaleString()} {isBn ? 'টাকা' : 'BDT'}
                 </p>
               )}
               {errors.monthlyInstallment && (
@@ -458,7 +460,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-700 dark:text-slate-300">
-                {isBn ? 'কত বছরের জন্য (Tenure)' : 'Loan Tenure (Years)'} <span className="text-rose-500">*</span>
+                {isBn ? 'লোনের মেয়াদ (বছর)' : 'Loan Tenure (Years)'} <span className="text-rose-500">*</span>
               </label>
               <select
                 value={loanTenureYears}
@@ -472,14 +474,14 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-amber-500 focus:bg-white'
                 }`}
               >
-                <option value={1}>1 {isBn ? 'বছর (১২ মাস)' : 'Year (12 Mos)'}</option>
-                <option value={2}>2 {isBn ? 'বছর (২৪ মাস)' : 'Years (24 Mos)'}</option>
-                <option value={3}>3 {isBn ? 'বছর (৩৬ মাস)' : 'Years (36 Mos)'}</option>
-                <option value={4}>4 {isBn ? 'বছর (৪৮ মাস)' : 'Years (48 Mos)'}</option>
-                <option value={5}>5 {isBn ? 'বছর (৬০ মাস)' : 'Years (60 Mos)'}</option>
-                <option value={7}>7 {isBn ? 'বছর (৮৪ মাস)' : 'Years (84 Mos)'}</option>
-                <option value={10}>10 {isBn ? 'বছর (১২০ মাস)' : 'Years (120 Mos)'}</option>
-                <option value={15}>15 {isBn ? 'বছর (১৮০ মাস)' : 'Years (180 Mos)'}</option>
+                <option value={1}>{isBn ? '১ বছর (১২ মাস)' : '1 Year (12 Mos)'}</option>
+                <option value={2}>{isBn ? '২ বছর (২৪ মাস)' : '2 Years (24 Mos)'}</option>
+                <option value={3}>{isBn ? '৩ বছর (৩৬ মাস)' : '3 Years (36 Mos)'}</option>
+                <option value={4}>{isBn ? '৪ বছর (৪৮ মাস)' : '4 Years (48 Mos)'}</option>
+                <option value={5}>{isBn ? '৫ বছর (৬০ মাস)' : '5 Years (60 Mos)'}</option>
+                <option value={7}>{isBn ? '৭ বছর (৮৪ মাস)' : '7 Years (84 Mos)'}</option>
+                <option value={10}>{isBn ? '১০ বছর (১২০ মাস)' : '10 Years (120 Mos)'}</option>
+                <option value={15}>{isBn ? '১৫ বছর (১৮০ মাস)' : '15 Years (180 Mos)'}</option>
               </select>
             </div>
           </div>
@@ -488,7 +490,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-700 dark:text-slate-300">
-                {isBn ? 'লোন স্ট্যাটাস (Status)' : 'Loan Status'}
+                {isBn ? 'লোনের অবস্থা' : 'Loan Status'}
               </label>
               <select
                 value={loanStatus}
@@ -499,20 +501,20 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-amber-500 focus:bg-white'
                 }`}
               >
-                <option value="ACTIVE">{isBn ? 'চালু আছে (ACTIVE)' : 'ACTIVE (Ongoing)'}</option>
-                <option value="CLOSED">{isBn ? 'পরিশোধ সম্পন্ন (CLOSED)' : 'CLOSED (Settled)'}</option>
-                <option value="OVERDUE">{isBn ? 'ওভারডিউ (OVERDUE)' : 'OVERDUE (Delayed)'}</option>
-                <option value="DEFAULTED">{isBn ? 'ডিফল্ট (DEFAULTED)' : 'DEFAULTED'}</option>
+                <option value="ACTIVE">{isBn ? 'চালু আছে' : 'ACTIVE (Ongoing)'}</option>
+                <option value="CLOSED">{isBn ? 'পরিশোধ সম্পন্ন' : 'CLOSED (Settled)'}</option>
+                <option value="OVERDUE">{isBn ? 'মেয়াদোত্তীর্ণ' : 'OVERDUE (Delayed)'}</option>
+                <option value="DEFAULTED">{isBn ? 'খেলাপি' : 'DEFAULTED'}</option>
               </select>
             </div>
 
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-700 dark:text-slate-300">
-                {isBn ? 'মন্তব্য / বিবরণী (Notes - Optional)' : 'Notes / Remarks (Optional)'}
+                {isBn ? 'মন্তব্য / বিবরণী (ঐচ্ছিক)' : 'Notes / Remarks (Optional)'}
               </label>
               <input
                 type="text"
-                placeholder={isBn ? 'উদাঃ SME Business Loan / Mortgage Deed Ref' : 'e.g. SME Business Expansion Loan'}
+                placeholder={isBn ? 'উদাঃ SME ব্যবসায়িক লোন / বন্ধকি দলিলের রেফারেন্স' : 'e.g. SME Business Expansion Loan'}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className={`w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border transition-colors focus:outline-none ${

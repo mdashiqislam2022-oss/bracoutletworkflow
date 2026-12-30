@@ -66,19 +66,25 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
   };
 
   const whatsappUrl = `https://wa.me/8801620473754?text=${encodeURIComponent(
-    'Hello Ashiq, I need support regarding Outlet Workflow Application.'
+    isBn
+      ? 'হ্যালো আশিক, Outlet Workflow অ্যাপ্লিকেশন সম্পর্কে আমার সহায়তা প্রয়োজন।'
+      : 'Hello Ashiq, I need support regarding Outlet Workflow Application.'
   )}`;
   const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(
-    'Outlet Workflow - Direct Support Request'
+    isBn ? 'Outlet Workflow - সরাসরি সহায়তার অনুরোধ' : 'Outlet Workflow - Direct Support Request'
   )}&body=${encodeURIComponent(
-    'Hi Ashiq,\n\nI need technical / operational assistance with the Outlet Workflow portal.\n\nOutlet Name:\nIssue Details:\n'
+    isBn
+      ? 'হাই আশিক,\n\nOutlet Workflow পোর্টালে আমার কারিগরি / পরিচালনাগত সহায়তা প্রয়োজন।\n\nআউটলেটের নাম:\nসমস্যার বিবরণ:\n'
+      : 'Hi Ashiq,\n\nI need technical / operational assistance with the Outlet Workflow portal.\n\nOutlet Name:\nIssue Details:\n'
   )}`;
     const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     supportEmail
   )}&su=${encodeURIComponent(
-    'Outlet Workflow - Direct Support Request'
+    isBn ? 'Outlet Workflow - সরাসরি সহায়তার অনুরোধ' : 'Outlet Workflow - Direct Support Request'
   )}&body=${encodeURIComponent(
-    'Hi Ashiq,\n\nI need technical / operational assistance with the Outlet Workflow portal.\n\nOutlet Name:\nIssue Details:\n'
+    isBn
+      ? 'হাই আশিক,\n\nOutlet Workflow পোর্টালে আমার কারিগরি / পরিচালনাগত সহায়তা প্রয়োজন।\n\nআউটলেটের নাম:\nসমস্যার বিবরণ:\n'
+      : 'Hi Ashiq,\n\nI need technical / operational assistance with the Outlet Workflow portal.\n\nOutlet Name:\nIssue Details:\n'
   )}`;
 
   const modalContent = (
@@ -120,7 +126,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
           </div>
           <button
             onClick={onClose}
-            aria-label="Close support modal"
+            aria-label={isBn ? 'সহায়তা মডাল বন্ধ করুন' : 'Close support modal'}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
               isDark ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-200 text-slate-500'
             }`}
@@ -150,7 +156,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
                       {isBn ? 'হোয়াটসঅ্যাপ সরাসরি চ্যাট' : 'Direct WhatsApp Support'}
                     </h3>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-mono shrink-0">
-                      Fast Reply
+                      {isBn ? 'দ্রুত উত্তর' : 'Fast Reply'}
                     </span>
                   </div>
                   <p className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
@@ -162,7 +168,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
               {/* Copy button */}
               <button
                 onClick={() => handleCopy(whatsappNumber, 'wa')}
-                title="Copy WhatsApp Number"
+                title={isBn ? 'WhatsApp নম্বর কপি করুন' : 'Copy WhatsApp Number'}
                 className={`p-2 rounded-xl border transition-colors cursor-pointer shrink-0 ${
                   isDark
                     ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
@@ -210,7 +216,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
                       {isBn ? 'ইমেইল সহায়তা' : 'Direct Email Support'}
                     </h3>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-300 font-mono shrink-0">
-                      Official
+                      {isBn ? 'অফিসিয়াল' : 'Official'}
                     </span>
                   </div>
                   <p className="text-xs font-mono font-bold text-sky-600 dark:text-sky-400 mt-0.5 break-all">
@@ -222,7 +228,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
               {/* Copy button */}
               <button
                 onClick={() => handleCopy(supportEmail, 'mail')}
-                title="Copy Support Email"
+                title={isBn ? 'সহায়তার ইমেইল কপি করুন' : 'Copy Support Email'}
                 className={`p-2 rounded-xl border transition-colors cursor-pointer shrink-0 ${
                   isDark
                     ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
@@ -262,16 +268,16 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
               <UserCheck className="w-4 h-4 text-amber-500 shrink-0" />
               <div className="min-w-0">
                 <span className="font-bold text-slate-900 dark:text-white block truncate">
-                  Lead Engineer: Mohammad Ashiqul Islam (Ashiq)
+                  {isBn ? 'প্রধান প্রকৌশলী: Mohammad Ashiqul Islam (Ashiq)' : 'Lead Engineer: Mohammad Ashiqul Islam (Ashiq)'}
                 </span>
                 <p className="text-[11px] text-slate-400 truncate">
-                  Application Architecture & Outlet System Development
+                  {isBn ? 'অ্যাপ্লিকেশন আর্কিটেকচার ও আউটলেট সিস্টেম ডেভেলপমেন্ট' : 'Application Architecture & Outlet System Development'}
                 </p>
               </div>
             </div>
             <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-1 shrink-0">
               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-              Online
+              {isBn ? 'অনলাইন' : 'Online'}
             </div>
           </div>
         </div>
@@ -283,7 +289,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
           }`}
         >
           <span className="text-[11px] text-slate-400 font-medium truncate">
-            Outlet Workflow v2.4 • Developed by Ashiq
+            {isBn ? 'Outlet Workflow v2.4 • ডেভেলপ করেছেন Ashiq' : 'Outlet Workflow v2.4 • Developed by Ashiq'}
           </span>
           <button
             onClick={onClose}

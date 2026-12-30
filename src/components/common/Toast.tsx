@@ -3,7 +3,8 @@ import { useApp } from '../../context/AppContext';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 export const Toast: React.FC = () => {
-  const { toastMessage, clearToast } = useApp();
+  const { toastMessage, clearToast, userPreferences } = useApp();
+  const isBn = userPreferences.language === 'bn';
 
   if (!toastMessage) return null;
 
@@ -26,6 +27,7 @@ export const Toast: React.FC = () => {
         <span className="flex-1">{toastMessage.message}</span>
         <button
           onClick={clearToast}
+          aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
           className="p-1 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />

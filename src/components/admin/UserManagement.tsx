@@ -92,6 +92,9 @@ export const UserManagement: React.FC = () => {
   } = useApp();
 
   const isDark = userPreferences?.theme === 'dark';
+  const isBn = userPreferences?.language === 'bn';
+  const trPlace = (v?: unknown) => (isBn && typeof v === 'string' && v ? ({ Dhaka: 'ঢাকা', Chattogram: 'চট্টগ্রাম', Chittagong: 'চট্টগ্রাম', Sylhet: 'সিলেট', Rajshahi: 'রাজশাহী', Khulna: 'খুলনা', Barishal: 'বরিশাল', Barisal: 'বরিশাল', Rangpur: 'রংপুর', Mymensingh: 'ময়মনসিংহ', Cumilla: 'কুমিল্লা', Narayanganj: 'নারায়ণগঞ্জ', Gazipur: 'গাজীপুর', Satkhira: 'সাতক্ষীরা', Jashore: 'যশোর', Bogura: 'বগুড়া', Dinajpur: 'দিনাজপুর', Tangail: 'টাঙ্গাইল', Faridpur: 'ফরিদপুর', Noakhali: 'নোয়াখালী' } as Record<string, string>)[v] || v : v);
+  const trStatus = (v?: string) => (isBn && v ? ({ ACTIVE: 'সক্রিয়', SUSPENDED: 'স্থগিত', INACTIVE: 'নিষ্ক্রিয়', PENDING: 'অপেক্ষমাণ', RESOLVED: 'সমাধান হয়েছে', CANCELLED: 'বাতিল', REJECTED: 'প্রত্যাখ্যাত', HIGH: 'উচ্চ', MEDIUM: 'মাঝারি', LOW: 'নিম্ন' } as Record<string, string>)[v] || v : v);
 
   const [activeTab, setActiveTab] = useState<'DIRECTORY' | 'RESET_REQUESTS'>('DIRECTORY');
   const [searchTerm, setSearchTerm] = useState('');
@@ -145,7 +148,7 @@ export const UserManagement: React.FC = () => {
     bloodGroup: 'B+',
     emergencyPhone: '',
     bio: '',
-    supervisor: 'Head of Branch Operations'
+    supervisor: isBn ? 'শাখা কার্যক্রম প্রধান' : 'Head of Branch Operations'
   });
 
   // Admin Create New AFO Modal
@@ -156,15 +159,15 @@ export const UserManagement: React.FC = () => {
     password: '1234',
     phone: '01711-000000',
     email: '',
-    designation: 'Assistant Field Officer (AFO)',
+    designation: isBn ? 'সহকারী ফিল্ড অফিসার (AFO)' : 'Assistant Field Officer (AFO)',
     employeeId: '',
     avatarUrl: PRESET_AVATARS[0],
     outletId: outlets[0]?.id || '',
-    outletName: outlets[0] ? `${outlets[0].name} (${outlets[0].district}) - ${outlets[0].code}` : 'Central Outlet',
+    outletName: outlets[0] ? `${outlets[0].name} (${outlets[0].district}) - ${outlets[0].code}` : isBn ? 'কেন্দ্রীয় আউটলেট' : 'Central Outlet',
     bloodGroup: 'B+',
     emergencyPhone: '01811-000000',
-    bio: 'Assigned to BRAC Bank Outlet for customer cheque, card, and SME loan verification.',
-    supervisor: 'Head of Branch Operations'
+    bio: isBn ? 'গ্রাহকের চেক, কার্ড ও SME লোন যাচাইয়ের জন্য BRAC ব্যাংক আউটলেটে নিযুক্ত।' : 'Assigned to BRAC Bank Outlet for customer cheque, card, and SME loan verification.',
+    supervisor: isBn ? 'শাখা কার্যক্রম প্রধান' : 'Head of Branch Operations'
   });
 
   // Reset Request Resolution Modal State
@@ -317,7 +320,7 @@ export const UserManagement: React.FC = () => {
           }
         : null
     );
-    setActionSuccessMsg(`Officer ${selectedUser.fullName} successfully transferred to ${finalName}`);
+    setActionSuccessMsg(isBn ? `কর্মকর্তা ${selectedUser.fullName} সফলভাবে ${finalName}-এ বদলি হয়েছেন` : `Officer ${selectedUser.fullName} successfully transferred to ${finalName}`);
     setTransferNoteInput('');
     setTimeout(() => setActionSuccessMsg(null), 3500);
   };
@@ -342,7 +345,7 @@ export const UserManagement: React.FC = () => {
     e.preventDefault();
     if (!selectedUser) return;
     if (!noteTitle.trim() || !noteMessage.trim()) {
-      showToast({ message: 'Please enter both a title and message body for the note.', type: 'error' });
+      showToast({ message: isBn ? 'অনুগ্রহ করে নোটের শিরোনাম ও বার্তার মূল অংশ দুটোই লিখুন।' : 'Please enter both a title and message body for the note.', type: 'error' });
       return;
     }
 
@@ -387,7 +390,7 @@ export const UserManagement: React.FC = () => {
       outletName: selectedUser.outletName
     });
     setNoteSentModalOpen(true);
-    setNoteSuccessMsg(`Administrative note sent directly to ${selectedUser.fullName}'s notification bar & portal!`);
+    setNoteSuccessMsg(isBn ? `প্রশাসনিক নোট সরাসরি ${selectedUser.fullName}-এর বিজ্ঞপ্তি বার ও পোর্টালে পাঠানো হয়েছে!` : `Administrative note sent directly to ${selectedUser.fullName}'s notification bar & portal!`);
     setNoteTitle('');
     setNoteMessage('');
 
@@ -401,7 +404,7 @@ export const UserManagement: React.FC = () => {
     const currentOutlet = outlets.find((o) => o.id === user.outletId);
     const outletDisplay = currentOutlet
       ? `${currentOutlet.name} (${currentOutlet.district}) - ${currentOutlet.code}`
-      : user.outletName || 'Satkhira Central Branch';
+      : user.outletName || (isBn ? 'সাতক্ষীরা কেন্দ্রীয় শাখা' : 'Satkhira Central Branch');
 
     setEditingUser(user);
     setEditFormData({
@@ -472,7 +475,7 @@ export const UserManagement: React.FC = () => {
             : null
         );
       }
-      setActionSuccessMsg(`Profile and credentials saved for ${editFormData.fullName}!`);
+      setActionSuccessMsg(isBn ? `${editFormData.fullName}-এর প্রোফাইল ও ক্রেডেনশিয়াল সংরক্ষিত হয়েছে!` : `Profile and credentials saved for ${editFormData.fullName}!`);
       setTimeout(() => setActionSuccessMsg(null), 3500);
       setEditingUser(null);
     }
@@ -484,7 +487,7 @@ export const UserManagement: React.FC = () => {
     const defaultOutlet = outlets[0];
     const defaultOutletDisplay = defaultOutlet
       ? `${defaultOutlet.name} (${defaultOutlet.district}) - ${defaultOutlet.code}`
-      : 'Satkhira Branch (Dhaka) - BBL-OUT-101';
+      : isBn ? 'সাতক্ষীরা শাখা (ঢাকা) - BBL-OUT-101' : 'Satkhira Branch (Dhaka) - BBL-OUT-101';
 
     setCreateFormData({
       fullName: '',
@@ -492,15 +495,15 @@ export const UserManagement: React.FC = () => {
       password: '1234',
       phone: '01711-000000',
       email: '',
-      designation: 'Assistant Field Officer (AFO)',
+      designation: isBn ? 'সহকারী ফিল্ড অফিসার (AFO)' : 'Assistant Field Officer (AFO)',
       employeeId: nextEmpId,
       avatarUrl: PRESET_AVATARS[0],
       outletId: defaultOutlet?.id || '',
       outletName: defaultOutletDisplay,
       bloodGroup: 'B+',
       emergencyPhone: '01811-000000',
-      bio: 'Stationed AFO officer for customer verification and dispatch.',
-      supervisor: 'Head of Branch Operations'
+      bio: isBn ? 'গ্রাহক যাচাই ও ডিসপ্যাচের জন্য নিযুক্ত AFO কর্মকর্তা।' : 'Stationed AFO officer for customer verification and dispatch.',
+      supervisor: isBn ? 'শাখা কার্যক্রম প্রধান' : 'Head of Branch Operations'
     });
     setIsCreateModalOpen(true);
   };
@@ -542,7 +545,7 @@ export const UserManagement: React.FC = () => {
     });
 
     setIsCreateModalOpen(false);
-    setActionSuccessMsg(`New AFO Officer ${newUser.fullName} registered successfully!`);
+    setActionSuccessMsg(isBn ? `নতুন AFO কর্মকর্তা ${newUser.fullName} সফলভাবে নিবন্ধিত হয়েছেন!` : `New AFO Officer ${newUser.fullName} registered successfully!`);
     setTimeout(() => setActionSuccessMsg(null), 3500);
   };
 
@@ -553,7 +556,7 @@ export const UserManagement: React.FC = () => {
     setResolveUsername(req.requestedUsername || (req.emailOrPhone ? req.emailOrPhone.split('@')[0] : 'user'));
     setResolvePassword(req.requestedPassword || '1234');
     setResolveAvatarUrl(req.requestedAvatarUrl || PRESET_AVATARS[0]);
-    setResolveAdminNote('Approved by Central Admin HQ with updated credentials.');
+    setResolveAdminNote(isBn ? 'আপডেট করা ক্রেডেনশিয়ালসহ কেন্দ্রীয় অ্যাডমিন সদর দপ্তর কর্তৃক অনুমোদিত।' : 'Approved by Central Admin HQ with updated credentials.');
     setRejectReason('');
   };
 
@@ -564,11 +567,11 @@ export const UserManagement: React.FC = () => {
 
     if (isRejecting) {
       if (!rejectReason.trim()) {
-        alert('Please specify a rejection reason.');
+        alert(isBn ? 'অনুগ্রহ করে প্রত্যাখ্যানের কারণ উল্লেখ করুন।' : 'Please specify a rejection reason.');
         return;
       }
       rejectPasswordResetRequest(selectedRequest.id, rejectReason.trim());
-      setActionSuccessMsg(`Password reset request #${selectedRequest.id} rejected.`);
+      setActionSuccessMsg(isBn ? `পাসওয়ার্ড রিসেট অনুরোধ #${selectedRequest.id} প্রত্যাখ্যান করা হয়েছে।` : `Password reset request #${selectedRequest.id} rejected.`);
     } else {
       resolvePasswordResetRequest(selectedRequest.id, {
         username: resolveUsername.trim().toLowerCase(),
@@ -576,7 +579,7 @@ export const UserManagement: React.FC = () => {
         avatarUrl: resolveAvatarUrl,
         adminNote: resolveAdminNote.trim()
       });
-      setActionSuccessMsg(`Password reset request #${selectedRequest.id} approved and resolved.`);
+      setActionSuccessMsg(isBn ? `পাসওয়ার্ড রিসেট অনুরোধ #${selectedRequest.id} অনুমোদিত ও সমাধান হয়েছে।` : `Password reset request #${selectedRequest.id} approved and resolved.`);
     }
 
     setTimeout(() => setActionSuccessMsg(null), 3500);
@@ -585,8 +588,8 @@ export const UserManagement: React.FC = () => {
 
   // Cancel an AFO reset request
   const handleCancelRequest = (req: PasswordResetRequest) => {
-    cancelPasswordResetRequest(req.id, 'Cancelled by Central Administration.');
-    setActionSuccessMsg(`Reset request for officer ${req.fullName} cancelled.`);
+    cancelPasswordResetRequest(req.id, isBn ? 'কেন্দ্রীয় প্রশাসন কর্তৃক বাতিল করা হয়েছে।' : 'Cancelled by Central Administration.');
+    setActionSuccessMsg(isBn ? `কর্মকর্তা ${req.fullName}-এর রিসেট অনুরোধ বাতিল করা হয়েছে।` : `Reset request for officer ${req.fullName} cancelled.`);
     setTimeout(() => setActionSuccessMsg(null), 3500);
   };
 
@@ -597,7 +600,7 @@ export const UserManagement: React.FC = () => {
       ...req,
       status: 'PENDING'
     });
-    setActionSuccessMsg(`Retrieved reset request for ${req.fullName}. You can now assign new PIN & username.`);
+    setActionSuccessMsg(isBn ? `${req.fullName}-এর রিসেট অনুরোধ ফিরিয়ে আনা হয়েছে। এখন আপনি নতুন PIN ও ইউজারনেম দিতে পারবেন।` : `Retrieved reset request for ${req.fullName}. You can now assign new PIN & username.`);
     setTimeout(() => setActionSuccessMsg(null), 3500);
   };
 
@@ -732,12 +735,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Active Officers</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'সক্রিয় কর্মকর্তা' : 'Active Officers'}</span>
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               </div>
               <p className="text-2xl font-black text-emerald-500 mt-1">{activeOfficersCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>Field Operational</span> • <span className="text-emerald-500 font-semibold underline">Filter active</span>
+                <span>{isBn ? 'মাঠে কার্যকর' : 'Field Operational'}</span> • <span className="text-emerald-500 font-semibold underline">{isBn ? 'সক্রিয় ফিল্টার করুন' : 'Filter active'}</span>
               </span>
             </div>
 
@@ -759,12 +762,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Inactive Officers</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'নিষ্ক্রিয় কর্মকর্তা' : 'Inactive Officers'}</span>
                 <Clock className="w-4 h-4 text-sky-400" />
               </div>
               <p className="text-2xl font-black text-sky-400 mt-1">{inactiveOfficersCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>Off-Duty / Standby</span> • <span className="text-sky-400 font-semibold underline">Filter inactive</span>
+                <span>{isBn ? 'দায়িত্বের বাইরে / স্ট্যান্ডবাই' : 'Off-Duty / Standby'}</span> • <span className="text-sky-400 font-semibold underline">{isBn ? 'নিষ্ক্রিয় ফিল্টার করুন' : 'Filter inactive'}</span>
               </span>
             </div>
 
@@ -786,12 +789,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Suspended Officers</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'স্থগিত কর্মকর্তা' : 'Suspended Officers'}</span>
                 <XCircle className="w-4 h-4 text-rose-500" />
               </div>
               <p className="text-2xl font-black text-rose-500 mt-1">{suspendedOfficersCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>Access Restricted</span> • <span className="text-rose-500 font-semibold underline">Filter suspended</span>
+                <span>{isBn ? 'অ্যাক্সেস সীমিত' : 'Access Restricted'}</span> • <span className="text-rose-500 font-semibold underline">{isBn ? 'স্থগিত ফিল্টার করুন' : 'Filter suspended'}</span>
               </span>
             </div>
 
@@ -812,12 +815,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">New / Reset Queue</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'নতুন / রিসেট সারি' : 'New / Reset Queue'}</span>
                 <RotateCcw className="w-4 h-4 text-amber-400" />
               </div>
               <p className="text-2xl font-black text-amber-400 mt-1">{newRegisteredCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>{pendingRequestsCount} Pending Resets</span> • <span className="text-amber-400 font-semibold underline">Jump to queue</span>
+                <span>{isBn ? `${pendingRequestsCount.toLocaleString('bn-BD')}টি অপেক্ষমাণ রিসেট` : `${pendingRequestsCount} Pending Resets`}</span> • <span className="text-amber-400 font-semibold underline">{isBn ? 'সারিতে যান' : 'Jump to queue'}</span>
               </span>
             </div>
           </div>
@@ -834,7 +837,7 @@ export const UserManagement: React.FC = () => {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search AFO name, employee ID, username, email, or outlet..."
+                placeholder={isBn ? 'AFO-এর নাম, এমপ্লয়ি আইডি, ইউজারনেম, ইমেইল বা আউটলেট খুঁজুন...' : 'Search AFO name, employee ID, username, email, or outlet...'}
                 className={`w-full pl-10 pr-4 py-2.5 rounded-full border text-xs focus:outline-none transition-colors ${
                   isDark
                     ? 'bg-slate-950/80 border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-500'
@@ -847,17 +850,17 @@ export const UserManagement: React.FC = () => {
               <select
                 value={districtFilter}
                 onChange={(e) => setDistrictFilter(e.target.value)}
-                aria-label="Filter by district"
+                aria-label={isBn ? 'জেলা অনুযায়ী ফিল্টার করুন' : 'Filter by district'}
                 className={`px-3.5 py-2.5 rounded-full border font-medium focus:outline-none transition-colors cursor-pointer ${
                   isDark
                     ? 'bg-slate-950/80 border-slate-700/80 text-slate-200 focus:border-emerald-500'
                     : 'bg-[#F4F6F8] border-slate-200/60 text-slate-800'
                 }`}
               >
-                <option value="ALL">All Districts</option>
+                <option value="ALL">{isBn ? 'সকল জেলা' : 'All Districts'}</option>
                 {districts.map((d) => (
                   <option key={d} value={d}>
-                    {d} District
+                    {trPlace(d)} {isBn ? 'জেলা' : 'District'}
                   </option>
                 ))}
               </select>
@@ -865,18 +868,18 @@ export const UserManagement: React.FC = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                aria-label="Filter by status"
+                aria-label={isBn ? 'অবস্থা অনুযায়ী ফিল্টার করুন' : 'Filter by status'}
                 className={`px-3.5 py-2.5 rounded-full border font-medium focus:outline-none transition-colors cursor-pointer ${
                   isDark
                     ? 'bg-slate-950/80 border-slate-700/80 text-slate-200 focus:border-emerald-500'
                     : 'bg-[#F4F6F8] border-slate-200/60 text-slate-800'
                 }`}
               >
-                <option value="ALL">All Statuses ({users.length})</option>
-                <option value="ACTIVE">Active Only ({activeOfficersCount})</option>
-                <option value="INACTIVE">Inactive Only ({inactiveOfficersCount})</option>
-                <option value="SUSPENDED">Suspended Only ({suspendedOfficersCount})</option>
-                <option value="PENDING">Pending / New ({users.filter((u) => u.status === 'PENDING').length})</option>
+                <option value="ALL">{isBn ? `সব অবস্থা (${users.length.toLocaleString('bn-BD')})` : `All Statuses (${users.length})`}</option>
+                <option value="ACTIVE">{isBn ? `কেবল সক্রিয় (${activeOfficersCount.toLocaleString('bn-BD')})` : `Active Only (${activeOfficersCount})`}</option>
+                <option value="INACTIVE">{isBn ? `কেবল নিষ্ক্রিয় (${inactiveOfficersCount.toLocaleString('bn-BD')})` : `Inactive Only (${inactiveOfficersCount})`}</option>
+                <option value="SUSPENDED">{isBn ? `কেবল স্থগিত (${suspendedOfficersCount.toLocaleString('bn-BD')})` : `Suspended Only (${suspendedOfficersCount})`}</option>
+                <option value="PENDING">{isBn ? `অপেক্ষমাণ / নতুন (${users.filter((u) => u.status === 'PENDING').length.toLocaleString('bn-BD')})` : `Pending / New (${users.filter((u) => u.status === 'PENDING').length})`}</option>
               </select>
             </div>
           </div>
@@ -893,12 +896,12 @@ export const UserManagement: React.FC = () => {
                   <tr className={`font-semibold border-b ${
                     isDark ? 'text-slate-400 border-slate-800' : 'text-slate-400 border-slate-100'
                   }`}>
-                    <th className="pb-3 pl-2">AFO Officer & Photo</th>
-                    <th className="pb-3">Username & 4-Digit PIN</th>
-                    <th className="pb-3">Assigned BRAC Outlet</th>
-                    <th className="pb-3">Contact</th>
-                    <th className="pb-3">Account Status</th>
-                    <th className="pb-3 pr-2 text-right">Admin Actions</th>
+                    <th className="pb-3 pl-2">{isBn ? 'AFO কর্মকর্তা ও ছবি' : 'AFO Officer & Photo'}</th>
+                    <th className="pb-3">{isBn ? 'ইউজারনেম ও ৪-সংখ্যার PIN' : 'Username & 4-Digit PIN'}</th>
+                    <th className="pb-3">{isBn ? 'নির্ধারিত BRAC আউটলেট' : 'Assigned BRAC Outlet'}</th>
+                    <th className="pb-3">{isBn ? 'যোগাযোগ' : 'Contact'}</th>
+                    <th className="pb-3">{isBn ? 'হিসাবের অবস্থা' : 'Account Status'}</th>
+                    <th className="pb-3 pr-2 text-right">{isBn ? 'অ্যাডমিন কার্যক্রম' : 'Admin Actions'}</th>
                   </tr>
                 </thead>
                 <tbody className={`divide-y ${
@@ -923,7 +926,7 @@ export const UserManagement: React.FC = () => {
                                 referrerPolicy="no-referrer"
                               />
                               <span
-                                title={user.status === 'SUSPENDED' ? 'Suspended' : isAfoOnline(user) ? 'Online now' : 'Offline'}
+                                title={user.status === 'SUSPENDED' ? (isBn ? 'স্থগিত' : 'Suspended') : isAfoOnline(user) ? (isBn ? 'এখন অনলাইন' : 'Online now') : (isBn ? 'অফলাইন' : 'Offline')}
                                 className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 ${
                                   isDark ? 'border-slate-900' : 'border-white'
                                 } ${
@@ -952,7 +955,7 @@ export const UserManagement: React.FC = () => {
                           <div className="space-y-0.5">
                             <div className={`font-mono font-bold flex items-center gap-1 ${isDark ? 'text-emerald-400' : 'text-slate-800'}`}>
                               <AtSign className="w-3 h-3 opacity-60" />
-                              <span>{user.username || 'not_set'}</span>
+                              <span>{user.username || (isBn ? 'নির্ধারিত নয়' : 'not_set')}</span>
                             </div>
                             <div className="font-mono text-[11px] text-slate-400 flex items-center gap-1">
                               <Lock className="w-3 h-3 text-slate-500" />
@@ -972,7 +975,7 @@ export const UserManagement: React.FC = () => {
                             </div>
                             <button
                               onClick={() => navigateToOutlet(user.outletId, 'DETAILS')}
-                              title="Switch to Outlet Details"
+                              title={isBn ? 'আউটলেটের বিবরণে যান' : 'Switch to Outlet Details'}
                               className="p-1 rounded-md bg-slate-800 hover:bg-emerald-600 text-slate-400 hover:text-white transition-colors cursor-pointer"
                             >
                               <ExternalLink className="w-3 h-3" />
@@ -995,7 +998,7 @@ export const UserManagement: React.FC = () => {
                                 : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                             }`}
                           >
-                            {user.status}
+                            {trStatus(user.status)}
                           </span>
                         </td>
 
@@ -1009,7 +1012,7 @@ export const UserManagement: React.FC = () => {
                                 setSelectedUser(user);
                                 setDossierTab('DOSSIER');
                               }}
-                              title="View full AFO details"
+                              title={isBn ? 'AFO-এর পূর্ণ বিবরণ দেখুন' : 'View full AFO details'}
                               className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
                                 isDark
                                   ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
@@ -1026,7 +1029,7 @@ export const UserManagement: React.FC = () => {
                                 setSelectedUser(user);
                                 setDossierTab('SEND_NOTE');
                               }}
-                              title="Send Note / Notification to Officer"
+                              title={isBn ? 'কর্মকর্তাকে নোট / বিজ্ঞপ্তি পাঠান' : 'Send Note / Notification to Officer'}
                               className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
                                 isDark
                                   ? 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-400 border-amber-500/30'
@@ -1040,7 +1043,7 @@ export const UserManagement: React.FC = () => {
                             <button
                               id={`edit-user-btn-${user.id}`}
                               onClick={() => handleOpenEditUser(user)}
-                              title="Edit Photo, Username & PIN"
+                              title={isBn ? 'ছবি, ইউজারনেম ও PIN সম্পাদনা করুন' : 'Edit Photo, Username & PIN'}
                               className="p-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shadow-2xs"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -1050,7 +1053,7 @@ export const UserManagement: React.FC = () => {
                             {user.status === 'ACTIVE' ? (
                               <button
                                 onClick={() => updateUserStatus(user.id, 'SUSPENDED')}
-                                title="Suspend Account"
+                                title={isBn ? 'হিসাব স্থগিত করুন' : 'Suspend Account'}
                                 className="p-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors cursor-pointer"
                               >
                                 <UserX className="w-3.5 h-3.5" />
@@ -1058,7 +1061,7 @@ export const UserManagement: React.FC = () => {
                             ) : (
                               <button
                                 onClick={() => updateUserStatus(user.id, 'ACTIVE')}
-                                title="Reactivate Account"
+                                title={isBn ? 'হিসাব পুনরায় সক্রিয় করুন' : 'Reactivate Account'}
                                 className="p-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors cursor-pointer"
                               >
                                 <UserCheck className="w-3.5 h-3.5" />
@@ -1071,7 +1074,7 @@ export const UserManagement: React.FC = () => {
                   ) : (
                     <tr>
                       <td colSpan={6} className="py-8 text-center text-slate-400">
-                        No field officers match your filter criteria.
+                        {isBn ? 'আপনার ফিল্টারের শর্তের সাথে কোনো ফিল্ড অফিসার মিলছে না।' : 'No field officers match your filter criteria.'}
                       </td>
                     </tr>
                   )}
@@ -1104,12 +1107,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Pending Reset Requests</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'অপেক্ষমাণ রিসেট অনুরোধ' : 'Pending Reset Requests'}</span>
                 <Clock className="w-4 h-4 text-amber-400" />
               </div>
               <p className="text-2xl font-black text-amber-400 mt-1">{pendingRequestsCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>Awaiting Admin Action</span> • <span className="text-amber-400 font-semibold underline">Show pending</span>
+                <span>{isBn ? 'অ্যাডমিনের পদক্ষেপের অপেক্ষায়' : 'Awaiting Admin Action'}</span> • <span className="text-amber-400 font-semibold underline">{isBn ? 'অপেক্ষমাণ দেখুন' : 'Show pending'}</span>
               </span>
             </div>
 
@@ -1128,12 +1131,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Reset Completed</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'রিসেট সম্পন্ন' : 'Reset Completed'}</span>
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               </div>
               <p className="text-2xl font-black text-emerald-500 mt-1">{resolvedRequestsCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>Provisioned & Resolved</span> • <span className="text-emerald-500 font-semibold underline">Show completed</span>
+                <span>{isBn ? 'প্রদান ও সমাধান হয়েছে' : 'Provisioned & Resolved'}</span> • <span className="text-emerald-500 font-semibold underline">{isBn ? 'সম্পন্ন দেখুন' : 'Show completed'}</span>
               </span>
             </div>
 
@@ -1152,12 +1155,12 @@ export const UserManagement: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Cancelled Requests</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{isBn ? 'বাতিল অনুরোধ' : 'Cancelled Requests'}</span>
                 <XCircle className="w-4 h-4 text-rose-500" />
               </div>
               <p className="text-2xl font-black text-rose-500 mt-1">{cancelledRequestsCount}</p>
               <span className="text-[11px] text-slate-400 mt-0.5 block flex items-center gap-1">
-                <span>Declined / Cancelled Queue</span> • <span className="text-rose-500 font-semibold underline">Show cancelled</span>
+                <span>{isBn ? 'প্রত্যাখ্যাত / বাতিল সারি' : 'Declined / Cancelled Queue'}</span> • <span className="text-rose-500 font-semibold underline">{isBn ? 'বাতিল দেখুন' : 'Show cancelled'}</span>
               </span>
             </div>
           </div>
@@ -1174,7 +1177,7 @@ export const UserManagement: React.FC = () => {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search officer name, username, outlet, or contact..."
+                placeholder={isBn ? 'কর্মকর্তার নাম, ইউজারনেম, আউটলেট বা যোগাযোগ খুঁজুন...' : 'Search officer name, username, outlet, or contact...'}
                 className={`w-full pl-10 pr-4 py-2.5 rounded-full border text-xs focus:outline-none transition-colors ${
                   isDark
                     ? 'bg-slate-950/80 border-slate-700/80 text-white placeholder-slate-500 focus:border-emerald-500'
@@ -1187,17 +1190,17 @@ export const UserManagement: React.FC = () => {
               <select
                 value={resetTabFilter}
                 onChange={(e) => setResetTabFilter(e.target.value as any)}
-                aria-label="Filter by request status"
+                aria-label={isBn ? 'অনুরোধের অবস্থা অনুযায়ী ফিল্টার করুন' : 'Filter by request status'}
                 className={`px-3.5 py-2.5 rounded-full border font-medium focus:outline-none transition-colors cursor-pointer ${
                   isDark
                     ? 'bg-slate-950/80 border-slate-700/80 text-slate-200 focus:border-emerald-500'
                     : 'bg-[#F4F6F8] border-slate-200/60 text-slate-800'
                 }`}
               >
-                <option value="ALL">All Requests ({passwordResetRequests.length})</option>
-                <option value="PENDING">Pending Only ({pendingRequestsCount})</option>
-                <option value="RESOLVED">Resolved / Completed ({resolvedRequestsCount})</option>
-                <option value="CANCELLED">Cancelled / Rejected ({cancelledRequestsCount})</option>
+                <option value="ALL">{isBn ? `সব অনুরোধ (${passwordResetRequests.length.toLocaleString('bn-BD')})` : `All Requests (${passwordResetRequests.length})`}</option>
+                <option value="PENDING">{isBn ? `কেবল অপেক্ষমাণ (${pendingRequestsCount.toLocaleString('bn-BD')})` : `Pending Only (${pendingRequestsCount})`}</option>
+                <option value="RESOLVED">{isBn ? `সমাধান / সম্পন্ন (${resolvedRequestsCount.toLocaleString('bn-BD')})` : `Resolved / Completed (${resolvedRequestsCount})`}</option>
+                <option value="CANCELLED">{isBn ? `বাতিল / প্রত্যাখ্যাত (${cancelledRequestsCount.toLocaleString('bn-BD')})` : `Cancelled / Rejected (${cancelledRequestsCount})`}</option>
               </select>
             </div>
           </div>
@@ -1214,12 +1217,12 @@ export const UserManagement: React.FC = () => {
                   <tr className={`font-semibold border-b ${
                     isDark ? 'text-slate-400 border-slate-800' : 'text-slate-400 border-slate-100'
                   }`}>
-                    <th className="pb-3 pl-2">Officer Profile</th>
-                    <th className="pb-3">Stationed Outlet</th>
-                    <th className="pb-3">Request Date & Time</th>
-                    <th className="pb-3">Reason / User Note</th>
-                    <th className="pb-3">Status</th>
-                    <th className="pb-3 pr-2 text-right">Admin Action</th>
+                    <th className="pb-3 pl-2">{isBn ? 'কর্মকর্তার প্রোফাইল' : 'Officer Profile'}</th>
+                    <th className="pb-3">{isBn ? 'নিযুক্ত আউটলেট' : 'Stationed Outlet'}</th>
+                    <th className="pb-3">{isBn ? 'অনুরোধের তারিখ ও সময়' : 'Request Date & Time'}</th>
+                    <th className="pb-3">{isBn ? 'কারণ / ব্যবহারকারীর নোট' : 'Reason / User Note'}</th>
+                    <th className="pb-3">{isBn ? 'অবস্থা' : 'Status'}</th>
+                    <th className="pb-3 pr-2 text-right">{isBn ? 'অ্যাডমিন কার্যক্রম' : 'Admin Action'}</th>
                   </tr>
                 </thead>
                 <tbody className={`divide-y ${
@@ -1240,10 +1243,10 @@ export const UserManagement: React.FC = () => {
 
                       const reqDate = new Date(req.requestedAt);
                       const formattedDate = !isNaN(reqDate.getTime())
-                        ? reqDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                        ? reqDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                         : req.requestedAt;
                       const formattedTime = !isNaN(reqDate.getTime())
-                        ? reqDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+                        ? reqDate.toLocaleTimeString(isBn ? 'bn-BD' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
                         : '';
 
                       return (
@@ -1302,7 +1305,7 @@ export const UserManagement: React.FC = () => {
                           {/* 4. Reason / User Note */}
                           <td className="py-3.5 max-w-xs text-slate-400 text-xs">
                             <span className="line-clamp-2">
-                              {req.userNote || 'Forgot login PIN & requested credential assistance.'}
+                              {req.userNote || (isBn ? 'লগইন PIN ভুলে গেছেন ও ক্রেডেনশিয়াল সহায়তা চেয়েছেন।' : 'Forgot login PIN & requested credential assistance.')}
                             </span>
                           </td>
 
@@ -1310,17 +1313,17 @@ export const UserManagement: React.FC = () => {
                           <td className="py-3.5">
                             {req.status === 'PENDING' && (
                               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center gap-1 w-fit">
-                                <Clock className="w-3 h-3" /> PENDING
+                                <Clock className="w-3 h-3" /> {isBn ? 'অপেক্ষমাণ' : 'PENDING'}
                               </span>
                             )}
                             {req.status === 'RESOLVED' && (
                               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 w-fit">
-                                <CheckCircle2 className="w-3 h-3" /> RESOLVED
+                                <CheckCircle2 className="w-3 h-3" /> {isBn ? 'সমাধান হয়েছে' : 'RESOLVED'}
                               </span>
                             )}
                             {(req.status === 'CANCELLED' || req.status === 'REJECTED') && (
                               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1 w-fit">
-                                <XCircle className="w-3 h-3" /> CANCELLED
+                                <XCircle className="w-3 h-3" /> {isBn ? 'বাতিল' : 'CANCELLED'}
                               </span>
                             )}
                           </td>
@@ -1335,17 +1338,17 @@ export const UserManagement: React.FC = () => {
                                   className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
                                 >
                                   <KeyRound className="w-3.5 h-3.5" />
-                                  <span>Reset Credentials</span>
+                                  <span>{isBn ? 'ক্রেডেনশিয়াল রিসেট করুন' : 'Reset Credentials'}</span>
                                 </button>
 
                                 <button
                                   id={`cancel-reset-req-btn-${req.id}`}
                                   onClick={() => handleCancelRequest(req)}
-                                  title="Cancel Request"
+                                  title={isBn ? 'অনুরোধ বাতিল করুন' : 'Cancel Request'}
                                   className="px-2.5 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/25 font-bold text-[11px] transition-all flex items-center gap-1 cursor-pointer active:scale-95"
                                 >
                                   <X className="w-3.5 h-3.5" />
-                                  <span>Cancel</span>
+                                  <span>{isBn ? 'বাতিল' : 'Cancel'}</span>
                                 </button>
                               </div>
                             )}
@@ -1357,14 +1360,14 @@ export const UserManagement: React.FC = () => {
                                 className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition-all shadow-xs flex items-center gap-1.5 ml-auto cursor-pointer active:scale-95"
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
-                                <span>Retrieve & Reset</span>
+                                <span>{isBn ? 'ফিরিয়ে এনে রিসেট করুন' : 'Retrieve & Reset'}</span>
                               </button>
                             )}
 
                             {req.status === 'RESOLVED' && (
                               <div className="text-[11px] text-emerald-500 dark:text-emerald-400 font-semibold flex items-center justify-end gap-1">
                                 <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>{req.resolvedAt ? `Resolved on ${new Date(req.resolvedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : 'Completed'}</span>
+                                <span>{req.resolvedAt ? (isBn ? `সমাধান হয়েছে ${new Date(req.resolvedAt).toLocaleDateString('bn-BD', { month: 'short', day: 'numeric' })}` : `Resolved on ${new Date(req.resolvedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}`) : (isBn ? 'সম্পন্ন' : 'Completed')}</span>
                               </div>
                             )}
                           </td>
@@ -1377,13 +1380,13 @@ export const UserManagement: React.FC = () => {
                         <div className="w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2 bg-slate-100 dark:bg-slate-800 text-slate-400">
                           <RotateCcw className="w-5 h-5" />
                         </div>
-                        <p className="font-bold text-xs text-slate-300 dark:text-slate-600">No reset requests found</p>
+                        <p className="font-bold text-xs text-slate-300 dark:text-slate-600">{isBn ? 'কোনো রিসেট অনুরোধ পাওয়া যায়নি' : 'No reset requests found'}</p>
                         <p className="text-[11px] mt-0.5 text-slate-400 dark:text-slate-500">
                           {resetTabFilter === 'PENDING'
-                            ? 'All AFO reset requests have been processed.'
+                            ? (isBn ? 'সব AFO রিসেট অনুরোধ প্রক্রিয়া করা হয়েছে।' : 'All AFO reset requests have been processed.')
                             : resetTabFilter === 'CANCELLED'
-                            ? 'No cancelled reset requests in archive.'
-                            : 'No requests match your selected filter.'}
+                            ? (isBn ? 'আর্কাইভে কোনো বাতিল রিসেট অনুরোধ নেই।' : 'No cancelled reset requests in archive.')
+                            : (isBn ? 'আপনার নির্বাচিত ফিল্টারের সাথে কোনো অনুরোধ মিলছে না।' : 'No requests match your selected filter.')}
                         </p>
                       </td>
                     </tr>
@@ -1414,9 +1417,9 @@ export const UserManagement: React.FC = () => {
                 </div>
                 <div>
                   <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Register New Field Officer (AFO)
+                    {isBn ? 'নতুন ফিল্ড অফিসার (AFO) নিবন্ধন করুন' : 'Register New Field Officer (AFO)'}
                   </h3>
-                  <p className="text-xs text-slate-400">Provision official credentials, 4-digit PIN, and assign outlet station.</p>
+                  <p className="text-xs text-slate-400">{isBn ? 'অফিসিয়াল ক্রেডেনশিয়াল, ৪-সংখ্যার PIN প্রদান করুন ও আউটলেট স্টেশন নির্ধারণ করুন।' : 'Provision official credentials, 4-digit PIN, and assign outlet station.'}</p>
                 </div>
               </div>
               <button
@@ -1435,12 +1438,12 @@ export const UserManagement: React.FC = () => {
               {/* Photo Upload & Presets */}
               <div>
                 <label className={`block text-[11px] font-bold mb-2 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                  Officer Profile Photo
+                  {isBn ? 'কর্মকর্তার প্রোফাইল ছবি' : 'Officer Profile Photo'}
                 </label>
                 <div className="flex items-center gap-4 mb-2.5">
                   <img
                     src={createFormData.avatarUrl || PRESET_AVATARS[0]}
-                    alt="Officer Preview"
+                    alt={isBn ? 'কর্মকর্তার প্রিভিউ' : 'Officer Preview'}
                     className="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 shadow-xs"
                     referrerPolicy="no-referrer"
                   />
@@ -1455,7 +1458,7 @@ export const UserManagement: React.FC = () => {
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Custom Photo</span>
+                      <span>{isBn ? 'কাস্টম ছবি আপলোড করুন' : 'Upload Custom Photo'}</span>
                     </button>
                     <input
                       ref={createOfficerFileRef}
@@ -1464,7 +1467,7 @@ export const UserManagement: React.FC = () => {
                       onChange={(e) => handlePhotoUpload(e, 'CREATE')}
                       className="hidden"
                     />
-                    <p className="text-[10px] text-slate-400 mt-1">Select from library presets below or upload JPEG/PNG</p>
+                    <p className="text-[10px] text-slate-400 mt-1">{isBn ? 'নিচের লাইব্রেরি প্রিসেট থেকে নির্বাচন করুন বা JPEG/PNG আপলোড করুন' : 'Select from library presets below or upload JPEG/PNG'}</p>
                   </div>
                 </div>
 
@@ -1478,7 +1481,7 @@ export const UserManagement: React.FC = () => {
                         createFormData.avatarUrl === url ? 'ring-2 ring-emerald-500 scale-105' : 'opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={url} alt="preset" className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
+                      <img src={url} alt={isBn ? 'প্রিসেট' : 'preset'} className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
                       {createFormData.avatarUrl === url && (
                         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 text-white rounded-full flex items-center justify-center">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -1492,11 +1495,11 @@ export const UserManagement: React.FC = () => {
               {/* Basic Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Full Name *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'পূর্ণ নাম *' : 'Full Name *'}</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Tariqul Islam"
+                    placeholder={isBn ? 'যেমন: তারিকুল ইসলাম' : 'e.g. Tariqul Islam'}
                     value={createFormData.fullName}
                     onChange={(e) => setCreateFormData((prev) => ({ ...prev, fullName: e.target.value }))}
                     className={`w-full px-3 py-2 rounded-xl border font-medium focus:outline-none ${
@@ -1507,7 +1510,7 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Employee ID *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'এমপ্লয়ি আইডি *' : 'Employee ID *'}</label>
                   <input
                     type="text"
                     required
@@ -1525,11 +1528,11 @@ export const UserManagement: React.FC = () => {
               {/* Login Credentials */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Login Username *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'লগইন ইউজারনেম *' : 'Login Username *'}</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. tariqul.afo"
+                    placeholder={isBn ? 'যেমন: tariqul.afo' : 'e.g. tariqul.afo'}
                     value={createFormData.username}
                     onChange={(e) => setCreateFormData((prev) => ({ ...prev, username: e.target.value.toLowerCase() }))}
                     className={`w-full px-3 py-2 rounded-xl border font-mono font-medium focus:outline-none ${
@@ -1540,7 +1543,7 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>4-Digit PIN / Password *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? '৪-সংখ্যার PIN / পাসওয়ার্ড *' : '4-Digit PIN / Password *'}</label>
                   <input
                     type="text"
                     required
@@ -1561,7 +1564,7 @@ export const UserManagement: React.FC = () => {
               {/* Contact & Designation */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Mobile Phone *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'মোবাইল ফোন *' : 'Mobile Phone *'}</label>
                   <input
                     type="text"
                     required
@@ -1576,7 +1579,7 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Official Gmail / Email *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'অফিসিয়াল Gmail / ইমেইল *' : 'Official Gmail / Email *'}</label>
                   <input
                     type="email"
                     required
@@ -1594,13 +1597,13 @@ export const UserManagement: React.FC = () => {
 
               {/* Assigned Outlet */}
               <div>
-                <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Assigned BRAC Bank Outlet (Type or choose) *</label>
+                <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'নির্ধারিত BRAC ব্যাংক আউটলেট (লিখুন বা বেছে নিন) *' : 'Assigned BRAC Bank Outlet (Type or choose) *'}</label>
                 <div className="relative">
                   <input
                     type="text"
                     required
                     list="create-outlet-suggestions"
-                    placeholder="Type outlet name, district or code (e.g. Satkhira Branch, Dhaka)..."
+                    placeholder={isBn ? 'আউটলেটের নাম, জেলা বা কোড লিখুন (যেমন: সাতক্ষীরা শাখা, ঢাকা)...' : 'Type outlet name, district or code (e.g. Satkhira Branch, Dhaka)...'}
                     value={createFormData.outletName}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -1626,7 +1629,7 @@ export const UserManagement: React.FC = () => {
                   <datalist id="create-outlet-suggestions">
                     {outlets.map((o) => (
                       <option key={o.id} value={`${o.name} (${o.district}) - ${o.code}`}>
-                        {o.address} • Manager: {o.managerName || 'Operations'}
+                        {o.address} • {isBn ? 'ম্যানেজার:' : 'Manager:'} {o.managerName || (isBn ? 'অপারেশনস' : 'Operations')}
                       </option>
                     ))}
                   </datalist>
@@ -1636,7 +1639,7 @@ export const UserManagement: React.FC = () => {
               {/* Blood Group & Emergency Contact */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Blood Group</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}</label>
                   <select
                     value={createFormData.bloodGroup}
                     onChange={(e) => setCreateFormData((prev) => ({ ...prev, bloodGroup: e.target.value }))}
@@ -1646,18 +1649,18 @@ export const UserManagement: React.FC = () => {
                         : 'bg-white border-slate-200 text-slate-800'
                     }`}
                   >
-                    <option value="A+">A+ (Positive)</option>
-                    <option value="A-">A- (Negative)</option>
-                    <option value="B+">B+ (Positive)</option>
-                    <option value="B-">B- (Negative)</option>
-                    <option value="O+">O+ (Positive)</option>
-                    <option value="O-">O- (Negative)</option>
-                    <option value="AB+">AB+ (Positive)</option>
-                    <option value="AB-">AB- (Negative)</option>
+                    <option value="A+">{isBn ? 'A+ (পজিটিভ)' : 'A+ (Positive)'}</option>
+                    <option value="A-">{isBn ? 'A- (নেগেটিভ)' : 'A- (Negative)'}</option>
+                    <option value="B+">{isBn ? 'B+ (পজিটিভ)' : 'B+ (Positive)'}</option>
+                    <option value="B-">{isBn ? 'B- (নেগেটিভ)' : 'B- (Negative)'}</option>
+                    <option value="O+">{isBn ? 'O+ (পজিটিভ)' : 'O+ (Positive)'}</option>
+                    <option value="O-">{isBn ? 'O- (নেগেটিভ)' : 'O- (Negative)'}</option>
+                    <option value="AB+">{isBn ? 'AB+ (পজিটিভ)' : 'AB+ (Positive)'}</option>
+                    <option value="AB-">{isBn ? 'AB- (নেগেটিভ)' : 'AB- (Negative)'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Emergency Contact Phone</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'জরুরি যোগাযোগের ফোন' : 'Emergency Contact Phone'}</label>
                   <input
                     type="text"
                     placeholder="01811-XXXXXX"
@@ -1682,13 +1685,13 @@ export const UserManagement: React.FC = () => {
                     isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
-                  Cancel
+                  {isBn ? 'বাতিল' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer shadow-xs"
                 >
-                  Register Officer
+                  {isBn ? 'কর্মকর্তা নিবন্ধন করুন' : 'Register Officer'}
                 </button>
               </div>
             </form>
@@ -1716,10 +1719,10 @@ export const UserManagement: React.FC = () => {
                 </div>
                 <div>
                   <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Edit Officer Profile & Security
+                    {isBn ? 'কর্মকর্তার প্রোফাইল ও নিরাপত্তা সম্পাদনা করুন' : 'Edit Officer Profile & Security'}
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Modifying profile for: <strong>{editingUser.fullName}</strong> ({editingUser.employeeId})
+                    {isBn ? 'প্রোফাইল পরিবর্তন করা হচ্ছে:' : 'Modifying profile for:'} <strong>{editingUser.fullName}</strong> ({editingUser.employeeId})
                   </p>
                 </div>
               </div>
@@ -1740,12 +1743,12 @@ export const UserManagement: React.FC = () => {
               {/* Photo Upload & Presets */}
               <div>
                 <label className={`block text-[11px] font-bold mb-2 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                  Officer Profile Photo
+                  {isBn ? 'কর্মকর্তার প্রোফাইল ছবি' : 'Officer Profile Photo'}
                 </label>
                 <div className="flex items-center gap-4 mb-2.5">
                   <img
                     src={editFormData.avatarUrl || PRESET_AVATARS[0]}
-                    alt="Avatar Preview"
+                    alt={isBn ? 'অ্যাভাটার প্রিভিউ' : 'Avatar Preview'}
                     className="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 shadow-xs"
                     referrerPolicy="no-referrer"
                   />
@@ -1760,7 +1763,7 @@ export const UserManagement: React.FC = () => {
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Custom Photo</span>
+                      <span>{isBn ? 'কাস্টম ছবি আপলোড করুন' : 'Upload Custom Photo'}</span>
                     </button>
                     <input
                       ref={adminEditFileRef}
@@ -1769,7 +1772,7 @@ export const UserManagement: React.FC = () => {
                       onChange={(e) => handlePhotoUpload(e, 'EDIT')}
                       className="hidden"
                     />
-                    <p className="text-[10px] text-slate-400 mt-1">Select from library presets below or upload JPEG/PNG</p>
+                    <p className="text-[10px] text-slate-400 mt-1">{isBn ? 'নিচের লাইব্রেরি প্রিসেট থেকে নির্বাচন করুন বা JPEG/PNG আপলোড করুন' : 'Select from library presets below or upload JPEG/PNG'}</p>
                   </div>
                 </div>
 
@@ -1783,7 +1786,7 @@ export const UserManagement: React.FC = () => {
                         editFormData.avatarUrl === url ? 'ring-2 ring-emerald-500 scale-105' : 'opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={url} alt="preset" className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
+                      <img src={url} alt={isBn ? 'প্রিসেট' : 'preset'} className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
                       {editFormData.avatarUrl === url && (
                         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 text-white rounded-full flex items-center justify-center">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -1797,7 +1800,7 @@ export const UserManagement: React.FC = () => {
               {/* Full Name & Designation */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Full Name *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'পূর্ণ নাম *' : 'Full Name *'}</label>
                   <input
                     type="text"
                     required
@@ -1811,7 +1814,7 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Designation</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'পদবি' : 'Designation'}</label>
                   <input
                     type="text"
                     value={editFormData.designation}
@@ -1828,7 +1831,7 @@ export const UserManagement: React.FC = () => {
               {/* Username & 4-Digit Password */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Login Username *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'লগইন ইউজারনেম *' : 'Login Username *'}</label>
                   <input
                     type="text"
                     required
@@ -1842,7 +1845,7 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>4-Digit Password / PIN *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? '৪-সংখ্যার পাসওয়ার্ড / PIN *' : '4-Digit Password / PIN *'}</label>
                   <input
                     type="text"
                     required
@@ -1850,7 +1853,7 @@ export const UserManagement: React.FC = () => {
                     inputMode="numeric"
                     value={editFormData.password}
                     onChange={(e) => setEditFormData((prev) => ({ ...prev, password: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) }))}
-                    placeholder="4 digits"
+                    placeholder={isBn ? '৪টি সংখ্যা' : '4 digits'}
                     className={`w-full px-3 py-2 rounded-xl border font-mono font-bold tracking-widest focus:outline-none ${
                       isDark
                         ? 'bg-slate-950/80 border-slate-700 text-emerald-400 focus:border-emerald-500'
@@ -1863,7 +1866,7 @@ export const UserManagement: React.FC = () => {
               {/* Phone & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Mobile Phone *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'মোবাইল ফোন *' : 'Mobile Phone *'}</label>
                   <input
                     type="text"
                     required
@@ -1877,7 +1880,7 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Gmail / Email *</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'Gmail / ইমেইল *' : 'Gmail / Email *'}</label>
                   <input
                     type="email"
                     required
@@ -1896,7 +1899,7 @@ export const UserManagement: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className={`block text-[11px] font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    Assigned BRAC Bank Outlet (Type or choose) *
+                    {isBn ? 'নির্ধারিত BRAC ব্যাংক আউটলেট (লিখুন বা বেছে নিন) *' : 'Assigned BRAC Bank Outlet (Type or choose) *'}
                   </label>
                   {editFormData.outletId && (
                     <button
@@ -1904,7 +1907,7 @@ export const UserManagement: React.FC = () => {
                       onClick={() => navigateToOutlet(editFormData.outletId, 'EDIT')}
                       className="text-[11px] text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 cursor-pointer"
                     >
-                      <span>Jump to Edit Stationed Outlet</span>
+                      <span>{isBn ? 'নিযুক্ত আউটলেট সম্পাদনায় যান' : 'Jump to Edit Stationed Outlet'}</span>
                       <ExternalLink className="w-3 h-3" />
                     </button>
                   )}
@@ -1914,7 +1917,7 @@ export const UserManagement: React.FC = () => {
                     type="text"
                     required
                     list="edit-outlet-suggestions"
-                    placeholder="Type outlet name, district or code..."
+                    placeholder={isBn ? 'আউটলেটের নাম, জেলা বা কোড লিখুন...' : 'Type outlet name, district or code...'}
                     value={editFormData.outletName}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -1940,7 +1943,7 @@ export const UserManagement: React.FC = () => {
                   <datalist id="edit-outlet-suggestions">
                     {outlets.map((o) => (
                       <option key={o.id} value={`${o.name} (${o.district}) - ${o.code}`}>
-                        {o.address} • Manager: {o.managerName || 'Operations'}
+                        {o.address} • {isBn ? 'ম্যানেজার:' : 'Manager:'} {o.managerName || (isBn ? 'অপারেশনস' : 'Operations')}
                       </option>
                     ))}
                   </datalist>
@@ -1950,7 +1953,7 @@ export const UserManagement: React.FC = () => {
               {/* Blood Group & Emergency Contact */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Blood Group</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}</label>
                   <select
                     value={editFormData.bloodGroup}
                     onChange={(e) => setEditFormData((prev) => ({ ...prev, bloodGroup: e.target.value }))}
@@ -1960,18 +1963,18 @@ export const UserManagement: React.FC = () => {
                         : 'bg-white border-slate-200 text-slate-800'
                     }`}
                   >
-                    <option value="A+">A+ (Positive)</option>
-                    <option value="A-">A- (Negative)</option>
-                    <option value="B+">B+ (Positive)</option>
-                    <option value="B-">B- (Negative)</option>
-                    <option value="O+">O+ (Positive)</option>
-                    <option value="O-">O- (Negative)</option>
-                    <option value="AB+">AB+ (Positive)</option>
-                    <option value="AB-">AB- (Negative)</option>
+                    <option value="A+">{isBn ? 'A+ (পজিটিভ)' : 'A+ (Positive)'}</option>
+                    <option value="A-">{isBn ? 'A- (নেগেটিভ)' : 'A- (Negative)'}</option>
+                    <option value="B+">{isBn ? 'B+ (পজিটিভ)' : 'B+ (Positive)'}</option>
+                    <option value="B-">{isBn ? 'B- (নেগেটিভ)' : 'B- (Negative)'}</option>
+                    <option value="O+">{isBn ? 'O+ (পজিটিভ)' : 'O+ (Positive)'}</option>
+                    <option value="O-">{isBn ? 'O- (নেগেটিভ)' : 'O- (Negative)'}</option>
+                    <option value="AB+">{isBn ? 'AB+ (পজিটিভ)' : 'AB+ (Positive)'}</option>
+                    <option value="AB-">{isBn ? 'AB- (নেগেটিভ)' : 'AB- (Negative)'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Emergency Phone</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'জরুরি ফোন' : 'Emergency Phone'}</label>
                   <input
                     type="text"
                     value={editFormData.emergencyPhone}
@@ -1995,13 +1998,13 @@ export const UserManagement: React.FC = () => {
                     isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
-                  Cancel
+                  {isBn ? 'বাতিল' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer shadow-xs"
                 >
-                  Save Officer Profile
+                  {isBn ? 'কর্মকর্তার প্রোফাইল সংরক্ষণ করুন' : 'Save Officer Profile'}
                 </button>
               </div>
             </form>
@@ -2029,10 +2032,10 @@ export const UserManagement: React.FC = () => {
                 </div>
                 <div>
                   <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Process Password Reset Request #{selectedRequest.id}
+                    {isBn ? `পাসওয়ার্ড রিসেট অনুরোধ প্রক্রিয়া করুন #${selectedRequest.id}` : `Process Password Reset Request #${selectedRequest.id}`}
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    Requested by: <strong>{selectedRequest.fullName}</strong> ({selectedRequest.outletName})
+                    {isBn ? 'অনুরোধকারী:' : 'Requested by:'} <strong>{selectedRequest.fullName}</strong> ({selectedRequest.outletName})
                   </p>
                 </div>
               </div>
@@ -2056,12 +2059,12 @@ export const UserManagement: React.FC = () => {
                   ? 'bg-amber-950/40 border-amber-500/30 text-amber-200'
                   : 'bg-amber-500/10 border-amber-500/20 text-amber-900'
               }`}>
-                <span className="font-bold text-[11px] block">Officer Note / Reason:</span>
+                <span className="font-bold text-[11px] block">{isBn ? 'কর্মকর্তার নোট / কারণ:' : 'Officer Note / Reason:'}</span>
                 <p className="text-xs italic leading-relaxed">
-                  "{selectedRequest.userNote || 'Officer forgot 4-digit PIN and login username.'}"
+                  "{selectedRequest.userNote || (isBn ? 'কর্মকর্তা ৪-সংখ্যার PIN ও লগইন ইউজারনেম ভুলে গেছেন।' : 'Officer forgot 4-digit PIN and login username.')}"
                 </p>
                 <div className={`text-[10px] pt-0.5 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
-                  Contact: <span className="font-mono font-bold">{selectedRequest.emailOrPhone}</span> | Outlet Code: <span className="font-mono font-bold">{selectedRequest.outletCode || 'BBL-OUT-101'}</span>
+                  {isBn ? 'যোগাযোগ:' : 'Contact:'} <span className="font-mono font-bold">{selectedRequest.emailOrPhone}</span> | {isBn ? 'আউটলেট কোড:' : 'Outlet Code:'} <span className="font-mono font-bold">{selectedRequest.outletCode || 'BBL-OUT-101'}</span>
                 </div>
               </div>
 
@@ -2078,7 +2081,7 @@ export const UserManagement: React.FC = () => {
                         : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Approve & Reset Credentials
+                  {isBn ? 'অনুমোদন ও ক্রেডেনশিয়াল রিসেট করুন' : 'Approve & Reset Credentials'}
                 </button>
                 <button
                   type="button"
@@ -2091,7 +2094,7 @@ export const UserManagement: React.FC = () => {
                         : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Reject Request
+                  {isBn ? 'অনুরোধ প্রত্যাখ্যান করুন' : 'Reject Request'}
                 </button>
               </div>
 
@@ -2100,12 +2103,12 @@ export const UserManagement: React.FC = () => {
                   {/* 1. Set Officer Profile Photo */}
                   <div>
                     <label className={`block text-[11px] font-bold mb-2 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                      1. Officer Profile Photo
+                      {isBn ? '১. কর্মকর্তার প্রোফাইল ছবি' : '1. Officer Profile Photo'}
                     </label>
                     <div className="flex items-center gap-3.5 mb-2.5">
                       <img
                         src={resolveAvatarUrl || PRESET_AVATARS[0]}
-                        alt="Avatar Preview"
+                        alt={isBn ? 'অ্যাভাটার প্রিভিউ' : 'Avatar Preview'}
                         className="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 shadow-xs"
                         referrerPolicy="no-referrer"
                       />
@@ -2120,7 +2123,7 @@ export const UserManagement: React.FC = () => {
                           }`}
                         >
                           <Upload className="w-3.5 h-3.5" />
-                          <span>Upload Photo</span>
+                          <span>{isBn ? 'ছবি আপলোড করুন' : 'Upload Photo'}</span>
                         </button>
                         <input
                           ref={fileInputRef}
@@ -2129,7 +2132,7 @@ export const UserManagement: React.FC = () => {
                           onChange={(e) => handlePhotoUpload(e, 'RESOLVE')}
                           className="hidden"
                         />
-                        <p className="text-[10px] text-slate-400">Select preset or upload an image</p>
+                        <p className="text-[10px] text-slate-400">{isBn ? 'প্রিসেট নির্বাচন করুন বা ছবি আপলোড করুন' : 'Select preset or upload an image'}</p>
                       </div>
                     </div>
 
@@ -2143,7 +2146,7 @@ export const UserManagement: React.FC = () => {
                             resolveAvatarUrl === url ? 'ring-2 ring-emerald-500 scale-105' : 'opacity-70 hover:opacity-100'
                           }`}
                         >
-                          <img src={url} alt="preset" className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
+                          <img src={url} alt={isBn ? 'প্রিসেট' : 'preset'} className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
                           {resolveAvatarUrl === url && (
                             <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 text-white rounded-full flex items-center justify-center">
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -2157,7 +2160,7 @@ export const UserManagement: React.FC = () => {
                   {/* 2. Set Login Username */}
                   <div>
                     <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                      2. New Login Username
+                      {isBn ? '২. নতুন লগইন ইউজারনেম' : '2. New Login Username'}
                     </label>
                     <input
                       type="text"
@@ -2175,7 +2178,7 @@ export const UserManagement: React.FC = () => {
                   {/* 3. Set 4-Digit Password / PIN */}
                   <div>
                     <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                      3. New 4-Digit Security PIN
+                      {isBn ? '৩. নতুন ৪-সংখ্যার সিকিউরিটি PIN' : '3. New 4-Digit Security PIN'}
                     </label>
                     <input
                       type="text"
@@ -2184,7 +2187,7 @@ export const UserManagement: React.FC = () => {
                       inputMode="numeric"
                       value={resolvePassword}
                       onChange={(e) => setResolvePassword(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
-                      placeholder="4 numeric digits"
+                      placeholder={isBn ? '৪টি সংখ্যা' : '4 numeric digits'}
                       className={`w-full px-3 py-2 rounded-xl border font-mono font-bold tracking-widest text-base focus:outline-none ${
                         isDark
                           ? 'bg-slate-950/80 border-slate-700 text-emerald-400 focus:border-emerald-500'
@@ -2196,7 +2199,7 @@ export const UserManagement: React.FC = () => {
                   {/* Admin Note */}
                   <div>
                     <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                      4. Admin Resolution Note
+                      {isBn ? '৪. অ্যাডমিন সমাধান নোট' : '4. Admin Resolution Note'}
                     </label>
                     <input
                       type="text"
@@ -2213,14 +2216,14 @@ export const UserManagement: React.FC = () => {
               ) : (
                 <div>
                   <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                    Rejection Reason *
+                    {isBn ? 'প্রত্যাখ্যানের কারণ *' : 'Rejection Reason *'}
                   </label>
                   <textarea
                     rows={3}
                     required
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
-                    placeholder="e.g. Identity cannot be verified. Please contact branch supervisor directly."
+                    placeholder={isBn ? 'যেমন: পরিচয় যাচাই করা যাচ্ছে না। অনুগ্রহ করে সরাসরি শাখা তত্ত্বাবধায়কের সাথে যোগাযোগ করুন।' : 'e.g. Identity cannot be verified. Please contact branch supervisor directly.'}
                     className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-none ${
                       isDark
                         ? 'bg-slate-950/80 border-slate-700 text-white focus:border-rose-500'
@@ -2241,7 +2244,7 @@ export const UserManagement: React.FC = () => {
                     isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
-                  Cancel
+                  {isBn ? 'বাতিল' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
@@ -2249,7 +2252,7 @@ export const UserManagement: React.FC = () => {
                     isRejecting ? 'bg-rose-600 hover:bg-rose-500' : 'bg-emerald-600 hover:bg-emerald-500'
                   }`}
                 >
-                  {isRejecting ? 'Confirm Rejection' : 'Save & Issue Credentials'}
+                  {isRejecting ? (isBn ? 'প্রত্যাখ্যান নিশ্চিত করুন' : 'Confirm Rejection') : (isBn ? 'সংরক্ষণ ও ক্রেডেনশিয়াল জারি করুন' : 'Save & Issue Credentials')}
                 </button>
               </div>
             </form>
@@ -2306,20 +2309,20 @@ export const UserManagement: React.FC = () => {
                             : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'
                       }`}>
                         {selectedUser.status === 'SUSPENDED'
-                          ? 'SUSPENDED'
+                          ? (isBn ? 'স্থগিত' : 'SUSPENDED')
                           : isAfoOnline(selectedUser)
                             ? (
                               <>
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block" />
-                                <span>ONLINE NOW</span>
+                                <span>{isBn ? 'এখন অনলাইন' : 'ONLINE NOW'}</span>
                               </>
                             )
-                            : 'OFFLINE'
+                            : (isBn ? 'অফলাইন' : 'OFFLINE')
                         }
                       </span>
                     </div>
                     <p className="text-xs text-slate-400 truncate mt-0.5">
-                      {selectedUser.designation || 'Assistant Field Officer (AFO)'} • {selectedUser.outletName}
+                      {selectedUser.designation || (isBn ? 'সহকারী ফিল্ড অফিসার (AFO)' : 'Assistant Field Officer (AFO)')} • {selectedUser.outletName}
                     </p>
                   </div>
                 </div>
@@ -2329,7 +2332,7 @@ export const UserManagement: React.FC = () => {
                   <button
                     id="top-corner-notif-history-btn"
                     onClick={() => setDossierTab('NOTE_HISTORY')}
-                    title="View Sent Notification Notes History"
+                    title={isBn ? 'পাঠানো বিজ্ঞপ্তি নোটের ইতিহাস দেখুন' : 'View Sent Notification Notes History'}
                     className={`relative p-2 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
                       dossierTab === 'NOTE_HISTORY'
                         ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
@@ -2379,7 +2382,7 @@ export const UserManagement: React.FC = () => {
                   }`}
                 >
                   <User className="w-3.5 h-3.5" />
-                  <span>Officer Profile & Dossier</span>
+                  <span>{isBn ? 'কর্মকর্তার প্রোফাইল ও ডসিয়ার' : 'Officer Profile & Dossier'}</span>
                 </button>
 
                 <button
@@ -2396,7 +2399,7 @@ export const UserManagement: React.FC = () => {
                   }`}
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Direct Note</span>
+                  <span>{isBn ? 'সরাসরি নোট পাঠান' : 'Send Direct Note'}</span>
                 </button>
 
                 <button
@@ -2413,7 +2416,7 @@ export const UserManagement: React.FC = () => {
                   }`}
                 >
                   <History className="w-3.5 h-3.5" />
-                  <span>Sent Notes History</span>
+                  <span>{isBn ? 'পাঠানো নোটের ইতিহাস' : 'Sent Notes History'}</span>
                   <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
                     dossierTab === 'NOTE_HISTORY'
                       ? 'bg-white/20 text-white'
@@ -2444,39 +2447,39 @@ export const UserManagement: React.FC = () => {
                   }`}>
                     <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/80 pb-2">
                       <span className={`font-bold text-xs flex items-center gap-1.5 ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>
-                        <ShieldCheck className="w-4 h-4 text-emerald-500" /> Identity & Station Credentials
+                        <ShieldCheck className="w-4 h-4 text-emerald-500" /> {isBn ? 'পরিচয় ও স্টেশন ক্রেডেনশিয়াল' : 'Identity & Station Credentials'}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400">
-                        Reg: {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : 'Verified Staff'}
+                        {isBn ? 'নিবন্ধন:' : 'Reg:'} {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString(isBn ? 'bn-BD' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : (isBn ? 'যাচাইকৃত কর্মী' : 'Verified Staff')}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Username</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'ইউজারনেম' : 'Username'}</span>
                         <span className={`font-mono font-bold text-xs ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>
                           @{selectedUser.username || 'n/a'}
                         </span>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Station PIN</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'স্টেশন PIN' : 'Station PIN'}</span>
                         <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400 tracking-widest">
                           {selectedUser.password || '1234'}
                         </span>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Employee ID</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'এমপ্লয়ি আইডি' : 'Employee ID'}</span>
                         <span className={`font-mono font-bold text-xs ${isDark ? 'text-white' : 'text-slate-900'}`}>
                           {selectedUser.employeeId || 'BBL-AFO-001'}
                         </span>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Service Experience</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'চাকরির অভিজ্ঞতা' : 'Service Experience'}</span>
                         <span className={`font-semibold text-xs ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                          {selectedUser.yearsOfService || 1} Year(s) Field Duty
+                          {isBn ? `${(selectedUser.yearsOfService || 1).toLocaleString('bn-BD')} বছর মাঠের দায়িত্ব` : `${selectedUser.yearsOfService || 1} Year(s) Field Duty`}
                         </span>
                       </div>
                     </div>
@@ -2488,7 +2491,7 @@ export const UserManagement: React.FC = () => {
                   }`}>
                     <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/80 pb-2">
                       <span className={`font-bold text-xs flex items-center gap-1.5 ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>
-                        <PhoneCall className="w-4 h-4 text-emerald-500" /> Contact & Communication Details
+                        <PhoneCall className="w-4 h-4 text-emerald-500" /> {isBn ? 'যোগাযোগ ও যোগাযোগের বিবরণ' : 'Contact & Communication Details'}
                       </span>
                     </div>
 
@@ -2498,7 +2501,7 @@ export const UserManagement: React.FC = () => {
                           <Phone className="w-3.5 h-3.5" />
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">Official Phone</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'অফিসিয়াল ফোন' : 'Official Phone'}</span>
                           <span className={`font-mono font-bold text-xs truncate block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                             {selectedUser.phone || '01711-000000'}
                           </span>
@@ -2510,7 +2513,7 @@ export const UserManagement: React.FC = () => {
                           <Mail className="w-3.5 h-3.5" />
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">Official Gmail</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'অফিসিয়াল Gmail' : 'Official Gmail'}</span>
                           <span className={`font-semibold text-xs truncate block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                             {selectedUser.email || 'officer@bracbank.com'}
                           </span>
@@ -2522,12 +2525,12 @@ export const UserManagement: React.FC = () => {
                           <HeartPulse className="w-3.5 h-3.5" />
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">Blood Group</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}</span>
                           <div className="flex items-center gap-1.5">
                             <span className="px-2 py-0.2 rounded-md bg-rose-500 text-white font-extrabold text-[11px]">
                               {selectedUser.bloodGroup || 'B+'}
                             </span>
-                            <span className="text-[11px] text-slate-400">Emergency</span>
+                            <span className="text-[11px] text-slate-400">{isBn ? 'জরুরি' : 'Emergency'}</span>
                           </div>
                         </div>
                       </div>
@@ -2536,21 +2539,21 @@ export const UserManagement: React.FC = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80 flex items-center justify-between">
                         <div>
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">Emergency Contact Phone</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'জরুরি যোগাযোগের ফোন' : 'Emergency Contact Phone'}</span>
                           <span className={`font-mono font-bold text-xs ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                             {selectedUser.emergencyPhone || '01811-000000'}
                           </span>
                         </div>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
-                          24/7 Verified
+                          {isBn ? '২৪/৭ যাচাইকৃত' : '24/7 Verified'}
                         </span>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80 flex items-center justify-between">
                         <div>
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">Last Active Session</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{isBn ? 'শেষ সক্রিয় সেশন' : 'Last Active Session'}</span>
                           <span className={`font-semibold text-xs ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                            {selectedUser.lastLoginAt ? new Date(selectedUser.lastLoginAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'Active recently'}
+                            {selectedUser.lastLoginAt ? new Date(selectedUser.lastLoginAt).toLocaleString(isBn ? 'bn-BD' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) : (isBn ? 'সম্প্রতি সক্রিয়' : 'Active recently')}
                           </span>
                         </div>
                                                 <span className={`w-2 h-2 rounded-full ${isAfoOnline(selectedUser) ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
@@ -2574,7 +2577,7 @@ export const UserManagement: React.FC = () => {
                           }}
                           className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-slate-950 transition-colors flex items-center gap-1 cursor-pointer"
                         >
-                          <span>Jump to Outlet Details</span>
+                          <span>{isBn ? 'আউটলেটের বিবরণে যান' : 'Jump to Outlet Details'}</span>
                           <ExternalLink className="w-3 h-3" />
                         </button>
                         {!isReassigningOutlet && (
@@ -2587,7 +2590,7 @@ export const UserManagement: React.FC = () => {
                               isDark ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-[#18181B] hover:bg-black text-white'
                             }`}
                           >
-                            Reassign Outlet
+                            {isBn ? 'আউটলেট পুনঃনির্ধারণ করুন' : 'Reassign Outlet'}
                           </button>
                         )}
                       </div>
@@ -2600,7 +2603,7 @@ export const UserManagement: React.FC = () => {
                             <input
                               type="text"
                               list="reassign-outlet-suggestions"
-                              placeholder="Type or select new outlet..."
+                              placeholder={isBn ? 'নতুন আউটলেট লিখুন বা নির্বাচন করুন...' : 'Type or select new outlet...'}
                               value={targetOutletName}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -2625,7 +2628,7 @@ export const UserManagement: React.FC = () => {
                             <datalist id="reassign-outlet-suggestions">
                               {outlets.map((o) => (
                                 <option key={o.id} value={`${o.name} (${o.district}) - ${o.code}`}>
-                                  {o.address} • Manager: {o.managerName || 'Operations'}
+                                  {o.address} • {isBn ? 'ম্যানেজার:' : 'Manager:'} {o.managerName || (isBn ? 'অপারেশনস' : 'Operations')}
                                 </option>
                               ))}
                             </datalist>
@@ -2635,7 +2638,7 @@ export const UserManagement: React.FC = () => {
                               onClick={handleReassignOutlet}
                               className="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer shadow-xs"
                             >
-                              Transfer Now
+                              {isBn ? 'এখনই বদলি করুন' : 'Transfer Now'}
                             </button>
                             <button
                               onClick={() => setIsReassigningOutlet(false)}
@@ -2643,7 +2646,7 @@ export const UserManagement: React.FC = () => {
                                 isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-200 text-slate-700'
                               }`}
                             >
-                              Cancel
+                              {isBn ? 'বাতিল' : 'Cancel'}
                             </button>
                           </div>
                         </div>
@@ -2660,7 +2663,7 @@ export const UserManagement: React.FC = () => {
                               className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer"
                             />
                             <span className={isDark ? 'text-slate-300' : 'text-slate-700'}>
-                              Revoke and restrict access to previous outlet records & node operations
+                              {isBn ? 'পূর্ববর্তী আউটলেটের রেকর্ড ও নোড কার্যক্রমের অ্যাক্সেস প্রত্যাহার ও সীমিত করুন' : 'Revoke and restrict access to previous outlet records & node operations'}
                             </span>
                           </label>
 
@@ -2669,7 +2672,7 @@ export const UserManagement: React.FC = () => {
                               type="text"
                               value={transferNoteInput}
                               onChange={(e) => setTransferNoteInput(e.target.value)}
-                              placeholder="Transfer Memo (optional, e.g. Operational rotation order #942)..."
+                              placeholder={isBn ? 'বদলি মেমো (ঐচ্ছিক, যেমন: কার্যক্রম আবর্তন আদেশ #942)...' : 'Transfer Memo (optional, e.g. Operational rotation order #942)...'}
                               className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] focus:outline-none ${
                                 isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
                               }`}
@@ -2680,29 +2683,29 @@ export const UserManagement: React.FC = () => {
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Assigned Outlet Station</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'নির্ধারিত আউটলেট স্টেশন' : 'Assigned Outlet Station'}</span>
                           <span className={`font-bold text-xs ${isDark ? 'text-white' : 'text-slate-900'}`}>
                             {selectedUser.outletName}
                           </span>
                           <span className="text-[11px] text-slate-400 block mt-0.5">
-                            {selectedUser.outletLocation || 'Branch Location'}
+                            {selectedUser.outletLocation || (isBn ? 'শাখার অবস্থান' : 'Branch Location')}
                           </span>
                         </div>
                         
                         <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Assigned District</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'নির্ধারিত জেলা' : 'Assigned District'}</span>
                           <span className={`font-bold text-xs ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                            {selectedUser.district || 'Not Set'}
+                            {trPlace(selectedUser.district) || (isBn ? 'নির্ধারিত নয়' : 'Not Set')}
                           </span>
                         </div>
 
                         <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Reporting Supervisor</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'রিপোর্টিং তত্ত্বাবধায়ক' : 'Reporting Supervisor'}</span>
                           <span className={`font-bold text-xs ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                            {selectedUser.supervisor || 'Head of Branch Operations'}
+                            {selectedUser.supervisor || (isBn ? 'শাখা কার্যক্রম প্রধান' : 'Head of Branch Operations')}
                           </span>
                           <span className="text-[11px] text-slate-400 block mt-0.5">
-                            Regional Branch Coordination Unit
+                            {isBn ? 'আঞ্চলিক শাখা সমন্বয় ইউনিট' : 'Regional Branch Coordination Unit'}
                           </span>
                         </div>
                       </div>
@@ -2715,7 +2718,7 @@ export const UserManagement: React.FC = () => {
                       isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-white border-slate-100 shadow-2xs'
                     }`}>
                       <span className={`font-bold text-xs flex items-center gap-1.5 ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>
-                        <FileText className="w-4 h-4 text-emerald-500" /> Officer Remarks & Station Bio
+                        <FileText className="w-4 h-4 text-emerald-500" /> {isBn ? 'কর্মকর্তার মন্তব্য ও স্টেশন পরিচিতি' : 'Officer Remarks & Station Bio'}
                       </span>
                       <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                         {selectedUser.bio}
@@ -2726,23 +2729,23 @@ export const UserManagement: React.FC = () => {
                                     {/* 5. Submitted Work Activity Summary */}
                   <div>
                     <h4 className={`font-bold uppercase tracking-wider text-[11px] mb-2 ${isDark ? 'text-slate-300' : 'text-slate-900'}`}>
-                      Submitted Work Activity Summary
+                      {isBn ? 'জমা দেওয়া কাজের কার্যকলাপের সারসংক্ষেপ' : 'Submitted Work Activity Summary'}
                     </h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className={`p-3.5 rounded-2xl border text-center ${isDark ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 bg-white'}`}>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Total Cheque</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{isBn ? 'মোট চেক' : 'Total Cheque'}</span>
                         <span className={`text-2xl font-extrabold ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>{totalChequeCount}</span>
                       </div>
                       <div className={`p-3.5 rounded-2xl border text-center ${isDark ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 bg-white'}`}>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Total Card</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{isBn ? 'মোট কার্ড' : 'Total Card'}</span>
                         <span className={`text-2xl font-extrabold ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>{totalCardCount}</span>
                       </div>
                       <div className={`p-3.5 rounded-2xl border text-center ${isDark ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 bg-white'}`}>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Total Loan</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{isBn ? 'মোট লোন' : 'Total Loan'}</span>
                         <span className={`text-2xl font-extrabold ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>{totalLoanCount}</span>
                       </div>
                       <div className={`p-3.5 rounded-2xl border text-center ${isDark ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 bg-white'}`}>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Total Submission</span>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{isBn ? 'মোট সাবমিশন' : 'Total Submission'}</span>
                         <span className={`text-2xl font-extrabold ${isDark ? 'text-emerald-400' : 'text-slate-900'}`}>{userSubmissions.length}</span>
                       </div>
                     </div>
@@ -2763,15 +2766,15 @@ export const UserManagement: React.FC = () => {
                       </div>
                       <div>
                         <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                          Compose Direct Note for {selectedUser.fullName}
+                          {isBn ? `${selectedUser.fullName}-এর জন্য সরাসরি নোট লিখুন` : `Compose Direct Note for ${selectedUser.fullName}`}
                         </div>
                         <div className="text-[11px] text-slate-400">
-                          Delivers immediately to {selectedUser.fullName}'s User Portal notification bar ({selectedUser.username || selectedUser.email}).
+                          {isBn ? `তাৎক্ষণিকভাবে ${selectedUser.fullName}-এর ব্যবহারকারী পোর্টাল বিজ্ঞপ্তি বারে পৌঁছাবে (${selectedUser.username || selectedUser.email})।` : `Delivers immediately to ${selectedUser.fullName}'s User Portal notification bar (${selectedUser.username || selectedUser.email}).`}
                         </div>
                       </div>
                     </div>
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                      LIVE DIRECT CHANNEL
+                      {isBn ? 'লাইভ সরাসরি চ্যানেল' : 'LIVE DIRECT CHANNEL'}
                     </span>
                   </div>
 
@@ -2780,14 +2783,14 @@ export const UserManagement: React.FC = () => {
                     {/* Note Title */}
                     <div>
                       <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                        Note / Notification Subject <span className="text-rose-500">*</span>
+                        {isBn ? 'নোট / বিজ্ঞপ্তির বিষয়' : 'Note / Notification Subject'} <span className="text-rose-500">*</span>
                       </label>
                       <input
                         type="text"
                         required
                         value={noteTitle}
                         onChange={(e) => setNoteTitle(e.target.value)}
-                        placeholder="e.g. Clearance Directive: Process Pending Cheque Books"
+                        placeholder={isBn ? 'যেমন: ছাড়পত্র নির্দেশনা: অপেক্ষমাণ চেক বই প্রক্রিয়া করুন' : 'e.g. Clearance Directive: Process Pending Cheque Books'}
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold focus:outline-none transition-colors ${
                           isDark
                             ? 'bg-slate-950/80 border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500'
@@ -2800,7 +2803,7 @@ export const UserManagement: React.FC = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                          Notification Category
+                          {isBn ? 'বিজ্ঞপ্তির ধরন' : 'Notification Category'}
                         </label>
                         <select
                           value={noteType}
@@ -2811,16 +2814,16 @@ export const UserManagement: React.FC = () => {
                               : 'bg-white border-slate-200 text-slate-900'
                           }`}
                         >
-                          <option value="ADMIN_NOTE">📝 Official Administrative Note</option>
-                          <option value="ALERT">🚨 Operational Alert</option>
-                          <option value="INFO">ℹ️ General Information</option>
-                          <option value="APPROVAL">✅ Approval / Verification Notice</option>
+                          <option value="ADMIN_NOTE">{isBn ? '📝 অফিসিয়াল প্রশাসনিক নোট' : '📝 Official Administrative Note'}</option>
+                          <option value="ALERT">{isBn ? '🚨 কার্যক্রম সতর্কতা' : '🚨 Operational Alert'}</option>
+                          <option value="INFO">{isBn ? 'ℹ️ সাধারণ তথ্য' : 'ℹ️ General Information'}</option>
+                          <option value="APPROVAL">{isBn ? '✅ অনুমোদন / যাচাই বিজ্ঞপ্তি' : '✅ Approval / Verification Notice'}</option>
                         </select>
                       </div>
 
                       <div>
                         <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                          Priority Level
+                          {isBn ? 'অগ্রাধিকারের স্তর' : 'Priority Level'}
                         </label>
                         <div className="grid grid-cols-3 gap-1.5">
                           {(['LOW', 'MEDIUM', 'HIGH'] as const).map((p) => (
@@ -2840,7 +2843,7 @@ export const UserManagement: React.FC = () => {
                                     : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
                               }`}
                             >
-                              {p}
+                              {trStatus(p)}
                             </button>
                           ))}
                         </div>
@@ -2851,10 +2854,10 @@ export const UserManagement: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className={`text-[11px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                          Detailed Instructions / Message Body <span className="text-rose-500">*</span>
+                          {isBn ? 'বিস্তারিত নির্দেশনা / বার্তার মূল অংশ' : 'Detailed Instructions / Message Body'} <span className="text-rose-500">*</span>
                         </label>
                         <span className="text-[10px] text-slate-400 font-mono">
-                          {noteMessage.length} characters
+                          {isBn ? `${noteMessage.length.toLocaleString('bn-BD')}টি অক্ষর` : `${noteMessage.length} characters`}
                         </span>
                       </div>
                       <textarea
@@ -2862,7 +2865,7 @@ export const UserManagement: React.FC = () => {
                         required
                         value={noteMessage}
                         onChange={(e) => setNoteMessage(e.target.value)}
-                        placeholder={`Write clear administrative instructions, operational memo, or notes for ${selectedUser.fullName}...`}
+                        placeholder={isBn ? `${selectedUser.fullName}-এর জন্য স্পষ্ট প্রশাসনিক নির্দেশনা, কার্যক্রম মেমো বা নোট লিখুন...` : `Write clear administrative instructions, operational memo, or notes for ${selectedUser.fullName}...`}
                         className={`w-full p-3 rounded-xl border text-xs font-normal focus:outline-none transition-colors leading-relaxed ${
                           isDark
                             ? 'bg-slate-950/80 border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500'
@@ -2884,7 +2887,7 @@ export const UserManagement: React.FC = () => {
                         htmlFor="send-as-mail-checkbox"
                         className={`text-xs select-none cursor-pointer ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
                       >
-                        Also deliver duplicate copy to officer's <strong>Station Mailbox (Inbox)</strong>
+                        {isBn ? 'কর্মকর্তার' : "Also deliver duplicate copy to officer's"} <strong>{isBn ? 'স্টেশন মেইলবক্সে (ইনবক্স) অনুলিপি পাঠান' : 'Station Mailbox (Inbox)'}</strong>
                       </label>
                     </div>
 
@@ -2903,12 +2906,12 @@ export const UserManagement: React.FC = () => {
                         {isSendingNote ? (
                           <>
                             <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
-                            <span>Dispatching Note to Officer Portal...</span>
+                            <span>{isBn ? 'কর্মকর্তার পোর্টালে নোট পাঠানো হচ্ছে...' : 'Dispatching Note to Officer Portal...'}</span>
                           </>
                         ) : (
                           <>
                             <Send className="w-4 h-4" />
-                            <span>Send Note to {selectedUser.fullName}</span>
+                            <span>{isBn ? `${selectedUser.fullName}-কে নোট পাঠান` : `Send Note to ${selectedUser.fullName}`}</span>
                           </>
                         )}
                       </button>
@@ -2925,7 +2928,7 @@ export const UserManagement: React.FC = () => {
                     <div className={`p-3 rounded-2xl border ${
                       isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
                     }`}>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Total Notes Sent</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'মোট পাঠানো নোট' : 'Total Notes Sent'}</span>
                       <span className={`text-lg font-bold font-mono ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         {officerDispatchedNotes.length}
                       </span>
@@ -2934,7 +2937,7 @@ export const UserManagement: React.FC = () => {
                     <div className={`p-3 rounded-2xl border ${
                       isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-emerald-50/50 border-emerald-200'
                     }`}>
-                      <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block mb-0.5">Read & Viewed</span>
+                      <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block mb-0.5">{isBn ? 'পড়া ও দেখা হয়েছে' : 'Read & Viewed'}</span>
                       <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
                         {officerDispatchedNotes.filter(n => n.isRead).length}
                       </span>
@@ -2943,7 +2946,7 @@ export const UserManagement: React.FC = () => {
                     <div className={`p-3 rounded-2xl border ${
                       isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-amber-50/50 border-amber-200'
                     }`}>
-                      <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 block mb-0.5">Pending Officer View</span>
+                      <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 block mb-0.5">{isBn ? 'কর্মকর্তার দেখার অপেক্ষায়' : 'Pending Officer View'}</span>
                       <span className="text-lg font-bold font-mono text-amber-600 dark:text-amber-400">
                         {officerDispatchedNotes.filter(n => !n.isRead).length}
                       </span>
@@ -2961,7 +2964,7 @@ export const UserManagement: React.FC = () => {
                             : isDark ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
-                        All ({officerDispatchedNotes.length})
+                        {isBn ? `সব (${officerDispatchedNotes.length.toLocaleString('bn-BD')})` : `All (${officerDispatchedNotes.length})`}
                       </button>
 
                       <button
@@ -2972,7 +2975,7 @@ export const UserManagement: React.FC = () => {
                             : isDark ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
-                        Read / Viewed ({officerDispatchedNotes.filter(n => n.isRead).length})
+                        {isBn ? `পড়া / দেখা হয়েছে (${officerDispatchedNotes.filter(n => n.isRead).length.toLocaleString('bn-BD')})` : `Read / Viewed (${officerDispatchedNotes.filter(n => n.isRead).length})`}
                       </button>
 
                       <button
@@ -2983,7 +2986,7 @@ export const UserManagement: React.FC = () => {
                             : isDark ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
-                        Unread / Pending ({officerDispatchedNotes.filter(n => !n.isRead).length})
+                        {isBn ? `অপঠিত / অপেক্ষমাণ (${officerDispatchedNotes.filter(n => !n.isRead).length.toLocaleString('bn-BD')})` : `Unread / Pending (${officerDispatchedNotes.filter(n => !n.isRead).length})`}
                       </button>
                     </div>
 
@@ -2994,7 +2997,7 @@ export const UserManagement: React.FC = () => {
                       }`}
                     >
                       <Send className="w-3 h-3" />
-                      <span>Compose New Note</span>
+                      <span>{isBn ? 'নতুন নোট লিখুন' : 'Compose New Note'}</span>
                     </button>
                   </div>
 
@@ -3008,10 +3011,10 @@ export const UserManagement: React.FC = () => {
                       })
                       .map((notif) => {
                         const noteDate = notif.timestamp || (notif as any).createdAt;
-                        let formattedDate = 'Recent';
+                        let formattedDate = isBn ? 'সাম্প্রতিক' : 'Recent';
                         try {
                           if (noteDate) {
-                            formattedDate = new Date(noteDate).toLocaleString([], {
+                            formattedDate = new Date(noteDate).toLocaleString(isBn ? 'bn-BD' : 'en-US', {
                               month: 'short',
                               day: 'numeric',
                               year: 'numeric',
@@ -3020,7 +3023,7 @@ export const UserManagement: React.FC = () => {
                             });
                           }
                         } catch {
-                          formattedDate = 'Recent';
+                          formattedDate = isBn ? 'সাম্প্রতিক' : 'Recent';
                         }
 
                         return (
@@ -3049,17 +3052,17 @@ export const UserManagement: React.FC = () => {
                                         ? 'bg-amber-500 text-white'
                                         : 'bg-emerald-600 text-white'
                                   }`}>
-                                    {notif.priority} PRIORITY
+                                    {trStatus(notif.priority)} {isBn ? 'অগ্রাধিকার' : 'PRIORITY'}
                                   </span>
                                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                                     isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-200 text-slate-700'
                                   }`}>
-                                    {notif.type === 'ADMIN_NOTE' ? '📝 Admin Note' : notif.type === 'ALERT' ? '🚨 Alert' : notif.type === 'APPROVAL' ? '✅ Approval' : 'ℹ️ Info'}
+                                    {notif.type === 'ADMIN_NOTE' ? (isBn ? '📝 অ্যাডমিন নোট' : '📝 Admin Note') : notif.type === 'ALERT' ? (isBn ? '🚨 সতর্কতা' : '🚨 Alert') : notif.type === 'APPROVAL' ? (isBn ? '✅ অনুমোদন' : '✅ Approval') : (isBn ? 'ℹ️ তথ্য' : 'ℹ️ Info')}
                                   </span>
                                 </div>
                                 <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1">
                                   <Clock className="w-3 h-3" />
-                                  <span>Dispatched: {formattedDate}</span>
+                                  <span>{isBn ? 'পাঠানো হয়েছে:' : 'Dispatched:'} {formattedDate}</span>
                                 </div>
                               </div>
 
@@ -3068,12 +3071,12 @@ export const UserManagement: React.FC = () => {
                                 {notif.isRead ? (
                                   <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 dark:text-emerald-400 font-bold text-[11px]">
                                     <CheckCheck className="w-3.5 h-3.5" />
-                                    <span>Read / Viewed</span>
+                                    <span>{isBn ? 'পড়া / দেখা হয়েছে' : 'Read / Viewed'}</span>
                                   </div>
                                 ) : (
                                   <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-[11px]">
                                     <Clock className="w-3.5 h-3.5" />
-                                    <span>Unread (Pending View)</span>
+                                    <span>{isBn ? 'অপঠিত (দেখার অপেক্ষায়)' : 'Unread (Pending View)'}</span>
                                   </div>
                                 )}
                               </div>
@@ -3084,8 +3087,8 @@ export const UserManagement: React.FC = () => {
                             </p>
 
                             <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                              <span>Delivered to: <strong>{selectedUser.fullName}</strong> ({selectedUser.outletName})</span>
-                              <span>{notif.isRead ? '✓ Acknowledged in User Portal' : '⏳ Awaiting officer login/view'}</span>
+                              <span>{isBn ? 'পৌঁছেছে:' : 'Delivered to:'} <strong>{selectedUser.fullName}</strong> ({selectedUser.outletName})</span>
+                              <span>{notif.isRead ? (isBn ? '✓ ব্যবহারকারী পোর্টালে স্বীকৃত' : '✓ Acknowledged in User Portal') : (isBn ? '⏳ কর্মকর্তার লগইন/দেখার অপেক্ষায়' : '⏳ Awaiting officer login/view')}</span>
                             </div>
                           </div>
                         );
@@ -3097,16 +3100,16 @@ export const UserManagement: React.FC = () => {
                       }`}>
                         <Inbox className="w-8 h-8 mx-auto text-slate-400 mb-2 opacity-50" />
                         <div className={`font-bold text-xs ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                          No notes have been sent to {selectedUser.fullName} yet
+                          {isBn ? `${selectedUser.fullName}-কে এখনো কোনো নোট পাঠানো হয়নি` : `No notes have been sent to ${selectedUser.fullName} yet`}
                         </div>
                         <p className="text-[11px] text-slate-400 mt-1 max-w-sm mx-auto">
-                          When you dispatch administrative notes or alerts from the "Send Direct Note" tab, they will be logged here with live read/view tracking.
+                          {isBn ? 'আপনি যখন "সরাসরি নোট পাঠান" ট্যাব থেকে প্রশাসনিক নোট বা সতর্কতা পাঠাবেন, সেগুলো লাইভ পড়া/দেখার ট্র্যাকিংসহ এখানে লগ হবে।' : 'When you dispatch administrative notes or alerts from the "Send Direct Note" tab, they will be logged here with live read/view tracking.'}
                         </p>
                         <button
                           onClick={() => setDossierTab('SEND_NOTE')}
                           className="mt-3 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer shadow-xs"
                         >
-                          Compose First Note Now
+                          {isBn ? 'এখনই প্রথম নোট লিখুন' : 'Compose First Note Now'}
                         </button>
                       </div>
                     )}
@@ -3125,14 +3128,14 @@ export const UserManagement: React.FC = () => {
                     onClick={() => updateUserStatus(selectedUser.id, 'SUSPENDED')}
                     className="px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs cursor-pointer"
                   >
-                    Suspend Access
+                    {isBn ? 'অ্যাক্সেস স্থগিত করুন' : 'Suspend Access'}
                   </button>
                 ) : (
                   <button
                     onClick={() => updateUserStatus(selectedUser.id, 'ACTIVE')}
                     className="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs cursor-pointer"
                   >
-                    Reactivate Access
+                    {isBn ? 'অ্যাক্সেস পুনরায় সক্রিয় করুন' : 'Reactivate Access'}
                   </button>
                 )}
 
@@ -3149,7 +3152,7 @@ export const UserManagement: React.FC = () => {
                   }`}
                 >
                   <Edit3 className="w-3.5 h-3.5" />
-                  <span>Edit Officer Details & PIN</span>
+                  <span>{isBn ? 'কর্মকর্তার বিবরণ ও PIN সম্পাদনা করুন' : 'Edit Officer Details & PIN'}</span>
                 </button>
               </div>
 
@@ -3164,7 +3167,7 @@ export const UserManagement: React.FC = () => {
                     }`}
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Send Note to Officer</span>
+                    <span>{isBn ? 'কর্মকর্তাকে নোট পাঠান' : 'Send Note to Officer'}</span>
                   </button>
                 ) : (
                   <button
@@ -3174,7 +3177,7 @@ export const UserManagement: React.FC = () => {
                     }`}
                   >
                     <User className="w-3.5 h-3.5" />
-                    <span>Back to Officer Profile</span>
+                    <span>{isBn ? 'কর্মকর্তার প্রোফাইলে ফিরুন' : 'Back to Officer Profile'}</span>
                   </button>
                 )}
 
@@ -3187,7 +3190,7 @@ export const UserManagement: React.FC = () => {
                     isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-200 text-slate-800'
                   }`}
                 >
-                  Close
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
                 </button>
               </div>
             </div>
@@ -3209,10 +3212,10 @@ export const UserManagement: React.FC = () => {
 
             <div>
               <h3 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Note Dispatched Successfully!
+                {isBn ? 'নোট সফলভাবে পাঠানো হয়েছে!' : 'Note Dispatched Successfully!'}
               </h3>
               <p className="text-xs text-slate-400 mt-1">
-                Direct notification & alert successfully delivered to <strong>{lastSentNoteInfo.recipientName}</strong>'s User Portal notification bar.
+                {isBn ? 'সরাসরি বিজ্ঞপ্তি ও সতর্কতা সফলভাবে পৌঁছেছে' : 'Direct notification & alert successfully delivered to'} <strong>{lastSentNoteInfo.recipientName}</strong>{isBn ? '-এর ব্যবহারকারী পোর্টাল বিজ্ঞপ্তি বারে।' : "'s User Portal notification bar."}
               </p>
             </div>
 
@@ -3221,7 +3224,7 @@ export const UserManagement: React.FC = () => {
               isDark ? 'bg-slate-950/80 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Subject</span>
+                <span className="text-[10px] uppercase font-bold text-slate-400">{isBn ? 'বিষয়' : 'Subject'}</span>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                   lastSentNoteInfo.priority === 'HIGH'
                     ? 'bg-rose-500 text-white'
@@ -3229,14 +3232,14 @@ export const UserManagement: React.FC = () => {
                       ? 'bg-amber-500 text-white'
                       : 'bg-emerald-600 text-white'
                 }`}>
-                  {lastSentNoteInfo.priority} PRIORITY
+                  {trStatus(lastSentNoteInfo.priority)} {isBn ? 'অগ্রাধিকার' : 'PRIORITY'}
                 </span>
               </div>
               <div className={`font-bold text-xs ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                 {lastSentNoteInfo.title}
               </div>
               <div className="text-[11px] text-slate-400">
-                Recipient: <strong>{lastSentNoteInfo.recipientName}</strong> ({lastSentNoteInfo.outletName})
+                {isBn ? 'গ্রহীতা:' : 'Recipient:'} <strong>{lastSentNoteInfo.recipientName}</strong> ({lastSentNoteInfo.outletName})
               </div>
             </div>
 
@@ -3250,7 +3253,7 @@ export const UserManagement: React.FC = () => {
                 }}
                 className="flex-1 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer shadow-sm transition-all"
               >
-                OK — View Officer Profile
+                {isBn ? 'ঠিক আছে — কর্মকর্তার প্রোফাইল দেখুন' : 'OK — View Officer Profile'}
               </button>
 
               <button
@@ -3262,7 +3265,7 @@ export const UserManagement: React.FC = () => {
                   isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-200 hover:bg-slate-300 text-slate-800'
                 }`}
               >
-                View History
+                {isBn ? 'ইতিহাস দেখুন' : 'View History'}
               </button>
             </div>
           </div>

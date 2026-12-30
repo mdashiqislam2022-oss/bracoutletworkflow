@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Flame, Calendar, AlertTriangle, ShieldAlert, X } from 'lucide-react';
 import { ChequeCardEntry, ChequeBookRecord, DebitCardRecord } from '../../types';
+import { useApp } from '../../context/AppContext';
 
 interface DestructionModalProps {
   entry: ChequeCardEntry | null;
@@ -17,10 +18,12 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
   isDark,
   daysInVault
 }) => {
+  const { userPreferences } = useApp();
+  const isBn = userPreferences.language === 'bn';
   const todayStr = new Date().toISOString().split('T')[0];
   const [destructionDate, setDestructionDate] = useState<string>(todayStr);
   const [reason, setReason] = useState<string>(
-    `Validity crossed 90+ days (${daysInVault} days in vault). Physically shredded and destroyed under SOP supervision.`
+    isBn ? `মেয়াদ ৯০+ দিন অতিক্রম করেছে (ভল্টে ${daysInVault} দিন)। SOP তত্ত্বাবধানে শারীরিকভাবে ছিঁড়ে ধ্বংস করা হয়েছে।` : `Validity crossed 90+ days (${daysInVault} days in vault). Physically shredded and destroyed under SOP supervision.`
   );
 
   if (!entry) return null;
@@ -52,19 +55,21 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Record Asset Physical Destruction</span>
+                <span>{isBn ? 'সম্পদ শারীরিকভাবে ধ্বংসের রেকর্ড করুন' : 'Record Asset Physical Destruction'}</span>
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
-                  90+ Days Expiry SOP
+                  {isBn ? '৯০+ দিনের মেয়াদ SOP' : '90+ Days Expiry SOP'}
                 </span>
               </h3>
               <p className="text-[11px] font-semibold text-slate-500">
-                Log irreversible destruction of expired vault consignments
+                {isBn ? 'মেয়াদোত্তীর্ণ ভল্ট চালান ধ্বংসের অপরিবর্তনীয় রেকর্ড রাখুন' : 'Log irreversible destruction of expired vault consignments'}
               </p>
             </div>
           </div>
           <button
             id="close-destruction-modal-btn"
             onClick={onClose}
+            title={isBn ? 'বন্ধ করুন' : 'Close'}
+            aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
             className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -76,21 +81,21 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              <span>Retention Period Expired</span>
+              <span>{isBn ? 'সংরক্ষণের মেয়াদ শেষ' : 'Retention Period Expired'}</span>
             </span>
             <span className="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-black bg-rose-600 text-white shadow-xs">
-              +{daysOverdue} Days Past 90d Limit
+              +{daysOverdue} {isBn ? 'দিন, ৯০ দিনের সীমা অতিক্রম' : 'Days Past 90d Limit'}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-[11px] mt-2 pt-2 border-t border-rose-500/20 text-rose-800 dark:text-rose-200">
             <div>
-              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Received on Station:</span>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">{isBn ? 'স্টেশনে গৃহীত:' : 'Received on Station:'}</span>
               <span className="font-mono font-extrabold">{entry.receivedDate}</span>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Total Time in Vault:</span>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">{isBn ? 'ভল্টে মোট সময়:' : 'Total Time in Vault:'}</span>
               <span className="font-mono font-extrabold text-rose-600 dark:text-rose-400">
-                {daysInVault} Days Active
+                {daysInVault} {isBn ? 'দিন সক্রিয়' : 'Days Active'}
               </span>
             </div>
           </div>
@@ -100,27 +105,27 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
         <div className="space-y-3 text-xs mb-4">
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5 font-medium">
             <div>
-              <span className="text-[10px] text-slate-500 block">Customer Name / Title:</span>
+              <span className="text-[10px] text-slate-500 block">{isBn ? 'গ্রাহকের নাম / শিরোনাম:' : 'Customer Name / Title:'}</span>
               <span className="font-extrabold text-slate-900 dark:text-white text-xs">{nameOrTitle}</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-500 block">Account Number:</span>
+              <span className="text-[10px] text-slate-500 block">{isBn ? 'অ্যাকাউন্ট নম্বর:' : 'Account Number:'}</span>
               <span className="font-mono font-extrabold text-slate-900 dark:text-white text-xs">
                 {entry.accountNumber}
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-500 block">Asset Classification:</span>
+              <span className="text-[10px] text-slate-500 block">{isBn ? 'সম্পদের শ্রেণিবিন্যাস:' : 'Asset Classification:'}</span>
               <span className="font-bold text-slate-800 dark:text-slate-200">
-                {isCheque ? 'Cheque Book Consignment' : 'Debit Card Consignment'}
+                {isCheque ? (isBn ? 'চেক বইয়ের চালান' : 'Cheque Book Consignment') : (isBn ? 'ডেবিট কার্ডের চালান' : 'Debit Card Consignment')}
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-500 block">Specifications / CCH:</span>
+              <span className="text-[10px] text-slate-500 block">{isBn ? 'বিবরণ / CCH:' : 'Specifications / CCH:'}</span>
               <span className="font-mono font-bold text-slate-800 dark:text-slate-200 text-[11px]">
                 {isCheque
-                  ? `${(entry as ChequeBookRecord).leafCount} LVS (${(entry as ChequeBookRecord).startCchNumber} - ${(entry as ChequeBookRecord).endCchNumber})`
-                  : (entry as DebitCardRecord).cardType || 'Debit Card'}
+                  ? isBn ? `${(entry as ChequeBookRecord).leafCount} পাতা (${(entry as ChequeBookRecord).startCchNumber} - ${(entry as ChequeBookRecord).endCchNumber})` : `${(entry as ChequeBookRecord).leafCount} LVS (${(entry as ChequeBookRecord).startCchNumber} - ${(entry as ChequeBookRecord).endCchNumber})`
+                  : (entry as DebitCardRecord).cardType || (isBn ? 'ডেবিট কার্ড' : 'Debit Card')}
               </span>
             </div>
           </div>
@@ -130,9 +135,9 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
             <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-rose-500" />
-                <span>Destruction Execution Date (Date Picker):</span>
+                <span>{isBn ? 'ধ্বংস কার্যকর করার তারিখ:' : 'Destruction Execution Date (Date Picker):'}</span>
               </span>
-              <span className="text-[10px] font-normal text-slate-400">Exact date item was destroyed</span>
+              <span className="text-[10px] font-normal text-slate-400">{isBn ? 'যে তারিখে জিনিসটি ধ্বংস করা হয়েছে' : 'Exact date item was destroyed'}</span>
             </label>
             <input
               id="destruction-date-input"
@@ -151,14 +156,14 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
           <div>
             <label className="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
-              <span>Destruction Reason & Compliance Note:</span>
+              <span>{isBn ? 'ধ্বংসের কারণ ও কমপ্লায়েন্স নোট:' : 'Destruction Reason & Compliance Note:'}</span>
             </label>
             <textarea
               id="destruction-reason-input"
               rows={2}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Uncollected for >90 days. Perforated and destroyed per SOP guidelines."
+              placeholder={isBn ? 'উদাঃ ৯০ দিনের বেশি সময় ধরে সংগ্রহ করা হয়নি। SOP নির্দেশিকা অনুযায়ী ছিদ্র করে ধ্বংস করা হয়েছে।' : 'e.g. Uncollected for >90 days. Perforated and destroyed per SOP guidelines.'}
               className={`w-full px-3.5 py-2 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 transition-all resize-none ${
                 isDark
                   ? 'bg-slate-900 border-slate-700 focus:border-rose-500 text-white placeholder-slate-500'
@@ -180,7 +185,7 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
                 : 'border-slate-300 text-slate-700 hover:bg-slate-100'
             }`}
           >
-            Cancel
+            {isBn ? 'বাতিল' : 'Cancel'}
           </button>
           <button
             id="confirm-destruction-btn"
@@ -189,7 +194,7 @@ export const DestructionModal: React.FC<DestructionModalProps> = ({
             className="px-4 py-2 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-500 text-white shadow-md cursor-pointer flex items-center gap-1.5 transition-colors"
           >
             <Flame className="w-4 h-4" />
-            <span>Confirm Physical Destruction</span>
+            <span>{isBn ? 'শারীরিক ধ্বংস নিশ্চিত করুন' : 'Confirm Physical Destruction'}</span>
           </button>
         </div>
       </div>

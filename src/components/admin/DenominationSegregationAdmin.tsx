@@ -27,19 +27,20 @@ import { TotalCashAnalysisView } from './TotalCashAnalysisView';
 import { CashHistoryView } from './CashHistoryView';
 import { SupportingHistoryView } from './SupportingHistoryView';
 
-const TX_LABELS: Record<SegregationTransactionType, { label: string; icon: React.ElementType; color: string }> = {
-  CD: { label: 'Cash Deposit', icon: ArrowDownCircle, color: 'text-emerald-500' },
-  CW: { label: 'Cash Withdraw', icon: ArrowUpCircle, color: 'text-rose-500' },
-  ID: { label: 'Initial Deposit', icon: Wallet, color: 'text-blue-500' },
-  LD: { label: 'Loan Disbursement', icon: Banknote, color: 'text-amber-500' },
-  LR: { label: 'Loan Repayment', icon: RefreshCcw, color: 'text-purple-500' },
-  BC: { label: 'Bill Collection', icon: CreditCard, color: 'text-teal-500' },
-    CHG: { label: 'Cash Change', icon: Shuffle, color: 'text-indigo-500' }
+const TX_LABELS: Record<SegregationTransactionType, { label: string; labelBn: string; icon: React.ElementType; color: string }> = {
+  CD: { label: 'Cash Deposit', labelBn: 'নগদ জমা', icon: ArrowDownCircle, color: 'text-emerald-500' },
+  CW: { label: 'Cash Withdraw', labelBn: 'নগদ উত্তোলন', icon: ArrowUpCircle, color: 'text-rose-500' },
+  ID: { label: 'Initial Deposit', labelBn: 'প্রাথমিক জমা', icon: Wallet, color: 'text-blue-500' },
+  LD: { label: 'Loan Disbursement', labelBn: 'লোন বিতরণ', icon: Banknote, color: 'text-amber-500' },
+  LR: { label: 'Loan Repayment', labelBn: 'লোন পরিশোধ', icon: RefreshCcw, color: 'text-purple-500' },
+  BC: { label: 'Bill Collection', labelBn: 'বিল আদায়', icon: CreditCard, color: 'text-teal-500' },
+    CHG: { label: 'Cash Change', labelBn: 'নগদ ভাঙতি', icon: Shuffle, color: 'text-indigo-500' }
 };
 
 export const DenominationSegregationAdmin: React.FC = () => {
   const { segregationRecords, outlets, userPreferences, motherAmounts, outletTransfers, cashTransfers, supportingRecords, denominationAdjustments, showToast } = useApp();
   const isDark = userPreferences.theme === 'dark';
+  const isBn = userPreferences.language === 'bn';
     const [activeSubPage, setActiveSubPage] = useState<'ENTRIES' | 'ANALYSIS' | 'HISTORY' | 'SUPPORTING'>('ENTRIES');
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -57,7 +58,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
   });
   const [monthDropdownOpen, setMonthDropdownOpen] = useState(false);
   const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
-  const monthNamesList = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const monthNamesList = isBn ? ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const yearOptionsList = Array.from({ length: 20 }, (_, i) => 2020 + i);
   
   // ==================== CSV Export State ====================
@@ -115,7 +116,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
     ? 'bg-[#0F172A] border-slate-700 text-slate-100'
     : 'bg-white border-slate-200 text-slate-900';
 
-  const selectedOutletName = outletFilter === 'ALL' ? 'All Outlets' : outlets.find((o) => o.id === outletFilter)?.name || 'All Outlets';
+  const selectedOutletName = outletFilter === 'ALL' ? (isBn ? 'সকল আউটলেট' : 'All Outlets') : outlets.find((o) => o.id === outletFilter)?.name || (isBn ? 'সকল আউটলেট' : 'All Outlets');
 
   const filteredOutletOptions = useMemo(() => {
     const term = outletSearchTerm.trim().toLowerCase();
@@ -208,7 +209,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
     const rows = segregationRecords
       .filter((r) => dateMatches(r.createdAt, dates))
       .map((r) => [
-        new Date(r.createdAt).toLocaleString(),
+        new Date(r.createdAt).toLocaleString(isBn ? 'bn-BD' : 'en-GB'),
         r.outletName,
         r.userName,
         r.transactionType,
@@ -231,8 +232,8 @@ export const DenominationSegregationAdmin: React.FC = () => {
         r.denominations?.note1000 || 0
       ]);
     return buildCsvSection(
-      'ALL ENTRIES (DENOMINATION SEGREGATION)',
-      ['Date/Time', 'Outlet', 'AFO', 'Type', 'Account Title', 'Account No', 'Mobile', 'Amount', 'Charge', 'Bearer Name', 'Note', 'Tk1', 'Tk2', 'Tk5', 'Tk10', 'Tk20', 'Tk50', 'Tk100', 'Tk200', 'Tk500', 'Tk1000'],
+      isBn ? 'সকল এন্ট্রি (নোটের বিভাজন)' : 'ALL ENTRIES (DENOMINATION SEGREGATION)',
+      isBn ? ['তারিখ/সময়', 'আউটলেট', 'AFO', 'ধরন', 'হিসাবের নাম', 'হিসাব নম্বর', 'মোবাইল', 'পরিমাণ', 'চার্জ', 'বাহকের নাম', 'নোট', '৳১', '৳২', '৳৫', '৳১০', '৳২০', '৳৫০', '৳১০০', '৳২০০', '৳৫০০', '৳১০০০'] : ['Date/Time', 'Outlet', 'AFO', 'Type', 'Account Title', 'Account No', 'Mobile', 'Amount', 'Charge', 'Bearer Name', 'Note', 'Tk1', 'Tk2', 'Tk5', 'Tk10', 'Tk20', 'Tk50', 'Tk100', 'Tk200', 'Tk500', 'Tk1000'],
       rows
     );
   };
@@ -261,26 +262,26 @@ export const DenominationSegregationAdmin: React.FC = () => {
       return [o.name, mother, afoCash, transferIn, vault];
     });
     return buildCsvSection(
-      'TOTAL CASH ANALYSIS (CURRENT SNAPSHOT PER OUTLET)',
-      ['Outlet', 'Total Mother Amount', 'Total AFO Cash Amount', 'Total Received From Outlet', 'Total Vault Amount'],
+      isBn ? 'মোট নগদ বিশ্লেষণ (আউটলেটপ্রতি বর্তমান চিত্র)' : 'TOTAL CASH ANALYSIS (CURRENT SNAPSHOT PER OUTLET)',
+      isBn ? ['আউটলেট', 'মোট মাদার অ্যামাউন্ট', 'মোট AFO নগদ টাকা', 'আউটলেট থেকে মোট প্রাপ্ত', 'মোট ভল্টের টাকা'] : ['Outlet', 'Total Mother Amount', 'Total AFO Cash Amount', 'Total Received From Outlet', 'Total Vault Amount'],
       rows
     );
   };
 
   const buildHistoryCsv = (dates: string[]): string => {
     const items: { date: string; kind: string; outlet: string; who: string; amount: number; detail: string }[] = [];
-    motherAmounts.forEach((m) => items.push({ date: m.createdAt, kind: 'Mother Amount', outlet: m.outletName, who: m.setByUserName, amount: m.amount, detail: m.note || '' }));
-    outletTransfers.forEach((t) => items.push({ date: t.createdAt, kind: 'Transfer', outlet: t.outletName, who: t.setByUserName, amount: t.amount, detail: t.note || '' }));
-    cashTransfers.filter((t) => t.transferType === 'RTGS').forEach((t) => items.push({ date: t.createdAt, kind: 'RTGS Transfer', outlet: t.outletName, who: t.userName, amount: t.amount, detail: t.note || '' }));
-    cashTransfers.filter((t) => t.transferType === 'TRANSFER_TO_OUTLET').forEach((t) => items.push({ date: t.createdAt, kind: 'Transfer to Outlet', outlet: t.outletName, who: t.userName, amount: t.amount, detail: `To ${t.destinationOutletName || ''}` }));
-    denominationAdjustments.forEach((a) => items.push({ date: a.createdAt, kind: 'Denomination Adjustment', outlet: a.outletName, who: a.setByUserName, amount: a.changeAmount, detail: `${a.denomKey} count ${a.previousCount} to ${a.newCount}` }));
+    motherAmounts.forEach((m) => items.push({ date: m.createdAt, kind: isBn ? 'মাদার অ্যামাউন্ট' : 'Mother Amount', outlet: m.outletName, who: m.setByUserName, amount: m.amount, detail: m.note || '' }));
+    outletTransfers.forEach((t) => items.push({ date: t.createdAt, kind: isBn ? 'টাকা স্থানান্তর' : 'Transfer', outlet: t.outletName, who: t.setByUserName, amount: t.amount, detail: t.note || '' }));
+    cashTransfers.filter((t) => t.transferType === 'RTGS').forEach((t) => items.push({ date: t.createdAt, kind: isBn ? 'RTGS স্থানান্তর' : 'RTGS Transfer', outlet: t.outletName, who: t.userName, amount: t.amount, detail: t.note || '' }));
+    cashTransfers.filter((t) => t.transferType === 'TRANSFER_TO_OUTLET').forEach((t) => items.push({ date: t.createdAt, kind: isBn ? 'আউটলেটে টাকা স্থানান্তর' : 'Transfer to Outlet', outlet: t.outletName, who: t.userName, amount: t.amount, detail: isBn ? `গন্তব্য: ${t.destinationOutletName || ''}` : `To ${t.destinationOutletName || ''}` }));
+    denominationAdjustments.forEach((a) => items.push({ date: a.createdAt, kind: isBn ? 'নোটের সংখ্যা সমন্বয়' : 'Denomination Adjustment', outlet: a.outletName, who: a.setByUserName, amount: a.changeAmount, detail: isBn ? `${a.denomKey} সংখ্যা ${a.previousCount} থেকে ${a.newCount}` : `${a.denomKey} count ${a.previousCount} to ${a.newCount}` }));
     const rows = items
       .filter((i) => dateMatches(i.date, dates))
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .map((i) => [new Date(i.date).toLocaleString(), i.kind, i.outlet, i.who, i.amount, i.detail]);
+      .map((i) => [new Date(i.date).toLocaleString(isBn ? 'bn-BD' : 'en-GB'), i.kind, i.outlet, i.who, i.amount, i.detail]);
     return buildCsvSection(
-      'CASH & MOTHER AMOUNT HISTORY',
-      ['Date/Time', 'Type', 'Outlet', 'By', 'Amount', 'Detail'],
+      isBn ? 'নগদ ও মাদার অ্যামাউন্টের ইতিহাস' : 'CASH & MOTHER AMOUNT HISTORY',
+      isBn ? ['তারিখ/সময়', 'ধরন', 'আউটলেট', 'দ্বারা', 'পরিমাণ', 'বিবরণ'] : ['Date/Time', 'Type', 'Outlet', 'By', 'Amount', 'Detail'],
       rows
     );
   };
@@ -289,22 +290,22 @@ export const DenominationSegregationAdmin: React.FC = () => {
     const rows = supportingRecords
       .filter((s) => dateMatches(s.createdAt, dates))
       .map((s) => [
-        new Date(s.createdAt).toLocaleString(),
+        new Date(s.createdAt).toLocaleString(isBn ? 'bn-BD' : 'en-GB'),
         s.outletName,
         s.userName,
         s.recipientName,
         s.purpose,
-        s.fundingSource,
+        isBn ? (s.fundingSource === 'CASH' ? 'নগদ' : s.fundingSource === 'BALANCE' ? 'ব্যালেন্স' : s.fundingSource) : s.fundingSource,
         s.amount,
-        s.status,
+        isBn ? (s.status === 'RECOVERED' ? 'আদায়কৃত' : s.status === 'PENDING' ? 'অনাদায়ী' : s.status) : s.status,
         s.status === 'RECOVERED' ? (s.recoveredAmount || 0) : '',
-        s.status === 'RECOVERED' ? (s.recoveredFundingSource || '') : '',
+        s.status === 'RECOVERED' ? (isBn ? (s.recoveredFundingSource === 'CASH' ? 'নগদ' : s.recoveredFundingSource === 'BALANCE' ? 'ব্যালেন্স' : (s.recoveredFundingSource || '')) : (s.recoveredFundingSource || '')) : '',
         s.mobileNumber || '',
         s.notes || ''
       ]);
         return buildCsvSection(
-      'SUPPORTING HISTORY',
-      ['Date/Time', 'Outlet', 'AFO', 'Recipient', 'Purpose', 'Funding Source', 'Amount', 'Status', 'Recovered Amount', 'Recovered Source', 'Mobile', 'Note'],
+      isBn ? 'সাপোর্টিং ইতিহাস' : 'SUPPORTING HISTORY',
+      isBn ? ['তারিখ/সময়', 'আউটলেট', 'AFO', 'গ্রহীতা', 'উদ্দেশ্য', 'অর্থের উৎস', 'পরিমাণ', 'অবস্থা', 'আদায়কৃত পরিমাণ', 'আদায়ের উৎস', 'মোবাইল', 'নোট'] : ['Date/Time', 'Outlet', 'AFO', 'Recipient', 'Purpose', 'Funding Source', 'Amount', 'Status', 'Recovered Amount', 'Recovered Source', 'Mobile', 'Note'],
       rows
     );
   };
@@ -312,7 +313,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
   const handleDownloadCsv = () => {
     const dates = exportDateMode === 'SPECIFIC' ? exportSelectedDates : [];
     if (exportDateMode === 'SPECIFIC' && dates.length === 0) {
-      showToast({ message: 'Please select at least one date, or switch to All Dates.', type: 'error' });
+      showToast({ message: (isBn ? 'অনুগ্রহ করে অন্তত একটি তারিখ নির্বাচন করুন, অথবা সব তারিখে পরিবর্তন করুন।' : 'Please select at least one date, or switch to All Dates.'), type: 'error' });
       return;
     }
     let csvContent = '';
@@ -322,7 +323,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
     if (exportSections.SUPPORTING) csvContent += buildSupportingCsv(dates);
 
     if (!csvContent.trim()) {
-      showToast({ message: 'Please select at least one section to export.', type: 'error' });
+      showToast({ message: (isBn ? 'অনুগ্রহ করে রপ্তানির জন্য অন্তত একটি অংশ নির্বাচন করুন।' : 'Please select at least one section to export.'), type: 'error' });
       return;
     }
 
@@ -337,7 +338,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     setExportPopupOpen(false);
-    showToast({ message: 'CSV exported successfully.', type: 'success' });
+    showToast({ message: (isBn ? 'CSV সফলভাবে রপ্তানি হয়েছে।' : 'CSV exported successfully.'), type: 'success' });
   };
 
     return (
@@ -347,12 +348,12 @@ export const DenominationSegregationAdmin: React.FC = () => {
           <h2 className={`font-bold text-lg flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             <Banknote className="text-emerald-500" size={20} />
             {activeSubPage === 'ENTRIES'
-              ? 'Denomination Segregation — All Entries'
+              ? (isBn ? 'নোটের বিভাজন — সকল এন্ট্রি' : 'Denomination Segregation — All Entries')
                             : activeSubPage === 'ANALYSIS'
-              ? 'Total Cash Analysis'
+              ? (isBn ? 'মোট নগদ বিশ্লেষণ' : 'Total Cash Analysis')
               : activeSubPage === 'HISTORY'
-              ? 'Cash & Mother Amount History'
-              : 'Supporting History'}
+              ? (isBn ? 'নগদ ও মাদার অ্যামাউন্টের ইতিহাস' : 'Cash & Mother Amount History')
+              : (isBn ? 'সাপোর্টিং ইতিহাস' : 'Supporting History')}
                     </h2>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -361,19 +362,19 @@ export const DenominationSegregationAdmin: React.FC = () => {
                 onClick={() => setExportPopupOpen((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border ${inputBg}`}
               >
-                <Download size={13} className="text-emerald-500" /> Export CSV
+                <Download size={13} className="text-emerald-500" /> {isBn ? 'CSV রপ্তানি করুন' : 'Export CSV'}
                 <ChevronDown size={12} className="text-slate-400" />
               </button>
 
               {exportPopupOpen && (
                 <div className={`absolute left-0 z-30 mt-2 w-80 rounded-2xl border shadow-lg p-3 ${cardBg}`}>
-                  <div className="text-xs font-bold mb-2 text-slate-500">Select sections to export</div>
+                  <div className="text-xs font-bold mb-2 text-slate-500">{isBn ? 'রপ্তানির জন্য অংশ নির্বাচন করুন' : 'Select sections to export'}</div>
                   <div className="space-y-1.5 mb-3">
                     {[
-                      { key: 'ENTRIES', label: 'All Entries' },
-                      { key: 'ANALYSIS', label: 'Total Cash Analysis' },
-                      { key: 'HISTORY', label: 'Cash & Mother Amount History' },
-                      { key: 'SUPPORTING', label: 'Supporting History' }
+                      { key: 'ENTRIES', label: isBn ? 'সকল এন্ট্রি' : 'All Entries' },
+                      { key: 'ANALYSIS', label: isBn ? 'মোট নগদ বিশ্লেষণ' : 'Total Cash Analysis' },
+                      { key: 'HISTORY', label: isBn ? 'নগদ ও মাদার অ্যামাউন্টের ইতিহাস' : 'Cash & Mother Amount History' },
+                      { key: 'SUPPORTING', label: isBn ? 'সাপোর্টিং ইতিহাস' : 'Supporting History' }
                     ].map((sec) => (
                       <label key={sec.key} className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
                         <input
@@ -387,7 +388,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="text-xs font-bold mb-2 text-slate-500">Date range</div>
+                  <div className="text-xs font-bold mb-2 text-slate-500">{isBn ? 'তারিখের পরিসর' : 'Date range'}</div>
                   <div className="flex gap-2 mb-2">
                     <button
                       onClick={() => setExportDateMode('ALL')}
@@ -395,7 +396,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                         exportDateMode === 'ALL' ? 'bg-emerald-500 text-white border-emerald-500' : inputBg
                       }`}
                     >
-                      All Dates
+                      {isBn ? 'সব তারিখ' : 'All Dates'}
                     </button>
                     <button
                       onClick={() => setExportDateMode('SPECIFIC')}
@@ -403,7 +404,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                         exportDateMode === 'SPECIFIC' ? 'bg-emerald-500 text-white border-emerald-500' : inputBg
                       }`}
                     >
-                      Specific Date(s)
+                      {isBn ? 'নির্দিষ্ট তারিখ' : 'Specific Date(s)'}
                     </button>
                   </div>
 
@@ -416,8 +417,8 @@ export const DenominationSegregationAdmin: React.FC = () => {
                         <span className="flex items-center gap-1.5">
                           <Calendar size={12} className="text-emerald-500" />
                           {exportSelectedDates.length === 0
-                            ? 'Pick date(s)'
-                            : `${exportSelectedDates.length} date(s) selected`}
+                            ? (isBn ? 'তারিখ নির্বাচন করুন' : 'Pick date(s)')
+                            : isBn ? `${exportSelectedDates.length.toLocaleString('bn-BD')}টি তারিখ নির্বাচিত` : `${exportSelectedDates.length} date(s) selected`}
                         </span>
                         <ChevronDown size={12} className="text-slate-400" />
                       </button>
@@ -434,7 +435,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                               }}
                               className="rounded"
                             />
-                            Select a range (click start date, then end date)
+                            {isBn ? 'একটি পরিসর নির্বাচন করুন (শুরুর তারিখ, তারপর শেষের তারিখে ক্লিক করুন)' : 'Select a range (click start date, then end date)'}
                           </label>
                           <div className="flex items-center justify-between mb-2">
                             <button
@@ -524,7 +525,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                           </div>
 
                           <div className="grid grid-cols-7 gap-1 mb-1">
-                            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
+                            {(isBn ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d, i) => (
                               <div key={d} className={`text-center text-[9px] font-bold ${i === 5 || i === 6 ? 'text-rose-500' : 'text-slate-400'}`}>
                                 {d}
                               </div>
@@ -563,7 +564,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                               onClick={() => setExportSelectedDates([])}
                               className="w-full mt-2 text-[10px] font-semibold text-rose-500"
                             >
-                              Clear selected dates
+                              {isBn ? 'নির্বাচিত তারিখ মুছুন' : 'Clear selected dates'}
                             </button>
                           )}
                         </div>
@@ -575,7 +576,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                     onClick={handleDownloadCsv}
                     className="w-full py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"
                   >
-                    Download CSV
+                    {isBn ? 'CSV ডাউনলোড করুন' : 'Download CSV'}
                   </button>
                 </div>
               )}
@@ -590,7 +591,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   : 'text-slate-400'
               }`}
             >
-              <List size={13} /> All Entries
+              <List size={13} /> {isBn ? 'সকল এন্ট্রি' : 'All Entries'}
             </button>
                        <button
               onClick={() => setActiveSubPage('ANALYSIS')}
@@ -600,7 +601,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   : 'text-slate-400'
               }`}
             >
-              <BarChart3 size={13} /> Total Cash Analysis
+              <BarChart3 size={13} /> {isBn ? 'মোট নগদ বিশ্লেষণ' : 'Total Cash Analysis'}
             </button>
             <button
               onClick={() => setActiveSubPage('HISTORY')}
@@ -610,7 +611,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   : 'text-slate-400'
               }`}
             >
-                          <History size={13} /> History
+                          <History size={13} /> {isBn ? 'ইতিহাস' : 'History'}
             </button>
             <button
               onClick={() => setActiveSubPage('SUPPORTING')}
@@ -620,7 +621,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   : 'text-slate-400'
               }`}
             >
-                          <HandCoins size={13} /> Supporting History
+                          <HandCoins size={13} /> {isBn ? 'সাপোর্টিং ইতিহাস' : 'Supporting History'}
             </button>
           </div>
           </div>
@@ -628,7 +629,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
 
         {activeSubPage === 'ENTRIES' && (
           <p className="text-xs text-slate-500 mb-4">
-            Every cash counting transaction saved by AFOs across all outlets, with full denomination breakdown.
+            {isBn ? 'সব আউটলেটে AFO-দের সংরক্ষিত প্রতিটি নগদ গণনার লেনদেন, নোটের পূর্ণ বিবরণসহ।' : 'Every cash counting transaction saved by AFOs across all outlets, with full denomination breakdown.'}
           </p>
         )}
 
@@ -661,7 +662,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                     autoFocus
                     value={outletSearchTerm}
                     onChange={(e) => setOutletSearchTerm(e.target.value)}
-                    placeholder="Search outlet..."
+                    placeholder={isBn ? 'আউটলেট খুঁজুন...' : (isBn ? 'আউটলেট খুঁজুন...' : 'Search outlet...')}
                     className={`w-full rounded-lg border pl-7 pr-2 py-1.5 text-xs ${inputBg}`}
                   />
                 </div>
@@ -677,7 +678,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                     outletFilter === 'ALL' ? 'text-emerald-500' : ''
                   }`}
                 >
-                  All Outlets
+                  {isBn ? 'সকল আউটলেট' : 'All Outlets'}
                 </button>
                 {filteredOutletOptions.map((o) => (
                   <button
@@ -695,7 +696,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   </button>
                 ))}
                 {filteredOutletOptions.length === 0 && (
-                  <div className="px-3 py-2 text-xs text-slate-500">No outlet found.</div>
+                  <div className="px-3 py-2 text-xs text-slate-500">{isBn ? 'কোনো আউটলেট পাওয়া যায়নি।' : 'No outlet found.'}</div>
                 )}
               </div>
             </div>
@@ -721,11 +722,11 @@ export const DenominationSegregationAdmin: React.FC = () => {
                 <div className={`flex items-center gap-1 text-[10px] font-semibold ${tx.color}`}>
                   <tx.icon size={12} /> {t}
                 </div>
-                <div className="text-xs font-bold mt-0.5 truncate">{tx.label}</div>
+                <div className="text-xs font-bold mt-0.5 truncate">{isBn ? tx.labelBn : tx.label}</div>
                 <div className={`text-sm font-extrabold mt-0.5 ${tx.color}`}>
-                  ৳ {summaryByType[t].amount.toLocaleString()}
+                  ৳ {summaryByType[t].amount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                 </div>
-                <div className="text-[10px] text-slate-500">{summaryByType[t].count} Entries</div>
+                <div className="text-[10px] text-slate-500">{isBn ? `${summaryByType[t].count.toLocaleString('bn-BD')}টি এন্ট্রি` : `${summaryByType[t].count} Entries`}</div>
               </button>
             );
           })}
@@ -743,13 +744,13 @@ export const DenominationSegregationAdmin: React.FC = () => {
             }`}
           >
             <div className="flex items-center gap-1 text-[10px] font-semibold text-amber-600">
-              <Search size={12} /> Charge
+              <Search size={12} /> {isBn ? 'চার্জ' : 'Charge'}
             </div>
-            <div className="text-xs font-bold mt-0.5 text-amber-600 truncate">Total Charge</div>
+            <div className="text-xs font-bold mt-0.5 text-amber-600 truncate">{isBn ? 'মোট চার্জ' : 'Total Charge'}</div>
             <div className="text-sm font-extrabold mt-0.5 text-amber-600">
-              ৳ {scopedTotalCharge.toLocaleString()}
+              ৳ {scopedTotalCharge.toLocaleString(isBn ? 'bn-BD' : 'en-US')}
             </div>
-            <div className="text-[10px] text-amber-600/70">{scopedChargeEntryCount} Entries</div>
+            <div className="text-[10px] text-amber-600/70">{isBn ? `${scopedChargeEntryCount.toLocaleString('bn-BD')}টি এন্ট্রি` : `${scopedChargeEntryCount} Entries`}</div>
           </button>
         </div>
         {/* Search + Date Picker */}
@@ -759,7 +760,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by Account, Customer, Mobile, Outlet, or AFO name..."
+              placeholder={isBn ? 'হিসাব, গ্রাহক, মোবাইল, আউটলেট বা AFO-এর নাম দিয়ে খুঁজুন...' : (isBn ? 'হিসাব, গ্রাহক, মোবাইল, আউটলেট বা AFO-এর নাম দিয়ে খুঁজুন...' : 'Search by Account, Customer, Mobile, Outlet, or AFO name...')}
               className={`w-full rounded-lg border pl-9 pr-3 py-2 text-sm ${inputBg}`}
             />
           </div>
@@ -770,8 +771,8 @@ export const DenominationSegregationAdmin: React.FC = () => {
             >
               <Calendar size={15} className="text-emerald-500" />
               {dateFilter
-                ? new Date(dateFilter + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                : 'Select Date'}
+                ? new Date(dateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                : (isBn ? 'তারিখ নির্বাচন করুন' : 'Select Date')}
             </button>
 
             <div
@@ -890,7 +891,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-7 gap-1 mb-1">
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
+                {(isBn ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d, i) => (
                   <div
                     key={d}
                     className={`text-center text-[10px] font-bold ${i === 5 || i === 6 ? 'text-rose-500' : 'text-slate-400'}`}
@@ -942,7 +943,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   }}
                   className="text-xs font-semibold text-rose-500"
                 >
-                  Clear
+                  {isBn ? 'মুছুন' : 'Clear'}
                 </button>
                 <button
                   onClick={() => {
@@ -953,7 +954,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                   }}
                   className="text-xs font-semibold text-emerald-500"
                 >
-                  Today
+                  {isBn ? 'আজ' : 'Today'}
                 </button>
               </div>
             </div>
@@ -961,13 +962,13 @@ export const DenominationSegregationAdmin: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between mb-3 text-xs text-slate-500">
-          <span>{filtered.length} Entries Found</span>
-          <span className="font-bold text-emerald-500">Total: ৳ {totalAmount.toLocaleString()}</span>
+          <span>{isBn ? `${filtered.length.toLocaleString('bn-BD')}টি এন্ট্রি পাওয়া গেছে` : `${filtered.length} Entries Found`}</span>
+          <span className="font-bold text-emerald-500">{isBn ? 'মোট:' : 'Total:'} ৳ {totalAmount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</span>
         </div>
 
         <div className="space-y-2 max-h-[70vh] overflow-y-auto">
           {filtered.length === 0 && (
-            <div className="text-sm text-slate-500 text-center py-10">No segregation entries found.</div>
+            <div className="text-sm text-slate-500 text-center py-10">{isBn ? 'কোনো বিভাজন এন্ট্রি পাওয়া যায়নি।' : 'No segregation entries found.'}</div>
           )}
           {filtered.map((r) => {
             const tx = TX_LABELS[r.transactionType];
@@ -985,20 +986,20 @@ export const DenominationSegregationAdmin: React.FC = () => {
                         {r.accountTitle} — {r.accountNumber}
                         {r.bearerName && (
                           <span className="ml-2 inline-block px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 text-[9px] font-bold align-middle">
-                            Bearer: {r.bearerName}
+                            {isBn ? 'বাহক:' : 'Bearer:'} {r.bearerName}
                           </span>
                         )}
                       </div>
                       <div className="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
                         <span className="flex items-center gap-1"><Building2 size={11} /> {r.outletName}</span>
                         <span className="flex items-center gap-1"><User size={11} /> {r.userName}</span>
-                        <span className="flex items-center gap-1"><Calendar size={11} /> {new Date(r.createdAt).toLocaleString()}</span>
+                        <span className="flex items-center gap-1"><Calendar size={11} /> {new Date(r.createdAt).toLocaleString(isBn ? 'bn-BD' : 'en-GB')}</span>
                       </div>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-sm font-extrabold ${tx.color}`}>৳ {r.actualAmount.toLocaleString()}</div>
-                    <div className="text-[10px] text-slate-500">{tx.label}</div>
+                    <div className={`text-sm font-extrabold ${tx.color}`}>৳ {r.actualAmount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</div>
+                    <div className="text-[10px] text-slate-500">{isBn ? tx.labelBn : tx.label}</div>
                   </div>
                 </button>
 
@@ -1007,7 +1008,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                     {r.transactionType === 'CHG' ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
                         <div>
-                          <div className="text-[11px] font-bold text-indigo-600 mb-1">Received from Customer</div>
+                          <div className="text-[11px] font-bold text-indigo-600 mb-1">{isBn ? 'গ্রাহকের কাছ থেকে প্রাপ্ত' : 'Received from Customer'}</div>
                           <div className="grid grid-cols-2 gap-2 text-[11px]">
                             {[
                               ['Tk1', r.changeReceivedDenominations?.note1], ['Tk2', r.changeReceivedDenominations?.note2],
@@ -1019,13 +1020,13 @@ export const DenominationSegregationAdmin: React.FC = () => {
                               .filter(([, count]) => (count as number) > 0)
                               .map(([label, count]) => (
                                 <div key={label as string} className="rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1">
-                                  <span className="font-semibold">{label}:</span> {count as number}
+                                  <span className="font-semibold">{isBn ? '৳' + (label as string).slice(2).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : label}:</span> {count as number}
                                 </div>
                               ))}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[11px] font-bold text-rose-500 mb-1">Given to Customer</div>
+                          <div className="text-[11px] font-bold text-rose-500 mb-1">{isBn ? 'গ্রাহককে প্রদত্ত' : 'Given to Customer'}</div>
                           <div className="grid grid-cols-2 gap-2 text-[11px]">
                             {[
                               ['Tk1', r.denominations.note1], ['Tk2', r.denominations.note2],
@@ -1037,7 +1038,7 @@ export const DenominationSegregationAdmin: React.FC = () => {
                               .filter(([, count]) => (count as number) > 0)
                               .map(([label, count]) => (
                                 <div key={label as string} className="rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1">
-                                  <span className="font-semibold">{label}:</span> {count as number}
+                                  <span className="font-semibold">{isBn ? '৳' + (label as string).slice(2).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : label}:</span> {count as number}
                                 </div>
                               ))}
                           </div>
@@ -1053,25 +1054,25 @@ export const DenominationSegregationAdmin: React.FC = () => {
                           ['Tk500', r.denominations.note500], ['Tk1000', r.denominations.note1000]
                         ].map(([label, count]) => (
                           <div key={label as string} className="rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1">
-                            <span className="font-semibold">{label}:</span> {count as number}
+                            <span className="font-semibold">{isBn ? '৳' + (label as string).slice(2).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : label}:</span> {count as number}
                           </div>
                         ))}
                       </div>
                     )}
                                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px] text-slate-500">
-                                           <div>Mobile: <span className="font-semibold">{r.mobileNumber}</span></div>
+                                           <div>{isBn ? 'মোবাইল:' : 'Mobile:'} <span className="font-semibold">{r.mobileNumber}</span></div>
                       {r.bearerName && (
-                        <div>Bearer: <span className="font-semibold text-amber-600">{r.bearerName}</span></div>
+                        <div>{isBn ? 'বাহক:' : 'Bearer:'} <span className="font-semibold text-amber-600">{r.bearerName}</span></div>
                       )}
-                      <div>Total RCVD: <span className="font-semibold">৳{r.totalReceivedAmount.toLocaleString()}</span></div>
-                      <div>Charge: <span className="font-semibold">{r.chargeApplied ? `৳${r.chargeAmount}` : 'No'}</span></div>
-                      <div>Return: <span className="font-semibold">৳{r.returnAmount.toLocaleString()}</span></div>
-                      <div>Source: <span className="font-semibold">{r.linkedAccountSource.replace('_', ' ')}</span></div>
-                      <div>Type: <span className="font-semibold">{r.transactionType}</span></div>
+                      <div>{isBn ? 'মোট প্রাপ্ত:' : 'Total RCVD:'} <span className="font-semibold">৳{r.totalReceivedAmount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</span></div>
+                      <div>{isBn ? 'চার্জ:' : 'Charge:'} <span className="font-semibold">{r.chargeApplied ? `৳${r.chargeAmount}` : (isBn ? 'না' : 'No')}</span></div>
+                      <div>{isBn ? 'ফেরত:' : 'Return:'} <span className="font-semibold">৳{r.returnAmount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</span></div>
+                      <div>{isBn ? 'উৎস:' : 'Source:'} <span className="font-semibold">{isBn ? ({ LOAN_ACCOUNT: 'লোন হিসাব', CHEQUE_CARD: 'চেক/কার্ড', CUSTOMER_ACCOUNT: 'গ্রাহক হিসাব' } as Record<string, string>)[r.linkedAccountSource] || r.linkedAccountSource.replace('_', ' ') : r.linkedAccountSource.replace('_', ' ')}</span></div>
+                      <div>{isBn ? 'ধরন:' : 'Type:'} <span className="font-semibold">{r.transactionType}</span></div>
                     </div>
                     {r.notes && (
                       <div className="mt-2 text-[11px] rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1.5">
-                        <span className="font-semibold text-slate-500">Note: </span>
+                        <span className="font-semibold text-slate-500">{isBn ? 'নোট: ' : 'Note: '}</span>
                         <span>{r.notes}</span>
                       </div>
                     )}

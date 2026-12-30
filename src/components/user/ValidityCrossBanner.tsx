@@ -16,6 +16,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { ChequeCardEntry } from '../../types';
+import { useApp } from '../../context/AppContext';
 
 interface ValidityCrossBannerProps {
   isDark: boolean;
@@ -43,6 +44,8 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
   activeFilter,
   onSetActiveFilter,
 }) => {
+  const { userPreferences } = useApp();
+  const isBn = userPreferences.language === 'bn';
   const todayStr = new Date().toISOString().split('T')[0];
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -65,10 +68,15 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
   const renderCalendar = () => {
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
-    const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
+    const monthNames = isBn
+      ? [
+          'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+          'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+        ]
+      : [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December'
+        ];
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const firstDayOfWeek = new Date(year, month, 1).getDay();
@@ -96,6 +104,8 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
         <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100 dark:border-slate-800">
           <button
             type="button"
+            title={isBn ? 'আগের মাস' : 'Previous month'}
+            aria-label={isBn ? 'আগের মাস' : 'Previous month'}
             onClick={() => setViewDate(new Date(year, month - 1, 1))}
             className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
@@ -104,6 +114,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
 
           <div className="flex items-center gap-1">
             <select
+              aria-label={isBn ? 'মাস নির্বাচন করুন' : 'Select month'}
               value={month}
               onChange={(e) => setViewDate(new Date(year, parseInt(e.target.value, 10), 1))}
               className={`text-xs font-black py-0.5 px-1.5 rounded-lg border cursor-pointer ${
@@ -112,12 +123,13 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
             >
               {monthNames.map((mName, idx) => (
                 <option key={mName} value={idx}>
-                  {mName.slice(0, 3)}
+                  {isBn ? mName : mName.slice(0, 3)}
                 </option>
               ))}
             </select>
 
             <select
+              aria-label={isBn ? 'বছর নির্বাচন করুন' : 'Select year'}
               value={year}
               onChange={(e) => setViewDate(new Date(parseInt(e.target.value, 10), month, 1))}
               className={`text-xs font-mono font-black py-0.5 px-1.5 rounded-lg border cursor-pointer ${
@@ -134,6 +146,8 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
 
           <button
             type="button"
+            title={isBn ? 'পরের মাস' : 'Next month'}
+            aria-label={isBn ? 'পরের মাস' : 'Next month'}
             onClick={() => setViewDate(new Date(year, month + 1, 1))}
             className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
@@ -143,7 +157,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
 
         {/* Days Header */}
         <div className="grid grid-cols-7 gap-0.5 text-center mb-1">
-          {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
+          {(isBn ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d, i) => (
             <div
               key={d}
               className={`text-[9px] font-bold ${
@@ -203,7 +217,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
             className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 cursor-pointer"
           >
             <Sparkles className="w-2.5 h-2.5" />
-            <span>Today</span>
+            <span>{isBn ? 'আজ' : 'Today'}</span>
           </button>
 
           <button
@@ -211,7 +225,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
             onClick={() => setIsDatePickerOpen(false)}
             className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
-            Close
+            {isBn ? 'বন্ধ করুন' : 'Close'}
           </button>
         </div>
       </div>
@@ -236,20 +250,20 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                Validity Cross (90+ Days) Compliance & Destruction Dashboard
+                {isBn ? 'মেয়াদ অতিক্রম (৯০+ দিন) কমপ্লায়েন্স ও ধ্বংস ড্যাশবোর্ড' : 'Validity Cross (90+ Days) Compliance & Destruction Dashboard'}
               </h3>
               {expiredItemsCount > 0 ? (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white animate-pulse">
-                  ⚠️ {expiredItemsCount} Items Must Be Destroyed
+                  ⚠️ {expiredItemsCount} {isBn ? 'টি জিনিস ধ্বংস করতে হবে' : 'Items Must Be Destroyed'}
                 </span>
               ) : (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white">
-                  ✓ Vault Status Fully Compliant
+                  ✓ {isBn ? 'ভল্টের অবস্থা সম্পূর্ণ কমপ্লায়েন্ট' : 'Vault Status Fully Compliant'}
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
-              Under BRAC Bank vault regulations, cheque books & debit cards pending uncollected for over 90 days must be physically perforated and logged as destroyed.
+              {isBn ? 'BRAC Bank ভল্ট বিধি অনুযায়ী, ৯০ দিনের বেশি সময় ধরে সংগ্রহ না করা চেক বই ও ডেবিট কার্ড শারীরিকভাবে ছিদ্র করে ধ্বংস হিসেবে রেকর্ড করতে হবে।' : 'Under BRAC Bank vault regulations, cheque books & debit cards pending uncollected for over 90 days must be physically perforated and logged as destroyed.'}
             </p>
           </div>
         </div>
@@ -266,7 +280,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>90+d Overdue ({expiredItemsCount})</span>
+            <span>{isBn ? '৯০+ দিন অতিক্রম' : '90+d Overdue'} ({expiredItemsCount})</span>
           </button>
 
           <button
@@ -279,7 +293,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>All Destroyed ({totalDestroyedCount})</span>
+            <span>{isBn ? 'সব ধ্বংসকৃত' : 'All Destroyed'} ({totalDestroyedCount})</span>
           </button>
         </div>
       </div>
@@ -298,7 +312,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-              <span>Select Destruction Date:</span>
+              <span>{isBn ? 'ধ্বংসের তারিখ নির্বাচন করুন:' : 'Select Destruction Date:'}</span>
             </span>
 
             {/* Date Dropdown button with mini calendar */}
@@ -314,7 +328,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
               >
                 <span>{destroyedFilterDate}</span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded font-sans font-bold bg-rose-500/20 text-rose-600 dark:text-rose-400">
-                  {destroyedFilterDate === todayStr ? 'Today' : destroyedFilterDate === yesterdayStr ? 'Yesterday' : 'Date'}
+                  {destroyedFilterDate === todayStr ? (isBn ? 'আজ' : 'Today') : destroyedFilterDate === yesterdayStr ? (isBn ? 'গতকাল' : 'Yesterday') : (isBn ? 'তারিখ' : 'Date')}
                 </span>
                 <Calendar className="w-3.5 h-3.5 text-rose-500" />
               </button>
@@ -333,7 +347,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
                     : 'bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Today
+                {isBn ? 'আজ' : 'Today'}
               </button>
 
               <button
@@ -345,7 +359,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
                     : 'bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Yesterday
+                {isBn ? 'গতকাল' : 'Yesterday'}
               </button>
             </div>
           </div>
@@ -354,7 +368,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-black text-emerald-800 dark:text-emerald-300">
               <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Cheques Destroyed:</span>
+              <span>{isBn ? 'ধ্বংসকৃত চেক:' : 'Cheques Destroyed:'}</span>
               <span className="font-mono text-sm px-1.5 py-0.2 rounded bg-emerald-500/20">
                 {destroyedChequesCountOnDate}
               </span>
@@ -362,7 +376,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
 
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs font-black text-blue-800 dark:text-blue-300">
               <CreditCard className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Cards Destroyed:</span>
+              <span>{isBn ? 'ধ্বংসকৃত কার্ড:' : 'Cards Destroyed:'}</span>
               <span className="font-mono text-sm px-1.5 py-0.2 rounded bg-blue-500/20">
                 {destroyedCardsCountOnDate}
               </span>
@@ -370,7 +384,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
 
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-black text-rose-800 dark:text-rose-300 shadow-2xs">
               <Flame className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-              <span>Total on {destroyedFilterDate.slice(5)}:</span>
+              <span>{isBn ? `${destroyedFilterDate.slice(5)} তারিখে মোট:` : `Total on ${destroyedFilterDate.slice(5)}:`}</span>
               <span className="font-mono text-sm px-1.5 py-0.2 rounded bg-rose-600 text-white">
                 {destroyedTotalOnDate}
               </span>
@@ -381,11 +395,11 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
         {/* Filter View shortcut button if viewing specific destruction date */}
         <div className="mt-2.5 pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-2 text-xs">
           <div className="text-slate-600 dark:text-slate-400 flex items-center gap-1">
-            <span>Showing destruction records for date:</span>
+            <span>{isBn ? 'এই তারিখের ধ্বংসের রেকর্ড দেখানো হচ্ছে:' : 'Showing destruction records for date:'}</span>
             <strong className="font-mono text-rose-600 dark:text-rose-400 font-black">
               {destroyedFilterDate}
             </strong>
-            <span>({destroyedTotalOnDate} items logged)</span>
+            <span>({destroyedTotalOnDate} {isBn ? 'টি রেকর্ড করা হয়েছে' : 'items logged'})</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -399,7 +413,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
               }`}
             >
               <Filter className="w-3 h-3" />
-              <span>Show {destroyedFilterDate} Records in Table ({destroyedTotalOnDate})</span>
+              <span>{isBn ? `টেবিলে ${destroyedFilterDate} তারিখের রেকর্ড দেখুন (${destroyedTotalOnDate})` : `Show ${destroyedFilterDate} Records in Table (${destroyedTotalOnDate})`}</span>
             </button>
 
             <button
@@ -407,7 +421,7 @@ export const ValidityCrossBanner: React.FC<ValidityCrossBannerProps> = ({
               onClick={() => onSetActiveFilter('DESTROYED')}
               className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
             >
-              Show All Destroyed ({totalDestroyedCount})
+              {isBn ? 'সব ধ্বংসকৃত দেখুন' : 'Show All Destroyed'} ({totalDestroyedCount})
             </button>
           </div>
         </div>

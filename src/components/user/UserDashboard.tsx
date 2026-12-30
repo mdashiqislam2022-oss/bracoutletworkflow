@@ -52,6 +52,30 @@ export const UserDashboard: React.FC = () => {
   const currentLang = userPreferences.language || 'en';
   const isBn = currentLang === 'bn';
   const langText = t[currentLang] || t.en;
+  const bnStatus = (raw?: string) => {
+    if (!isBn || !raw) return raw;
+    const map: Record<string, string> = {
+      RECEIVED: 'গৃহীত', DELIVERED_TO_CUSTOMER: 'গ্রাহককে ডেলিভারি দেওয়া হয়েছে',
+      RETURNED: 'ফেরত এসেছে', DESTROYED_EXPIRED: 'মেয়াদোত্তীর্ণ — ধ্বংস করা হয়েছে',
+      ACTIVE: 'চালু', CLOSED: 'পরিশোধিত', OVERDUE: 'ওভারডিউ', DEFAULTED: 'খেলাপি',
+      RECEIVED_AT_OUTLET: 'আউটলেটে গৃহীত', VERIFIED_AND_APPROVED: 'যাচাই ও অনুমোদিত',
+      IN_TRANSIT_TO_HUB: 'হাবে পাঠানো হচ্ছে', REJECTED_ACTION_REQUIRED: 'বাতিল — ব্যবস্থা প্রয়োজন',
+      PENDING: 'পেন্ডিং'
+    };
+    return map[raw] || raw.replace(/_/g, ' ');
+  };
+  const bnCategory = (raw?: string) => {
+    if (!isBn || !raw) return raw;
+    const map: Record<string, string> = {
+      CHEQUE_BOOK_DISPATCH: 'চেক বই পাঠানো', DEBIT_CREDIT_CARD: 'ডেবিট/ক্রেডিট কার্ড',
+      ACCOUNT_OPENING_DOCS: 'অ্যাকাউন্ট খোলার কাগজপত্র', LOAN_KYC_VERIFICATION: 'লোন KYC যাচাই',
+      REMITTANCE_CLEARANCE: 'রেমিট্যান্স ছাড়করণ', MERCHANT_POS_SERVICES: 'মার্চেন্ট POS সেবা'
+    };
+    return map[raw] || raw.replace(/_/g, ' ');
+  };
+  const bnType = (raw: string) => isBn
+    ? ({ CHEQUE: 'চেক', CARD: 'কার্ড', LOAN: 'লোন', SUBMISSION: 'সাবমিশন' } as Record<string, string>)[raw] || raw
+    : raw;
 
   const [activeSlip, setActiveSlip] = useState<WorkSubmission | null>(null);
   const [dateRange, setDateRange] = useState<'ALL' | 'TODAY' | 'WEEK' | 'MONTH'>('ALL');
@@ -143,7 +167,7 @@ export const UserDashboard: React.FC = () => {
     const months: { label: string; count: number; monthKey: string; val: number }[] = [];
     for (let i = 4; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const label = d.toLocaleDateString('en-US', { month: 'short' });
+      const label = d.toLocaleDateString(isBn ? 'bn-BD' : 'en-US', { month: 'short' });
       const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       months.push({ label, count: 0, monthKey, val: 0 });
     }
@@ -169,7 +193,7 @@ export const UserDashboard: React.FC = () => {
         : [Math.max(2, Math.round(totalLive * 0.15)), Math.max(4, Math.round(totalLive * 0.35)), Math.max(3, Math.round(totalLive * 0.8)), Math.max(5, Math.round(totalLive * 0.95)), Math.max(2, Math.round(totalLive * 0.5))][idx] || 2;
       return { ...m, val: dynamicWeight };
     });
-  }, [chequeBooks, debitCards, loanRecords, userSubmissions, grandTotal]);
+  }, [chequeBooks, debitCards, loanRecords, userSubmissions, grandTotal, isBn]);
 
   // Compute Bezier points across 400x100 SVG viewbox
   const curveDetails = useMemo(() => {
@@ -204,7 +228,7 @@ export const UserDashboard: React.FC = () => {
       peakX,
       peakY,
       peakIdx,
-      peakMonth: monthlyActivity[peakIdx]?.label || 'Peak',
+      peakMonth: monthlyActivity[peakIdx]?.label || (isBn ? 'সর্বোচ্চ' : 'Peak'),
       peakPctRight
     };
   }, [monthlyActivity]);
@@ -363,8 +387,8 @@ export const UserDashboard: React.FC = () => {
         title: c.accountTitle,
         subTitle: c.mobileNumber,
         accountOrId: c.accountNumber,
-        categoryText: `Cheque (${c.leafCount} Leaf)`,
-        statusText: c.status.replace(/_/g, ' '),
+        categoryText: isBn ? `চেক (${c.leafCount} পাতা)` : `Cheque (${c.leafCount} Leaf)`,
+        statusText: isBn ? (bnStatus(c.status) as string) : c.status.replace(/_/g, ' '),
         statusType: c.status === 'DELIVERED_TO_CUSTOMER' ? 'DELIVERED' : c.status === 'RECEIVED' ? 'ACTIVE' : 'OVERDUE',
         dateText: dt.str,
         dateObj: dt.obj,
@@ -382,8 +406,8 @@ export const UserDashboard: React.FC = () => {
         title: d.cardName,
         subTitle: d.mobileNumber,
         accountOrId: d.accountNumber,
-        categoryText: `Debit Card (${d.cardType || 'Regular'})`,
-        statusText: d.status.replace(/_/g, ' '),
+        categoryText: isBn ? `ডেবিট কার্ড (${d.cardType || 'রেগুলার'})` : `Debit Card (${d.cardType || 'Regular'})`,
+        statusText: isBn ? (bnStatus(d.status) as string) : d.status.replace(/_/g, ' '),
         statusType: d.status === 'DELIVERED_TO_CUSTOMER' ? 'DELIVERED' : d.status === 'RECEIVED' ? 'ACTIVE' : 'OVERDUE',
         dateText: dt.str,
         dateObj: dt.obj,
@@ -401,8 +425,8 @@ export const UserDashboard: React.FC = () => {
         title: l.accountTitle,
         subTitle: `${l.customerName} • ৳${l.loanAmount.toLocaleString()}`,
         accountOrId: l.loanAccountNumber,
-        categoryText: `Loan (${l.loanTenureYears}y • EMI: ৳${l.monthlyInstallment})`,
-        statusText: l.loanStatus,
+        categoryText: isBn ? `লোন (${l.loanTenureYears} বছর • EMI: ৳${l.monthlyInstallment})` : `Loan (${l.loanTenureYears}y • EMI: ৳${l.monthlyInstallment})`,
+        statusText: isBn ? (bnStatus(l.loanStatus) as string) : l.loanStatus,
         statusType: l.loanStatus === 'ACTIVE' ? 'ACTIVE' : l.loanStatus === 'CLOSED' ? 'DELIVERED' : 'OVERDUE',
         dateText: dt.str,
         dateObj: dt.obj,
@@ -420,8 +444,8 @@ export const UserDashboard: React.FC = () => {
         title: s.customerName,
         subTitle: s.customerPhone,
         accountOrId: s.accountOrCardNumber,
-        categoryText: s.serviceCategory.replace(/_/g, ' '),
-        statusText: s.status.replace(/_/g, ' '),
+        categoryText: isBn ? (bnCategory(s.serviceCategory) as string) : s.serviceCategory.replace(/_/g, ' '),
+        statusText: isBn ? (bnStatus(s.status) as string) : s.status.replace(/_/g, ' '),
         statusType: s.status === 'DELIVERED_TO_CUSTOMER' ? 'DELIVERED' : 'PENDING',
         dateText: dt.str,
         dateObj: dt.obj,
@@ -432,7 +456,7 @@ export const UserDashboard: React.FC = () => {
 
     // Sort newest date first
     return rows.sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime());
-  }, [chequeBooks, debitCards, loanRecords, userSubmissions]);
+  }, [chequeBooks, debitCards, loanRecords, userSubmissions, isBn]);
 
   // Filter table rows
   const filteredTableRows = useMemo(() => {
@@ -532,7 +556,7 @@ export const UserDashboard: React.FC = () => {
                   <button
                     onClick={() => setSearchTerm('')}
                     className="text-slate-400 hover:text-slate-600 mr-1 p-0.5"
-                    title="Clear search"
+                    title={isBn ? 'অনুসন্ধান মুছুন' : 'Clear search'}
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -602,11 +626,11 @@ export const UserDashboard: React.FC = () => {
                               <span className="truncate">{c.accountTitle}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              A/C: {c.accountNumber} • {c.leafCount} Leaves
+                              {isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {c.accountNumber} • {c.leafCount} {isBn ? 'পাতা' : 'Leaves'}
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 shrink-0">
-                            {c.status}
+                            {bnStatus(c.status)}
                           </span>
                         </div>
                       ))}
@@ -627,11 +651,11 @@ export const UserDashboard: React.FC = () => {
                               <span className="truncate">{d.cardName}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              A/C: {d.accountNumber} • {d.cardType || 'Regular Debit'}
+                              {isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {d.accountNumber} • {d.cardType || (isBn ? 'রেগুলার ডেবিট' : 'Regular Debit')}
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 shrink-0">
-                            {d.status}
+                            {bnStatus(d.status)}
                           </span>
                         </div>
                       ))}
@@ -652,11 +676,11 @@ export const UserDashboard: React.FC = () => {
                               <span className="truncate">{l.accountTitle}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              Loan: {l.loanAccountNumber} • ৳{l.loanAmount.toLocaleString()}
+                              {isBn ? 'লোন:' : 'Loan:'} {l.loanAccountNumber} • ৳{l.loanAmount.toLocaleString()}
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 shrink-0">
-                            {l.loanStatus}
+                            {bnStatus(l.loanStatus)}
                           </span>
                         </div>
                       ))}
@@ -677,11 +701,11 @@ export const UserDashboard: React.FC = () => {
                               <span className="truncate">{s.customerName}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              Track: {s.trackingNo} • {s.serviceCategory}
+                              {isBn ? 'ট্র্যাক:' : 'Track:'} {s.trackingNo} • {bnCategory(s.serviceCategory)}
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 shrink-0">
-                            View Slip
+                            {isBn ? 'স্লিপ দেখুন' : 'View Slip'}
                           </span>
                         </div>
                       ))}
@@ -740,7 +764,7 @@ export const UserDashboard: React.FC = () => {
                 ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
                 : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
             }`}
-            title="Click to cycle timeframe"
+            title={isBn ? 'সময়কাল বদলাতে ক্লিক করুন' : 'Click to cycle timeframe'}
           >
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
             <span>
@@ -809,8 +833,8 @@ export const UserDashboard: React.FC = () => {
             <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
               {langText.activeStation}
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" title="Live Station" />
-            <span className="sr-only">Station Status: Live Online</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" title={isBn ? 'লাইভ স্টেশন' : 'Live Station'} />
+            <span className="sr-only">{isBn ? 'স্টেশনের অবস্থা: লাইভ অনলাইন' : 'Station Status: Live Online'}</span>
           </div>
 
           <div className="my-auto space-y-4 text-center">
@@ -901,17 +925,17 @@ export const UserDashboard: React.FC = () => {
                 </span>
                 <span className="text-[11px] font-bold text-slate-400">
                   {selectedWeekday !== null
-                    ? `${weekdaysList[selectedWeekday].name} Volume`
+                    ? (isBn ? `${weekdaysList[selectedWeekday].bnName}বারের পরিমাণ` : `${weekdaysList[selectedWeekday].name} Volume`)
                     : (isBn ? 'সাপ্তাহিক প্রবাহ' : 'Weekly Flow')}
                 </span>
               </div>
 
               <div className="flex items-baseline gap-3 my-3">
-                <span className={`text-4xl sm:text-5xl font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={`${displayedWeeklyCount} total weekly operations items`}>
+                <span className={`text-4xl sm:text-5xl font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={isBn ? `সাপ্তাহিক মোট ${displayedWeeklyCount}টি কার্যক্রম` : `${displayedWeeklyCount} total weekly operations items`}>
                   {displayedWeeklyCount}
                 </span>
-                <div className="px-2.5 py-1 rounded-full bg-[#D4F63D] text-slate-900 text-[11px] font-black tracking-tight shadow-xs" aria-label={`${displayedWeeklyInStock} in-stock items`}>
-                  {displayedWeeklyInStock} In-Stock
+                <div className="px-2.5 py-1 rounded-full bg-[#D4F63D] text-slate-900 text-[11px] font-black tracking-tight shadow-xs" aria-label={isBn ? `${displayedWeeklyInStock}টি ইন-স্টক আইটেম` : `${displayedWeeklyInStock} in-stock items`}>
+                  {displayedWeeklyInStock} {isBn ? 'ইন-স্টক' : 'In-Stock'}
                 </div>
               </div>
 
@@ -932,13 +956,13 @@ export const UserDashboard: React.FC = () => {
                           }
                         }}
                         aria-pressed={isSelected}
-                        aria-label={`${day.name} (${day.bnName}): ${count} items. ${isSelected ? 'Filter active. Click to clear.' : 'Click to filter table by this day.'}`}
+                        aria-label={isBn ? `${day.bnName}বার: ${count}টি আইটেম। ${isSelected ? 'ফিল্টার সক্রিয়। মুছতে ক্লিক করুন।' : 'এই দিন অনুযায়ী টেবিল ফিল্টার করতে ক্লিক করুন।'}` : `${day.name} (${day.bnName}): ${count} items. ${isSelected ? 'Filter active. Click to clear.' : 'Click to filter table by this day.'}`}
                         className={`transition-all duration-150 cursor-pointer select-none rounded-lg px-1.5 py-0.5 ${
                           isSelected
                             ? 'bg-[#D4F63D] text-slate-900 font-black shadow-xs scale-105'
                             : 'hover:text-slate-900 dark:hover:text-white'
                         }`}
-                        title={`${day.name}: ${count} records (Click to filter)`}
+                        title={isBn ? `${day.bnName}বার: ${count}টি রেকর্ড (ফিল্টার করতে ক্লিক করুন)` : `${day.name}: ${count} records (Click to filter)`}
                       >
                         <span>{isBn ? day.bnName : day.name}</span>
                       </button>
@@ -949,7 +973,7 @@ export const UserDashboard: React.FC = () => {
                 {selectedWeekday !== null && (
                   <div className="flex items-center justify-between text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold pt-0.5" role="status">
                     <span>
-                      {isBn ? `${weekdaysList[selectedWeekday].bnName}বারের ফিল্টার সক্রিয়` : `Filtered by ${weekdaysList[selectedWeekday].name}`} ({displayedWeeklyCount} items)
+                      {isBn ? `${weekdaysList[selectedWeekday].bnName}বারের ফিল্টার সক্রিয়` : `Filtered by ${weekdaysList[selectedWeekday].name}`} ({displayedWeeklyCount} {isBn ? 'টি আইটেম' : 'items'})
                     </span>
                     <button
                       onClick={() => setSelectedWeekday(null)}
@@ -978,22 +1002,22 @@ export const UserDashboard: React.FC = () => {
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
                   {isBn ? 'মোট লোন স্যাংশন পোর্টফোলিও' : 'Total Loan Portfolio'}
                 </span>
-                <div className={`text-2xl sm:text-3xl font-black ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={`Total loan portfolio sanctioned: ${totalLoanSanctioned.toLocaleString()} BDT`}>
+                <div className={`text-2xl sm:text-3xl font-black ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={isBn ? `মোট অনুমোদিত লোন পোর্টফোলিও: ৳${totalLoanSanctioned.toLocaleString()}` : `Total loan portfolio sanctioned: ${totalLoanSanctioned.toLocaleString()} BDT`}>
                   ৳{totalLoanSanctioned.toLocaleString()}
                 </div>
                 
                 {/* Delivered % vs In-Stock % Progress Bar */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[11px] font-bold text-slate-500">
-                    <span>Delivered ({deliveredRatio}%)</span>
-                    <span>In-Stock ({inStockRatio}%)</span>
+                    <span>{isBn ? 'ডেলিভার্ড' : 'Delivered'} ({deliveredRatio}%)</span>
+                    <span>{isBn ? 'ইন-স্টক' : 'In-Stock'} ({inStockRatio}%)</span>
                   </div>
                   <div
                     role="progressbar"
                     aria-valuenow={deliveredRatio}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label={`Inventory distribution: ${deliveredRatio}% Delivered to customer, ${inStockRatio}% In-Stock in branch vault`}
+                    aria-label={isBn ? `ইনভেন্টরি বণ্টন: ${deliveredRatio}% গ্রাহককে ডেলিভারি, ${inStockRatio}% শাখার ভল্টে ইন-স্টক` : `Inventory distribution: ${deliveredRatio}% Delivered to customer, ${inStockRatio}% In-Stock in branch vault`}
                     className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex"
                   >
                     <div style={{ width: `${deliveredRatio}%` }} className="bg-slate-900 dark:bg-white transition-all duration-500"></div>
@@ -1013,41 +1037,41 @@ export const UserDashboard: React.FC = () => {
                     setActiveNavTab('loan_accounts');
                   }
                 }}
-                aria-label={`View Loan Account Details: Monthly EMI stream ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length} active loans, ${closedLoans.length} settled loans, ${overdueLoans.length} overdue`}
+                aria-label={isBn ? `লোন অ্যাকাউন্টের বিস্তারিত দেখুন: মাসিক EMI ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length}টি চালু লোন, ${closedLoans.length}টি পরিশোধিত, ${overdueLoans.length}টি ওভারডিউ` : `View Loan Account Details: Monthly EMI stream ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length} active loans, ${closedLoans.length} settled loans, ${overdueLoans.length} overdue`}
                 className="w-full sm:w-1/2 bg-[#BCE6CD] text-slate-900 rounded-[20px] p-4 flex flex-col justify-between min-h-[135px] shadow-sm hover:scale-[1.025] hover:shadow-md transition-all duration-300 cursor-pointer group"
-                title="View Loan Account Details"
+                title={isBn ? 'লোন অ্যাকাউন্টের বিস্তারিত দেখুন' : 'View Loan Account Details'}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-700 flex items-center gap-1">
                     <Banknote className="w-3 h-3 text-slate-800" aria-hidden="true" />
-                    <span>LOAN & EMI RECOVERY</span>
+                    <span>{isBn ? 'লোন ও EMI আদায়' : 'LOAN & EMI RECOVERY'}</span>
                   </span>
                   <div className="px-1.5 py-0.5 rounded bg-slate-900/10 flex items-center justify-center font-black text-[8px] tracking-wider text-slate-900">
-                    SME LOAN
+                    {isBn ? 'SME লোন' : 'SME LOAN'}
                   </div>
                 </div>
 
                 <div className="flex items-end justify-between pt-2">
                   <div>
                     <span className="text-[10px] text-slate-600 block font-semibold">
-                      Monthly EMI Stream
+                      {isBn ? 'মাসিক EMI প্রবাহ' : 'Monthly EMI Stream'}
                     </span>
                     <span className="text-sm sm:text-base font-black text-slate-900 block">
                       ৳{totalMonthlyEmi.toLocaleString()}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[9px] text-slate-600 block font-semibold">Live Accounts</span>
+                    <span className="text-[9px] text-slate-600 block font-semibold">{isBn ? 'চালু অ্যাকাউন্ট' : 'Live Accounts'}</span>
                     <span className="font-mono text-xs font-black text-slate-900">
-                      {activeLoans.length} Active / {closedLoans.length} Settled
+                      {activeLoans.length} {isBn ? 'চালু' : 'Active'} / {closedLoans.length} {isBn ? 'পরিশোধিত' : 'Settled'}
                     </span>
                   </div>
                 </div>
 
                 <div className="text-[9px] text-slate-600 pt-1 border-t border-slate-900/10 flex items-center justify-between">
-                  <span>Overdue: {overdueLoans.length} Accounts</span>
+                  <span>{isBn ? 'ওভারডিউ:' : 'Overdue:'} {overdueLoans.length} {isBn ? 'টি অ্যাকাউন্ট' : 'Accounts'}</span>
                   <span className="font-bold text-slate-900 group-hover:underline flex items-center gap-0.5">
-                    Details <ChevronRight className="w-2.5 h-2.5" aria-hidden="true" />
+                    {isBn ? 'বিস্তারিত' : 'Details'} <ChevronRight className="w-2.5 h-2.5" aria-hidden="true" />
                   </span>
                 </div>
               </div>
@@ -1074,11 +1098,11 @@ export const UserDashboard: React.FC = () => {
                     {isBn ? 'কার্যক্রম ও সাবমিশন গ্রাফ' : 'Operational Activity Flow'}
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className={`text-2xl font-black ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={`${grandTotal} total items and files`}>
+                    <span className={`text-2xl font-black ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={isBn ? `মোট ${grandTotal}টি আইটেম ও ফাইল` : `${grandTotal} total items and files`}>
                       {grandTotal} {isBn ? 'মোট ফাইল ও আইটেম' : 'Total Items'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[10px] font-bold" aria-label={`${activeLoans.length} active loan files`}>
-                      {activeLoans.length} Active Loans
+                    <span className="px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[10px] font-bold" aria-label={isBn ? `${activeLoans.length}টি চালু লোন ফাইল` : `${activeLoans.length} active loan files`}>
+                      {activeLoans.length} {isBn ? 'টি চালু লোন' : 'Active Loans'}
                     </span>
                   </div>
                 </div>
@@ -1087,12 +1111,12 @@ export const UserDashboard: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                     isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
-                  }`} aria-label={`${outlets.length} active station outlets`}>
+                  }`} aria-label={isBn ? `${outlets.length}টি সক্রিয় আউটলেট` : `${outlets.length} active station outlets`}>
                     {outlets.length} {langText.wallets}
                   </span>
                   <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                     isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
-                  }`} aria-label={`${totalCheques + totalCards} total cards and cheques in inventory`}>
+                  }`} aria-label={isBn ? `ইনভেন্টরিতে মোট ${totalCheques + totalCards}টি কার্ড ও চেক` : `${totalCheques + totalCards} total cards and cheques in inventory`}>
                     {totalCheques + totalCards} {isBn ? 'চেক/কার্ড' : 'Cards/Cheques'}
                   </span>
                 </div>
@@ -1102,12 +1126,12 @@ export const UserDashboard: React.FC = () => {
               <div className="relative h-28 my-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
                 <svg
                   role="img"
-                  aria-label={`Monthly Operational Activity Flow trend curve showing activity across ${monthlyActivity.map(m => `${m.label}: ${m.count} items`).join(', ')}. Peak monthly loan sanction is ৳${peakLoanAmount.toLocaleString()} in month ${monthlyActivity[curveDetails.peakIdx]?.label || 'peak'}.`}
+                  aria-label={isBn ? `মাসিক কার্যক্রমের প্রবাহের গ্রাফ: ${monthlyActivity.map(m => `${m.label}: ${m.count}টি আইটেম`).join(', ')}। সর্বোচ্চ মাসিক লোন অনুমোদন ৳${peakLoanAmount.toLocaleString()} (${monthlyActivity[curveDetails.peakIdx]?.label || 'সর্বোচ্চ'})।` : `Monthly Operational Activity Flow trend curve showing activity across ${monthlyActivity.map(m => `${m.label}: ${m.count} items`).join(', ')}. Peak monthly loan sanction is ৳${peakLoanAmount.toLocaleString()} in month ${monthlyActivity[curveDetails.peakIdx]?.label || 'peak'}.`}
                   className="w-full h-full overflow-visible"
                   viewBox="0 0 400 100"
                 >
                   <title>{isBn ? 'কার্যক্রম ও লোন প্রবাহ গ্রাফ' : 'Operational Activity Flow Curve'}</title>
-                  <desc>{`Monthly curve showing activity across ${monthlyActivity.length} months. Peak loan amount: ৳${peakLoanAmount.toLocaleString()}`}</desc>
+                  <desc>{isBn ? `${monthlyActivity.length} মাসের কার্যক্রমের গ্রাফ। সর্বোচ্চ লোনের পরিমাণ: ৳${peakLoanAmount.toLocaleString()}` : `Monthly curve showing activity across ${monthlyActivity.length} months. Peak loan amount: ৳${peakLoanAmount.toLocaleString()}`}</desc>
                   {/* Dynamic Bezier Path mapped from live monthly volume */}
                   <path
                     d={curveDetails.pathString}
@@ -1143,10 +1167,10 @@ export const UserDashboard: React.FC = () => {
                 {/* Peak Floating Tag */}
                 <div 
                   style={{ right: curveDetails.peakPctRight }}
-                  aria-label={`Peak Sanction amount: ৳${peakLoanAmount.toLocaleString()}`}
+                  aria-label={isBn ? `সর্বোচ্চ অনুমোদনের পরিমাণ: ৳${peakLoanAmount.toLocaleString()}` : `Peak Sanction amount: ৳${peakLoanAmount.toLocaleString()}`}
                   className="absolute top-1 px-2.5 py-0.5 bg-[#18181B] text-[#D4F63D] text-[10px] font-black rounded-full shadow-md animate-peak-badge"
                 >
-                  Peak Sanction: ৳{peakLoanAmount.toLocaleString()}
+                  {isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} ৳{peakLoanAmount.toLocaleString()}
                 </div>
               </div>
 
@@ -1183,7 +1207,7 @@ export const UserDashboard: React.FC = () => {
                   onClick={() => setIsFilterModalOpen(true)}
                   aria-label={isBn ? 'ক্যাটাগরি বিশ্লেষণ ফিল্টার খুলুন' : 'Open category breakdown filter modal'}
                   className="text-slate-400 hover:text-slate-600 cursor-pointer p-1"
-                  title="View Category Breakdown"
+                  title={isBn ? 'ক্যাটাগরি বিশ্লেষণ দেখুন' : 'View Category Breakdown'}
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>
@@ -1194,7 +1218,7 @@ export const UserDashboard: React.FC = () => {
                 <div className="relative w-24 h-24 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   <svg
                     role="img"
-                    aria-label={`Category breakdown: Cheque books ${chequePct}%, Debit cards ${cardPct}%, Loan files ${loanPct}%`}
+                    aria-label={isBn ? `ক্যাটাগরি বিশ্লেষণ: চেক বই ${chequePct}%, ডেবিট কার্ড ${cardPct}%, লোন ফাইল ${loanPct}%` : `Category breakdown: Cheque books ${chequePct}%, Debit cards ${cardPct}%, Loan files ${loanPct}%`}
                     className="w-24 h-24 -rotate-90"
                     viewBox="0 0 36 36"
                   >
@@ -1273,7 +1297,7 @@ export const UserDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveNavTab('cheque_cards')}
-                  aria-label={`${totalCheques} Cheque Books in registry. Click to view.`}
+                  aria-label={isBn ? `রেজিস্ট্রিতে ${totalCheques}টি চেক বই। দেখতে ক্লিক করুন।` : `${totalCheques} Cheque Books in registry. Click to view.`}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
                 >
                   <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -1286,7 +1310,7 @@ export const UserDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveNavTab('cheque_cards')}
-                  aria-label={`${totalCards} Debit Cards in registry. Click to view.`}
+                  aria-label={isBn ? `রেজিস্ট্রিতে ${totalCards}টি ডেবিট কার্ড। দেখতে ক্লিক করুন।` : `${totalCards} Debit Cards in registry. Click to view.`}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
                 >
                   <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -1299,7 +1323,7 @@ export const UserDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveNavTab('loan_accounts')}
-                  aria-label={`${totalLoans} Loan Account files. Click to view.`}
+                  aria-label={isBn ? `${totalLoans}টি লোন অ্যাকাউন্ট ফাইল। দেখতে ক্লিক করুন।` : `${totalLoans} Loan Account files. Click to view.`}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
                 >
                   <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -1344,7 +1368,7 @@ export const UserDashboard: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" aria-label={`${totalCheques} total cheque books`}>
+            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" aria-label={isBn ? `মোট ${totalCheques}টি চেক বই` : `${totalCheques} total cheque books`}>
               {totalCheques} {isBn ? 'বই' : 'Books'}
             </span>
           </div>
@@ -1355,7 +1379,7 @@ export const UserDashboard: React.FC = () => {
               ? 'bg-slate-900/85 border-slate-800 shadow-inner' 
               : 'bg-slate-50 border-slate-200/70 shadow-2xs'
           }`}>
-            <div aria-label={`In stock: ${chequesInStock} cheque books`} className="space-y-0.5">
+            <div aria-label={isBn ? `ইন-স্টক: ${chequesInStock}টি চেক বই` : `In stock: ${chequesInStock} cheque books`} className="space-y-0.5">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -1367,7 +1391,7 @@ export const UserDashboard: React.FC = () => {
                 {chequesInStock}
               </span>
             </div>
-            <div aria-label={`Delivered: ${chequesDelivered} cheque books`} className="space-y-0.5 border-x border-slate-200/50 dark:border-slate-800">
+            <div aria-label={isBn ? `ডেলিভার্ড: ${chequesDelivered}টি চেক বই` : `Delivered: ${chequesDelivered} cheque books`} className="space-y-0.5 border-x border-slate-200/50 dark:border-slate-800">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -1377,7 +1401,7 @@ export const UserDashboard: React.FC = () => {
                 {chequesDelivered}
               </span>
             </div>
-            <div aria-label={`Total cheque leaves: ${totalChequeLeaves} leaves`} className="space-y-0.5">
+            <div aria-label={isBn ? `মোট চেকের পাতা: ${totalChequeLeaves}টি` : `Total cheque leaves: ${totalChequeLeaves} leaves`} className="space-y-0.5">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -1427,7 +1451,7 @@ export const UserDashboard: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" aria-label={`${totalCards} total debit cards`}>
+            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" aria-label={isBn ? `মোট ${totalCards}টি ডেবিট কার্ড` : `${totalCards} total debit cards`}>
               {totalCards} {isBn ? 'টি কার্ড' : 'Cards'}
             </span>
           </div>
@@ -1438,7 +1462,7 @@ export const UserDashboard: React.FC = () => {
               ? 'bg-slate-900/85 border-slate-800 shadow-inner' 
               : 'bg-slate-50 border-slate-200/70 shadow-2xs'
           }`}>
-            <div aria-label={`In stock: ${cardsInStock} debit cards`} className="space-y-0.5">
+            <div aria-label={isBn ? `ইন-স্টক: ${cardsInStock}টি ডেবিট কার্ড` : `In stock: ${cardsInStock} debit cards`} className="space-y-0.5">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -1450,7 +1474,7 @@ export const UserDashboard: React.FC = () => {
                 {cardsInStock}
               </span>
             </div>
-            <div aria-label={`Delivered: ${cardsDelivered} debit cards`} className="space-y-0.5 border-x border-slate-200/50 dark:border-slate-800">
+            <div aria-label={isBn ? `ডেলিভার্ড: ${cardsDelivered}টি ডেবিট কার্ড` : `Delivered: ${cardsDelivered} debit cards`} className="space-y-0.5 border-x border-slate-200/50 dark:border-slate-800">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -1460,7 +1484,7 @@ export const UserDashboard: React.FC = () => {
                 {cardsDelivered}
               </span>
             </div>
-            <div aria-label={`Dual currency cards: ${dualCurrencyCards}`} className="space-y-0.5">
+            <div aria-label={isBn ? `ডুয়েল কারেন্সি কার্ড: ${dualCurrencyCards}টি` : `Dual currency cards: ${dualCurrencyCards}`} className="space-y-0.5">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
@@ -1504,8 +1528,8 @@ export const UserDashboard: React.FC = () => {
               {isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations & Unified Records'}
             </h3>
             <p className="text-xs text-slate-400">
-              {currentUser.outletName} • {filteredTableRows.length} of {unifiedRows.length} records displayed
-              {selectedWeekday !== null && ` • Filtered: ${weekdaysList[selectedWeekday].name}`}
+              {currentUser.outletName} • {isBn ? `${unifiedRows.length}টি রেকর্ডের মধ্যে ${filteredTableRows.length}টি দেখানো হচ্ছে` : `${filteredTableRows.length} of ${unifiedRows.length} records displayed`}
+              {selectedWeekday !== null && (isBn ? ` • ফিল্টার: ${weekdaysList[selectedWeekday].bnName}বার` : ` • Filtered: ${weekdaysList[selectedWeekday].name}`)}
             </p>
           </div>
 
@@ -1514,7 +1538,7 @@ export const UserDashboard: React.FC = () => {
             <button
               role="tab"
               aria-selected={activeTableTab === 'ALL'}
-              aria-label={`Show all ${unifiedRows.length} records`}
+              aria-label={isBn ? `সকল ${unifiedRows.length}টি রেকর্ড দেখান` : `Show all ${unifiedRows.length} records`}
               onClick={() => setActiveTableTab('ALL')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'ALL'
@@ -1531,7 +1555,7 @@ export const UserDashboard: React.FC = () => {
             <button
               role="tab"
               aria-selected={activeTableTab === 'CHEQUE'}
-              aria-label={`Show ${totalCheques} cheque records`}
+              aria-label={isBn ? `${totalCheques}টি চেক রেকর্ড দেখান` : `Show ${totalCheques} cheque records`}
               onClick={() => setActiveTableTab('CHEQUE')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'CHEQUE'
@@ -1548,7 +1572,7 @@ export const UserDashboard: React.FC = () => {
             <button
               role="tab"
               aria-selected={activeTableTab === 'CARD'}
-              aria-label={`Show ${totalCards} debit card records`}
+              aria-label={isBn ? `${totalCards}টি ডেবিট কার্ড রেকর্ড দেখান` : `Show ${totalCards} debit card records`}
               onClick={() => setActiveTableTab('CARD')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'CARD'
@@ -1565,7 +1589,7 @@ export const UserDashboard: React.FC = () => {
             <button
               role="tab"
               aria-selected={activeTableTab === 'LOAN'}
-              aria-label={`Show ${totalLoans} loan file records`}
+              aria-label={isBn ? `${totalLoans}টি লোন ফাইল রেকর্ড দেখান` : `Show ${totalLoans} loan file records`}
               onClick={() => setActiveTableTab('LOAN')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'LOAN'
@@ -1582,7 +1606,7 @@ export const UserDashboard: React.FC = () => {
             <button
               role="tab"
               aria-selected={activeTableTab === 'SUBMISSION'}
-              aria-label={`Show ${totalSubmissions} submission records`}
+              aria-label={isBn ? `${totalSubmissions}টি সাবমিশন রেকর্ড দেখান` : `Show ${totalSubmissions} submission records`}
               onClick={() => setActiveTableTab('SUBMISSION')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'SUBMISSION'
@@ -1642,7 +1666,7 @@ export const UserDashboard: React.FC = () => {
                   <tr key={row.id} className="hover:bg-slate-500/5 transition-colors">
                     <td className="py-3">
                       <span 
-                        aria-label={`Category: ${row.type}`}
+                        aria-label={isBn ? `ক্যাটাগরি: ${bnType(row.type)}` : `Category: ${row.type}`}
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
                         row.type === 'CHEQUE'
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -1653,7 +1677,7 @@ export const UserDashboard: React.FC = () => {
                           : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
                       }`}>
                         {row.type === 'CHEQUE' ? <BookOpen className="w-3 h-3" aria-hidden="true" /> : row.type === 'CARD' ? <CreditCard className="w-3 h-3" aria-hidden="true" /> : row.type === 'LOAN' ? <Banknote className="w-3 h-3" aria-hidden="true" /> : <FileText className="w-3 h-3" aria-hidden="true" />}
-                        <span>{row.type}</span>
+                        <span>{bnType(row.type)}</span>
                       </span>
                     </td>
                     <td className="py-3 font-semibold">
@@ -1669,7 +1693,7 @@ export const UserDashboard: React.FC = () => {
                     <td className="py-3">
                       <span 
                         role="status"
-                        aria-label={`Status: ${row.statusText}`}
+                        aria-label={isBn ? `স্ট্যাটাস: ${row.statusText}` : `Status: ${row.statusText}`}
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                         row.statusType === 'DELIVERED'
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -1689,7 +1713,7 @@ export const UserDashboard: React.FC = () => {
                       {row.type === 'SUBMISSION' ? (
                         <button
                           onClick={() => setActiveSlip(row.rawItem)}
-                          aria-label={`View receipt for ${row.title}`}
+                          aria-label={isBn ? `${row.title}-এর রসিদ দেখুন` : `View receipt for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
                               ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' 
@@ -1701,7 +1725,7 @@ export const UserDashboard: React.FC = () => {
                       ) : row.type === 'LOAN' ? (
                         <button
                           onClick={() => setActiveNavTab('loan_accounts')}
-                          aria-label={`View loan account details for ${row.title}`}
+                          aria-label={isBn ? `${row.title}-এর লোন অ্যাকাউন্টের বিস্তারিত দেখুন` : `View loan account details for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
                               ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' 
@@ -1713,7 +1737,7 @@ export const UserDashboard: React.FC = () => {
                       ) : (
                         <button
                           onClick={() => setActiveNavTab('cheque_cards')}
-                          aria-label={`View registry entry for ${row.title}`}
+                          aria-label={isBn ? `${row.title}-এর রেজিস্ট্রি এন্ট্রি দেখুন` : `View registry entry for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
                               ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' 
@@ -1756,6 +1780,7 @@ export const UserDashboard: React.FC = () => {
               </div>
               <button
                 onClick={() => setIsFilterModalOpen(false)}
+                aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
                 className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1857,7 +1882,7 @@ export const UserDashboard: React.FC = () => {
               {/* Live matching count */}
               <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'} flex items-center justify-between text-xs`}>
                 <span className="text-slate-400">{isBn ? 'ফিল্টার মিলছে:' : 'Matching records:'}</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">{filteredTableRows.length} of {unifiedRows.length}</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">{isBn ? `${unifiedRows.length}টির মধ্যে ${filteredTableRows.length}টি` : `${filteredTableRows.length} of ${unifiedRows.length}`}</span>
               </div>
 
               {/* Actions */}

@@ -19,7 +19,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
 
   if (!isOpen) return null;
 
-  const displayName = currentUser?.fullName || currentAdmin?.fullName || 'User';
+  const displayName = currentUser?.fullName || currentAdmin?.fullName || (isBn ? 'ব্যবহারকারী' : 'User');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
@@ -51,6 +51,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
               isDark ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-200 text-slate-500'
             }`}

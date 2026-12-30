@@ -221,7 +221,7 @@ export const TotalCashAnalysisView: React.FC = () => {
         const vault = afoCash - transfer;
     return { mother, afoCash, transfer, vault, receivedFromOutlet };
      }, [relevantOutlets, motherAmounts, outletTransfers, segregationRecords, cashTransfers, supportingRecords, denominationAdjustments]);
-  const selectedOutletName = viewOutlet === 'ALL' ? 'All Outlets' : outlets.find((o) => o.id === viewOutlet)?.name || 'All Outlets';
+  const selectedOutletName = viewOutlet === 'ALL' ? (isBn ? 'সকল আউটলেট' : 'All Outlets') : outlets.find((o) => o.id === viewOutlet)?.name || (isBn ? 'সকল আউটলেট' : 'All Outlets');
 
     // ---------- Combined History (latest 15) ----------
          const combinedHistory = useMemo(() => {
@@ -367,14 +367,14 @@ export const TotalCashAnalysisView: React.FC = () => {
                              <Landmark size={13} />
                {isBn ? 'মোট মাদার অ্যামাউন্ট' : 'Total Mother Amount'}
             </div>
-            <div className="text-lg font-extrabold mt-1 text-blue-500">৳ {totals.mother.toLocaleString()}</div>
+            <div className="text-lg font-extrabold mt-1 text-blue-500">৳ {totals.mother.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</div>
           </div>
           <div className="rounded-xl border p-3 border-emerald-500/40 bg-emerald-500/10">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
                              <Wallet size={13} />
                {isBn ? 'মোট AFO নগদ টাকা' : 'Total AFO Cash Amount'}
             </div>
-            <div className="text-lg font-extrabold mt-1 text-emerald-600">৳ {totals.afoCash.toLocaleString()}</div>
+            <div className="text-lg font-extrabold mt-1 text-emerald-600">৳ {totals.afoCash.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</div>
           </div>
                     <div className="rounded-xl border p-3 border-amber-500/40 bg-amber-500/10">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-600">
@@ -383,14 +383,14 @@ export const TotalCashAnalysisView: React.FC = () => {
                  ? 'আউটলেট থেকে মোট প্রাপ্ত টাকা'
                  : 'Total Amount Received From Outlet'}
             </div>
-            <div className="text-lg font-extrabold mt-1 text-amber-600">৳ {totals.receivedFromOutlet.toLocaleString()}</div>
+            <div className="text-lg font-extrabold mt-1 text-amber-600">৳ {totals.receivedFromOutlet.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</div>
           </div>
           <div className="rounded-xl border p-3 border-purple-500/40 bg-purple-500/10">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-600">
                             <Vault size={13} />
                {isBn ? 'মোট ভল্টের টাকা' : 'Total Vault Amount'}
             </div>
-                        <div className="text-lg font-extrabold mt-1 text-purple-600">৳ {totals.vault.toLocaleString()}</div>
+                        <div className="text-lg font-extrabold mt-1 text-purple-600">৳ {totals.vault.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</div>
           </div>
         </div>
 
@@ -418,7 +418,7 @@ export const TotalCashAnalysisView: React.FC = () => {
                   )}
                                    <div className="text-[11px] font-semibold text-slate-500 mb-1">
                     {isBn ? '৳' : 'Tk'}
-                    {d.value}
+                    {d.value.toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                   </div>
                   {isEditing ? (
                     <>
@@ -448,10 +448,10 @@ export const TotalCashAnalysisView: React.FC = () => {
                   ) : (
                     <>
                       <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
-                        {denomTotals[d.key].toLocaleString()}
+                        {denomTotals[d.key].toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                       </div>
                       <div className="text-[11px] text-emerald-600 font-semibold mt-0.5">
-                        ৳ {(denomTotals[d.key] * d.value).toLocaleString()}
+                        ৳ {(denomTotals[d.key] * d.value).toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                       </div>
                     </>
                   )}
@@ -528,7 +528,7 @@ export const TotalCashAnalysisView: React.FC = () => {
             {motherOutlet && motherAmountInput && !isNaN(parseFloat(motherAmountInput)) && (
               <div className="text-[10px] font-semibold text-slate-500 px-1">
                                 {isBn ? 'বর্তমান:' : 'Current:'} ৳
-                 {currentMotherForSelectedOutlet.toLocaleString()}
+                 {currentMotherForSelectedOutlet.toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                  {' '}→ {isBn ? 'নতুন:' : 'New:'} ৳
                  {(currentMotherForSelectedOutlet +
                    (motherAmountSign === '+' ? 1 : -1) *

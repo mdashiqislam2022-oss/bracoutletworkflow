@@ -86,6 +86,33 @@ export const LoanAccountDetailsView: React.FC = () => {
 
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
+  const bnStatus = (raw?: string) => {
+    if (!isBn || !raw) return raw;
+    const map: Record<string, string> = {
+      ACTIVE: 'চালু', CLOSED: 'পরিশোধিত', OVERDUE: 'ওভারডিউ', DEFAULTED: 'খেলাপি',
+      RECEIVED: 'গৃহীত', DELIVERED_TO_CUSTOMER: 'গ্রাহককে ডেলিভারি দেওয়া হয়েছে',
+      RETURNED: 'ফেরত এসেছে', DESTROYED_EXPIRED: 'মেয়াদোত্তীর্ণ — ধ্বংস করা হয়েছে',
+      PENDING: 'পেন্ডিং', INACTIVE: 'নিষ্ক্রিয়', SUSPENDED: 'স্থগিত'
+    };
+    return map[raw] || raw.replace(/_/g, ' ');
+  };
+  const bnCategory = (raw?: string) => {
+    if (!isBn || !raw) return raw;
+    const map: Record<string, string> = {
+      LOAN: 'লোন', CHEQUE: 'চেক', CARD: 'কার্ড', DEBIT_CARD: 'ডেবিট কার্ড',
+      CREDIT_CARD: 'ক্রেডিট কার্ড', SAVINGS: 'সেভিংস', CURRENT: 'কারেন্ট',
+      'SME Loan': 'SME লোন', 'Retail Account': 'রিটেইল অ্যাকাউন্ট',
+      SBA: 'সেভিংস ব্যাংক অ্যাকাউন্ট (SBA)', CAA: 'কারেন্ট অ্যাকাউন্ট — এজেন্ট/ব্যক্তি (CAA)',
+      SPPRB: 'সেভিংস প্রবাসী পরিবার রেমিট্যান্স সুবিধাভোগী (SPPRB)',
+      ABSAD: 'এজেন্ট ব্যাংকিং সেভিংস অ্যাকাউন্ট — ডিজিটাল (ABSAD)',
+      ABSDN: 'এজেন্ট ব্যাংকিং সেভিংস জমা সাধারণ (ABSDN)',
+      SRPPT: 'সেভিংস রেমিট্যান্স প্রবাসী পরিবার তারা (SRPPT)',
+      SRTHM: 'সেভিংস রেমিট্যান্স তারা গৃহিণী (SRTHM)',
+      CSTUG: 'কারেন্ট অ্যাকাউন্ট — SME তারা উদ্যোক্তা গ্রুপ (CSTUG)',
+      SRPPR: 'সেভিংস রেমিট্যান্স প্রবাসী পরিবার গ্রহীতা (SRPPR)'
+    };
+    return map[raw] || raw;
+  };
 
    const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | LoanStatus>('ALL');
@@ -158,7 +185,7 @@ const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
         accountNumber: account.accountNumber,
         accountTitle: account.accountTitle,
         customerName:
-          account.customerName || account.accountTitle || 'Customer',
+          account.customerName || account.accountTitle || (isBn ? 'গ্রাহক' : 'Customer'),
         mobileNumber: account.mobileNumber || '',
         category:
           account.category ||
@@ -231,7 +258,7 @@ const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
       new Date(b.createdAt).getTime() -
       new Date(a.createdAt).getTime()
   );
-}, [allAccounts, currentUser, loanRecords]);
+}, [allAccounts, currentUser, loanRecords, isBn]);
   const outletLoanRecords = useMemo(
   () =>
     loanRecords.filter(
@@ -366,7 +393,7 @@ if (statusFilter !== 'ALL') {
     });
     setToast({
       message: isBn
-        ? `"${loan.accountTitle}" এর স্ট্যাটাস '${newStatus}' এ পরিবর্তন করা হয়েছে!`
+        ? `"${loan.accountTitle}" এর স্ট্যাটাস '${bnStatus(newStatus)}' এ পরিবর্তন করা হয়েছে!`
         : `Status updated to '${newStatus}' for ${loan.accountTitle}!`,
       type: 'success'
     });
@@ -382,32 +409,28 @@ if (statusFilter !== 'ALL') {
     return;
   }
 
-  const headers = [
-    'Account Type',
-    'Account Number',
-    'Account Title',
-    'Customer Name',
-    'Mobile Number',
-    'Category',
-    'Status',
-    'Outlet Name',
-    'Created At',
-    'Loan Amount (BDT)',
-    'Monthly Installment (BDT)',
-    'Disbursement Date',
-    'Interest Rate (%)',
-    'Tenure (Years)',
-    'Outside Outlet'
-  ];
+  const headers = isBn
+    ? [
+        'অ্যাকাউন্টের ধরন', 'অ্যাকাউন্ট নম্বর', 'অ্যাকাউন্ট টাইটেল', 'গ্রাহকের নাম',
+        'মোবাইল নম্বর', 'ক্যাটাগরি', 'স্ট্যাটাস', 'আউটলেটের নাম', 'তৈরির তারিখ',
+        'লোনের পরিমাণ (টাকা)', 'মাসিক কিস্তি (টাকা)', 'বিতরণের তারিখ',
+        'সুদের হার (%)', 'মেয়াদ (বছর)', 'বাহিরের আউটলেট'
+      ]
+    : [
+        'Account Type', 'Account Number', 'Account Title', 'Customer Name',
+        'Mobile Number', 'Category', 'Status', 'Outlet Name', 'Created At',
+        'Loan Amount (BDT)', 'Monthly Installment (BDT)', 'Disbursement Date',
+        'Interest Rate (%)', 'Tenure (Years)', 'Outside Outlet'
+      ];
 
   const rows = filteredAccounts.map((account) => [
-    `"${account.source.replace(/"/g, '""')}"`,
+    `"${(isBn ? bnCategory(account.source) : account.source)?.replace(/"/g, '""')}"`,
     `"${account.accountNumber.replace(/"/g, '""')}"`,
     `"${account.accountTitle.replace(/"/g, '""')}"`,
     `"${account.customerName.replace(/"/g, '""')}"`,
     `"${account.mobileNumber.replace(/"/g, '""')}"`,
-    `"${account.category.replace(/"/g, '""')}"`,
-    `"${account.status.replace(/"/g, '""')}"`,
+    `"${(isBn ? bnCategory(account.category) : account.category)?.replace(/"/g, '""')}"`,
+    `"${(isBn ? bnStatus(account.status) : account.status)?.replace(/"/g, '""')}"`,
     `"${account.outletName.replace(/"/g, '""')}"`,
     `"${account.createdAt}"`,
     account.loanAmount ?? '',
@@ -415,7 +438,7 @@ if (statusFilter !== 'ALL') {
     account.disbursementDate ?? '',
     account.interestRate ?? '',
     account.loanTenureYears ?? '',
-    account.isOutsideOutlet ? 'Yes' : 'No'
+    account.isOutsideOutlet ? (isBn ? 'হ্যাঁ' : 'Yes') : (isBn ? 'না' : 'No')
   ]);
 
   const csvContent =
@@ -514,7 +537,7 @@ if (statusFilter !== 'ALL') {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`${totalLoans} total loan records, sanctioned amount ${totalSanctionedAmount.toLocaleString()} BDT. Click to show all loans.`}
+            aria-label={isBn ? `মোট ${totalLoans}টি লোন রেকর্ড, অনুমোদিত পরিমাণ ৳${totalSanctionedAmount.toLocaleString()}। সকল লোন দেখতে ক্লিক করুন।` : `${totalLoans} total loan records, sanctioned amount ${totalSanctionedAmount.toLocaleString()} BDT. Click to show all loans.`}
            onClick={() => {
   setAccountFilter('LOAN');
   setStatusFilter('ALL');
@@ -548,7 +571,7 @@ if (statusFilter !== 'ALL') {
               </span>
             </div>
             <div className="mt-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 font-mono truncate">
-              ৳{totalSanctionedAmount.toLocaleString()} BDT
+              ৳{totalSanctionedAmount.toLocaleString()}{isBn ? '' : ' BDT'}
             </div>
           </div>
 
@@ -556,7 +579,7 @@ if (statusFilter !== 'ALL') {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`${activeLoans.length} active loans, monthly EMI ৳${totalMonthlyEmiExpected.toLocaleString()}. Click to filter active loans.`}
+            aria-label={isBn ? `${activeLoans.length}টি চালু লোন, মাসিক EMI ৳${totalMonthlyEmiExpected.toLocaleString()}। চালু লোন ফিল্টার করতে ক্লিক করুন।` : `${activeLoans.length} active loans, monthly EMI ৳${totalMonthlyEmiExpected.toLocaleString()}. Click to filter active loans.`}
           onClick={() => {
   setAccountFilter('LOAN');
   setStatusFilter('ACTIVE');
@@ -575,7 +598,7 @@ onKeyDown={(e) => {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                {isBn ? 'চালু লোন (Active)' : 'Active Loans'}
+                {isBn ? 'চালু লোন' : 'Active Loans'}
               </span>
               <div className="w-7 h-7 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-500" aria-hidden="true">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -598,7 +621,7 @@ onKeyDown={(e) => {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`${closedLoans.length} closed or settled loans. Click to filter closed loans.`}
+            aria-label={isBn ? `${closedLoans.length}টি পরিশোধিত লোন। পরিশোধিত লোন ফিল্টার করতে ক্লিক করুন।` : `${closedLoans.length} closed or settled loans. Click to filter closed loans.`}
           onClick={() => {
   setAccountFilter('LOAN');
   setStatusFilter('CLOSED');
@@ -617,7 +640,7 @@ onKeyDown={(e) => {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                {isBn ? 'পরিশোধ সম্পন্ন (Closed)' : 'Closed / Settled'}
+                {isBn ? 'পরিশোধ সম্পন্ন' : 'Closed / Settled'}
               </span>
               <div className="w-7 h-7 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-500" aria-hidden="true">
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -640,7 +663,7 @@ onKeyDown={(e) => {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`${overdueLoans.length} overdue or defaulted loans. Click to filter overdue loans.`}
+            aria-label={isBn ? `${overdueLoans.length}টি ওভারডিউ বা খেলাপি লোন। ওভারডিউ লোন ফিল্টার করতে ক্লিক করুন।` : `${overdueLoans.length} overdue or defaulted loans. Click to filter overdue loans.`}
            onClick={() => {
   setAccountFilter('LOAN');
   setStatusFilter('OVERDUE');
@@ -681,7 +704,7 @@ onKeyDown={(e) => {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`${outletAccounts.length} outlet accounts. Click to show outlet accounts.`}
+            aria-label={isBn ? `${outletAccounts.length}টি আউটলেট অ্যাকাউন্ট। আউটলেট অ্যাকাউন্ট দেখতে ক্লিক করুন।` : `${outletAccounts.length} outlet accounts. Click to show outlet accounts.`}
             onClick={() => {
               setAccountFilter('OUTLET');
               setStatusFilter('ALL');
@@ -736,7 +759,7 @@ onKeyDown={(e) => {
           <div
             role="button"
             tabIndex={0}
-            aria-label={`${externalAccounts.length} external accounts. Click to show external accounts.`}
+            aria-label={isBn ? `${externalAccounts.length}টি বাহিরের অ্যাকাউন্ট। বাহিরের অ্যাকাউন্ট দেখতে ক্লিক করুন।` : `${externalAccounts.length} external accounts. Click to show external accounts.`}
             onClick={() => {
               setAccountFilter('EXTERNAL');
               setStatusFilter('ALL');
@@ -810,7 +833,7 @@ onKeyDown={(e) => {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                aria-label="Clear search input"
+                aria-label={isBn ? 'অনুসন্ধান মুছুন' : 'Clear search input'}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -819,14 +842,14 @@ onKeyDown={(e) => {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto justify-start md:justify-end" role="tablist" aria-label="Loan status filters">
+          <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto justify-start md:justify-end" role="tablist" aria-label={isBn ? 'লোন স্ট্যাটাস ফিল্টার' : 'Loan status filters'}>
             <span className="text-[11px] font-bold text-slate-400 mr-1">{isBn ? 'ফিল্টার:' : 'Filter:'}</span>
             {(['ALL', 'ACTIVE', 'CLOSED', 'OVERDUE'] as const).map((filterKey) => (
   <button
     key={filterKey}
     role="tab"
     aria-selected={statusFilter === filterKey}
-    aria-label={`Filter by ${filterKey} loans`}
+    aria-label={isBn ? `${filterKey === 'ALL' ? 'সকল' : bnStatus(filterKey)} লোন অনুযায়ী ফিল্টার করুন` : `Filter by ${filterKey} loans`}
     onClick={() => {
       setAccountFilter(filterKey === 'ALL' ? 'ALL' : 'LOAN');
       setStatusFilter(filterKey);
@@ -842,10 +865,10 @@ onKeyDown={(e) => {
                 {filterKey === 'ALL'
                   ? isBn ? 'সকল লোন' : 'All'
                   : filterKey === 'ACTIVE'
-                  ? isBn ? 'চালু (Active)' : 'Active'
+                  ? isBn ? 'চালু' : 'Active'
                   : filterKey === 'CLOSED'
-                  ? isBn ? 'পরিশোধিত (Closed)' : 'Closed'
-                  : isBn ? 'ওভারডিউ (Overdue)' : 'Overdue'}
+                  ? isBn ? 'পরিশোধিত' : 'Closed'
+                  : isBn ? 'ওভারডিউ' : 'Overdue'}
               </button>
             ))}
           </div>
@@ -1028,8 +1051,8 @@ onKeyDown={(e) => {
                                 `acc-${account.source}-${account.id}`
                               )
                             }
-                            aria-label={`Copy account number ${account.accountNumber}`}
-                            title="Copy Account No"
+                            aria-label={isBn ? `অ্যাকাউন্ট নম্বর ${account.accountNumber} কপি করুন` : `Copy account number ${account.accountNumber}`}
+                            title={isBn ? 'অ্যাকাউন্ট নম্বর কপি করুন' : 'Copy Account No'}
                             className="text-slate-400 hover:text-amber-500 cursor-pointer ml-0.5"
                           >
                             {copiedId ===
@@ -1063,7 +1086,7 @@ onKeyDown={(e) => {
                               : 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'
                           }`}
                         >
-                        {account.category}
+                        {bnCategory(account.category)}
                         </span>
 
                         <div className="mt-1.5">
@@ -1099,7 +1122,7 @@ onKeyDown={(e) => {
                               : 'bg-slate-500/10 text-slate-500 border-slate-500/30'
                           }`}
                         >
-                          {account.status}
+                          {bnStatus(account.status)}
                         </span>
                       </td>
 
@@ -1354,17 +1377,29 @@ onKeyDown={(e) => {
                                 {
                   label: isBn ? 'অ্যাকাউন্টের ধরন' : 'Account Type',
                   value: (() => {
-                    const schemeNames: Record<string, string> = {
-                      SBA: 'Savings Bank Account',
-                      CAA: 'Current Account - Agent/Individual',
-                      SPPRB: 'Savings Probashi Poribar Remittance Beneficiary',
-                      ABSAD: 'Agent Banking Savings Account - Digital',
-                      ABSDN: 'Agent Banking Savings Deposit Normal',
-                      SRPPT: 'Savings Remittance Probashi Poribar TARA',
-                      SRTHM: 'Savings Remittance TARA Homemaker',
-                      CSTUG: 'Current Account - SME TARA Uddokta Group',
-                      SRPPR: 'Savings Remittance Probashi Poribar Receiver'
-                    };
+                    const schemeNames: Record<string, string> = isBn
+                      ? {
+                          SBA: 'সেভিংস ব্যাংক অ্যাকাউন্ট',
+                          CAA: 'কারেন্ট অ্যাকাউন্ট — এজেন্ট/ব্যক্তি',
+                          SPPRB: 'সেভিংস প্রবাসী পরিবার রেমিট্যান্স সুবিধাভোগী',
+                          ABSAD: 'এজেন্ট ব্যাংকিং সেভিংস অ্যাকাউন্ট — ডিজিটাল',
+                          ABSDN: 'এজেন্ট ব্যাংকিং সেভিংস জমা সাধারণ',
+                          SRPPT: 'সেভিংস রেমিট্যান্স প্রবাসী পরিবার তারা',
+                          SRTHM: 'সেভিংস রেমিট্যান্স তারা গৃহিণী',
+                          CSTUG: 'কারেন্ট অ্যাকাউন্ট — SME তারা উদ্যোক্তা গ্রুপ',
+                          SRPPR: 'সেভিংস রেমিট্যান্স প্রবাসী পরিবার গ্রহীতা'
+                        }
+                      : {
+                          SBA: 'Savings Bank Account',
+                          CAA: 'Current Account - Agent/Individual',
+                          SPPRB: 'Savings Probashi Poribar Remittance Beneficiary',
+                          ABSAD: 'Agent Banking Savings Account - Digital',
+                          ABSDN: 'Agent Banking Savings Deposit Normal',
+                          SRPPT: 'Savings Remittance Probashi Poribar TARA',
+                          SRTHM: 'Savings Remittance TARA Homemaker',
+                          CSTUG: 'Current Account - SME TARA Uddokta Group',
+                          SRPPR: 'Savings Remittance Probashi Poribar Receiver'
+                        };
 
                     const code =
                       selectedOutletAccount.accountSchemeCode ||
@@ -1444,7 +1479,7 @@ onKeyDown={(e) => {
 
                 {
                   label: isBn ? 'অ্যাকাউন্টের অবস্থা' : 'Account Status',
-                  value: selectedOutletAccount.status
+                  value: bnStatus(selectedOutletAccount.status)
                 }
               ].map((item, index) => (
                 <div
@@ -1495,7 +1530,7 @@ onKeyDown={(e) => {
                   <div className="flex items-center justify-center min-h-[80px] p-3 rounded-lg bg-white border border-slate-200">
                     <img
                       src={selectedOutletAccount.signatureDataUrl}
-                      alt="Account holder signature"
+                      alt={isBn ? 'অ্যাকাউন্টধারীর স্বাক্ষর' : 'Account holder signature'}
                       className="max-w-full max-h-[100px] object-contain"
                     />
                   </div>
@@ -1548,7 +1583,7 @@ onKeyDown={(e) => {
                           </span>
 
                           <span className="text-[11px] font-bold text-emerald-500">
-                            {entry.status}
+                            {bnStatus(entry.status)}
                           </span>
                         </div>
 
@@ -1597,7 +1632,7 @@ onKeyDown={(e) => {
                                 ? (isBn ? 'গ্রাহককে প্রদান করা হয়েছে' : 'Delivered to Customer')
                                 : entry.status === 'RECEIVED'
                                 ? (isBn ? 'আউটলেটে গ্রহণ করা হয়েছে' : 'Received at Outlet')
-                                : entry.status
+                                : bnStatus(entry.status)
                           },
                           {
                             label: isBn ? 'ডেলিভারির তারিখ' : 'Delivery Date',
@@ -1786,7 +1821,7 @@ onKeyDown={(e) => {
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {isBn
-                ? `আপনি কি নিশ্চিতভাবে "${deletingRecord.accountTitle}" (Acc: ${deletingRecord.loanAccountNumber}) এর লোন ফাইলটি মুছে ফেলতে চান?`
+                ? `আপনি কি নিশ্চিতভাবে "${deletingRecord.accountTitle}" (অ্যাকাউন্ট: ${deletingRecord.loanAccountNumber}) এর লোন ফাইলটি মুছে ফেলতে চান?`
                 : `Are you sure you want to remove the loan record for "${deletingRecord.accountTitle}"? This cannot be undone.`}
             </p>
             <div className="flex items-center justify-end gap-2.5 mt-6">

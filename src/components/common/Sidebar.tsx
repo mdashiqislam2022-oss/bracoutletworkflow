@@ -50,13 +50,13 @@ export const Sidebar: React.FC = () => {
     // User Portal Navigation (grouped into MAIN / OPERATIONS / ACCOUNT sections)
   const userNavGroups = [
     {
-      section: 'MAIN',
+      section: currentLang === 'bn' ? 'প্রধান' : 'MAIN',
       items: [
         { id: 'dashboard', color: '#6366f1', icon: LayoutDashboard, label: langText.dashboard, isDashboard: true }
       ]
     },
         {
-      section: 'OPERATIONS',
+      section: currentLang === 'bn' ? 'কার্যক্রম' : 'OPERATIONS',
       items: [
                { id: 'cheque_cards', color: '#0ea5e9', icon: CreditCard, label: langText.chequeCardRegistry },
         { id: 'loan_accounts', color: '#8b5cf6', icon: Landmark, label: langText.loanAccounts },
@@ -68,7 +68,7 @@ export const Sidebar: React.FC = () => {
       ]
     },
     {
-      section: 'ACCOUNT',
+      section: currentLang === 'bn' ? 'অ্যাকাউন্ট' : 'ACCOUNT',
       items: [
         { id: 'profile', color: '#3b82f6', icon: UserCircle, label: langText.profile },
         { id: 'settings', color: '#64748b', icon: Settings, label: langText.preferences }
@@ -80,8 +80,8 @@ export const Sidebar: React.FC = () => {
     const fullAdminNav = [
     { id: 'dashboard', icon: LayoutDashboard, label: langText.dashboard, isDashboard: true, permissionKey: 'SECTION_DASHBOARD' },
     { id: 'users', icon: Users, label: langText.userDirectory, permissionKey: 'SECTION_AFO_DIRECTORY' },
-    { id: 'afo_transfer', icon: ArrowRightLeft, label: langText.afoTransfer || 'AFO Transfer', permissionKey: 'SECTION_AFO_TRANSFER' },
-    { id: 'outlets', icon: Building2, label: langText.outlets || 'Outlet Details', permissionKey: 'SECTION_OUTLET_DETAILS' },
+    { id: 'afo_transfer', icon: ArrowRightLeft, label: langText.afoTransfer || (currentLang === 'bn' ? 'AFO ট্রান্সফার' : 'AFO Transfer'), permissionKey: 'SECTION_AFO_TRANSFER' },
+    { id: 'outlets', icon: Building2, label: langText.outlets || (currentLang === 'bn' ? 'আউটলেট বিবরণী' : 'Outlet Details'), permissionKey: 'SECTION_OUTLET_DETAILS' },
     { id: 'denomination_segregation', icon: BarChart3, label: langText.cashAnalysis, permissionKey: 'SECTION_CASH_ANALYSIS' },
     { id: 'add_rules', icon: StickyNote, label: langText.addRules, permissionKey: 'SECTION_ADD_RULES' },
     { id: 'delegation', icon: KeyRound, label: langText.delegation, permissionKey: null },
@@ -126,18 +126,19 @@ export const Sidebar: React.FC = () => {
                     : 'bg-emerald-50 text-emerald-700 border border-emerald-300/80'
                 }`}>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  HQ ADMIN
+                  {currentLang === 'bn' ? 'HQ অ্যাডমিন' : 'HQ ADMIN'}
                 </span>
               ) : (
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  User Menu
+                  {currentLang === 'bn' ? 'ব্যবহারকারী মেনু' : 'User Menu'}
                 </span>
               )}
             </div>
           )}
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            title={isSidebarOpen ? 'Collapse Sidebar (Icons only)' : 'Expand Sidebar (Show names)'}
+            title={isSidebarOpen ? (currentLang === 'bn' ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)' : 'Collapse Sidebar (Icons only)') : (currentLang === 'bn' ? 'সাইডবার প্রসারিত করুন (নাম দেখান)' : 'Expand Sidebar (Show names)')}
+            aria-label={isSidebarOpen ? (currentLang === 'bn' ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)' : 'Collapse Sidebar (Icons only)') : (currentLang === 'bn' ? 'সাইডবার প্রসারিত করুন (নাম দেখান)' : 'Expand Sidebar (Show names)')}
                         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:outline-none ${
               isAdmin
                 ? isDark
@@ -311,7 +312,7 @@ export const Sidebar: React.FC = () => {
           <button
             id="sidebar-support-btn"
             onClick={() => setIsSupportModalOpen(true)}
-            title="Direct Support (WhatsApp & Email)"
+            title={currentLang === 'bn' ? 'সরাসরি সাপোর্ট (WhatsApp ও ইমেইল)' : 'Direct Support (WhatsApp & Email)'}
             className={`flex items-center transition-all cursor-pointer group ${
               isSidebarOpen
                 ? `w-full gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-left ${
@@ -333,7 +334,7 @@ export const Sidebar: React.FC = () => {
                   {currentLang === 'bn' ? 'সাপোর্ট' : 'Support'}
                 </span>
                 <span className="text-[8px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
-                  Help
+                  {currentLang === 'bn' ? 'সাহায্য' : 'Help'}
                 </span>
               </div>
             )}
@@ -348,7 +349,7 @@ export const Sidebar: React.FC = () => {
             }`}>
               <span className="text-[9px] font-bold uppercase tracking-wider flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" />
-                CENTRAL SECURE
+                {currentLang === 'bn' ? 'কেন্দ্রীয় সুরক্ষিত' : 'CENTRAL SECURE'}
               </span>
               <span className="text-[8px] font-mono opacity-70">v2.4</span>
             </div>
@@ -388,11 +389,11 @@ export const Sidebar: React.FC = () => {
         {isSidebarOpen ? (
           <div className="px-1 text-center opacity-30 hover:opacity-70 transition-opacity mt-1">
             <span className="text-[8px] font-medium tracking-tight text-slate-400 dark:text-slate-500 select-none block">
-              Developed by Ashiq
+              {currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}
             </span>
           </div>
         ) : (
-          <div className="text-center opacity-30 hover:opacity-70 transition-opacity mt-1" title="Developed by Ashiq">
+          <div className="text-center opacity-30 hover:opacity-70 transition-opacity mt-1" title={currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}>
             <span className="text-[7px] font-mono text-slate-400 dark:text-slate-600 select-none">
               Ashiq
             </span>

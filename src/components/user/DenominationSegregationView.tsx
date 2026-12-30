@@ -145,6 +145,15 @@ export const DenominationSegregationView: React.FC = () => {
 
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
+  const bnCategoryLabel = (raw?: string) => {
+    if (!isBn || !raw) return raw;
+    const map: Record<string, string> = {
+      'LOAN ACCOUNT': 'লোন অ্যাকাউন্ট', 'CHEQUE BOOK': 'চেক বই',
+      'DEBIT/CREDIT CARD': 'ডেবিট/ক্রেডিট কার্ড', 'EXTERNAL ACCOUNT': 'বাহিরের অ্যাকাউন্ট',
+      SAVINGS: 'সেভিংস', CURRENT: 'কারেন্ট'
+    };
+    return map[raw] || raw;
+  };
 
     // ---------- Calculator State ----------
    const [activeType, setActiveType] = useState<SegregationTransactionType>(() => {
@@ -285,7 +294,7 @@ export const DenominationSegregationView: React.FC = () => {
             source: 'CHEQUE_CARD',
             id: c.id,
             accountNumber: c.accountNumber,
-            accountTitle: c.accountTitle || c.cardName || 'Customer',
+            accountTitle: c.accountTitle || c.cardName || (isBn ? 'গ্রাহক' : 'Customer'),
             mobileNumber: c.mobileNumber,
             categoryLabel: c.type === 'CHEQUE' ? 'CHEQUE BOOK' : 'DEBIT/CREDIT CARD'
           });
@@ -313,7 +322,7 @@ export const DenominationSegregationView: React.FC = () => {
         a.accountTitle.toLowerCase().includes(term) ||
         a.mobileNumber.toLowerCase().includes(term)
     );
-  }, [searchTerm, searchTab, loanRecords, chequeCardEntries, customerAccounts, currentUser]);
+  }, [searchTerm, searchTab, loanRecords, chequeCardEntries, customerAccounts, currentUser, isBn]);
   
   // ---------- Handlers ----------
    const ALL_DENOM_KEYS: DenomKey[] = [...DENOM_LEFT, ...DENOM_RIGHT].map((d) => d.key);
@@ -541,7 +550,7 @@ export const DenominationSegregationView: React.FC = () => {
         {/* LEFT: Denomination Calculator */}
                <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
           <div className={`text-[11px] font-semibold mb-1.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+            {new Date().toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
           </div>
           <div className="flex items-center justify-between mb-3">
             <h3 className={`font-bold flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
@@ -639,7 +648,7 @@ export const DenominationSegregationView: React.FC = () => {
                         ৳ {slab.min.toLocaleString()} – {slab.max ? `৳ ${slab.max.toLocaleString()}` : '৳ 300,001+'}
                       </span>
                       <span className="font-bold text-amber-600">
-                        {slab.percent ? `0.10% (1 Tk / 1k)` : `৳ ${slab.amount}`}
+                        {slab.percent ? (isBn ? '0.10% (হাজারে ৳1)' : `0.10% (1 Tk / 1k)`) : `৳ ${slab.amount}`}
                       </span>
                     </div>
                   ))}
@@ -758,7 +767,7 @@ export const DenominationSegregationView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2">
                   {[...DENOM_LEFT, ...DENOM_RIGHT].map((d) => (
                     <div key={d.key} className="flex items-center gap-1.5">
-                      <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                      <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                       <input
                         type="number"
                         min={0}
@@ -783,13 +792,13 @@ export const DenominationSegregationView: React.FC = () => {
                     autoFocus
                     value={crossOutletSearch}
                     onChange={(e) => setCrossOutletSearch(e.target.value)}
-                    placeholder="Search outlet..."
+                    placeholder={isBn ? 'আউটলেট খুঁজুন...' : 'Search outlet...'}
                     className={`w-full rounded-lg border px-2 py-1 text-xs ${inputBg}`}
                   />
                 </div>
                 <div className="max-h-40 overflow-y-auto">
                   {filteredCrossOutlets.length === 0 && (
-                    <div className="text-[11px] text-slate-500 text-center py-3">No outlet found.</div>
+                    <div className="text-[11px] text-slate-500 text-center py-3">{isBn ? 'কোনো আউটলেট পাওয়া যায়নি।' : 'No outlet found.'}</div>
                   )}
                   {filteredCrossOutlets.map((o) => (
                     <button
@@ -818,7 +827,7 @@ export const DenominationSegregationView: React.FC = () => {
               {DENOM_LEFT.map((d) => (
                 <div key={d.key} className="flex items-center gap-2">
                   <span className="text-xs w-10 shrink-0">
-                    <span className="text-slate-400 font-normal">Tk</span>
+                    <span className="text-slate-400 font-normal">{isBn ? '৳' : 'Tk'}</span>
                     <span className={`font-extrabold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{d.value}</span>
                   </span>
                   <input
@@ -847,7 +856,7 @@ export const DenominationSegregationView: React.FC = () => {
               {DENOM_RIGHT.map((d) => (
                 <div key={d.key} className="flex items-center gap-2">
                   <span className="text-xs w-12 shrink-0">
-                    <span className="text-slate-400 font-normal">Tk</span>
+                    <span className="text-slate-400 font-normal">{isBn ? '৳' : 'Tk'}</span>
                     <span className={`font-extrabold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{d.value}</span>
                   </span>
                   <input
@@ -908,7 +917,7 @@ export const DenominationSegregationView: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2">
                     {[...DENOM_LEFT, ...DENOM_RIGHT].map((d) => (
                       <div key={d.key} className="flex items-center gap-1.5">
-                        <span className="text-[10px] w-9 font-semibold text-slate-500">Tk{d.value}</span>
+                        <span className="text-[10px] w-9 font-semibold text-slate-500">{isBn ? '৳' : 'Tk'}{d.value}</span>
                         <input
                           type="number"
                           min={0}
@@ -1152,7 +1161,7 @@ export const DenominationSegregationView: React.FC = () => {
                     {acc.accountTitle ? ` - ${acc.accountTitle}` : ''}
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    {acc.categoryLabel}
+                    {bnCategoryLabel(acc.categoryLabel)}
                   </div>
                   <div className={`text-[11px] font-extrabold mt-0.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                     {acc.mobileNumber}

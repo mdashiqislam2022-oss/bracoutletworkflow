@@ -78,6 +78,10 @@ export const AdminDashboard: React.FC = () => {
 
   const isDark = userPreferences?.theme === 'dark';
   const currentLang = userPreferences?.language || 'en';
+  const isBn = currentLang === 'bn';
+  const placeBn: Record<string, string> = { Dhaka: 'ঢাকা', Chattogram: 'চট্টগ্রাম', Chittagong: 'চট্টগ্রাম', Sylhet: 'সিলেট', Rajshahi: 'রাজশাহী', Khulna: 'খুলনা', Barishal: 'বরিশাল', Barisal: 'বরিশাল', Rangpur: 'রংপুর', Mymensingh: 'ময়মনসিংহ', Cumilla: 'কুমিল্লা', Comilla: 'কুমিল্লা', Narayanganj: 'নারায়ণগঞ্জ', Gazipur: 'গাজীপুর', Satkhira: 'সাতক্ষীরা', Jashore: 'যশোর', Jessore: 'যশোর', Bogura: 'বগুড়া', Dinajpur: 'দিনাজপুর', Tangail: 'টাঙ্গাইল', Faridpur: 'ফরিদপুর', Noakhali: 'নোয়াখালী', 'Cox\'s Bazar': 'কক্সবাজার', Pabna: 'পাবনা', Kushtia: 'কুষ্টিয়া', Sirajganj: 'সিরাজগঞ্জ', Jamalpur: 'জামালপুর', Kishoreganj: 'কিশোরগঞ্জ', Brahmanbaria: 'ব্রাহ্মণবাড়িয়া', Feni: 'ফেনী', Chandpur: 'চাঁদপুর', Lakshmipur: 'লক্ষ্মীপুর', Habiganj: 'হবিগঞ্জ', Moulvibazar: 'মৌলভীবাজার', Sunamganj: 'সুনামগঞ্জ', Narsingdi: 'নরসিংদী', Manikganj: 'মানিকগঞ্জ', Munshiganj: 'মুন্সীগঞ্জ', Gopalganj: 'গোপালগঞ্জ', Madaripur: 'মাদারীপুর', Shariatpur: 'শরীয়তপুর', Rajbari: 'রাজবাড়ী', Narail: 'নড়াইল', Magura: 'মাগুরা', Jhenaidah: 'ঝিনাইদহ', Chuadanga: 'চুয়াডাঙ্গা', Meherpur: 'মেহেরপুর', Bagerhat: 'বাগেরহাট', Pirojpur: 'পিরোজপুর', Jhalokati: 'ঝালকাঠি', Patuakhali: 'পটুয়াখালী', Barguna: 'বরগুনা', Bhola: 'ভোলা', Naogaon: 'নওগাঁ', Natore: 'নাটোর', Chapainawabganj: 'চাঁপাইনবাবগঞ্জ', Joypurhat: 'জয়পুরহাট', Gaibandha: 'গাইবান্দা', Kurigram: 'কুড়িগ্রাম', Lalmonirhat: 'লালমনিরহাট', Nilphamari: 'নীলফামারী', Panchagarh: 'পঞ্চগড়', Thakurgaon: 'ঠাকুরগাঁও', Sherpur: 'শেরপুর', Netrokona: 'নেত্রকোণা', Bandarban: 'বান্দরবান', Rangamati: 'রাঙ্গামাটি', Khagrachhari: 'খাগড়াছড়ি' };
+  const trPlace = (v?: string) => (isBn && v ? placeBn[v] || v : v);
+  const trStatus = (v?: string) => (isBn && v ? ({ ACTIVE: 'সক্রিয়', SUSPENDED: 'স্থগিত', INACTIVE: 'নিষ্ক্রিয়', PENDING: 'অপেক্ষমাণ', RESOLVED: 'সমাধান হয়েছে', CANCELLED: 'বাতিল', REJECTED: 'প্রত্যাখ্যাত', DELIVERED: 'ডেলিভারি হয়েছে', DISPATCHED: 'পাঠানো হয়েছে', IN_BRANCH: 'শাখায় আছে', APPROVED: 'অনুমোদিত', COMPLETED: 'সম্পন্ন', ADMIN: 'অ্যাডমিন', AFO: 'AFO', USER: 'ব্যবহারকারী' } as Record<string, string>)[v] || v : v);
   const langText = t[currentLang] || t.en;
 
   // Search, Filter & Tab State
@@ -122,7 +126,7 @@ export const AdminDashboard: React.FC = () => {
     setTimeout(() => {
       setIsRefreshing(false);
       showToast({
-        message: 'Dashboard and live metric cache refreshed successfully!',
+        message: isBn ? 'ড্যাশবোর্ড ও লাইভ মেট্রিক ক্যাশ সফলভাবে রিফ্রেশ হয়েছে!' : 'Dashboard and live metric cache refreshed successfully!',
         type: 'success'
       });
     }, 450);
@@ -213,7 +217,7 @@ export const AdminDashboard: React.FC = () => {
     setIsQuickFindOpen(false);
     handleOpenInspectUser(user);
     showToast({
-      message: `Profile loaded for ${user.fullName} (${user.employeeId})`,
+      message: isBn ? `${user.fullName} (${user.employeeId})-এর প্রোফাইল লোড হয়েছে` : `Profile loaded for ${user.fullName} (${user.employeeId})`,
       type: 'info'
     });
   };
@@ -387,7 +391,7 @@ export const AdminDashboard: React.FC = () => {
 
     setInspectingUser(updatedUser);
     setIsEditingInModal(false);
-    showToast({ message: `Updated credentials and info for ${updatedUser.fullName}.`, type: 'success' });
+    showToast({ message: isBn ? `${updatedUser.fullName}-এর ক্রেডেনশিয়াল ও তথ্য আপডেট হয়েছে।` : `Updated credentials and info for ${updatedUser.fullName}.`, type: 'success' });
   };
 
   // Quick user status toggle
@@ -418,7 +422,7 @@ export const AdminDashboard: React.FC = () => {
     }
 
     sendNotificationNote({
-      title: `📨 Official Memo: ${memoSubject.trim()}`,
+      title: isBn ? `📨 অফিসিয়াল মেমো: ${memoSubject.trim()}` : `📨 Official Memo: ${memoSubject.trim()}`,
       message: memoMessage.trim(),
       type: 'ADMIN_NOTE',
       priority: memoPriority === 'URGENT' ? 'HIGH' : 'MEDIUM',
@@ -431,7 +435,7 @@ export const AdminDashboard: React.FC = () => {
       setIsSendingMemo(false);
       setMemoSubject('');
       setMemoMessage('');
-      showToast({ message: `Direct memo dispatched to ${inspectingUser.fullName}.`, type: 'success' });
+      showToast({ message: isBn ? `${inspectingUser.fullName}-কে সরাসরি মেমো পাঠানো হয়েছে।` : `Direct memo dispatched to ${inspectingUser.fullName}.`, type: 'success' });
     }, 400);
   };
 
@@ -513,7 +517,7 @@ export const AdminDashboard: React.FC = () => {
               }}
               onFocus={() => setIsQuickFindOpen(true)}
               onKeyDown={handleQuickFindKeyDown}
-              placeholder="Quick Find: Type officer name, Employee ID (e.g. EMP-1001), username, or outlet..."
+              placeholder={isBn ? 'কুইক ফাইন্ড: অফিসারের নাম, এমপ্লয়ি আইডি (যেমন EMP-1001), ইউজারনেম বা আউটলেট লিখুন...' : 'Quick Find: Type officer name, Employee ID (e.g. EMP-1001), username, or outlet...'}
               className="w-full bg-transparent text-sm font-semibold focus:outline-none placeholder:text-slate-400 placeholder:font-normal"
             />
 
@@ -525,7 +529,7 @@ export const AdminDashboard: React.FC = () => {
                     quickFindInputRef.current?.focus();
                   }}
                   className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
-                  title="Clear search"
+                  title={isBn ? 'অনুসন্ধান মুছুন' : 'Clear search'}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -536,7 +540,7 @@ export const AdminDashboard: React.FC = () => {
                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                   : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
               }`}>
-                {quickFindQuery ? `${quickFindResults.length} match${quickFindResults.length === 1 ? '' : 'es'}` : `${safeUsers.length} Officers`}
+                {quickFindQuery ? (isBn ? `${quickFindResults.length.toLocaleString('bn-BD')}টি মিল` : `${quickFindResults.length} match${quickFindResults.length === 1 ? '' : 'es'}`) : (isBn ? `${safeUsers.length.toLocaleString('bn-BD')} জন কর্মকর্তা` : `${safeUsers.length} Officers`)}
               </span>
             </div>
           </div>
@@ -557,14 +561,14 @@ export const AdminDashboard: React.FC = () => {
                   <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
                   <span>
                     {quickFindQuery
-                      ? `Officer search results for "${quickFindQuery}"`
-                      : 'All Registered Officers (Click or press Enter to jump)'}
+                      ? (isBn ? `"${quickFindQuery}"-এর জন্য কর্মকর্তা অনুসন্ধানের ফলাফল` : `Officer search results for "${quickFindQuery}"`)
+                      : (isBn ? 'সকল নিবন্ধিত কর্মকর্তা (যেতে ক্লিক করুন বা Enter চাপুন)' : 'All Registered Officers (Click or press Enter to jump)')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-[10px] font-normal text-slate-400">
-                  <span>Use <strong className="font-mono font-bold">↑ ↓</strong> to navigate</span>
-                  <span><strong className="font-mono font-bold">Enter ↵</strong> to jump</span>
-                  <span><strong className="font-mono font-bold">Esc</strong> to close</span>
+                  <span>{isBn ? 'নেভিগেট করতে' : 'Use'} <strong className="font-mono font-bold">↑ ↓</strong> {isBn ? 'ব্যবহার করুন' : 'to navigate'}</span>
+                  <span><strong className="font-mono font-bold">Enter ↵</strong> {isBn ? 'যেতে' : 'to jump'}</span>
+                  <span><strong className="font-mono font-bold">Esc</strong> {isBn ? 'বন্ধ করতে' : 'to close'}</span>
                 </div>
               </div>
 
@@ -574,10 +578,10 @@ export const AdminDashboard: React.FC = () => {
                   <div className="py-8 px-4 text-center">
                     <Users className="w-8 h-8 mx-auto text-slate-400/50 mb-2" />
                     <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                      No officers found matching "{quickFindQuery}"
+                      {isBn ? `"${quickFindQuery}"-এর সাথে মিলে এমন কোনো কর্মকর্তা পাওয়া যায়নি` : `No officers found matching "${quickFindQuery}"`}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Try searching by Employee ID (e.g. EMP-1001), exact name, username, or outlet name.
+                      {isBn ? 'এমপ্লয়ি আইডি (যেমন EMP-1001), সঠিক নাম, ইউজারনেম বা আউটলেটের নাম দিয়ে খুঁজে দেখুন।' : 'Try searching by Employee ID (e.g. EMP-1001), exact name, username, or outlet name.'}
                     </p>
                   </div>
                 ) : (
@@ -636,7 +640,7 @@ export const AdminDashboard: React.FC = () => {
                               </span>
                               {hasPendingReset && (
                                 <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 shrink-0 animate-pulse">
-                                  RESET REQ
+                                  {isBn ? 'রিসেট অনুরোধ' : 'RESET REQ'}
                                 </span>
                               )}
                             </div>
@@ -657,7 +661,7 @@ export const AdminDashboard: React.FC = () => {
                         {/* Right: Quick Action Button & Stats */}
                         <div className="flex items-center gap-2.5 shrink-0">
                           <span className="hidden lg:inline text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg">
-                            {userSubCount} logs
+                            {isBn ? `${userSubCount.toLocaleString('bn-BD')}টি লগ` : `${userSubCount} logs`}
                           </span>
 
                           <button
@@ -674,7 +678,7 @@ export const AdminDashboard: React.FC = () => {
                                 : 'bg-slate-100 text-slate-800 hover:bg-emerald-500 hover:text-white'
                             }`}
                           >
-                            <span>Inspect Profile</span>
+                            <span>{isBn ? 'প্রোফাইল দেখুন' : 'Inspect Profile'}</span>
                             <CornerDownLeft className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -688,8 +692,8 @@ export const AdminDashboard: React.FC = () => {
               <div className={`px-4 py-2 border-t text-[10px] flex items-center justify-between ${
                 isDark ? 'bg-slate-950 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-100 text-slate-500'
               }`}>
-                <span>Total Registered Field Officers: <strong className="font-bold text-slate-700 dark:text-slate-300">{safeUsers.length}</strong></span>
-                <span className="text-emerald-500 font-bold">1-Click Full File Inspector</span>
+                <span>{isBn ? 'মোট নিবন্ধিত ফিল্ড অফিসার:' : 'Total Registered Field Officers:'} <strong className="font-bold text-slate-700 dark:text-slate-300">{isBn ? safeUsers.length.toLocaleString('bn-BD') : safeUsers.length}</strong></span>
+                <span className="text-emerald-500 font-bold">{isBn ? '১-ক্লিকে পূর্ণ ফাইল পরিদর্শক' : '1-Click Full File Inspector'}</span>
               </div>
             </div>
           )}
@@ -699,7 +703,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 overflow-x-auto text-xs pb-0.5">
           <span className="text-[11px] font-bold text-slate-400 shrink-0 flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-amber-500" />
-            Quick Picks:
+            {isBn ? 'দ্রুত নির্বাচন:' : 'Quick Picks:'}
           </span>
           {safeUsers.slice(0, 5).map((user) => (
             <button
@@ -720,12 +724,12 @@ export const AdminDashboard: React.FC = () => {
             <button
               onClick={() => {
                 setStatusFilter('RESETS');
-                showToast({ message: `Filtered by ${pendingResetRequests.length} pending reset request(s).`, type: 'info' });
+                showToast({ message: isBn ? `${pendingResetRequests.length.toLocaleString('bn-BD')}টি অপেক্ষমাণ রিসেট অনুরোধ অনুযায়ী ফিল্টার করা হয়েছে।` : `Filtered by ${pendingResetRequests.length} pending reset request(s).`, type: 'info' });
               }}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 transition-all cursor-pointer shrink-0"
             >
               <KeyRound className="w-3 h-3" />
-              <span>{pendingResetRequests.length} Pending Resets</span>
+              <span>{isBn ? `${pendingResetRequests.length.toLocaleString('bn-BD')}টি অপেক্ষমাণ রিসেট` : `${pendingResetRequests.length} Pending Resets`}</span>
             </button>
           )}
         </div>
@@ -744,7 +748,7 @@ export const AdminDashboard: React.FC = () => {
               ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-indigo-500/60 shadow-md hover:shadow-indigo-500/10' 
               : 'bg-white hover:bg-indigo-50/40 border-slate-200/90 hover:border-indigo-300 shadow-2xs hover:shadow-xs'
           }`}
-          title="Click to open full AFO Directory & User Management"
+          title={isBn ? 'পূর্ণ AFO ডিরেক্টরি ও ব্যবহারকারী ব্যবস্থাপনা খুলতে ক্লিক করুন' : 'Click to open full AFO Directory & User Management'}
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-indigo-400 transition-colors">
@@ -774,7 +778,7 @@ export const AdminDashboard: React.FC = () => {
               ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-emerald-500/60 shadow-md hover:shadow-emerald-500/10' 
               : 'bg-white hover:bg-emerald-50/40 border-slate-200/90 hover:border-emerald-300 shadow-2xs hover:shadow-xs'
           }`}
-          title="Click to view Active Officers list"
+          title={isBn ? 'সক্রিয় কর্মকর্তাদের তালিকা দেখতে ক্লিক করুন' : 'Click to view Active Officers list'}
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-emerald-400 transition-colors">
@@ -804,7 +808,7 @@ export const AdminDashboard: React.FC = () => {
               ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-teal-500/60 shadow-md hover:shadow-teal-500/10' 
               : 'bg-white hover:bg-teal-50/40 border-slate-200/90 hover:border-teal-300 shadow-2xs hover:shadow-xs'
           }`}
-          title="Click to view recent login activity"
+          title={isBn ? 'সাম্প্রতিক লগইন কার্যকলাপ দেখতে ক্লিক করুন' : 'Click to view recent login activity'}
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-teal-400 transition-colors">
@@ -838,7 +842,7 @@ export const AdminDashboard: React.FC = () => {
                 ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-amber-500/60 shadow-md'
                 : 'bg-white hover:bg-amber-50/40 border-slate-200/90 hover:border-amber-300 shadow-2xs'
           }`}
-          title="Click to view and resolve Password Reset Requests"
+          title={isBn ? 'পাসওয়ার্ড রিসেট অনুরোধ দেখতে ও সমাধান করতে ক্লিক করুন' : 'Click to view and resolve Password Reset Requests'}
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-500">
@@ -868,7 +872,7 @@ export const AdminDashboard: React.FC = () => {
               ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-blue-500/60 shadow-md hover:shadow-blue-500/10' 
               : 'bg-white hover:bg-blue-50/40 border-slate-200/90 hover:border-blue-300 shadow-2xs hover:shadow-xs'
           }`}
-          title="Click to view and manage all BRAC Bank Outlets"
+          title={isBn ? 'সব BRAC ব্যাংক আউটলেট দেখতে ও পরিচালনা করতে ক্লিক করুন' : 'Click to view and manage all BRAC Bank Outlets'}
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-blue-400 transition-colors">
@@ -898,7 +902,7 @@ export const AdminDashboard: React.FC = () => {
               ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-purple-500/60 shadow-md hover:shadow-purple-500/10' 
               : 'bg-white hover:bg-purple-50/40 border-slate-200/90 hover:border-purple-300 shadow-2xs hover:shadow-xs'
           }`}
-          title="Click to inspect all Cheque, Card, and Loan entries in Master Data"
+          title={isBn ? 'মাস্টার ডেটায় সব চেক, কার্ড ও লোন এন্ট্রি দেখতে ক্লিক করুন' : 'Click to inspect all Cheque, Card, and Loan entries in Master Data'}
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-purple-400 transition-colors">
@@ -971,14 +975,14 @@ export const AdminDashboard: React.FC = () => {
             <select
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
-              aria-label="Filter by district"
+              aria-label={isBn ? 'জেলা অনুযায়ী ফিল্টার করুন' : 'Filter by district'}
               className={`px-3 py-1.5 rounded-full border text-xs font-semibold focus:outline-none cursor-pointer ${
                 isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'
               }`}
             >
               <option value="ALL">{currentLang === 'bn' ? 'সকল জেলা' : 'All Districts'}</option>
               {districts.map((d) => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d}>{trPlace(d)}</option>
               ))}
             </select>
 
@@ -1084,7 +1088,7 @@ export const AdminDashboard: React.FC = () => {
                             @{user.username || user.email.split('@')[0]} • {user.employeeId}
                           </p>
                           <span className="inline-block text-[10px] font-bold text-slate-500">
-                            {user.designation || 'Assistant Field Officer (AFO)'}
+                            {user.designation || (isBn ? 'সহকারী ফিল্ড অফিসার (AFO)' : 'Assistant Field Officer (AFO)')}
                           </span>
                         </div>
                       </div>
@@ -1096,11 +1100,11 @@ export const AdminDashboard: React.FC = () => {
                             ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
                             : 'bg-red-500/10 text-red-500 border-red-500/30'
                         }`}>
-                          {user.status}
+                          {trStatus(user.status)}
                         </span>
                         {hasPendingReset && (
                           <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 animate-pulse">
-                            RESET REQ
+                            {isBn ? 'রিসেট অনুরোধ' : 'RESET REQ'}
                           </span>
                         )}
                       </div>
@@ -1119,7 +1123,7 @@ export const AdminDashboard: React.FC = () => {
                       <div className="flex items-center justify-between text-[11px] text-slate-400">
                         <div className="flex items-center gap-1">
                           <Phone className="w-3 h-3 text-slate-400" />
-                          <span>{user.phone || 'N/A'}</span>
+                          <span>{user.phone || (isBn ? 'প্রযোজ্য নয়' : 'N/A')}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <Mail className="w-3 h-3 text-slate-400" />
@@ -1132,7 +1136,7 @@ export const AdminDashboard: React.FC = () => {
                   {/* Bottom Stats & Click to Inspect Action */}
                   <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <div className="text-[10px] text-slate-400">
-                      <span className="font-bold text-slate-600 dark:text-slate-300">{userSubCount}</span> entries logged
+                      <span className="font-bold text-slate-600 dark:text-slate-300">{userSubCount}</span> {isBn ? 'টি এন্ট্রি লগ হয়েছে' : 'entries logged'}
                     </div>
 
                     <button
@@ -1148,7 +1152,7 @@ export const AdminDashboard: React.FC = () => {
                       }`}
                     >
                       <Eye className="w-3 h-3" />
-                      <span>Inspect Details</span>
+                      <span>{isBn ? 'বিস্তারিত দেখুন' : 'Inspect Details'}</span>
                     </button>
                   </div>
                 </div>
@@ -1169,10 +1173,10 @@ export const AdminDashboard: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Live Officer Activity & Security Audit Trail
+                {isBn ? 'লাইভ কর্মকর্তা কার্যকলাপ ও নিরাপত্তা অডিট ট্রেইল' : 'Live Officer Activity & Security Audit Trail'}
               </h3>
               <p className="text-xs text-slate-400">
-                Nationwide events, logins, updates, and registrations
+                {isBn ? 'সারা দেশের ইভেন্ট, লগইন, আপডেট ও নিবন্ধন' : 'Nationwide events, logins, updates, and registrations'}
               </p>
             </div>
             <button
@@ -1181,7 +1185,7 @@ export const AdminDashboard: React.FC = () => {
                 isDark ? 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white' : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              All Master Logs
+              {isBn ? 'সব মাস্টার লগ' : 'All Master Logs'}
             </button>
           </div>
 
@@ -1210,7 +1214,7 @@ export const AdminDashboard: React.FC = () => {
 
                 <div className="text-right shrink-0">
                   <span className="font-mono text-[10px] text-slate-400 block">
-                    {new Date(log.timestamp).toLocaleTimeString()}
+                    {new Date(log.timestamp).toLocaleTimeString(isBn ? 'bn-BD' : 'en-US')}
                   </span>
                 </div>
               </div>
@@ -1225,12 +1229,12 @@ export const AdminDashboard: React.FC = () => {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Outlet Distribution
+                {isBn ? 'আউটলেট বণ্টন' : 'Outlet Distribution'}
               </h3>
-              <span className="text-[11px] font-bold text-emerald-500">{safeOutlets.length} active nodes</span>
+              <span className="text-[11px] font-bold text-emerald-500">{isBn ? `${safeOutlets.length.toLocaleString('bn-BD')}টি সক্রিয় নোড` : `${safeOutlets.length} active nodes`}</span>
             </div>
             <p className="text-xs text-slate-400 mb-4">
-              Overview of deployed Field Officers per regional division
+              {isBn ? 'আঞ্চলিক বিভাগ অনুযায়ী নিয়োজিত ফিল্ড অফিসারদের সারসংক্ষেপ' : 'Overview of deployed Field Officers per regional division'}
             </p>
 
             <div className="space-y-3">
@@ -1245,10 +1249,10 @@ export const AdminDashboard: React.FC = () => {
                   >
                     <div>
                       <span className="font-bold text-xs block">{outlet.name}</span>
-                      <span className="text-[10px] text-slate-400">{outlet.district}, {outlet.division}</span>
+                      <span className="text-[10px] text-slate-400">{trPlace(outlet.district)}, {trPlace(outlet.division)}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs font-black text-emerald-500">{assignedCount} AFOs</span>
+                      <span className="text-xs font-black text-emerald-500">{isBn ? `${assignedCount.toLocaleString('bn-BD')} জন AFO` : `${assignedCount} AFOs`}</span>
                       <span className="text-[10px] text-slate-400 block">{outlet.code}</span>
                     </div>
                   </div>
@@ -1265,7 +1269,7 @@ export const AdminDashboard: React.FC = () => {
                 : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-900'
             }`}
           >
-            <span>Manage All Outlets & Users</span>
+            <span>{isBn ? 'সব আউটলেট ও ব্যবহারকারী পরিচালনা করুন' : 'Manage All Outlets & Users'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -1297,14 +1301,14 @@ export const AdminDashboard: React.FC = () => {
                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
                       inspectingUser.status === 'ACTIVE' ? 'bg-emerald-500 text-slate-950' : 'bg-red-500 text-white'
                     }`}>
-                      {inspectingUser.status}
+                      {trStatus(inspectingUser.status)}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                      {inspectingUser.role}
+                      {trStatus(inspectingUser.role)}
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    @{inspectingUser.username || inspectingUser.email.split('@')[0]} • Employee ID: <strong className="font-mono text-emerald-400">{inspectingUser.employeeId}</strong> • {inspectingUser.designation}
+                    @{inspectingUser.username || inspectingUser.email.split('@')[0]} • {isBn ? 'এমপ্লয়ি আইডি:' : 'Employee ID:'} <strong className="font-mono text-emerald-400">{inspectingUser.employeeId}</strong> • {inspectingUser.designation}
                   </p>
                 </div>
               </div>
@@ -1333,7 +1337,7 @@ export const AdminDashboard: React.FC = () => {
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
-                <span>Account & Profile Details</span>
+                <span>{isBn ? 'হিসাব ও প্রোফাইলের বিবরণ' : 'Account & Profile Details'}</span>
               </button>
 
               <button
@@ -1345,7 +1349,7 @@ export const AdminDashboard: React.FC = () => {
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Activity & Submissions ({inspectedUserSubmissions.cheques.length + inspectedUserSubmissions.cards.length + inspectedUserSubmissions.loans.length})</span>
+                <span>{isBn ? 'কার্যকলাপ ও সাবমিশন' : 'Activity & Submissions'} ({isBn ? (inspectedUserSubmissions.cheques.length + inspectedUserSubmissions.cards.length + inspectedUserSubmissions.loans.length).toLocaleString('bn-BD') : inspectedUserSubmissions.cheques.length + inspectedUserSubmissions.cards.length + inspectedUserSubmissions.loans.length})</span>
               </button>
 
               <button
@@ -1357,7 +1361,7 @@ export const AdminDashboard: React.FC = () => {
                 }`}
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>Security & Password Resets ({inspectedUserResets.length})</span>
+                <span>{isBn ? 'নিরাপত্তা ও পাসওয়ার্ড রিসেট' : 'Security & Password Resets'} ({isBn ? inspectedUserResets.length.toLocaleString('bn-BD') : inspectedUserResets.length})</span>
               </button>
 
               <button
@@ -1369,7 +1373,7 @@ export const AdminDashboard: React.FC = () => {
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>Direct Admin Memo</span>
+                <span>{isBn ? 'সরাসরি অ্যাডমিন মেমো' : 'Direct Admin Memo'}</span>
               </button>
             </div>
 
@@ -1381,7 +1385,7 @@ export const AdminDashboard: React.FC = () => {
                   {/* Edit Mode Toggle */}
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                      User Credentials & Operational Information
+                      {isBn ? 'ব্যবহারকারীর ক্রেডেনশিয়াল ও কার্যক্রমের তথ্য' : 'User Credentials & Operational Information'}
                     </span>
                     <button
                       onClick={() => setIsEditingInModal(!isEditingInModal)}
@@ -1393,7 +1397,7 @@ export const AdminDashboard: React.FC = () => {
                             : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800'
                       }`}
                     >
-                      {isEditingInModal ? 'Cancel Edit' : 'Edit Credentials / Outlet'}
+                      {isEditingInModal ? (isBn ? 'সম্পাদনা বাতিল করুন' : 'Cancel Edit') : (isBn ? 'ক্রেডেনশিয়াল / আউটলেট সম্পাদনা করুন' : 'Edit Credentials / Outlet')}
                     </button>
                   </div>
 
@@ -1404,7 +1408,7 @@ export const AdminDashboard: React.FC = () => {
                     }`}>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                         <div>
-                          <label className="font-bold text-slate-400 block mb-1">Username</label>
+                          <label className="font-bold text-slate-400 block mb-1">{isBn ? 'ইউজারনেম' : 'Username'}</label>
                           <input
                             type="text"
                             value={editUsername}
@@ -1416,7 +1420,7 @@ export const AdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-400 block mb-1">Password / 4-Digit PIN</label>
+                          <label className="font-bold text-slate-400 block mb-1">{isBn ? 'পাসওয়ার্ড / ৪-সংখ্যার PIN' : 'Password / 4-Digit PIN'}</label>
                           <input
                             type="text"
                             value={editPassword}
@@ -1428,7 +1432,7 @@ export const AdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-400 block mb-1">Contact Phone</label>
+                          <label className="font-bold text-slate-400 block mb-1">{isBn ? 'যোগাযোগের ফোন' : 'Contact Phone'}</label>
                           <input
                             type="text"
                             value={editPhone}
@@ -1440,18 +1444,18 @@ export const AdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-400 block mb-1">Assign Outlet</label>
+                          <label className="font-bold text-slate-400 block mb-1">{isBn ? 'আউটলেট নির্ধারণ করুন' : 'Assign Outlet'}</label>
                           <select
                             value={editOutletId}
                             onChange={(e) => setEditOutletId(e.target.value)}
-                            aria-label="Assign outlet"
+                            aria-label={isBn ? 'আউটলেট নির্ধারণ করুন' : 'Assign outlet'}
                             className={`w-full px-3 py-2 rounded-xl border text-xs font-bold ${
                               isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
                             }`}
                           >
                             {safeOutlets.map((o) => (
                               <option key={o.id} value={o.id}>
-                                {o.name} ({o.district})
+                                {o.name} ({trPlace(o.district)})
                               </option>
                             ))}
                           </select>
@@ -1463,7 +1467,7 @@ export const AdminDashboard: React.FC = () => {
                           onClick={handleSaveModalEdit}
                           className="px-4 py-2 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all cursor-pointer shadow-sm"
                         >
-                          Save Changes
+                          {isBn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save Changes'}
                         </button>
                       </div>
                     </div>
@@ -1475,15 +1479,15 @@ export const AdminDashboard: React.FC = () => {
                         isDark ? 'bg-slate-800/60 border-slate-700/80' : 'bg-slate-50 border-slate-200'
                       }`}>
                         <div className="flex items-center justify-between">
-                          <span className="font-extrabold uppercase text-slate-400 text-[10px]">Auth Credentials</span>
+                          <span className="font-extrabold uppercase text-slate-400 text-[10px]">{isBn ? 'অথ ক্রেডেনশিয়াল' : 'Auth Credentials'}</span>
                           <Lock className="w-3.5 h-3.5 text-emerald-500" />
                         </div>
                         <div className="space-y-1">
-                          <span className="text-slate-400 text-[10px] block">Login Username:</span>
+                          <span className="text-slate-400 text-[10px] block">{isBn ? 'লগইন ইউজারনেম:' : 'Login Username:'}</span>
                           <span className="font-bold text-sm text-emerald-400 font-mono">@{inspectingUser.username || inspectingUser.email.split('@')[0]}</span>
                         </div>
                         <div className="space-y-1">
-                          <span className="text-slate-400 text-[10px] block">Password / PIN:</span>
+                          <span className="text-slate-400 text-[10px] block">{isBn ? 'পাসওয়ার্ড / PIN:' : 'Password / PIN:'}</span>
                           <div className="flex items-center gap-2">
                             <span className="font-mono font-bold">
                               {showPasswordInModal ? (inspectingUser.password || '1234') : '••••••••'}
@@ -1504,17 +1508,17 @@ export const AdminDashboard: React.FC = () => {
                         isDark ? 'bg-slate-800/60 border-slate-700/80' : 'bg-slate-50 border-slate-200'
                       }`}>
                         <div className="flex items-center justify-between">
-                          <span className="font-extrabold uppercase text-slate-400 text-[10px]">Station Node</span>
+                          <span className="font-extrabold uppercase text-slate-400 text-[10px]">{isBn ? 'স্টেশন নোড' : 'Station Node'}</span>
                           <Building2 className="w-3.5 h-3.5 text-blue-500" />
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px] block">Assigned Outlet:</span>
+                          <span className="text-slate-400 text-[10px] block">{isBn ? 'নির্ধারিত আউটলেট:' : 'Assigned Outlet:'}</span>
                           <span className="font-bold text-sm block">{inspectingUser.outletName}</span>
-                          <span className="text-[10px] text-slate-400 block">{inspectingUser.outletLocation || 'Dhaka Metro Hub'}</span>
+                          <span className="text-[10px] text-slate-400 block">{inspectingUser.outletLocation || (isBn ? 'ঢাকা মেট্রো হাব' : 'Dhaka Metro Hub')}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px] block">Supervisor:</span>
-                          <span className="font-semibold">{inspectingUser.supervisorName || 'Regional Operations Manager'}</span>
+                          <span className="text-slate-400 text-[10px] block">{isBn ? 'তত্ত্বাবধায়ক:' : 'Supervisor:'}</span>
+                          <span className="font-semibold">{inspectingUser.supervisorName || (isBn ? 'আঞ্চলিক অপারেশনস ম্যানেজার' : 'Regional Operations Manager')}</span>
                         </div>
                       </div>
 
@@ -1523,15 +1527,15 @@ export const AdminDashboard: React.FC = () => {
                         isDark ? 'bg-slate-800/60 border-slate-700/80' : 'bg-slate-50 border-slate-200'
                       }`}>
                         <div className="flex items-center justify-between">
-                          <span className="font-extrabold uppercase text-slate-400 text-[10px]">Contact Info</span>
+                          <span className="font-extrabold uppercase text-slate-400 text-[10px]">{isBn ? 'যোগাযোগের তথ্য' : 'Contact Info'}</span>
                           <Phone className="w-3.5 h-3.5 text-purple-500" />
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px] block">Phone & WhatsApp:</span>
-                          <span className="font-bold font-mono">{inspectingUser.phone || 'N/A'}</span>
+                          <span className="text-slate-400 text-[10px] block">{isBn ? 'ফোন ও WhatsApp:' : 'Phone & WhatsApp:'}</span>
+                          <span className="font-bold font-mono">{inspectingUser.phone || (isBn ? 'প্রযোজ্য নয়' : 'N/A')}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 text-[10px] block">Official Email:</span>
+                          <span className="text-slate-400 text-[10px] block">{isBn ? 'অফিসিয়াল ইমেইল:' : 'Official Email:'}</span>
                           <span className="font-medium truncate block">{inspectingUser.email}</span>
                         </div>
                       </div>
@@ -1542,23 +1546,23 @@ export const AdminDashboard: React.FC = () => {
                   <div className={`p-4 rounded-2xl border space-y-3 ${
                     isDark ? 'bg-slate-800/40 border-slate-700' : 'bg-slate-50/70 border-slate-200'
                   }`}>
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Account Timelines</h4>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'হিসাবের সময়রেখা' : 'Account Timelines'}</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                       <div>
-                        <span className="text-slate-400 text-[10px] block">Registered On:</span>
+                        <span className="text-slate-400 text-[10px] block">{isBn ? 'নিবন্ধনের তারিখ:' : 'Registered On:'}</span>
                         <span className="font-bold">
-                          {inspectingUser.createdAt ? new Date(inspectingUser.createdAt).toLocaleDateString() : 'N/A'}
+                          {inspectingUser.createdAt ? new Date(inspectingUser.createdAt).toLocaleDateString(isBn ? 'bn-BD' : 'en-US') : (isBn ? 'প্রযোজ্য নয়' : 'N/A')}
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 text-[10px] block">Last Login Activity:</span>
+                        <span className="text-slate-400 text-[10px] block">{isBn ? 'শেষ লগইন কার্যকলাপ:' : 'Last Login Activity:'}</span>
                         <span className="font-bold text-emerald-400">
-                          {inspectingUser.lastLoginAt ? new Date(inspectingUser.lastLoginAt).toLocaleString() : 'Recent'}
+                          {inspectingUser.lastLoginAt ? new Date(inspectingUser.lastLoginAt).toLocaleString(isBn ? 'bn-BD' : 'en-US') : (isBn ? 'সাম্প্রতিক' : 'Recent')}
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 text-[10px] block">Years of Service:</span>
-                        <span className="font-bold">{inspectingUser.yearsOfService || 1} Year(s)</span>
+                        <span className="text-slate-400 text-[10px] block">{isBn ? 'চাকরির বছর:' : 'Years of Service:'}</span>
+                        <span className="font-bold">{isBn ? `${(inspectingUser.yearsOfService || 1).toLocaleString('bn-BD')} বছর` : `${inspectingUser.yearsOfService || 1} Year(s)`}</span>
                       </div>
                     </div>
                   </div>
@@ -1573,7 +1577,7 @@ export const AdminDashboard: React.FC = () => {
                           : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm'
                       }`}
                     >
-                      {inspectingUser.status === 'ACTIVE' ? 'Suspend User Account' : 'Activate User Account'}
+                      {inspectingUser.status === 'ACTIVE' ? (isBn ? 'ব্যবহারকারীর হিসাব স্থগিত করুন' : 'Suspend User Account') : (isBn ? 'ব্যবহারকারীর হিসাব সক্রিয় করুন' : 'Activate User Account')}
                     </button>
 
                     <button
@@ -1585,7 +1589,7 @@ export const AdminDashboard: React.FC = () => {
                         isDark ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-900'
                       }`}
                     >
-                      Open in Full User Directory
+                      {isBn ? 'পূর্ণ ব্যবহারকারী ডিরেক্টরিতে খুলুন' : 'Open in Full User Directory'}
                     </button>
                   </div>
                 </div>
@@ -1596,10 +1600,10 @@ export const AdminDashboard: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                      All Registered Records by {inspectingUser.fullName}
+                      {isBn ? `${inspectingUser.fullName}-এর সব নিবন্ধিত রেকর্ড` : `All Registered Records by ${inspectingUser.fullName}`}
                     </span>
                     <span className="text-xs font-extrabold text-emerald-500">
-                      {inspectedUserSubmissions.cheques.length} Cheques • {inspectedUserSubmissions.cards.length} Debit Cards • {inspectedUserSubmissions.loans.length} Loans
+                      {isBn ? `${inspectedUserSubmissions.cheques.length.toLocaleString('bn-BD')}টি চেক • ${inspectedUserSubmissions.cards.length.toLocaleString('bn-BD')}টি ডেবিট কার্ড • ${inspectedUserSubmissions.loans.length.toLocaleString('bn-BD')}টি লোন` : `${inspectedUserSubmissions.cheques.length} Cheques • ${inspectedUserSubmissions.cards.length} Debit Cards • ${inspectedUserSubmissions.loans.length} Loans`}
                     </span>
                   </div>
 
@@ -1607,7 +1611,7 @@ export const AdminDashboard: React.FC = () => {
                    inspectedUserSubmissions.cards.length === 0 &&
                    inspectedUserSubmissions.loans.length === 0 ? (
                     <div className="py-8 text-center text-slate-400 text-xs">
-                      No customer submissions logged yet by this officer.
+                      {isBn ? 'এই কর্মকর্তা এখনো কোনো গ্রাহক সাবমিশন লগ করেননি।' : 'No customer submissions logged yet by this officer.'}
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -1624,13 +1628,13 @@ export const AdminDashboard: React.FC = () => {
                               <CreditCard className="w-4 h-4" />
                             </div>
                             <div>
-                              <span className="font-bold block">{c.accountTitle} ({c.leafCount} Leaves)</span>
-                              <span className="text-[10px] text-slate-400 font-mono">A/C: {c.accountNumber} • Range: {c.startCchNumber} - {c.endCchNumber}</span>
+                              <span className="font-bold block">{c.accountTitle} ({isBn ? `${c.leafCount.toLocaleString('bn-BD')}টি পাতা` : `${c.leafCount} Leaves`})</span>
+                              <span className="text-[10px] text-slate-400 font-mono">{isBn ? 'হিসাব:' : 'A/C:'} {c.accountNumber} • {isBn ? 'পরিসর:' : 'Range:'} {c.startCchNumber} - {c.endCchNumber}</span>
                             </div>
                           </div>
                           <div className="text-right">
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
-                              {c.status}
+                              {trStatus(c.status)}
                             </span>
                             <span className="text-[9px] text-slate-400 block mt-0.5">{c.receivedDate}</span>
                           </div>
@@ -1651,12 +1655,12 @@ export const AdminDashboard: React.FC = () => {
                             </div>
                             <div>
                               <span className="font-bold block">{card.cardName}</span>
-                              <span className="text-[10px] text-slate-400 font-mono">A/C: {card.accountNumber} • Mobile: {card.mobileNumber}</span>
+                              <span className="text-[10px] text-slate-400 font-mono">{isBn ? 'হিসাব:' : 'A/C:'} {card.accountNumber} • {isBn ? 'মোবাইল:' : 'Mobile:'} {card.mobileNumber}</span>
                             </div>
                           </div>
                           <div className="text-right">
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 border border-blue-500/30">
-                              {card.status}
+                              {trStatus(card.status)}
                             </span>
                             <span className="text-[9px] text-slate-400 block mt-0.5">{card.receivedDate}</span>
                           </div>
@@ -1677,12 +1681,12 @@ export const AdminDashboard: React.FC = () => {
                             </div>
                             <div>
                               <span className="font-bold block">{loan.customerName} - {loan.accountTitle}</span>
-                              <span className="text-[10px] text-slate-400 font-mono">Loan A/C: {loan.loanAccountNumber} • ৳{loan.loanAmount.toLocaleString()}</span>
+                              <span className="text-[10px] text-slate-400 font-mono">{isBn ? 'লোন হিসাব:' : 'Loan A/C:'} {loan.loanAccountNumber} • ৳{loan.loanAmount.toLocaleString(isBn ? 'bn-BD' : 'en-US')}</span>
                             </div>
                           </div>
                           <div className="text-right">
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-500 border border-purple-500/30">
-                              {loan.loanStatus}
+                              {trStatus(loan.loanStatus)}
                             </span>
                             <span className="text-[9px] text-slate-400 block mt-0.5">{loan.disbursementDate}</span>
                           </div>
@@ -1697,12 +1701,12 @@ export const AdminDashboard: React.FC = () => {
               {inspectorTab === 'SECURITY' && (
                 <div className="space-y-4">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                    Password Reset Requests History
+                    {isBn ? 'পাসওয়ার্ড রিসেট অনুরোধের ইতিহাস' : 'Password Reset Requests History'}
                   </span>
 
                   {inspectedUserResets.length === 0 ? (
                     <div className="py-8 text-center text-slate-400 text-xs">
-                      No password reset requests submitted by this officer.
+                      {isBn ? 'এই কর্মকর্তা কোনো পাসওয়ার্ড রিসেট অনুরোধ জমা দেননি।' : 'No password reset requests submitted by this officer.'}
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -1716,19 +1720,19 @@ export const AdminDashboard: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-amber-500">Ticket: {req.id}</span>
+                            <span className="font-bold text-amber-500">{isBn ? 'টিকিট:' : 'Ticket:'} {req.id}</span>
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                               req.status === 'PENDING' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-white'
                             }`}>
-                              {req.status}
+                              {trStatus(req.status)}
                             </span>
                           </div>
                           <div>
-                            <span className="text-slate-400 text-[10px] block">Officer Note:</span>
-                            <p className="italic text-slate-300">"{req.userNote || 'Forgot password request'}"</p>
+                            <span className="text-slate-400 text-[10px] block">{isBn ? 'কর্মকর্তার নোট:' : 'Officer Note:'}</span>
+                            <p className="italic text-slate-300">"{req.userNote || (isBn ? 'পাসওয়ার্ড ভুলে যাওয়ার অনুরোধ' : 'Forgot password request')}"</p>
                           </div>
                           <div className="text-[10px] text-slate-400 pt-1">
-                            Requested at: {new Date(req.requestedAt).toLocaleString()}
+                            {isBn ? 'অনুরোধের সময়:' : 'Requested at:'} {new Date(req.requestedAt).toLocaleString(isBn ? 'bn-BD' : 'en-US')}
                           </div>
                         </div>
                       ))}
@@ -1742,22 +1746,22 @@ export const AdminDashboard: React.FC = () => {
                 <form onSubmit={handleSendDirectMemo} className="space-y-4">
                   <div>
                     <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-                      Dispatch Official Station Memo / Notification
+                      {isBn ? 'অফিসিয়াল স্টেশন মেমো / বিজ্ঞপ্তি পাঠান' : 'Dispatch Official Station Memo / Notification'}
                     </h4>
                     <p className="text-xs text-slate-400">
-                      This communication will be routed exclusively to {inspectingUser.fullName}'s private notification center and mailbox.
+                      {isBn ? `এই বার্তাটি কেবল ${inspectingUser.fullName}-এর ব্যক্তিগত বিজ্ঞপ্তি কেন্দ্র ও মেইলবক্সে পাঠানো হবে।` : `This communication will be routed exclusively to ${inspectingUser.fullName}'s private notification center and mailbox.`}
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <div>
-                      <label className="text-xs font-bold text-slate-400 block mb-1">Memo Subject *</label>
+                      <label className="text-xs font-bold text-slate-400 block mb-1">{isBn ? 'মেমোর বিষয় *' : 'Memo Subject *'}</label>
                       <input
                         type="text"
                         required
                         value={memoSubject}
                         onChange={(e) => setMemoSubject(e.target.value)}
-                        placeholder="e.g. Clearance regarding KYC documents verification"
+                        placeholder={isBn ? 'যেমন: KYC নথি যাচাই সংক্রান্ত ছাড়পত্র' : 'e.g. Clearance regarding KYC documents verification'}
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold ${
                           isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
                         }`}
@@ -1765,13 +1769,13 @@ export const AdminDashboard: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-slate-400 block mb-1">Memo Message Body *</label>
+                      <label className="text-xs font-bold text-slate-400 block mb-1">{isBn ? 'মেমোর বার্তার মূল অংশ *' : 'Memo Message Body *'}</label>
                       <textarea
                         required
                         rows={4}
                         value={memoMessage}
                         onChange={(e) => setMemoMessage(e.target.value)}
-                        placeholder="Type instructions or official administrative notification here..."
+                        placeholder={isBn ? 'এখানে নির্দেশনা বা অফিসিয়াল প্রশাসনিক বিজ্ঞপ্তি লিখুন...' : 'Type instructions or official administrative notification here...'}
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium leading-relaxed ${
                           isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
                         }`}
@@ -1780,18 +1784,18 @@ export const AdminDashboard: React.FC = () => {
 
                     <div className="flex items-center justify-between pt-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-400">Priority:</span>
+                        <span className="text-xs font-bold text-slate-400">{isBn ? 'অগ্রাধিকার:' : 'Priority:'}</span>
                         <select
                           value={memoPriority}
                           onChange={(e) => setMemoPriority(e.target.value as any)}
-                          aria-label="Memo priority"
+                          aria-label={isBn ? 'মেমোর অগ্রাধিকার' : 'Memo priority'}
                           className={`px-3 py-1 rounded-full border text-xs font-bold ${
                             isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-100 border-slate-200 text-slate-800'
                           }`}
                         >
-                          <option value="NORMAL">Normal</option>
-                          <option value="IMPORTANT">Important</option>
-                          <option value="URGENT">Urgent</option>
+                          <option value="NORMAL">{isBn ? 'সাধারণ' : 'Normal'}</option>
+                          <option value="IMPORTANT">{isBn ? 'গুরুত্বপূর্ণ' : 'Important'}</option>
+                          <option value="URGENT">{isBn ? 'জরুরি' : 'Urgent'}</option>
                         </select>
                       </div>
 
@@ -1801,7 +1805,7 @@ export const AdminDashboard: React.FC = () => {
                         className="px-5 py-2.5 rounded-full text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-md flex items-center gap-2 cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        <span>{isSendingMemo ? 'Sending...' : 'Send Memo to Officer'}</span>
+                        <span>{isSendingMemo ? (isBn ? 'পাঠানো হচ্ছে...' : 'Sending...') : (isBn ? 'কর্মকর্তাকে মেমো পাঠান' : 'Send Memo to Officer')}</span>
                       </button>
                     </div>
                   </div>
