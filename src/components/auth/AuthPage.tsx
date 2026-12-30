@@ -329,9 +329,6 @@ const PandaPasswordToggle: React.FC<{
 }> = ({ mode, show, isBn, reduceMotion, onToggle }) => {
   const rootRef = React.useRef<HTMLButtonElement | null>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
-  // True when the mouse has been still for a while: panda settles into a
-  // cute sitting pose with one paw finger in its mouth.
-  const [mouseStill, setMouseStill] = useState(false);
   // Playful reaction to where the panda was clicked (still toggles show/hide).
   type PandaZone = 'footL' | 'footR' | 'head' | 'belly' | 'armL' | 'armR';
   const [reaction, setReaction] = useState<{ zone: PandaZone; n: number } | null>(null);
@@ -360,20 +357,12 @@ const PandaPasswordToggle: React.FC<{
   const amp = 1 + ((reaction?.n ?? 0) % 2) * 0.03;
 
   // Pupils/head follow the cursor (fine pointers only, rAF-throttled).
-  // Also tracks mouse stillness for the idle finger-in-mouth pose.
   useEffect(() => {
-    if (reduceMotion || typeof window === 'undefined' || mode !== 'idle' || show) {
-      setMouseStill(false);
-      return;
-    }
+    if (reduceMotion || typeof window === 'undefined') return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
     let raf = 0;
     let pending: { x: number; y: number } | null = null;
-    let stillTimer = window.setTimeout(() => setMouseStill(true), 4000);
     const onMove = (e: MouseEvent) => {
-      setMouseStill(false);
-      window.clearTimeout(stillTimer);
-      stillTimer = window.setTimeout(() => setMouseStill(true), 4000);
       const rect = rootRef.current?.getBoundingClientRect();
       if (!rect) return;
       const cx = rect.left + rect.width / 2;
@@ -392,19 +381,16 @@ const PandaPasswordToggle: React.FC<{
     window.addEventListener('mousemove', onMove, { passive: true });
     return () => {
       window.removeEventListener('mousemove', onMove);
-      window.clearTimeout(stillTimer);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [reduceMotion, mode, show]);
+  }, [reduceMotion]);
 
   const covering = mode === 'covering';
   const shown = mode === 'shown';
-  const idleStill = mouseStill && mode === 'idle' && !show && !reduceMotion;
 
   // Head pose per mode; idle follows the cursor.
-  const head = idleStill
-    ? { x: 1, y: 0.8, r: 3 }
-    : mode === 'username'
+  const head =
+    mode === 'username'
       ? { x: -2.5, y: -2.5, r: -4 }
       : covering
         ? { x: 0, y: 2, r: 0 }
@@ -412,9 +398,8 @@ const PandaPasswordToggle: React.FC<{
           ? { x: -2, y: 0.5, r: 3.5 }
           : { x: look.x * 2.5, y: look.y * 1.6, r: look.x * 4 };
 
-  const pupil = idleStill
-    ? { x: 1.8, y: -2.6 }
-    : mode === 'username'
+  const pupil =
+    mode === 'username'
       ? { x: -3, y: -2.2 }
       : shown
         ? { x: -3.6, y: 1 }
@@ -423,17 +408,6 @@ const PandaPasswordToggle: React.FC<{
           : { x: look.x * 3, y: look.y * 2.2 };
 
   const armTransition = { duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] as const };
-  // Two-segment arms (shoulder + elbow) rotate from their joints with a soft
-  // spring, so raising/covering/waving looks like a real arm, not a sliding piece.
-  const armSpring = reduceMotion
-    ? { duration: 0.01 }
-    : { type: 'spring' as const, stiffness: 85, damping: 12.5, mass: 1 };
-  // Joint angles (degrees from pointing straight down) per pose.
-  // Standing/resting arms are perfectly straight (elbow angle 0), hanging
-  // naturally at the sides like a real standing panda — no fold. The elbow
-  // only bends during actions: covering the eyes, or the idle finger-in-mouth.
-  const armL = covering ? { s: 182, e: 36 } : { s: 14, e: 0 };
-  const armR = covering ? { s: -182, e: -36 } : idleStill ? { s: -198, e: -84 } : { s: -14, e: 0 };
   const softTransition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
 
   return (
@@ -446,7 +420,7 @@ const PandaPasswordToggle: React.FC<{
       title={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
       onMouseDown={(e) => e.preventDefault()}
       onClick={handleClick}
-      className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50"
+      className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 transition-transform hover:scale-[1.04] active:scale-95"
     >
       <motion.span
         className="block w-full h-full"
@@ -455,8 +429,8 @@ const PandaPasswordToggle: React.FC<{
       >
         <motion.span
           className="block w-full h-full"
-          animate={reduceMotion ? undefined : idleStill ? { y: [0.8, 0, 0.8], rotate: [-0.4, 0.4, -0.4] } : { y: [0, -2, 0], rotate: [-1, 1, -1] }}
-          transition={{ duration: idleStill ? 4.6 : 3.4, repeat: Infinity, ease: 'easeInOut' }}
+          animate={reduceMotion ? undefined : { y: [0, -2, 0], rotate: [-1, 1, -1] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
         >
           <svg viewBox="0 0 120 132" className="w-full h-full drop-shadow-[0_6px_10px_rgba(11,59,57,0.25)]" aria-hidden="true">
             {/* ground shadow */}
@@ -486,14 +460,14 @@ const PandaPasswordToggle: React.FC<{
               <circle cx="89" cy="111" r="3" fill="#4B4B4B" />
             </motion.g>
 
-            {/* body (happy bounce when belly clicked — never squashed, wobble on foot kick) */}
+            {/* body (squash/bounce when belly clicked, wobble on foot kick) */}
             <motion.g
               animate={
                 zoneIs('belly')
-                  ? { y: [0, -4.5 * amp, 0, -2, 0], rotate: [0, -2, 2, 0] }
+                  ? { scaleX: [1, 1.1 * amp, 0.95, 1], scaleY: [1, 0.88, 1.06, 1] }
                   : zoneIs('footL', 'footR')
                     ? { rotate: [0, reaction?.zone === 'footL' ? 3 : -3, -2, 0] }
-                    : { y: 0, rotate: 0 }
+                    : { scaleX: 1, scaleY: 1, rotate: 0 }
               }
               transition={{ duration: 0.65, ease: 'easeInOut' }}
               style={{ transformOrigin: '60px 122px' }}
@@ -561,8 +535,8 @@ const PandaPasswordToggle: React.FC<{
               </g>
               </motion.g>
               {/* cheeks */}
-              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || idleStill || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
-              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || idleStill || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
               {/* nose + mouth */}
               <ellipse cx="60" cy="61" rx="5" ry="3.6" fill="#262626" />
               <motion.path
@@ -573,9 +547,7 @@ const PandaPasswordToggle: React.FC<{
                 animate={{
                   d: zoneIs('belly')
                     ? 'M49 65 Q60 79 71 65'
-                    : idleStill
-                      ? 'M56.5 66 Q60 70 63.5 66 Q60 63.8 56.5 66'
-                      : shown
+                    : shown
                       ? 'M51 66 Q59 74 70 65'
                       : mode === 'username'
                         ? 'M54 66 Q60 71 66 66'
@@ -597,92 +569,73 @@ const PandaPasswordToggle: React.FC<{
             </g>
             </motion.g>
 
-            {/* Arms hang straight at the sides when standing (no elbow fold);
-                shoulder+elbow joints only bend during actions — covering the
-                eyes, waving/flapping on click reactions, idle finger-in-mouth. */}
+            {/* arms: raise to cover the eyes while the PIN is typed;
+                wave when clicked, flap when belly clicked */}
             <motion.g
               animate={
                 zoneIs('armL')
-                  ? { rotate: [0, 95 * amp, 72, 95, 0] }
+                  ? { rotate: [0, -34 * amp, 16, -24, 0] }
                   : zoneIs('belly')
-                    ? { rotate: [0, 26, -8, 18, 0] }
+                    ? { rotate: [0, -20, 12, -14, 0] }
                     : { rotate: 0 }
               }
               transition={{ duration: 0.65, ease: 'easeInOut' }}
-              style={{ transformOrigin: '32px 82px' }}
+              style={{ transformOrigin: '35px 82px' }}
             >
-              <motion.g animate={{ rotate: armL.s }} transition={armSpring} style={{ transformOrigin: '32px 82px' }}>
-                <line x1="32" y1="82" x2="32" y2="100" stroke="#262626" strokeWidth="12.5" strokeLinecap="round" />
-                <motion.g
-                  animate={
-                    zoneIs('armL')
-                      ? { rotate: [0, 28, -22, 28, 0] }
-                      : zoneIs('belly')
-                        ? { rotate: [0, -18, 12, -12, 0] }
-                        : { rotate: 0 }
-                  }
-                  transition={{ duration: 0.65, ease: 'easeInOut' }}
-                  style={{ transformOrigin: '32px 100px' }}
-                >
-                  <motion.g animate={{ rotate: armL.e }} transition={armSpring} style={{ transformOrigin: '32px 100px' }}>
-                    <line x1="32" y1="100" x2="32" y2="118" stroke="#262626" strokeWidth="11.5" strokeLinecap="round" />
-                    <circle cx="32" cy="118" r="9" fill="#262626" />
-                    <motion.g stroke="#4B4B4B" strokeWidth="1.8" strokeLinecap="round" animate={{ opacity: covering ? 1 : 0 }} transition={armTransition}>
-                      <path d="M28 113 Q30 118 28 123" fill="none" />
-                      <path d="M34 112 Q36 118 34 124" fill="none" />
-                    </motion.g>
-                  </motion.g>
-                </motion.g>
-              </motion.g>
+              <motion.path
+                fill="none"
+                stroke="#262626"
+                strokeWidth="15"
+                strokeLinecap="round"
+                animate={{ d: covering ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
+                transition={armTransition}
+              />
+              <motion.circle
+                r="10.5"
+                fill="#262626"
+                animate={{ cx: covering ? 43 : 24, cy: covering ? 50 : 109 }}
+                transition={armTransition}
+              />
             </motion.g>
             <motion.g
               animate={
                 zoneIs('armR')
-                  ? { rotate: [0, -95 * amp, -72, -95, 0] }
+                  ? { rotate: [0, 34 * amp, -16, 24, 0] }
                   : zoneIs('belly')
-                    ? { rotate: [0, -26, 8, -18, 0] }
+                    ? { rotate: [0, 20, -12, 14, 0] }
                     : { rotate: 0 }
               }
               transition={{ duration: 0.65, ease: 'easeInOut' }}
-              style={{ transformOrigin: '88px 82px' }}
+              style={{ transformOrigin: '85px 82px' }}
             >
-              <motion.g animate={{ rotate: armR.s }} transition={armSpring} style={{ transformOrigin: '88px 82px' }}>
-                <line x1="88" y1="82" x2="88" y2="100" stroke="#262626" strokeWidth="12.5" strokeLinecap="round" />
-                <motion.g
-                  animate={
-                    zoneIs('armR')
-                      ? { rotate: [0, -28, 22, -28, 0] }
-                      : zoneIs('belly')
-                        ? { rotate: [0, 18, -12, 12, 0] }
-                        : { rotate: 0 }
-                  }
-                  transition={{ duration: 0.65, ease: 'easeInOut' }}
-                  style={{ transformOrigin: '88px 100px' }}
-                >
-                  <motion.g animate={{ rotate: armR.e }} transition={armSpring} style={{ transformOrigin: '88px 100px' }}>
-                    <line x1="88" y1="100" x2="88" y2="118" stroke="#262626" strokeWidth="11.5" strokeLinecap="round" />
-                    <circle cx="88" cy="118" r="9" fill="#262626" />
-                    <motion.g stroke="#4B4B4B" strokeWidth="1.8" strokeLinecap="round" animate={{ opacity: covering ? 1 : 0 }} transition={armTransition}>
-                      <path d="M84 113 Q86 118 84 123" fill="none" />
-                      <path d="M90 112 Q92 118 90 124" fill="none" />
-                    </motion.g>
-                  </motion.g>
-                </motion.g>
-              </motion.g>
-            </motion.g>
-            {/* idle-still: one paw finger touching the mouth, cute and shy */}
-            <g transform="rotate(-28 65 69.5)">
-              <motion.ellipse
-                cx="65"
-                cy="69.5"
-                rx="5"
-                ry="2.4"
-                fill="#262626"
-                animate={{ opacity: idleStill ? 1 : 0, scale: idleStill ? 1 : 0.5 }}
+              <motion.path
+                fill="none"
+                stroke="#262626"
+                strokeWidth="15"
+                strokeLinecap="round"
+                animate={{ d: covering ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
                 transition={armTransition}
-                style={{ transformOrigin: '65px 69.5px' }}
               />
-            </g>
+              <motion.circle
+                r="10.5"
+                fill="#262626"
+                animate={{ cx: covering ? 77 : 96, cy: covering ? 50 : 109 }}
+                transition={armTransition}
+              />
+            </motion.g>
+            {/* paw toe lines, visible when covering */}
+            <motion.g
+              stroke="#4B4B4B"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              animate={{ opacity: covering ? 1 : 0 }}
+              transition={armTransition}
+            >
+              <path d="M38 44 Q40 50 38 56" fill="none" />
+              <path d="M44 43 Q46 50 44 57" fill="none" />
+              <path d="M72 44 Q74 50 72 56" fill="none" />
+              <path d="M78 43 Q80 50 78 57" fill="none" />
+            </motion.g>
           </svg>
         </motion.span>
       </motion.span>
