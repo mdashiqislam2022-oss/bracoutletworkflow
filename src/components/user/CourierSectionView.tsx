@@ -1026,150 +1026,199 @@ export const CourierSectionView: React.FC = () => {
       {viewTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm">
           <div
-            className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${
+            className={`w-full max-w-2xl rounded-[26px] border shadow-2xl max-h-[92vh] overflow-y-auto ${
               isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
-            <div
-              className={`flex items-center justify-between px-5 py-4 border-b sticky top-0 z-10 ${
-                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                    isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
-                  }`}
+            {/* Header */}
+            <div className="relative overflow-hidden px-6 pt-6 pb-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white rounded-t-[26px]">
+              <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-white/10" />
+              <div className="absolute -right-2 top-14 w-24 h-24 rounded-full bg-white/10" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 backdrop-blur-sm">
+                    <Truck className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100/90">
+                      {isBn ? 'কুরিয়ার বিস্তারিত' : 'Courier Details'}
+                    </p>
+                    <h2 className="text-lg sm:text-xl font-extrabold leading-tight truncate">
+                      {viewTarget.account_title}
+                    </h2>
+                    <p className="text-xs font-mono text-emerald-50/90 mt-0.5">
+                      {viewTarget.account_number}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewTarget(null)}
+                  className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 >
-                  <Truck className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-sm font-extrabold truncate">{viewTarget.account_title}</h2>
-                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {formatDate(viewTarget.courier_date, isBn)}
-                  </p>
-                </div>
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setViewTarget(null)}
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0 ${
-                  isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-500'
-                }`}
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="relative flex items-center gap-2 mt-4 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm">
+                  {viewTarget.account_type}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold backdrop-blur-sm">
+                  <CalendarDays className="w-3.5 h-3.5" />
+                  {formatDate(viewTarget.courier_date, isBn)}
+                </span>
+                <a
+                  href={`tel:${viewTarget.mobile_number}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold font-mono backdrop-blur-sm hover:bg-white/25 transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  {viewTarget.mobile_number}
+                </a>
+              </div>
             </div>
 
-            <div className="px-5 py-4 space-y-3">
-              {[
-                {
-                  icon: CalendarDays,
-                  label: isBn ? 'কুরিয়ারের তারিখ' : 'Courier Date',
-                  value: formatDate(viewTarget.courier_date, isBn)
-                },
-                {
-                  icon: UserRound,
-                  label: isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title',
-                  value: viewTarget.account_title
-                },
-                {
-                  icon: Hash,
-                  label: isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number',
-                  value: viewTarget.account_number,
-                  mono: true
-                },
-                {
-                  icon: Phone,
-                  label: isBn ? 'মোবাইল নম্বর' : 'Mobile Number',
-                  value: viewTarget.mobile_number,
-                  mono: true,
-                  href: `tel:${viewTarget.mobile_number}`
-                },
-                {
-                  icon: Building2,
-                  label: isBn ? 'আউটলেট' : 'Outlet',
-                  value: [viewTarget.outlet_name, viewTarget.outlet_code]
-                    .filter(Boolean)
-                    .join(' • ') || '—'
-                },
-                {
-                  icon: UserRound,
-                  label: isBn ? 'এন্ট্রি দিয়েছেন' : 'Entered By',
-                  value: viewTarget.user_name || '—'
-                }
-              ].map((row) => {
-                const Icon = row.icon;
-                return (
-                  <div
-                    key={row.label}
-                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-                      isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
-                    }`}
-                  >
+            {/* Details — two columns, label on one line, value on the next */}
+            <div className="px-5 sm:px-6 py-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  {
+                    icon: CalendarDays,
+                    label: isBn ? 'কুরিয়ারের তারিখ' : 'Courier Date',
+                    value: formatDate(viewTarget.courier_date, isBn),
+                    sub: viewTarget.courier_date === today ? (isBn ? 'আজকের কুরিয়ার' : "Today's courier") : undefined
+                  },
+                  {
+                    icon: Building2,
+                    label: isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type',
+                    value: viewTarget.account_type,
+                    sub: ACCOUNT_TYPES.find((t) => t.code === viewTarget.account_type)?.name
+                  },
+                  {
+                    icon: UserRound,
+                    label: isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title',
+                    value: viewTarget.account_title
+                  },
+                  {
+                    icon: Hash,
+                    label: isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number',
+                    value: viewTarget.account_number,
+                    mono: true
+                  },
+                  {
+                    icon: Phone,
+                    label: isBn ? 'মোবাইল নম্বর' : 'Mobile Number',
+                    value: viewTarget.mobile_number,
+                    mono: true,
+                    href: `tel:${viewTarget.mobile_number}`
+                  },
+                  {
+                    icon: Building2,
+                    label: isBn ? 'আউটলেট' : 'Outlet',
+                    value: viewTarget.outlet_name || '—',
+                    sub: viewTarget.outlet_code || undefined
+                  },
+                  {
+                    icon: UserRound,
+                    label: isBn ? 'এন্ট্রি দিয়েছেন' : 'Entered By',
+                    value: viewTarget.user_name || '—'
+                  },
+                  {
+                    icon: CalendarDays,
+                    label: isBn ? 'সেভ করা হয়েছে' : 'Saved On',
+                    value: viewTarget.created_at
+                      ? new Date(viewTarget.created_at).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric'
+                        })
+                      : '—',
+                    sub: viewTarget.created_at
+                      ? new Date(viewTarget.created_at).toLocaleTimeString(isBn ? 'bn-BD' : 'en-GB', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })
+                      : undefined
+                  }
+                ].map((row) => {
+                  const Icon = row.icon;
+                  return (
                     <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                        isDark ? 'bg-slate-800 text-emerald-400' : 'bg-white text-emerald-600 border border-slate-200'
+                      key={row.label}
+                      className={`rounded-2xl border px-4 py-3.5 ${
+                        isDark
+                          ? 'border-slate-800 bg-slate-900/40'
+                          : 'border-slate-200/80 bg-slate-50/80'
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                      <p
+                        className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${
+                          isDark ? 'text-slate-500' : 'text-slate-400'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 text-emerald-500" />
                         {row.label}
                       </p>
                       {row.href ? (
                         <a
                           href={row.href}
-                          className={`text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:underline ${row.mono ? 'font-mono' : ''}`}
+                          className={`block mt-1.5 text-[15px] font-extrabold leading-snug text-emerald-600 dark:text-emerald-400 hover:underline break-words ${
+                            row.mono ? 'font-mono tracking-wide' : ''
+                          }`}
                         >
                           {row.value}
                         </a>
                       ) : (
-                        <p className={`text-sm font-bold break-words ${row.mono ? 'font-mono' : ''}`}>
+                        <p
+                          className={`mt-1.5 text-[15px] font-extrabold leading-snug break-words ${
+                            row.mono ? 'font-mono tracking-wide' : ''
+                          }`}
+                        >
                           {row.value}
                         </p>
                       )}
+                      {row.sub && (
+                        <p
+                          className={`mt-0.5 text-[11px] font-medium leading-snug ${
+                            isDark ? 'text-slate-400' : 'text-slate-500'
+                          }`}
+                        >
+                          {row.sub}
+                        </p>
+                      )}
                     </div>
-                  </div>
-                );
-              })}
-
-              <div
-                className={`rounded-2xl border px-4 py-3 ${
-                  isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
-                }`}
-              >
-                <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                  {isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}
-                </p>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="px-3 py-1.5 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30">
-                    {viewTarget.account_type}
-                  </span>
-                  <span className={`text-xs font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    {ACCOUNT_TYPES.find((t) => t.code === viewTarget.account_type)?.name || ''}
-                  </span>
-                </div>
+                  );
+                })}
               </div>
 
+              {/* Note — full width */}
               <div
-                className={`rounded-2xl border px-4 py-3 ${
-                  isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
+                className={`mt-3 rounded-2xl border px-4 py-3.5 ${
+                  isDark
+                    ? 'border-amber-500/20 bg-amber-500/5'
+                    : 'border-amber-200/80 bg-amber-50/70'
                 }`}
               >
-                <p className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                <p
+                  className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${
+                    isDark ? 'text-amber-400/80' : 'text-amber-600'
+                  }`}
+                >
                   <StickyNote className="w-3.5 h-3.5" />
                   {isBn ? 'নোট' : 'Note'}
                 </p>
-                <p className={`text-sm whitespace-pre-wrap break-words ${viewTarget.note ? '' : isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                <p
+                  className={`mt-1.5 text-sm font-medium whitespace-pre-wrap break-words leading-relaxed ${
+                    viewTarget.note ? '' : isDark ? 'text-slate-500' : 'text-slate-400'
+                  }`}
+                >
                   {viewTarget.note || (isBn ? 'কোনো নোট নেই।' : 'No note.')}
                 </p>
               </div>
             </div>
 
+            {/* Footer */}
             <div
-              className={`flex items-center justify-end gap-2 px-5 py-4 border-t sticky bottom-0 ${
+              className={`flex items-center justify-end gap-2 px-5 sm:px-6 py-4 border-t sticky bottom-0 ${
                 isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
               }`}
             >
