@@ -1505,15 +1505,14 @@ export const CourierSectionView: React.FC = () => {
                         }`}
                       >
                         {r.account_title}
-                        {r.user_name && (
-                          <span
-                            className={`block text-[10px] font-medium mt-0.5 ${
-                              isDark ? 'text-slate-500' : 'text-slate-400'
-                            }`}
-                          >
-                            {r.user_name}
-                          </span>
-                        )}
+                        <span
+                          className={`flex items-center gap-1 text-[10px] font-medium mt-0.5 ${
+                            isDark ? 'text-slate-500' : 'text-slate-400'
+                          }`}
+                        >
+                          <CalendarDays className="w-3 h-3" />
+                          {formatDate(r.courier_date, isBn)}
+                        </span>
                       </td>
                       <td
                         className={`px-4 py-3.5 text-xs font-mono font-semibold ${
@@ -2424,17 +2423,6 @@ export const CourierSectionView: React.FC = () => {
             >
               <button
                 type="button"
-                onClick={closeGenerateModal}
-                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
-                  isDark
-                    ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {isBn ? 'বন্ধ করুন' : 'Close'}
-              </button>
-              <button
-                type="button"
                 onClick={handleWhatsAppGenerate}
                 title={isBn ? 'WhatsApp-এ পাঠান' : 'Send on WhatsApp'}
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md cursor-pointer transition-all active:scale-[0.98] bg-[#25D366] hover:bg-[#1ebe5b] shadow-[0_6px_16px_rgba(37,211,102,0.35)]"
@@ -2455,6 +2443,17 @@ export const CourierSectionView: React.FC = () => {
               >
                 {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {isCopied ? (isBn ? 'কপি হয়েছে' : 'Copied') : isBn ? 'মেসেজ কপি করুন' : 'Copy Message'}
+              </button>
+              <button
+                type="button"
+                onClick={closeGenerateModal}
+                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
+                  isDark
+                    ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
             </div>
           </div>
