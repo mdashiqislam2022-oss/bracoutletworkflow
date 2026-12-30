@@ -333,7 +333,7 @@ const GlassOutletCard: React.FC<{ isBn: boolean }> = ({ isBn }) => (
         <span className="absolute inset-y-0 left-1/2 w-px bg-[#0B3B39]/30" />
         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-3.5 rounded-[3px] border border-[#0B3B39]/30" />
       </span>
-      <span className="text-[13px] font-bold tracking-[0.18em] text-white/95">••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;2026</span>
+      <span className="text-[13px] font-bold tracking-[0.18em] text-white/95">••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;2027</span>
     </div>
     <div className="relative mt-3 flex items-end justify-between text-teal-50/90">
       <span className="text-[10px] font-bold uppercase tracking-[0.14em]">{isBn ? 'আউটলেট কার্ড' : 'Outlet Card'}</span>
