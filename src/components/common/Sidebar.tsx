@@ -249,7 +249,12 @@ export const Sidebar: React.FC = () => {
                     <button
                       key={item.id}
                       id={`sidebar-nav-${item.id}`}
-                      onClick={() => setActiveNavTab(item.id)}
+                      onClick={() => {
+                        if (item.id === 'courier_section' && activeNavTab === 'courier_section') {
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                        setActiveNavTab(item.id);
+                      }}
                       title={item.label}
                       className={`flex items-center transition-all duration-200 cursor-pointer ${
                         isSidebarOpen
