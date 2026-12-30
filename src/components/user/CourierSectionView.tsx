@@ -70,6 +70,19 @@ const COURIER_COMPANIES = [
   'Other'
 ];
 
+const NOTE_CHIPS = [
+  { bn: 'স্বাক্ষর বাকি', en: 'Signature pending' },
+  { bn: 'ছবি বাকি', en: 'Photo pending' },
+  { bn: 'ম্যানেজারের অনুমোদন বাকি', en: 'Manager approval pending' },
+  { bn: 'ইনিশিয়াল ডিপোজিট বাকি', en: 'Initial deposit pending' },
+  { bn: 'ফাংশন এখনো হয়নি', en: 'Function not done yet' },
+  { bn: 'NID কপি বাকি', en: 'NID copy pending' },
+  { bn: 'নমিনির ছবি বাকি', en: 'Nominee photo pending' },
+  { bn: 'ঠিকানার প্রমাণ বাকি', en: 'Address proof pending' },
+  { bn: 'গ্রাহককে ফোন করা হয়েছে', en: 'Customer called' },
+  { bn: 'আবার যাচাই করতে হবে', en: 'Needs re-check' }
+];
+
 interface CourierRecord {
   id: string;
   courier_date: string;
@@ -365,7 +378,7 @@ export const CourierSectionView: React.FC = () => {
   const [dateFilter, setDateFilter] = useState<string>('');
   const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | 'bulk' | 'summary' | null>(null);
+  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | 'bulk' | 'summary' | 'note' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
   const [exportFrom, setExportFrom] = useState<string>('');
@@ -412,6 +425,9 @@ export const CourierSectionView: React.FC = () => {
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const [sortOldest, setSortOldest] = useState(false);
   const [undoRecord, setUndoRecord] = useState<CourierRecord | null>(null);
+  const [noteTarget, setNoteTarget] = useState<CourierRecord | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [isSavingNote, setIsSavingNote] = useState(false);
   const [undoSeconds, setUndoSeconds] = useState(10);
   const undoTimerRef = useRef<number | null>(null);
 
@@ -658,6 +674,41 @@ export const CourierSectionView: React.FC = () => {
       setIsSummaryOpen(false);
       setClosingModal(null);
     }, 210);
+  };
+
+  const openNoteEditor = (record: CourierRecord) => {
+    setNoteTarget(record);
+    setNoteDraft(record.note || '');
+  };
+
+  const closeNoteModal = () => {
+    setClosingModal('note');
+    window.setTimeout(() => {
+      setNoteTarget(null);
+      setClosingModal(null);
+    }, 210);
+  };
+
+  const handleSaveNote = async () => {
+    if (!noteTarget || !supabase) return;
+    setIsSavingNote(true);
+    const { error } = await supabase
+      .from('courier_records')
+      .update({ note: noteDraft.trim() || null, updated_at: new Date().toISOString() })
+      .eq('id', noteTarget.id);
+    setIsSavingNote(false);
+    if (error) {
+      showToast({ message: error.message, type: 'error' });
+      return;
+    }
+    closeNoteModal();
+    showToast({
+      message: noteDraft.trim()
+        ? isBn ? 'নোট আপডেট হয়েছে।' : 'Note updated.'
+        : isBn ? 'নোট মুছে ফেলা হয়েছে।' : 'Note cleared.',
+      type: 'success'
+    });
+    loadRecords();
   };
 
   const closeDeleteModal = () => {
@@ -2133,16 +2184,30 @@ export const CourierSectionView: React.FC = () => {
                       </td>
                       <td className="px-4 py-3.5 max-w-[240px]">
                         {r.note ? (
-                          <span
-                            title={r.note}
-                            className="relative block -rotate-1 rounded-[3px] px-3 pt-3.5 pb-2.5 text-xs font-bold leading-snug text-[#713f12] shadow-[0_4px_10px_rgba(161,98,7,0.25)] border border-yellow-300/70 bg-gradient-to-br from-[#fef9c3] via-[#fef08a] to-[#fde68a]"
+                          <button
+                            type="button"
+                            onClick={() => openNoteEditor(r)}
+                            title={isBn ? 'নোট বদলাতে চাপ দিন' : 'Click to edit note'}
+                            className="relative block w-full text-left cursor-pointer hover:-rotate-2 hover:scale-[1.03] transition-transform -rotate-1 rounded-[3px] px-3 pt-3.5 pb-2.5 text-xs font-bold leading-snug text-[#713f12] shadow-[0_4px_10px_rgba(161,98,7,0.25)] border border-yellow-300/70 bg-gradient-to-br from-[#fef9c3] via-[#fef08a] to-[#fde68a]"
                           >
                             <Pin className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 text-red-500 fill-red-500 drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)] rotate-45" />
                             <span className="line-clamp-3">{r.note}</span>
                             <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-tl from-yellow-400/60 to-transparent rounded-tl-[10px]" />
-                          </span>
+                          </button>
                         ) : (
-                          <span className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>—</span>
+                          <button
+                            type="button"
+                            onClick={() => openNoteEditor(r)}
+                            title={isBn ? 'নোট যোগ করুন' : 'Add note'}
+                            className={`flex items-center gap-1 text-xs font-semibold cursor-pointer rounded-full px-2 py-1 border border-dashed transition-all ${
+                              isDark
+                                ? 'text-slate-500 border-slate-700 hover:text-amber-300 hover:border-amber-400/50'
+                                : 'text-slate-400 border-slate-200 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50'
+                            }`}
+                          >
+                            <Plus className="w-3 h-3" />
+                            {isBn ? 'নোট' : 'Note'}
+                          </button>
                         )}
                       </td>
                       <td className="px-4 md:px-5 py-3.5">
@@ -2512,18 +2577,7 @@ export const CourierSectionView: React.FC = () => {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1.5 mb-2">
-                  {[
-                    { bn: 'স্বাক্ষর বাকি', en: 'Signature pending' },
-                    { bn: 'ছবি বাকি', en: 'Photo pending' },
-                    { bn: 'ম্যানেজারের অনুমোদন বাকি', en: 'Manager approval pending' },
-                    { bn: 'ইনিশিয়াল ডিপোজিট বাকি', en: 'Initial deposit pending' },
-                    { bn: 'ফাংশন এখনো হয়নি', en: 'Function not done yet' },
-                    { bn: 'NID কপি বাকি', en: 'NID copy pending' },
-                    { bn: 'নমিনির ছবি বাকি', en: 'Nominee photo pending' },
-                    { bn: 'ঠিকানার প্রমাণ বাকি', en: 'Address proof pending' },
-                    { bn: 'গ্রাহককে ফোন করা হয়েছে', en: 'Customer called' },
-                    { bn: 'আবার যাচাই করতে হবে', en: 'Needs re-check' }
-                  ].map((chip) => {
+                  {NOTE_CHIPS.map((chip) => {
                     const text = isBn ? chip.bn : chip.en;
                     const active = note.includes(text);
                     return (
@@ -3598,6 +3652,104 @@ export const CourierSectionView: React.FC = () => {
           </div>
         );
       })()}
+
+
+      {/* Note editor popup */}
+      {noteTarget && (
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'note' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeNoteModal(); }}
+        >
+          <div className={`w-full max-w-md rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'note' ? 'courier-panel-closing' : 'courier-panel'} ${isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}>
+            <div className={`px-5 sm:px-6 py-4 flex items-start justify-between gap-3 border-b ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+              <div>
+                <p className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {noteTarget.account_title} • {noteTarget.account_number}
+                </p>
+                <h2 className="text-lg font-extrabold leading-tight flex items-center gap-2">
+                  <StickyNote className="w-5 h-5 text-amber-500" />
+                  {isBn ? 'নোট বদলান' : 'Edit Note'}
+                </h2>
+              </div>
+              <button type="button" onClick={closeNoteModal} className={`p-2 rounded-full cursor-pointer ${isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-600'}`}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="px-5 sm:px-6 py-4">
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {NOTE_CHIPS.map((chip) => {
+                  const text = isBn ? chip.bn : chip.en;
+                  const active = noteDraft.includes(text);
+                  return (
+                    <button
+                      key={chip.en}
+                      type="button"
+                      onClick={() => {
+                        if (active) {
+                          setNoteDraft(noteDraft.replace(text, '').replace(/,\s*,/g, ',').replace(/^\s*,\s*/, '').replace(/\s*,\s*$/, '').trim());
+                        } else {
+                          setNoteDraft(noteDraft.trim() ? `${noteDraft.trim().replace(/,\s*$/, '')}, ${text}` : text);
+                        }
+                      }}
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-all active:scale-[0.97] ${
+                        active
+                          ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                          : isDark
+                            ? 'border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800'
+                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {active ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                      {text}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="relative -rotate-1 rounded-[4px] border border-yellow-300/70 bg-gradient-to-br from-[#fef9c3] via-[#fef08a] to-[#fde68a] shadow-[0_6px_16px_rgba(161,98,7,0.25)] px-4 pt-5 pb-3">
+                <Pin className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 text-red-500 fill-red-500 drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)] rotate-45" />
+                <textarea
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  rows={3}
+                  autoFocus
+                  placeholder={isBn ? 'নোট লিখুন…' : 'Write a note…'}
+                  className="w-full bg-transparent resize-none outline-none text-sm font-bold text-[#713f12] placeholder:text-[#a16207]/60"
+                />
+              </div>
+            </div>
+            <div className={`flex items-center gap-2 px-5 sm:px-6 py-4 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+              {noteDraft.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setNoteDraft('')}
+                  className="flex items-center gap-1 px-3.5 py-2.5 rounded-full text-xs font-bold text-red-500 border border-red-200 hover:bg-red-50 dark:border-red-500/30 dark:hover:bg-red-500/10 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  {isBn ? 'নোট মুছুন' : 'Clear'}
+                </button>
+              )}
+              <div className="ml-auto flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={closeNoteModal}
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
+                >
+                  {isBn ? 'বাতিল' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveNote}
+                  disabled={isSavingNote}
+                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all active:scale-[0.98] disabled:opacity-60"
+                >
+                  {isSavingNote ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                  {isBn ? 'আপডেট করুন' : 'Update'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Undo delete bar */}
       {undoRecord && (
