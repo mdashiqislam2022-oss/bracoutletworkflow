@@ -99,6 +99,7 @@ export const CourierSectionView: React.FC = () => {
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
   const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const [exportDate, setExportDate] = useState<string>('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -354,8 +355,12 @@ export const CourierSectionView: React.FC = () => {
     loadRecords();
   };
 
+  const exportSource = exportDate
+    ? records.filter((r) => r.courier_date === exportDate)
+    : filtered;
+
   const exportRows = () =>
-    filtered.map((r) => [
+    exportSource.map((r) => [
       r.courier_date,
       r.account_title,
       r.account_number,
@@ -412,18 +417,18 @@ export const CourierSectionView: React.FC = () => {
             .join('')}</tr>`
       )
       .join('');
-    const title = `Courier Records — ${currentUser?.outletName || 'Outlet'}`;
+    const title = `Courier Records — ${currentUser?.outletName || 'Outlet'}${exportDate ? ` — ${exportDate}` : ''}`;
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>
 <body style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;${forPrint ? 'margin:28px;' : ''}">
 <h2 style="margin:0 0 4px;color:#065f46;">${escapeHtml(title)}</h2>
-<p style="margin:0 0 14px;font-size:12px;color:#64748b;">Generated: ${today} &nbsp;•&nbsp; Total records: ${filtered.length}</p>
+<p style="margin:0 0 14px;font-size:12px;color:#64748b;">Generated: ${today} &nbsp;•&nbsp; Total records: ${exportSource.length}</p>
 <table style="border-collapse:collapse;width:100%;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
 </body></html>`;
   };
 
   const handleExport = (format: 'csv' | 'excel' | 'pdf' | 'word' | 'txt' | 'json') => {
     setIsExportMenuOpen(false);
-    const base = `courier-records-${today}`;
+    const base = exportDate ? `courier-records-${exportDate}` : `courier-records-${today}`;
     if (format === 'csv') {
       const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = exportRows().map((row) => row.map(escape).join(','));
@@ -447,7 +452,7 @@ export const CourierSectionView: React.FC = () => {
     } else if (format === 'txt') {
       const text = [
         `Courier Records — ${currentUser?.outletName || 'Outlet'}`,
-        `Generated: ${today} | Total records: ${filtered.length}`,
+        `Generated: ${today} | Total records: ${exportSource.length}`,
         '='.repeat(72),
         ...exportRows().map((row) =>
           EXPORT_HEADER.map((h, i) => `${h}: ${row[i] || '-'}`).join('\n')
@@ -456,7 +461,7 @@ export const CourierSectionView: React.FC = () => {
       downloadBlob(text, 'text/plain;charset=utf-8;', `${base}.txt`);
     } else if (format === 'json') {
       downloadBlob(
-        JSON.stringify(filtered, null, 2),
+        JSON.stringify(exportSource, null, 2),
         'application/json;charset=utf-8;',
         `${base}.json`
       );
@@ -533,8 +538,11 @@ export const CourierSectionView: React.FC = () => {
           <div className="relative">
             <button
               type="button"
-              onClick={() => setIsExportMenuOpen((open) => !open)}
-              disabled={filtered.length === 0}
+              onClick={() => {
+                if (!isExportMenuOpen && dateFilter && !exportDate) setExportDate(dateFilter);
+                setIsExportMenuOpen((open) => !open);
+              }}
+              disabled={records.length === 0}
               className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 isDark
                   ? 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700'
@@ -551,12 +559,47 @@ export const CourierSectionView: React.FC = () => {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setIsExportMenuOpen(false)} />
                 <div
-                  className={`absolute right-0 top-full mt-2 z-50 w-60 rounded-2xl border shadow-2xl p-1.5 courier-menu-pop ${
+                  className={`absolute right-0 top-full mt-2 z-50 w-72 rounded-2xl border shadow-2xl p-1.5 courier-menu-pop ${
                     isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
                   }`}
                 >
                   <p
                     className={`px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider ${
+                      isDark ? 'text-slate-500' : 'text-slate-400'
+                    }`}
+                  >
+                    {isBn ? 'ডাউনলোডের তারিখ (ঐচ্ছিক)' : 'Download date (optional)'}
+                  </p>
+                  <div className="px-1.5 pb-1">
+                    <CustomDatePicker
+                      value={exportDate}
+                      onChange={setExportDate}
+                      label=""
+                      isDark={isDark}
+                    />
+                    <div className="flex items-center justify-between gap-2 mt-2 px-1">
+                      <p className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                        {exportDate
+                          ? `${formatDate(exportDate, isBn)} — ${records.filter((r) => r.courier_date === exportDate).length} ${isBn ? 'টি কুরিয়ার' : 'courier(s)'}`
+                          : isBn
+                            ? `তারিখ না বাছলে পেজে দেখানো ${filtered.length}টি তথ্য যাবে।`
+                            : `No date = the ${filtered.length} record(s) shown on the page.`}
+                      </p>
+                      {exportDate && (
+                        <button
+                          type="button"
+                          onClick={() => setExportDate('')}
+                          className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 hover:text-rose-400 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                          {isBn ? 'সব তারিখ' : 'All dates'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className={`mx-2 my-1.5 border-t ${isDark ? 'border-slate-700/70' : 'border-slate-100'}`} />
+                  <p
+                    className={`px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider ${
                       isDark ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >
@@ -577,8 +620,9 @@ export const CourierSectionView: React.FC = () => {
                       <button
                         key={item.id}
                         type="button"
+                        disabled={exportSource.length === 0}
                         onClick={() => handleExport(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                           isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50'
                         }`}
                       >
@@ -1077,7 +1121,7 @@ export const CourierSectionView: React.FC = () => {
                               setAccountType(t.code);
                               setIsTypeDropdownOpen(false);
                             }}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                               isSelected
                                 ? 'bg-emerald-50 dark:bg-emerald-500/10'
                                 : isDark
