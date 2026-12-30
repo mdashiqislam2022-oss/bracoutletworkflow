@@ -33,7 +33,8 @@ import {
   ChevronRight,
   Undo2,
   Sparkles,
-  Copy
+  Copy,
+  TriangleAlert
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -377,6 +378,13 @@ export const CourierSectionView: React.FC = () => {
       (r.status || 'PENDING') === 'PENDING' &&
       (!pendingDate || r.courier_date === pendingDate)
   ).length;
+  const pendingAgeDays = (r: CourierRecord) => {
+    if ((r.status || 'PENDING') !== 'PENDING') return 0;
+    const start = new Date(`${r.courier_date}T00:00:00`).getTime();
+    const end = new Date(`${today}T00:00:00`).getTime();
+    return Math.max(0, Math.floor((end - start) / 86400000));
+  };
+  const overduePendingCount = records.filter((r) => pendingAgeDays(r) > 7).length;
   const sentCount = records.filter(
     (r) => r.status === 'SENT' && (!sentDate || (r.sent_date || r.courier_date) === sentDate)
   ).length;
@@ -1215,6 +1223,14 @@ export const CourierSectionView: React.FC = () => {
                     ? 'দেখতে চাপ দিন'
                     : 'Click to view'}
               </p>
+              {overduePendingCount > 0 && (
+                <p className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-[10px] font-extrabold dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30">
+                  <TriangleAlert className="w-3 h-3 shrink-0" />
+                  {isBn
+                    ? `${overduePendingCount}টি ফাইল ৭ দিনের বেশি পেন্ডিং`
+                    : `${overduePendingCount} file${overduePendingCount > 1 ? 's' : ''} pending over 7 days`}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <BoxDatePicker
@@ -1532,7 +1548,10 @@ export const CourierSectionView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((r) => (
+                  {items.map((r) => {
+                    const ageDays = pendingAgeDays(r);
+                    const isOverdue = ageDays > 7;
+                    return (
                     <tr
                       key={r.id}
                       className={`border-t ${
@@ -1544,6 +1563,12 @@ export const CourierSectionView: React.FC = () => {
                       <td
                         className={`px-4 md:px-5 py-3.5 text-xs font-bold ${
                           isDark ? 'text-slate-100' : 'text-slate-800'
+                        } ${
+                          isOverdue
+                            ? 'shadow-[inset_3px_0_0_#ef4444]'
+                            : ageDays >= 3
+                              ? 'shadow-[inset_3px_0_0_#f59e0b]'
+                              : ''
                         }`}
                       >
                         {r.account_title}
@@ -1559,6 +1584,22 @@ export const CourierSectionView: React.FC = () => {
                           )}
                           {formatDate(r.courier_date, isBn)}
                         </span>
+                        {(r.status || 'PENDING') === 'PENDING' && ageDays > 0 && (
+                          <span
+                            className={`mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${
+                              isOverdue
+                                ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30'
+                                : ageDays >= 3
+                                  ? 'bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/30'
+                                  : 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30'
+                            }`}
+                          >
+                            {isOverdue && <TriangleAlert className="w-3 h-3 shrink-0" />}
+                            {isBn
+                              ? `${ageDays} দিন ধরে পেন্ডিং${isOverdue ? ' — ৭ দিন পার!' : ''}`
+                              : `Pending for ${ageDays} day${ageDays > 1 ? 's' : ''}${isOverdue ? ' — over 7 days!' : ''}`}
+                          </span>
+                        )}
                         {activeBox === 'TOTAL' && (
                           <span
                             className="flex items-center gap-1 text-[10px] font-medium mt-0.5 text-emerald-600 dark:text-emerald-400"
@@ -1689,7 +1730,8 @@ export const CourierSectionView: React.FC = () => {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
