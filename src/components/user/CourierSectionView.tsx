@@ -2855,6 +2855,107 @@ export const CourierSectionView: React.FC = () => {
                 </div>
               )}
 
+              {/* File timeline */}
+              {(() => {
+                const isSentFile = viewTarget.status === 'SENT';
+                const endDate = isSentFile ? viewTarget.sent_date || viewTarget.courier_date : todayKey();
+                const pendingDays = Math.max(
+                  0,
+                  Math.round(
+                    (new Date(`${endDate}T00:00:00`).getTime() -
+                      new Date(`${viewTarget.courier_date}T00:00:00`).getTime()) /
+                      86400000
+                  )
+                );
+                const steps = [
+                  {
+                    icon: <Plus className="w-4 h-4" />,
+                    dot: 'bg-sky-500',
+                    title: isBn ? 'ফাইল যোগ করা হয়েছে' : 'File added',
+                    detail: `${formatDate(viewTarget.courier_date, isBn)}${
+                      viewTarget.user_name ? ` • ${viewTarget.user_name}` : ''
+                    }`
+                  },
+                  {
+                    icon: <Clock3 className="w-4 h-4" />,
+                    dot: pendingDays > 7 ? 'bg-red-500' : pendingDays >= 3 ? 'bg-orange-500' : 'bg-amber-500',
+                    title: isSentFile
+                      ? isBn
+                        ? `${pendingDays} দিন পেন্ডিং ছিল`
+                        : `Pending for ${pendingDays} day${pendingDays === 1 ? '' : 's'}`
+                      : isBn
+                        ? `${pendingDays} দিন ধরে পেন্ডিং`
+                        : `Pending for ${pendingDays} day${pendingDays === 1 ? '' : 's'} so far`,
+                    detail: isSentFile
+                      ? isBn
+                        ? 'পাঠানোর আগে অফিসে ছিল'
+                        : 'Waited at the office before sending'
+                      : isBn
+                        ? 'এখনো কুরিয়ার করা হয়নি'
+                        : 'Not couriered yet'
+                  },
+                  isSentFile
+                    ? {
+                        icon: <SendHorizonal className="w-4 h-4" />,
+                        dot: 'bg-emerald-500',
+                        title: isBn ? 'কুরিয়ারে পাঠানো হয়েছে' : 'Sent by courier',
+                        detail: `${formatDate(endDate, isBn)}${
+                          viewTarget.courier_company ? ` • ${viewTarget.courier_company}` : ''
+                        }${viewTarget.tracking_id ? ` • ${viewTarget.tracking_id}` : ''}`
+                      }
+                    : {
+                        icon: <Truck className="w-4 h-4" />,
+                        dot: isDark ? 'bg-slate-600' : 'bg-slate-300',
+                        title: isBn ? 'পাঠানোর অপেক্ষায়' : 'Waiting to be sent',
+                        detail: isBn ? 'Send করলেই এখানে তারিখ আসবে' : 'Date will appear here once sent'
+                      }
+                ];
+                return (
+                  <div
+                    className={`mt-3 rounded-2xl border px-4 py-3.5 ${
+                      isDark ? 'border-slate-700/60 bg-slate-800/40' : 'border-slate-200 bg-slate-50/80'
+                    }`}
+                  >
+                    <p
+                      className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${
+                        isDark ? 'text-slate-400' : 'text-slate-500'
+                      }`}
+                    >
+                      <History className="w-3.5 h-3.5" />
+                      {isBn ? 'ফাইলের ইতিহাস' : 'File Timeline'}
+                    </p>
+                    <div className="mt-3">
+                      {steps.map((step, idx) => (
+                        <div key={idx} className="relative flex gap-3 pb-4 last:pb-0">
+                          {idx < steps.length - 1 && (
+                            <span
+                              className={`absolute left-[15px] top-8 bottom-0 w-0.5 ${
+                                isDark ? 'bg-slate-700' : 'bg-slate-200'
+                              }`}
+                            />
+                          )}
+                          <span
+                            className={`relative shrink-0 w-8 h-8 rounded-full ${step.dot} text-white flex items-center justify-center shadow-md`}
+                          >
+                            {step.icon}
+                          </span>
+                          <div className="min-w-0 pt-0.5">
+                            <p className="text-[13px] font-extrabold leading-snug">{step.title}</p>
+                            <p
+                              className={`text-[11px] font-medium leading-snug ${
+                                isDark ? 'text-slate-400' : 'text-slate-500'
+                              }`}
+                            >
+                              {step.detail}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Note — full width */}
               <div
                 className={`mt-3 rounded-2xl border px-4 py-3.5 ${
