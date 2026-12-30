@@ -329,6 +329,32 @@ const PandaPasswordToggle: React.FC<{
 }> = ({ mode, show, isBn, reduceMotion, onToggle }) => {
   const rootRef = React.useRef<HTMLButtonElement | null>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
+  // Playful reaction to where the panda was clicked (still toggles show/hide).
+  type PandaZone = 'footL' | 'footR' | 'head' | 'belly' | 'armL' | 'armR';
+  const [reaction, setReaction] = useState<{ zone: PandaZone; n: number } | null>(null);
+  const reactionTimer = React.useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(reactionTimer.current), []);
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!reduceMotion) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const fx = (e.clientX - rect.left) / rect.width;
+      const fy = (e.clientY - rect.top) / rect.height;
+      const zone: PandaZone =
+        fy > 0.8 ? (fx < 0.5 ? 'footL' : 'footR')
+        : fy < 0.55 ? 'head'
+        : fx < 0.24 ? 'armL'
+        : fx > 0.76 ? 'armR'
+        : 'belly';
+      setReaction((prev) => ({ zone, n: (prev?.n ?? 0) + 1 }));
+      window.clearTimeout(reactionTimer.current);
+      reactionTimer.current = window.setTimeout(() => setReaction(null), 700);
+    }
+    onToggle();
+  };
+  const zoneIs = (...zones: PandaZone[]) => reaction !== null && zones.includes(reaction.zone);
+  // Tiny parity factor so repeat clicks on the same spot retrigger the keyframes.
+  const amp = 1 + ((reaction?.n ?? 0) % 2) * 0.03;
 
   // Pupils/head follow the cursor (fine pointers only, rAF-throttled).
   useEffect(() => {
@@ -393,7 +419,7 @@ const PandaPasswordToggle: React.FC<{
       aria-label={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
       title={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={onToggle}
+      onClick={handleClick}
       className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 transition-transform hover:scale-[1.04] active:scale-95"
     >
       <motion.span
@@ -410,23 +436,52 @@ const PandaPasswordToggle: React.FC<{
             {/* ground shadow */}
             <ellipse cx="60" cy="126" rx="30" ry="5" fill="#0B3B39" opacity="0.14" />
 
-            {/* feet */}
-            <ellipse cx="41" cy="118" rx="15" ry="10" fill="#262626" />
-            <ellipse cx="79" cy="118" rx="15" ry="10" fill="#262626" />
-            <ellipse cx="41" cy="120" rx="6.5" ry="4.5" fill="#4B4B4B" />
-            <ellipse cx="79" cy="120" rx="6.5" ry="4.5" fill="#4B4B4B" />
-            <circle cx="34" cy="113" r="2.4" fill="#4B4B4B" />
-            <circle cx="41" cy="111.5" r="2.4" fill="#4B4B4B" />
-            <circle cx="48" cy="113" r="2.4" fill="#4B4B4B" />
-            <circle cx="72" cy="113" r="2.4" fill="#4B4B4B" />
-            <circle cx="79" cy="111.5" r="2.4" fill="#4B4B4B" />
-            <circle cx="86" cy="113" r="2.4" fill="#4B4B4B" />
+            {/* feet (slightly bigger, kick when clicked) */}
+            <motion.g
+              animate={zoneIs('footL') ? { rotate: [0, -30 * amp, 14, -8, 0], y: [0, -11, -3, 0, 0] } : { rotate: 0, y: 0 }}
+              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              style={{ transformOrigin: '47px 116px' }}
+            >
+              <ellipse cx="40" cy="117" rx="18" ry="12" fill="#262626" />
+              <ellipse cx="40" cy="119.5" rx="8" ry="5.5" fill="#4B4B4B" />
+              <circle cx="31" cy="111" r="3" fill="#4B4B4B" />
+              <circle cx="40" cy="109" r="3" fill="#4B4B4B" />
+              <circle cx="49" cy="111" r="3" fill="#4B4B4B" />
+            </motion.g>
+            <motion.g
+              animate={zoneIs('footR') ? { rotate: [0, 30 * amp, -14, 8, 0], y: [0, -11, -3, 0, 0] } : { rotate: 0, y: 0 }}
+              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              style={{ transformOrigin: '73px 116px' }}
+            >
+              <ellipse cx="80" cy="117" rx="18" ry="12" fill="#262626" />
+              <ellipse cx="80" cy="119.5" rx="8" ry="5.5" fill="#4B4B4B" />
+              <circle cx="71" cy="111" r="3" fill="#4B4B4B" />
+              <circle cx="80" cy="109" r="3" fill="#4B4B4B" />
+              <circle cx="89" cy="111" r="3" fill="#4B4B4B" />
+            </motion.g>
 
-            {/* body */}
-            <ellipse cx="60" cy="97" rx="35" ry="30" fill="#2E2E2E" />
-            <ellipse cx="60" cy="101" rx="24" ry="22" fill="#FFFFFF" />
+            {/* body (squash/bounce when belly clicked, wobble on foot kick) */}
+            <motion.g
+              animate={
+                zoneIs('belly')
+                  ? { scaleX: [1, 1.1 * amp, 0.95, 1], scaleY: [1, 0.88, 1.06, 1] }
+                  : zoneIs('footL', 'footR')
+                    ? { rotate: [0, reaction?.zone === 'footL' ? 3 : -3, -2, 0] }
+                    : { scaleX: 1, scaleY: 1, rotate: 0 }
+              }
+              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              style={{ transformOrigin: '60px 122px' }}
+            >
+              <ellipse cx="60" cy="97" rx="35" ry="30" fill="#2E2E2E" />
+              <ellipse cx="60" cy="101" rx="24" ry="22" fill="#FFFFFF" />
+            </motion.g>
 
-            {/* head */}
+            {/* head (wiggles when clicked) */}
+            <motion.g
+              animate={zoneIs('head') ? { rotate: [0, -9 * amp, 8, -5, 0], y: [0, -3, 0, -1.5, 0] } : { rotate: 0, y: 0 }}
+              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              style={{ transformOrigin: '60px 66px' }}
+            >
             <g
               style={{
                 transform: `translate(${head.x}px, ${head.y}px) rotate(${head.r}deg)`,
@@ -434,18 +489,35 @@ const PandaPasswordToggle: React.FC<{
                 transition: reduceMotion ? 'none' : softTransition,
               }}
             >
-              {/* ears */}
-              <circle cx="27" cy="25" r="13.5" fill="#262626" />
-              <circle cx="93" cy="25" r="13.5" fill="#262626" />
-              <circle cx="29" cy="27" r="6" fill="#F9A8B8" />
-              <circle cx="91" cy="27" r="6" fill="#F9A8B8" />
+              {/* ears (flop when head clicked) */}
+              <motion.g
+                animate={zoneIs('head') ? { rotate: [0, -22 * amp, 14, -8, 0] } : { rotate: 0 }}
+                transition={{ duration: 0.65, ease: 'easeInOut' }}
+                style={{ transformOrigin: '34px 34px' }}
+              >
+                <circle cx="27" cy="25" r="13.5" fill="#262626" />
+                <circle cx="29" cy="27" r="6" fill="#F9A8B8" />
+              </motion.g>
+              <motion.g
+                animate={zoneIs('head') ? { rotate: [0, 22 * amp, -14, 8, 0] } : { rotate: 0 }}
+                transition={{ duration: 0.65, ease: 'easeInOut' }}
+                style={{ transformOrigin: '86px 34px' }}
+              >
+                <circle cx="93" cy="25" r="13.5" fill="#262626" />
+                <circle cx="91" cy="27" r="6" fill="#F9A8B8" />
+              </motion.g>
               {/* face */}
               <ellipse cx="60" cy="49" rx="39" ry="35" fill="#FFFFFF" stroke="#E7E5E0" strokeWidth="1.5" />
               <path d="M54 15 Q58 8 63 12 Q60 10 66 13" fill="none" stroke="#D8D5CF" strokeWidth="2.4" strokeLinecap="round" />
               {/* eye patches */}
               <ellipse cx="43" cy="50" rx="11.5" ry="14.5" fill="#262626" transform="rotate(-16 43 50)" />
               <ellipse cx="77" cy="50" rx="11.5" ry="14.5" fill="#262626" transform="rotate(16 77 50)" />
-              {/* eyes + pupils */}
+              {/* eyes + pupils (happy blink/squint when head clicked) */}
+              <motion.g
+                animate={zoneIs('head', 'belly') ? { scaleY: [1, 0.12, 1, 0.12, 1] } : { scaleY: 1 }}
+                transition={{ duration: 0.65, ease: 'easeInOut' }}
+                style={{ transformOrigin: '60px 50px' }}
+              >
               <g
                 style={{
                   transform: `translate(${pupil.x}px, ${pupil.y}px)`,
@@ -461,9 +533,10 @@ const PandaPasswordToggle: React.FC<{
                 <circle cx="41.6" cy="52.4" r="0.9" fill="#FFFFFF" opacity="0.85" />
                 <circle cx="75.6" cy="52.4" r="0.9" fill="#FFFFFF" opacity="0.85" />
               </g>
+              </motion.g>
               {/* cheeks */}
-              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
-              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
               {/* nose + mouth */}
               <ellipse cx="60" cy="61" rx="5" ry="3.6" fill="#262626" />
               <motion.path
@@ -472,11 +545,13 @@ const PandaPasswordToggle: React.FC<{
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 animate={{
-                  d: shown
-                    ? 'M51 66 Q59 74 70 65'
-                    : mode === 'username'
-                      ? 'M54 66 Q60 71 66 66'
-                      : 'M54 66.5 Q60 70.5 66 66.5',
+                  d: zoneIs('belly')
+                    ? 'M49 65 Q60 79 71 65'
+                    : shown
+                      ? 'M51 66 Q59 74 70 65'
+                      : mode === 'username'
+                        ? 'M54 66 Q60 71 66 66'
+                        : 'M54 66.5 Q60 70.5 66 66.5',
                 }}
                 transition={armTransition}
               />
@@ -487,42 +562,67 @@ const PandaPasswordToggle: React.FC<{
                 rx="4"
                 ry="2.6"
                 fill="#FB7185"
-                animate={{ opacity: shown ? 1 : 0, scale: shown ? 1 : 0.4 }}
+                animate={{ opacity: shown || zoneIs('belly') ? 1 : 0, scale: shown || zoneIs('belly') ? 1 : 0.4 }}
                 transition={armTransition}
                 style={{ transformOrigin: '63px 68px' }}
               />
             </g>
+            </motion.g>
 
-            {/* arms: raise to cover the eyes while the PIN is typed */}
-            <motion.path
-              fill="none"
-              stroke="#262626"
-              strokeWidth="15"
-              strokeLinecap="round"
-              animate={{ d: covering ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
-              transition={armTransition}
-            />
-            <motion.path
-              fill="none"
-              stroke="#262626"
-              strokeWidth="15"
-              strokeLinecap="round"
-              animate={{ d: covering ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
-              transition={armTransition}
-            />
-            {/* paws */}
-            <motion.circle
-              r="10.5"
-              fill="#262626"
-              animate={{ cx: covering ? 43 : 24, cy: covering ? 50 : 109 }}
-              transition={armTransition}
-            />
-            <motion.circle
-              r="10.5"
-              fill="#262626"
-              animate={{ cx: covering ? 77 : 96, cy: covering ? 50 : 109 }}
-              transition={armTransition}
-            />
+            {/* arms: raise to cover the eyes while the PIN is typed;
+                wave when clicked, flap when belly clicked */}
+            <motion.g
+              animate={
+                zoneIs('armL')
+                  ? { rotate: [0, -34 * amp, 16, -24, 0] }
+                  : zoneIs('belly')
+                    ? { rotate: [0, -20, 12, -14, 0] }
+                    : { rotate: 0 }
+              }
+              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              style={{ transformOrigin: '35px 82px' }}
+            >
+              <motion.path
+                fill="none"
+                stroke="#262626"
+                strokeWidth="15"
+                strokeLinecap="round"
+                animate={{ d: covering ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
+                transition={armTransition}
+              />
+              <motion.circle
+                r="10.5"
+                fill="#262626"
+                animate={{ cx: covering ? 43 : 24, cy: covering ? 50 : 109 }}
+                transition={armTransition}
+              />
+            </motion.g>
+            <motion.g
+              animate={
+                zoneIs('armR')
+                  ? { rotate: [0, 34 * amp, -16, 24, 0] }
+                  : zoneIs('belly')
+                    ? { rotate: [0, 20, -12, 14, 0] }
+                    : { rotate: 0 }
+              }
+              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              style={{ transformOrigin: '85px 82px' }}
+            >
+              <motion.path
+                fill="none"
+                stroke="#262626"
+                strokeWidth="15"
+                strokeLinecap="round"
+                animate={{ d: covering ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
+                transition={armTransition}
+              />
+              <motion.circle
+                r="10.5"
+                fill="#262626"
+                animate={{ cx: covering ? 77 : 96, cy: covering ? 50 : 109 }}
+                transition={armTransition}
+              />
+            </motion.g>
             {/* paw toe lines, visible when covering */}
             <motion.g
               stroke="#4B4B4B"
