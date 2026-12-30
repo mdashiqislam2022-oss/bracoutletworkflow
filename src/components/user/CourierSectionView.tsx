@@ -2129,7 +2129,7 @@ export const CourierSectionView: React.FC = () => {
                         </span>
                         {(r.status || 'PENDING') === 'PENDING' && ageDays > 0 && (
                           <span
-                            className={`mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${
+                            className={`mt-1 inline-flex items-center gap-1 px-1.5 py-px rounded-full border text-[9px] leading-tight font-extrabold whitespace-nowrap ${
                               isOverdue
                                 ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30'
                                 : ageDays >= 3
@@ -2137,10 +2137,10 @@ export const CourierSectionView: React.FC = () => {
                                   : 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30'
                             }`}
                           >
-                            {isOverdue && <TriangleAlert className="w-3 h-3 shrink-0" />}
+                            {isOverdue && <TriangleAlert className="w-2.5 h-2.5 shrink-0" />}
                             {isBn
-                              ? `${ageDays} দিন ধরে পেন্ডিং${isOverdue ? ' — ৭ দিন পার!' : ''}`
-                              : `Pending for ${ageDays} day${ageDays > 1 ? 's' : ''}${isOverdue ? ' — over 7 days!' : ''}`}
+                              ? `${ageDays} দিন পেন্ডিং${isOverdue ? ' ⚠' : ''}`
+                              : `${ageDays} day${ageDays > 1 ? 's' : ''} pending${isOverdue ? ' ⚠' : ''}`}
                           </span>
                         )}
                         {activeBox === 'TOTAL' && (
