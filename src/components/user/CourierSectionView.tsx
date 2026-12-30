@@ -367,6 +367,8 @@ export const CourierSectionView: React.FC = () => {
   const [exportDate, setExportDate] = useState<string>('');
   const [exportFrom, setExportFrom] = useState<string>('');
   const [exportTo, setExportTo] = useState<string>('');
+  const [exportMode, setExportMode] = useState<'SINGLE' | 'RANGE'>('SINGLE');
+  const [exportRangeStep, setExportRangeStep] = useState<'FROM' | 'TO'>('FROM');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
   const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
   const [activeBox, setActiveBox] = useState<'TODAY' | 'TOTAL' | 'PENDING' | 'SENT' | null>(null);
@@ -1217,29 +1219,66 @@ export const CourierSectionView: React.FC = () => {
                     {isBn ? 'ডাউনলোডের তারিখ (ঐচ্ছিক)' : 'Download date (optional)'}
                   </p>
                   <div className="px-1.5 pb-1">
+                    <div className={`grid grid-cols-2 gap-1 p-1 rounded-full border mb-2 ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-100/80 border-slate-200'}`}>
+                      {([
+                        { id: 'SINGLE', label: isBn ? 'একটি তারিখ' : 'Single Date' },
+                        { id: 'RANGE', label: isBn ? 'তারিখের রেঞ্জ' : 'Date Range' }
+                      ] as const).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setExportMode(m.id);
+                            setExportRangeStep('FROM');
+                            if (m.id === 'SINGLE') { setExportFrom(''); setExportTo(''); }
+                            else setExportDate('');
+                          }}
+                          className={`py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer transition-all ${
+                            exportMode === m.id
+                              ? 'bg-emerald-600 text-white shadow-sm'
+                              : isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-white'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                    {exportMode === 'RANGE' && (
+                      <div className="flex items-center gap-1.5 mb-2">
+                        {([
+                          { id: 'FROM', label: isBn ? 'থেকে' : 'From', value: exportFrom },
+                          { id: 'TO', label: isBn ? 'পর্যন্ত' : 'To', value: exportTo }
+                        ] as const).map((step) => (
+                          <button
+                            key={step.id}
+                            type="button"
+                            onClick={() => setExportRangeStep(step.id)}
+                            className={`flex-1 px-2 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer truncate ${
+                              exportRangeStep === step.id
+                                ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                : isDark ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-600'
+                            }`}
+                          >
+                            {step.label}: {step.value ? formatDate(step.value, isBn) : '—'}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <CustomDatePicker
-                      value={exportDate}
-                      onChange={(d) => { setExportDate(d); setExportFrom(''); setExportTo(''); }}
-                      label=""
+                      value={exportMode === 'SINGLE' ? exportDate : exportRangeStep === 'FROM' ? exportFrom : exportTo}
+                      onChange={(d) => {
+                        if (exportMode === 'SINGLE') {
+                          setExportDate(d);
+                        } else if (exportRangeStep === 'FROM') {
+                          setExportFrom(d);
+                          setExportRangeStep('TO');
+                        } else {
+                          setExportTo(d);
+                        }
+                      }}
+                      label={exportMode === 'SINGLE' ? '' : exportRangeStep === 'FROM' ? (isBn ? 'শুরুর তারিখ বেছে নিন' : 'Pick start date') : (isBn ? 'শেষের তারিখ বেছে নিন' : 'Pick end date')}
                       isDark={isDark}
                     />
-                    <p className={`px-1 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                      {isBn ? 'অথবা তারিখের রেঞ্জ' : 'Or date range'}
-                    </p>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <CustomDatePicker
-                        value={exportFrom}
-                        onChange={(d) => { setExportFrom(d); setExportDate(''); }}
-                        label={isBn ? 'থেকে' : 'From'}
-                        isDark={isDark}
-                      />
-                      <CustomDatePicker
-                        value={exportTo}
-                        onChange={(d) => { setExportTo(d); setExportDate(''); }}
-                        label={isBn ? 'পর্যন্ত' : 'To'}
-                        isDark={isDark}
-                      />
-                    </div>
                     <div className="flex items-center justify-between gap-2 mt-2 px-1">
                       <p className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                         {exportFrom || exportTo
