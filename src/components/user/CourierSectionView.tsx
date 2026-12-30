@@ -57,6 +57,17 @@ type AccountTypeCode = (typeof ACCOUNT_TYPES)[number]['code'];
 
 type CourierStatus = 'PENDING' | 'SENT';
 
+const COURIER_COMPANIES = [
+  'Sundarban Courier',
+  'SA Paribahan',
+  'Pathao Courier',
+  'RedX',
+  'Steadfast Courier',
+  'Paperfly',
+  'eCourier',
+  'Other'
+];
+
 interface CourierRecord {
   id: string;
   courier_date: string;
@@ -67,6 +78,7 @@ interface CourierRecord {
   status: CourierStatus | null;
   sent_date: string | null;
   tracking_id: string | null;
+  courier_company: string | null;
   note: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
@@ -280,6 +292,8 @@ export const CourierSectionView: React.FC = () => {
   const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | 'bulk' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
+  const [exportFrom, setExportFrom] = useState<string>('');
+  const [exportTo, setExportTo] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
   const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
   const [activeBox, setActiveBox] = useState<'TODAY' | 'TOTAL' | 'PENDING' | 'SENT' | null>(null);
@@ -292,11 +306,14 @@ export const CourierSectionView: React.FC = () => {
   } | null>(null);
   const [actionDate, setActionDate] = useState<string>(todayStr());
   const [actionTrackingId, setActionTrackingId] = useState<string>('');
+  const [actionCompany, setActionCompany] = useState<string>('');
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [animatingSendId, setAnimatingSendId] = useState<string | null>(null);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [generateScope, setGenerateScope] = useState<'PENDING' | 'SENT' | 'BOTH'>('BOTH');
   const [generateDate, setGenerateDate] = useState<string>('');
+  const [generateFrom, setGenerateFrom] = useState<string>('');
+  const [generateTo, setGenerateTo] = useState<string>('');
   const [isCopied, setIsCopied] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -309,6 +326,8 @@ export const CourierSectionView: React.FC = () => {
   const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [bulkDate, setBulkDate] = useState<string>(todayStr());
   const [bulkTrackingId, setBulkTrackingId] = useState<string>('');
+  const [bulkCompany, setBulkCompany] = useState<string>('');
+  const [duplicateRecord, setDuplicateRecord] = useState<CourierRecord | null>(null);
   const [isBulkSaving, setIsBulkSaving] = useState(false);
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
 
@@ -319,7 +338,33 @@ export const CourierSectionView: React.FC = () => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [accountType, setAccountType] = useState<AccountTypeCode>('SBA');
   const [note, setNote] = useState('');
+  const [formCompany, setFormCompany] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
+
+  const companySelect = (value: string, setter: (v: string) => void) => (
+    <div>
+      <label className={`block text-[11px] font-bold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+        {isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}{' '}
+        <span className={`font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+          ({isBn ? 'ঐচ্ছিক' : 'optional'})
+        </span>
+      </label>
+      <select
+        value={value}
+        onChange={(e) => setter(e.target.value)}
+        className={`w-full rounded-xl border px-3.5 py-3 text-sm font-semibold outline-none cursor-pointer transition-all focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 ${
+          isDark
+            ? 'bg-slate-900/60 border-slate-700 text-slate-100'
+            : 'bg-white border-slate-200 text-slate-900'
+        }`}
+      >
+        <option value="">{isBn ? 'কোম্পানি বেছে নিন' : 'Select company'}</option>
+        {COURIER_COMPANIES.map((c) => (
+          <option key={c} value={c}>{c}</option>
+        ))}
+      </select>
+    </div>
+  );
 
   const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
   const inputCls = `w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-all focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 ${
@@ -471,6 +516,8 @@ export const CourierSectionView: React.FC = () => {
         r.mobile_number,
         r.account_type,
         r.note || '',
+        r.tracking_id || '',
+        r.courier_company || '',
         r.courier_date
       ]
         .join(' ')
@@ -545,6 +592,8 @@ export const CourierSectionView: React.FC = () => {
     setAccountType('SBA');
     setFileStatus('PENDING');
     setNote('');
+    setFormCompany('');
+    setDuplicateRecord(null);
     setFormError(null);
     setIsTypeDropdownOpen(false);
   };
@@ -567,11 +616,13 @@ export const CourierSectionView: React.FC = () => {
     );
     setFileStatus(r.status === 'SENT' ? 'SENT' : 'PENDING');
     setNote(r.note || '');
+    setFormCompany(r.courier_company || '');
+    setDuplicateRecord(null);
     setFormError(null);
     setIsModalOpen(true);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (force = false) => {
     if (!courierDate) {
       setFormError(isBn ? 'কুরিয়ারের তারিখ বেছে নিন।' : 'Please select the courier date.');
       return;
@@ -600,6 +651,17 @@ export const CourierSectionView: React.FC = () => {
       return;
     }
 
+    if (!force) {
+      const duplicate = records.find(
+        (r) => r.id !== editingId && r.account_number === accountNumber.trim()
+      );
+      if (duplicate) {
+        setDuplicateRecord(duplicate);
+        return;
+      }
+    }
+    setDuplicateRecord(null);
+
     setIsSaving(true);
     setFormError(null);
     const payload = {
@@ -614,6 +676,7 @@ export const CourierSectionView: React.FC = () => {
           ? records.find((r) => r.id === editingId)?.sent_date || courierDate
           : null,
       note: note.trim() || null,
+      courier_company: fileStatus === 'SENT' ? formCompany || null : formCompany || null,
       outlet_id: currentUser?.outletId || null,
       outlet_name: currentUser?.outletName || null,
       outlet_code: currentUser?.outletCode || null,
@@ -666,9 +729,14 @@ export const CourierSectionView: React.FC = () => {
     loadRecords();
   };
 
-  const exportSource = exportDate
-    ? records.filter((r) => r.courier_date === exportDate)
-    : filtered;
+  const inRange = (date: string, from: string, to: string) =>
+    (!from || date >= from) && (!to || date <= to);
+  const exportSource =
+    exportFrom || exportTo
+      ? records.filter((r) => inRange(r.courier_date, exportFrom, exportTo))
+      : exportDate
+        ? records.filter((r) => r.courier_date === exportDate)
+        : filtered;
 
   const selectedRecords = records.filter(
     (r) => selectedIds.includes(r.id) && (r.status || 'PENDING') === 'PENDING'
@@ -694,6 +762,7 @@ export const CourierSectionView: React.FC = () => {
       updated_at: new Date().toISOString()
     };
     if (bulkTrackingId.trim()) payload.tracking_id = bulkTrackingId.trim();
+    if (bulkCompany) payload.courier_company = bulkCompany;
     const { error } = await supabase
       .from('courier_records')
       .update(payload)
@@ -707,6 +776,7 @@ export const CourierSectionView: React.FC = () => {
     closeBulkModal();
     setSelectedIds([]);
     setBulkTrackingId('');
+    setBulkCompany('');
     showToast({
       message: isBn
         ? `${count}টি ফাইল কুরিয়ার সম্পন্ন হিসেবে সেভ হয়েছে।`
@@ -728,6 +798,7 @@ export const CourierSectionView: React.FC = () => {
   const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
     setActionDate(todayStr());
     setActionTrackingId(record.tracking_id || '');
+    setActionCompany(record.courier_company || '');
     setStatusAction({ record, target });
   };
 
@@ -741,6 +812,8 @@ export const CourierSectionView: React.FC = () => {
         sent_date: statusAction.target === 'SENT' ? actionDate : null,
         tracking_id:
           statusAction.target === 'SENT' ? actionTrackingId.trim() || null : statusAction.record.tracking_id,
+        courier_company:
+          statusAction.target === 'SENT' ? actionCompany || null : statusAction.record.courier_company,
         updated_at: new Date().toISOString()
       })
       .eq('id', statusAction.record.id);
@@ -766,6 +839,7 @@ export const CourierSectionView: React.FC = () => {
 
 
   const generateRecords = records.filter((r) => {
+    if (generateFrom || generateTo) return inRange(r.courier_date, generateFrom, generateTo);
     if (!generateDate) return true;
     return r.courier_date === generateDate || r.sent_date === generateDate;
   });
@@ -786,6 +860,9 @@ export const CourierSectionView: React.FC = () => {
             ...(sent
               ? [`   ${isBn ? 'পাঠানোর তারিখ' : 'Sent Date'}: ${fmt(r.sent_date || r.courier_date)}`]
               : []),
+            ...(sent && r.courier_company
+              ? [`   ${isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}: ${r.courier_company}`]
+              : []),
             ...(sent && r.tracking_id
               ? [`   ${isBn ? 'ট্র্যাকিং আইডি' : 'Tracking ID'}: ${r.tracking_id}`]
               : []),
@@ -796,7 +873,7 @@ export const CourierSectionView: React.FC = () => {
       isBn ? '📦 কুরিয়ার রিপোর্ট' : '📦 Courier Report',
       '━━━━━━━━━━━━━━━━━━━━',
       `🏢 ${isBn ? 'আউটলেট' : 'Outlet'}: ${currentUser?.outletName || '—'}${currentUser?.outletCode ? ` (${currentUser.outletCode})` : ''}`,
-      `📅 ${isBn ? 'তারিখ' : 'Date'}: ${generateDate ? fmt(generateDate) : fmt(today)}`,
+      `📅 ${isBn ? 'তারিখ' : 'Date'}: ${generateFrom || generateTo ? `${fmt(generateFrom || generateTo)} — ${fmt(generateTo || generateFrom)}` : generateDate ? fmt(generateDate) : fmt(today)}`,
       '',
       isBn ? '📊 সারসংক্ষেপ' : '📊 Summary',
       `⏳ ${isBn ? 'পেন্ডিং ফাইল' : 'Pending Files'}: ${generatePending.length} ${isBn ? 'টি' : ''}`.trim(),
@@ -859,6 +936,7 @@ export const CourierSectionView: React.FC = () => {
       r.status === 'SENT' ? 'Sent' : 'Pending',
       r.sent_date || '',
       r.tracking_id || '',
+      r.courier_company || '',
       r.note || '',
       r.outlet_name || '',
       r.user_name || ''
@@ -874,6 +952,7 @@ export const CourierSectionView: React.FC = () => {
     'File Status',
     'Sent Date',
     'Tracking ID',
+    'Courier Company',
     'Note',
     'Outlet',
     'Entered By'
@@ -923,7 +1002,7 @@ export const CourierSectionView: React.FC = () => {
 
   const handleExport = (format: 'csv' | 'excel' | 'pdf' | 'word' | 'txt' | 'json') => {
     setIsExportMenuOpen(false);
-    const base = exportDate ? `courier-records-${exportDate}` : `courier-records-${today}`;
+    const base = exportFrom || exportTo ? `courier-records-${exportFrom || exportTo}-to-${exportTo || exportFrom}` : exportDate ? `courier-records-${exportDate}` : `courier-records-${today}`;
     if (format === 'csv') {
       const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = exportRows().map((row) => row.map(escape).join(','));
@@ -1088,22 +1167,41 @@ export const CourierSectionView: React.FC = () => {
                   <div className="px-1.5 pb-1">
                     <CustomDatePicker
                       value={exportDate}
-                      onChange={setExportDate}
+                      onChange={(d) => { setExportDate(d); setExportFrom(''); setExportTo(''); }}
                       label=""
                       isDark={isDark}
                     />
+                    <p className={`px-1 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                      {isBn ? 'অথবা তারিখের রেঞ্জ' : 'Or date range'}
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <CustomDatePicker
+                        value={exportFrom}
+                        onChange={(d) => { setExportFrom(d); setExportDate(''); }}
+                        label={isBn ? 'থেকে' : 'From'}
+                        isDark={isDark}
+                      />
+                      <CustomDatePicker
+                        value={exportTo}
+                        onChange={(d) => { setExportTo(d); setExportDate(''); }}
+                        label={isBn ? 'পর্যন্ত' : 'To'}
+                        isDark={isDark}
+                      />
+                    </div>
                     <div className="flex items-center justify-between gap-2 mt-2 px-1">
                       <p className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        {exportDate
+                        {exportFrom || exportTo
+                          ? `${formatDate(exportFrom || exportTo, isBn)} — ${formatDate(exportTo || exportFrom, isBn)}: ${exportSource.length} ${isBn ? 'টি কুরিয়ার' : 'courier(s)'}`
+                          : exportDate
                           ? `${formatDate(exportDate, isBn)} — ${records.filter((r) => r.courier_date === exportDate).length} ${isBn ? 'টি কুরিয়ার' : 'courier(s)'}`
                           : isBn
                             ? `তারিখ না বাছলে পেজে দেখানো ${filtered.length}টি তথ্য যাবে।`
                             : `No date = the ${filtered.length} record(s) shown on the page.`}
                       </p>
-                      {exportDate && (
+                      {(exportDate || exportFrom || exportTo) && (
                         <button
                           type="button"
-                          onClick={() => setExportDate('')}
+                          onClick={() => { setExportDate(''); setExportFrom(''); setExportTo(''); }}
                           className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 hover:text-rose-400 cursor-pointer"
                         >
                           <X className="w-3 h-3" />
@@ -2186,6 +2284,8 @@ export const CourierSectionView: React.FC = () => {
                 </p>
               </div>
 
+              {fileStatus === 'SENT' && companySelect(formCompany, setFormCompany)}
+
               <div>
                 <label className={labelCls}>{isBn ? 'নোট (ঐচ্ছিক)' : 'Note (optional)'}</label>
                 <textarea
@@ -2200,6 +2300,34 @@ export const CourierSectionView: React.FC = () => {
                   className={`${inputCls} resize-none`}
                 />
               </div>
+
+              {duplicateRecord && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/40 px-3.5 py-3">
+                  <p className="flex items-start gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
+                    <TriangleAlert className="w-4 h-4 shrink-0 mt-px" />
+                    {isBn
+                      ? `এই অ্যাকাউন্ট নম্বর আগেই আছে — ${duplicateRecord.account_title}, ${formatDate(duplicateRecord.courier_date, isBn)} তারিখে যোগ করা (${duplicateRecord.status === 'SENT' ? 'পাঠানো হয়েছে' : 'পেন্ডিং'})।`
+                      : `This account number already exists — ${duplicateRecord.account_title}, added on ${formatDate(duplicateRecord.courier_date, isBn)} (${duplicateRecord.status === 'SENT' ? 'Sent' : 'Pending'}).`}
+                  </p>
+                  <div className="flex gap-2 mt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setDuplicateRecord(null)}
+                      className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-amber-300 text-amber-700 dark:text-amber-300 cursor-pointer"
+                    >
+                      {isBn ? 'ঠিক আছে, বাতিল' : 'OK, cancel'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSave(true)}
+                      disabled={isSaving}
+                      className="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 hover:bg-amber-400 text-white cursor-pointer disabled:opacity-50"
+                    >
+                      {isBn ? 'তবুও সেভ করুন' : 'Save anyway'}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {formError && (
                 <p className="text-xs font-semibold text-rose-500 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3.5 py-2.5">
@@ -2226,7 +2354,7 @@ export const CourierSectionView: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={handleSave}
+                onClick={() => handleSave()}
                 disabled={isSaving}
                 className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -2478,6 +2606,27 @@ export const CourierSectionView: React.FC = () => {
                 </div>
               )}
 
+              {/* Courier company — only when saved */}
+              {viewTarget.status === 'SENT' && viewTarget.courier_company && (
+                <div
+                  className={`mt-3 rounded-2xl border px-4 py-3 flex items-center gap-3.5 ${
+                    isDark
+                      ? 'border-sky-500/30 bg-sky-500/10'
+                      : 'border-sky-200 bg-gradient-to-r from-sky-50 to-cyan-50/70'
+                  }`}
+                >
+                  <div className="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center shadow-md shadow-sky-600/25">
+                    <Truck className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                      {isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}
+                    </p>
+                    <p className="mt-0.5 text-[15px] font-extrabold leading-snug">{viewTarget.courier_company}</p>
+                  </div>
+                </div>
+              )}
+
               {/* Tracking ID — only when saved */}
               {viewTarget.status === 'SENT' && viewTarget.tracking_id && (
                 <div
@@ -2674,6 +2823,7 @@ export const CourierSectionView: React.FC = () => {
                     />
                   </div>
                 </div>
+                {companySelect(actionCompany, setActionCompany)}
               </div>
             )}
 
@@ -2792,16 +2942,24 @@ export const CourierSectionView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                 <div className="flex-1">
                   <CustomDatePicker
-                    value={generateDate}
-                    onChange={setGenerateDate}
-                    label={isBn ? 'নির্দিষ্ট তারিখ (ঐচ্ছিক)' : 'Specific Date (optional)'}
+                    value={generateFrom}
+                    onChange={(d) => { setGenerateFrom(d); setGenerateDate(''); }}
+                    label={isBn ? 'তারিখ থেকে (ঐচ্ছিক)' : 'From Date (optional)'}
                     isDark={isDark}
                   />
                 </div>
-                {generateDate && (
+                <div className="flex-1">
+                  <CustomDatePicker
+                    value={generateTo}
+                    onChange={(d) => { setGenerateTo(d); setGenerateDate(''); }}
+                    label={isBn ? 'তারিখ পর্যন্ত (ঐচ্ছিক)' : 'To Date (optional)'}
+                    isDark={isDark}
+                  />
+                </div>
+                {(generateFrom || generateTo) && (
                   <button
                     type="button"
-                    onClick={() => setGenerateDate('')}
+                    onClick={() => { setGenerateFrom(''); setGenerateTo(''); }}
                     className={`shrink-0 inline-flex items-center gap-1 px-3 py-2.5 rounded-full text-[11px] font-bold border cursor-pointer ${
                       isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
@@ -2992,6 +3150,7 @@ export const CourierSectionView: React.FC = () => {
                   />
                 </div>
               </div>
+              {companySelect(bulkCompany, setBulkCompany)}
             </div>
 
             <div className="flex items-center justify-end gap-2 px-6 py-4">
