@@ -127,7 +127,7 @@ const BoxDatePicker: React.FC<{
         type="button"
         title={isBn ? 'তারিখ বেছে নিন' : 'Pick a date'}
         onClick={() => setIsOpen((open) => !open)}
-        className={`h-10 px-2.5 rounded-xl flex items-center gap-1.5 border transition-all cursor-pointer ${
+        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
           value
             ? accent === 'amber'
               ? 'bg-amber-500 text-white border-amber-500 shadow-md'
@@ -141,22 +141,14 @@ const BoxDatePicker: React.FC<{
                 : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'
         }`}
       >
-        <CalendarDays className="w-5 h-5" />
-        {value && (
-          <span className="text-[10px] font-extrabold leading-none">
-            {new Date(`${value}T00:00:00`).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', {
-              day: '2-digit',
-              month: 'short'
-            })}
-          </span>
-        )}
+        <CalendarDays className="w-4 h-4" />
       </button>
 
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
           <div
-            className={`absolute right-0 top-full mt-2 z-50 w-[264px] rounded-2xl border shadow-2xl p-3 courier-menu-pop ${
+            className={`absolute right-0 top-full mt-2 z-50 w-[216px] rounded-xl border shadow-2xl p-2 courier-menu-pop ${
               isDark ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -194,7 +186,7 @@ const BoxDatePicker: React.FC<{
                       onChange(toStr(day));
                       setIsOpen(false);
                     }}
-                    className={`h-8 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    className={`h-7 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
                       value === toStr(day)
                         ? accent === 'amber'
                           ? 'bg-amber-500 text-white shadow'
@@ -834,7 +826,7 @@ export const CourierSectionView: React.FC = () => {
       <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
         {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+      <div className="relative z-30 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
         <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
           <div className="flex items-start justify-between">
             <div>
@@ -924,13 +916,22 @@ export const CourierSectionView: React.FC = () => {
                     : 'Click to view'}
               </p>
             </div>
-            <BoxDatePicker
-              value={pendingDate}
-              onChange={setPendingDate}
-              isDark={isDark}
-              isBn={isBn}
-              accent="amber"
-            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <BoxDatePicker
+                value={pendingDate}
+                onChange={setPendingDate}
+                isDark={isDark}
+                isBn={isBn}
+                accent="amber"
+              />
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-600'
+                }`}
+              >
+                <Clock3 className="w-5 h-5" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -975,13 +976,22 @@ export const CourierSectionView: React.FC = () => {
                     : 'Click to view'}
               </p>
             </div>
-            <BoxDatePicker
-              value={sentDate}
-              onChange={setSentDate}
-              isDark={isDark}
-              isBn={isBn}
-              accent="emerald"
-            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <BoxDatePicker
+                value={sentDate}
+                onChange={setSentDate}
+                isDark={isDark}
+                isBn={isBn}
+                accent="emerald"
+              />
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+                }`}
+              >
+                <SendHorizonal className="w-5 h-5" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1018,7 +1028,7 @@ export const CourierSectionView: React.FC = () => {
       )}
 
       {/* Search + filters */}
-      <div className={`rounded-2xl border p-3 md:p-4 ${cardBg}`}>
+      <div className={`relative z-0 rounded-2xl border p-3 md:p-4 ${cardBg}`}>
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
           <div className="relative flex-1">
             <Search
