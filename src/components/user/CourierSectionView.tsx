@@ -22,7 +22,11 @@ import {
   Building2,
   UserRound,
   Hash,
-  StickyNote
+  StickyNote,
+  FileSpreadsheet,
+  FileText,
+  Printer,
+  Braces
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -93,6 +97,8 @@ export const CourierSectionView: React.FC = () => {
   const [dateFilter, setDateFilter] = useState<string>('');
   const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
+  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | null>(null);
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -201,6 +207,30 @@ export const CourierSectionView: React.FC = () => {
     [records, dateFilter]
   );
 
+  const closeFormModal = () => {
+    setClosingModal('form');
+    window.setTimeout(() => {
+      setIsModalOpen(false);
+      setClosingModal(null);
+    }, 210);
+  };
+
+  const closeViewModal = () => {
+    setClosingModal('view');
+    window.setTimeout(() => {
+      setViewTarget(null);
+      setClosingModal(null);
+    }, 210);
+  };
+
+  const closeDeleteModal = () => {
+    setClosingModal('delete');
+    window.setTimeout(() => {
+      setDeleteTarget(null);
+      setClosingModal(null);
+    }, 210);
+  };
+
   const resetForm = () => {
     setEditingId(null);
     setCourierDate(todayStr());
@@ -292,7 +322,7 @@ export const CourierSectionView: React.FC = () => {
       setFormError(error.message);
       return;
     }
-    setIsModalOpen(false);
+    closeFormModal();
     resetForm();
     showToast({
       message: isBn
@@ -316,7 +346,7 @@ export const CourierSectionView: React.FC = () => {
       showToast({ message: error.message, type: 'error' });
       return;
     }
-    setDeleteTarget(null);
+    closeDeleteModal();
     showToast({
       message: isBn ? 'কুরিয়ার রেকর্ড মুছে ফেলা হয়েছে।' : 'Courier record deleted.',
       type: 'success'
@@ -324,49 +354,161 @@ export const CourierSectionView: React.FC = () => {
     loadRecords();
   };
 
-  const handleExportCsv = () => {
-    const header = [
-      'Courier Date',
-      'Account Title',
-      'Account Number',
-      'Mobile Number',
-      'Account Type',
-      'Account Type Name',
-      'Note',
-      'Outlet',
-      'Entered By'
-    ];
-    const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = filtered.map((r) =>
-      [
-        r.courier_date,
-        r.account_title,
-        r.account_number,
-        r.mobile_number,
-        r.account_type,
-        ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
-        r.note || '',
-        r.outlet_name || '',
-        r.user_name || ''
-      ]
-        .map(escape)
-        .join(',')
-    );
-    const blob = new Blob([[header.map(escape).join(','), ...lines].join('\n')], {
-      type: 'text/csv;charset=utf-8;'
-    });
+  const exportRows = () =>
+    filtered.map((r) => [
+      r.courier_date,
+      r.account_title,
+      r.account_number,
+      r.mobile_number,
+      r.account_type,
+      ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
+      r.note || '',
+      r.outlet_name || '',
+      r.user_name || ''
+    ]);
+
+  const EXPORT_HEADER = [
+    'Courier Date',
+    'Account Title',
+    'Account Number',
+    'Mobile Number',
+    'Account Type',
+    'Account Type Name',
+    'Note',
+    'Outlet',
+    'Entered By'
+  ];
+
+  const downloadBlob = (content: BlobPart, type: string, filename: string) => {
+    const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `courier-records-${today}.csv`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const escapeHtml = (v: string) =>
+    String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const buildExportTableHtml = (forPrint = false) => {
+    const head = EXPORT_HEADER.map(
+      (h) =>
+        `<th style="border:1px solid #cbd5e1;background:#ecfdf5;color:#065f46;padding:8px 10px;text-align:left;font-size:12px;">${escapeHtml(h)}</th>`
+    ).join('');
+    const body = exportRows()
+      .map(
+        (row, i) =>
+          `<tr>${row
+            .map(
+              (cell) =>
+                `<td style="border:1px solid #e2e8f0;padding:7px 10px;font-size:12px;${i % 2 ? 'background:#f8fafc;' : ''}">${escapeHtml(cell)}</td>`
+            )
+            .join('')}</tr>`
+      )
+      .join('');
+    const title = `Courier Records — ${currentUser?.outletName || 'Outlet'}`;
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>
+<body style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;${forPrint ? 'margin:28px;' : ''}">
+<h2 style="margin:0 0 4px;color:#065f46;">${escapeHtml(title)}</h2>
+<p style="margin:0 0 14px;font-size:12px;color:#64748b;">Generated: ${today} &nbsp;•&nbsp; Total records: ${filtered.length}</p>
+<table style="border-collapse:collapse;width:100%;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+</body></html>`;
+  };
+
+  const handleExport = (format: 'csv' | 'excel' | 'pdf' | 'word' | 'txt' | 'json') => {
+    setIsExportMenuOpen(false);
+    const base = `courier-records-${today}`;
+    if (format === 'csv') {
+      const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = exportRows().map((row) => row.map(escape).join(','));
+      downloadBlob(
+        '\ufeff' + [EXPORT_HEADER.map(escape).join(','), ...lines].join('\n'),
+        'text/csv;charset=utf-8;',
+        `${base}.csv`
+      );
+    } else if (format === 'excel') {
+      downloadBlob(
+        '\ufeff' + buildExportTableHtml(),
+        'application/vnd.ms-excel;charset=utf-8;',
+        `${base}.xls`
+      );
+    } else if (format === 'word') {
+      downloadBlob(
+        '\ufeff' + buildExportTableHtml(),
+        'application/msword;charset=utf-8;',
+        `${base}.doc`
+      );
+    } else if (format === 'txt') {
+      const text = [
+        `Courier Records — ${currentUser?.outletName || 'Outlet'}`,
+        `Generated: ${today} | Total records: ${filtered.length}`,
+        '='.repeat(72),
+        ...exportRows().map((row) =>
+          EXPORT_HEADER.map((h, i) => `${h}: ${row[i] || '-'}`).join('\n')
+        ).join(`\n${'-'.repeat(72)}\n`)
+      ].join('\n');
+      downloadBlob(text, 'text/plain;charset=utf-8;', `${base}.txt`);
+    } else if (format === 'json') {
+      downloadBlob(
+        JSON.stringify(filtered, null, 2),
+        'application/json;charset=utf-8;',
+        `${base}.json`
+      );
+    } else if (format === 'pdf') {
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast({
+          message: isBn
+            ? 'PDF খুলতে ব্রাউজারের পপআপ অনুমতি দিন।'
+            : 'Please allow popups to open the PDF view.',
+          type: 'error'
+        });
+        return;
+      }
+      win.document.write(
+        buildExportTableHtml(true) +
+          '<script>window.onload=function(){setTimeout(function(){window.print();},250);};</' +
+          'script>'
+      );
+      win.document.close();
+    }
   };
 
   const selectedTypeName = ACCOUNT_TYPES.find((t) => t.code === accountType)?.name;
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
+      <style>{`
+        @keyframes courier-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes courier-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes courier-panel-in {
+          0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+          60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes courier-panel-out {
+          from { opacity: 1; transform: translateY(0) scale(1); }
+          to { opacity: 0; transform: translateY(14px) scale(0.96); }
+        }
+        @keyframes courier-menu-pop {
+          from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .courier-backdrop { animation: courier-backdrop-in 0.22s ease-out both; }
+        .courier-backdrop-closing { animation: courier-backdrop-out 0.21s ease-in both; }
+        .courier-panel { animation: courier-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .courier-panel-closing { animation: courier-panel-out 0.21s ease-in both; }
+        .courier-menu-pop { animation: courier-menu-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top right; }
+        @media (prefers-reduced-motion: reduce) {
+          .courier-backdrop, .courier-backdrop-closing, .courier-panel, .courier-panel-closing, .courier-menu-pop { animation-duration: 0.01s; }
+        }
+      `}</style>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -388,19 +530,72 @@ export const CourierSectionView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            disabled={filtered.length === 0}
-            className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-              isDark
-                ? 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-2xs'
-            }`}
-          >
-            <Download className="w-3.5 h-3.5 text-emerald-500" />
-            Export CSV
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsExportMenuOpen((open) => !open)}
+              disabled={filtered.length === 0}
+              className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                isDark
+                  ? 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-2xs'
+              }`}
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-500" />
+              {isBn ? 'ডাউনলোড' : 'Export'}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {isExportMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setIsExportMenuOpen(false)} />
+                <div
+                  className={`absolute right-0 top-full mt-2 z-50 w-60 rounded-2xl border shadow-2xl p-1.5 courier-menu-pop ${
+                    isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                  }`}
+                >
+                  <p
+                    className={`px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider ${
+                      isDark ? 'text-slate-500' : 'text-slate-400'
+                    }`}
+                  >
+                    {isBn ? 'ফাইল ফরম্যাট বেছে নিন' : 'Choose file format'}
+                  </p>
+                  {(
+                    [
+                      { id: 'excel', label: 'Excel', ext: '.xls', icon: FileSpreadsheet, color: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' },
+                      { id: 'csv', label: 'CSV', ext: '.csv', icon: FileText, color: 'text-teal-500 bg-teal-50 dark:bg-teal-500/10' },
+                      { id: 'pdf', label: 'PDF', ext: '.pdf', icon: Printer, color: 'text-rose-500 bg-rose-50 dark:bg-rose-500/10' },
+                      { id: 'word', label: 'Word', ext: '.doc', icon: FileText, color: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10' },
+                      { id: 'txt', label: isBn ? 'টেক্সট' : 'Text', ext: '.txt', icon: FileText, color: 'text-slate-500 bg-slate-100 dark:bg-slate-800' },
+                      { id: 'json', label: 'JSON', ext: '.json', icon: Braces, color: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10' }
+                    ] as const
+                  ).map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleExport(item.id)}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                          isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.color}`}>
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="flex-1 text-xs font-bold">{item.label}</span>
+                        <span className={`text-[10px] font-mono ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                          {item.ext}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
           <button
             type="button"
             onClick={openAddModal}
@@ -773,9 +968,12 @@ export const CourierSectionView: React.FC = () => {
 
       {/* Add / Edit Courier popup */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm">
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'form' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeFormModal(); }}
+        >
           <div
-            className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${
+            className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'form' ? 'courier-panel-closing' : 'courier-panel'} ${
               isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -809,7 +1007,7 @@ export const CourierSectionView: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeFormModal}
                 className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
                   isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-500'
                 }`}
@@ -989,7 +1187,7 @@ export const CourierSectionView: React.FC = () => {
             >
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeFormModal}
                 className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
                   isDark
                     ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
@@ -1024,9 +1222,12 @@ export const CourierSectionView: React.FC = () => {
 
       {/* View courier details popup */}
       {viewTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm">
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'view' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeViewModal(); }}
+        >
           <div
-            className={`w-full max-w-2xl rounded-[26px] border shadow-2xl max-h-[92vh] overflow-y-auto ${
+            className={`w-full max-w-2xl rounded-[26px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'view' ? 'courier-panel-closing' : 'courier-panel'} ${
               isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -1053,7 +1254,7 @@ export const CourierSectionView: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setViewTarget(null)}
+                  onClick={closeViewModal}
                   className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
@@ -1240,7 +1441,7 @@ export const CourierSectionView: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setViewTarget(null)}
+                onClick={closeViewModal}
                 className="px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer"
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
@@ -1252,9 +1453,12 @@ export const CourierSectionView: React.FC = () => {
 
       {/* Delete confirmation */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/55 backdrop-blur-sm">
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'delete' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeDeleteModal(); }}
+        >
           <div
-            className={`w-full max-w-sm rounded-[24px] border shadow-2xl p-5 ${
+            className={`w-full max-w-sm rounded-[24px] border shadow-2xl p-5 ${closingModal === 'delete' ? 'courier-panel-closing' : 'courier-panel'} ${
               isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -1268,7 +1472,7 @@ export const CourierSectionView: React.FC = () => {
             <div className="flex items-center justify-end gap-2 mt-5">
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
+                onClick={closeDeleteModal}
                 className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
                   isDark
                     ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
