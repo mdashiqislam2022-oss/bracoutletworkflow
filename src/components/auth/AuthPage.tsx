@@ -140,7 +140,7 @@ const DistrictDropdown: React.FC<{
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`group w-full flex items-center gap-2.5 pl-3.5 pr-3 py-2.5 rounded-2xl border text-xs font-semibold text-left cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/25 ${
+        className={`group w-full flex items-center gap-2.5 pl-3.5 pr-3 py-2 rounded-2xl border text-xs font-semibold text-left cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/25 ${
           open
             ? 'border-emerald-500 ring-2 ring-emerald-500/25 ' + (isDark ? 'bg-slate-900/70' : 'bg-white')
             : isDark
@@ -375,7 +375,7 @@ export const AuthPage: React.FC = () => {
       google.accounts.id.renderButton(btnContainer, {
         theme: 'outline',
         size: 'large',
-        width: 320,
+        width: 272,
         text: 'continue_with',
         ...(isBn ? { locale: 'bn' } : {})
       });
@@ -738,21 +738,21 @@ export const AuthPage: React.FC = () => {
       {/* Form Card Container */}
       <div
         id="auth-card-container"
-        className={`w-full lg:w-[58%] min-w-0 p-6 sm:p-8 space-y-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${authView === 'USER_SIGNUP' ? 'lg:ml-0' : 'lg:ml-[42%]'} ${
+        className={`w-full lg:w-[58%] min-w-0 transition-all ${authView === 'USER_SIGNUP' ? 'p-5 sm:p-6 space-y-3' : 'p-6 sm:p-8 space-y-6'}  duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${authView === 'USER_SIGNUP' ? 'lg:ml-0' : 'lg:ml-[42%]'} ${
           isDark
             ? 'bg-[#1E293B] text-white'
             : 'bg-white text-slate-900'
         }`}
       >
         {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-black text-[#D4F63D] flex items-center justify-center mx-auto shadow-sm">
+        <div className={`text-center ${authView === 'USER_SIGNUP' ? 'space-y-1' : 'space-y-2'}`}>
+          <div className={`${authView === 'USER_SIGNUP' ? 'w-9 h-9 rounded-xl' : 'w-12 h-12 rounded-2xl'} bg-black text-[#D4F63D] flex items-center justify-center mx-auto shadow-sm transition-all duration-500`}>
             <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
               <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
             </svg>
           </div>
 
-          <h2 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <h2 className={`${authView === 'USER_SIGNUP' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'} font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
             {isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data'}
           </h2>
           <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -943,8 +943,8 @@ export const AuthPage: React.FC = () => {
               exit={{ opacity: 0, x: -16 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
             >
-              <form id="user-signup-form" onSubmit={handleUserSignup} className="space-y-3.5">
-                <div className="flex items-center justify-between pb-1">
+              <form id="user-signup-form" onSubmit={handleUserSignup} className="space-y-2.5">
+                <div className="flex items-center justify-between pb-0">
                   <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
                     {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
                   </span>
@@ -957,7 +957,7 @@ export const AuthPage: React.FC = () => {
                       {isBn ? '১. নির্ধারিত আউটলেটের নাম *' : '1. Assigned Outlet Name *'}
                     </label>
                     <div className="relative group">
-                      <Building2 className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
+                      <Building2 className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
                       <input
                         id="signup-outlet-input"
                         type="text"
@@ -965,7 +965,7 @@ export const AuthPage: React.FC = () => {
                         value={signupOutletName}
                         onChange={handleTextOnlyChange(setSignupOutletName)}
                         placeholder={isBn ? 'আপনার নির্ধারিত আউটলেটের নাম লিখুন' : 'Type your assigned outlet name'}
-                        className={`w-full pl-10 pr-3 py-2.5 rounded-2xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                        className={`w-full pl-10 pr-3 py-2 rounded-2xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
                             : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
@@ -979,7 +979,7 @@ export const AuthPage: React.FC = () => {
                       {isBn ? 'আউটলেট কোড *' : 'Outlet Code *'}
                     </label>
                     <div className="relative group">
-                      <Hash className="w-3.5 h-3.5 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3 top-3" />
+                      <Hash className="w-3.5 h-3.5 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3 top-2.5" />
                       <input
                         id="signup-outlet-code-input"
                         type="text"
@@ -988,7 +988,7 @@ export const AuthPage: React.FC = () => {
                         value={signupOutletCode}
                         onChange={handleNumericOnlyChange(setSignupOutletCode, 10)}
                         placeholder={isBn ? 'আউটলেট কোড লিখুন (শুধুমাত্র সংখ্যা)' : 'Type outlet code (numbers only)'}
-                        className={`w-full pl-8 pr-2.5 py-2.5 rounded-2xl border text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                        className={`w-full pl-8 pr-2.5 py-2 rounded-2xl border text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
                             : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
@@ -998,75 +998,52 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
                 
-                {/* Assigned District Dropdown */}
-                <div className="relative z-20">
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {isBn ? 'নির্ধারিত জেলা *' : 'Assigned District *'}
-                  </label>
-                  <DistrictDropdown value={signupDistrict} onChange={setSignupDistrict} isDark={isDark} isBn={isBn} />
-                </div>
-
-                {/* 2. Full Name (Hover Zoom) */}
-                <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {isBn ? '২. পুরো নাম *' : '2. Full Name *'}
-                  </label>
-                  <div className="relative group">
-                    <User className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
-                    <input
-                      id="signup-fullname-input"
-                      type="text"
-                      required
-                      value={signupFullName}
-                      onChange={handleTextOnlyChange(setSignupFullName)}
-                      placeholder={isBn ? 'আপনার পুরো নাম লিখুন' : 'Type your full name'}
-                      className={`w-full pl-10 pr-3 py-2.5 rounded-2xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
-                        isDark
-                          ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
-                          : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
-                      }`}
-                    />
+                {/* Assigned District & 2. Full Name */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* Assigned District Dropdown */}
+                  <div className="relative z-20">
+                    <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                      {isBn ? 'নির্ধারিত জেলা *' : 'Assigned District *'}
+                    </label>
+                    <DistrictDropdown value={signupDistrict} onChange={setSignupDistrict} isDark={isDark} isBn={isBn} />
+                  </div>
+                  {/* 2. Full Name (Hover Zoom) */}
+                  <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
+                    <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                      {isBn ? '২. পুরো নাম *' : '2. Full Name *'}
+                    </label>
+                    <div className="relative group">
+                      <User className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
+                      <input
+                        id="signup-fullname-input"
+                        type="text"
+                        required
+                        value={signupFullName}
+                        onChange={handleTextOnlyChange(setSignupFullName)}
+                        placeholder={isBn ? 'আপনার পুরো নাম লিখুন' : 'Type your full name'}
+                        className={`w-full pl-10 pr-3 py-2 rounded-2xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                          isDark
+                            ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
+                            : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
+                        }`}
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* 3. Mobile Number (Hover Zoom) */}
-                <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {isBn ? '৩. মোবাইল নম্বর *' : '3. Mobile Number *'}
-                  </label>
-                  <div className="relative group">
-                    <Phone className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
-                    <input
-                      id="signup-phone-input"
-                      type="tel"
-                      required
-                      inputMode="numeric"
-                      maxLength={14}
-                      value={signupPhone}
-                      onChange={handleNumericOnlyChange(setSignupPhone, 14)}
-                      placeholder={isBn ? 'আপনার মোবাইল নম্বর লিখুন' : 'Type your mobile number'}
-                      className={`w-full pl-10 pr-3 py-2.5 rounded-2xl border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
-                        isDark
-                          ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
-                          : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                                {/* 4. Gmail Address (Verified via Google Sign-In) */}
+                                {/* 3. Gmail Address (Verified via Google Sign-In) */}
                 <div>
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {isBn ? '৪. Gmail ঠিকানা (Google দিয়ে যাচাই করুন) *' : '4. Gmail Address (Verify with Google) *'}
+                    {isBn ? '৩. Gmail ঠিকানা (Google দিয়ে যাচাই করুন) *' : '3. Gmail Address (Verify with Google) *'}
                   </label>
-                  <div className={`rounded-2xl border p-3 transition-all ${
+                  <div className={`rounded-2xl border p-2.5 transition-all ${
                     googleEmailVerified && signupEmail
                       ? isDark ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50/60'
                       : isDark ? 'border-slate-700 bg-slate-900/50 hover:border-emerald-500/50' : 'border-slate-200 bg-[#F7FAF8] hover:border-emerald-300'
                   }`}>
                     {googleEmailVerified && signupEmail ? (
                       <div key="google-email-verified" className="flex items-center gap-3">
-                        <span className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-sm border border-emerald-100 shrink-0">
+                        <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-white shadow-sm border border-emerald-100 shrink-0">
                           <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>
                           <span className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white ring-2 ring-white">
                             <Check className="w-2.5 h-2.5" strokeWidth={3.5} />
@@ -1095,9 +1072,9 @@ export const AuthPage: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <div key="google-signin-button-wrapper">
-                        <div className="flex items-center gap-3 mb-2.5">
-                          <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 shrink-0">
+                      <div key="google-signin-button-wrapper" className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                          <span className="flex items-center justify-center w-9 h-9 rounded-full bg-white shadow-sm border border-slate-200 shrink-0">
                             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>
                           </span>
                           <span className="min-w-0">
@@ -1109,28 +1086,31 @@ export const AuthPage: React.FC = () => {
                             </span>
                           </span>
                         </div>
-                        <div id="google-signin-button" className="flex justify-start [&>div]:!w-full" />
+                        <div id="google-signin-button" className="flex justify-center sm:justify-end shrink-0 sm:w-[272px] [&>div]:!w-full" />
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* 5. User Name, 6. Password & 7. Confirm Password (Hover Zoom) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="sm:col-span-2 transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
+                {/* 4. Mobile Number & 5. Login Username */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* 4. Mobile Number (Hover Zoom) */}
+                  <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                     <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      {isBn ? '৫. লগইন ইউজারনেম *' : '5. Login Username *'}
+                      {isBn ? '৪. মোবাইল নম্বর *' : '4. Mobile Number *'}
                     </label>
                     <div className="relative group">
-                      <AtSign className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
+                      <Phone className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
                       <input
-                        id="signup-username-input"
-                        type="text"
+                        id="signup-phone-input"
+                        type="tel"
                         required
-                        value={signupUsername}
-                        onChange={(e) => setSignupUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
-                        placeholder={isBn ? 'আপনার ইউজারনেম লিখুন' : 'Type your username'}
-                        className={`w-full pl-10 pr-3 py-2.5 rounded-2xl border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                        inputMode="numeric"
+                        maxLength={14}
+                        value={signupPhone}
+                        onChange={handleNumericOnlyChange(setSignupPhone, 14)}
+                        placeholder={isBn ? 'আপনার মোবাইল নম্বর লিখুন' : 'Type your mobile number'}
+                        className={`w-full pl-10 pr-3 py-2 rounded-2xl border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
                             : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
@@ -1138,13 +1118,37 @@ export const AuthPage: React.FC = () => {
                       />
                     </div>
                   </div>
+                    <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
+                      <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                        {isBn ? '৫. লগইন ইউজারনেম *' : '5. Login Username *'}
+                      </label>
+                      <div className="relative group">
+                        <AtSign className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
+                        <input
+                          id="signup-username-input"
+                          type="text"
+                          required
+                          value={signupUsername}
+                          onChange={(e) => setSignupUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
+                          placeholder={isBn ? 'আপনার ইউজারনেম লিখুন' : 'Type your username'}
+                          className={`w-full pl-10 pr-3 py-2 rounded-2xl border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                            isDark
+                              ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
+                              : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
+                          }`}
+                        />
+                      </div>
+                    </div>
+                </div>
 
+                {/* 6. Password & 7. Confirm Password */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
                     <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                       {isBn ? '৬. ৪-সংখ্যার পাসওয়ার্ড *' : '6. 4-Digit Password *'}
                     </label>
                     <div className="relative group">
-                      <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
+                      <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
                       <input
                         id="signup-password-input"
                         type={showSignupPassword ? 'text' : 'password'}
@@ -1154,7 +1158,7 @@ export const AuthPage: React.FC = () => {
                         value={signupPassword}
                         onChange={handleNumericOnlyChange(setSignupPassword, 4)}
                         placeholder={isBn ? '৪-সংখ্যার পাসওয়ার্ড লিখুন' : 'Enter 4-digit password'}
-                        className={`w-full pl-10 pr-9 py-2.5 rounded-2xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                        className={`w-full pl-10 pr-9 py-2 rounded-2xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           isDark
                             ? 'bg-slate-900/70 border-slate-700 hover:border-emerald-500/50 text-white placeholder-slate-500 focus:border-emerald-500 focus:ring-emerald-500/25'
                             : 'bg-[#F7FAF8] border-slate-200 hover:border-emerald-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-emerald-600/15'
@@ -1164,7 +1168,7 @@ export const AuthPage: React.FC = () => {
                         type="button"
                         aria-label={showSignupPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
                         onClick={() => setShowSignupPassword(!showSignupPassword)}
-                        className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                       >
                         {showSignupPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
@@ -1176,7 +1180,7 @@ export const AuthPage: React.FC = () => {
                       {isBn ? '৭. পাসওয়ার্ড আবার লিখুন (নিশ্চিত করুন) *' : '7. Confirm Password *'}
                     </label>
                     <div className="relative group">
-                      <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
+                      <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
                       <input
                         id="signup-confirm-password-input"
                         type={showSignupConfirmPassword ? 'text' : 'password'}
@@ -1188,7 +1192,7 @@ export const AuthPage: React.FC = () => {
                         onChange={handleNumericOnlyChange(setSignupConfirmPassword, 4)}
                         placeholder={isBn ? 'পাসওয়ার্ডটি আবার লিখুন' : 'Re-enter your password'}
                         aria-invalid={signupConfirmPassword.length === 4 && signupConfirmPassword !== signupPassword}
-                        className={`w-full pl-10 pr-9 py-2.5 rounded-2xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
+                        className={`w-full pl-10 pr-9 py-2 rounded-2xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow ${
                           signupConfirmPassword.length === 4 && signupConfirmPassword !== signupPassword
                             ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20 ' + (isDark ? 'bg-slate-900/70 text-white placeholder-slate-500' : 'bg-red-50/50 text-slate-900 placeholder-slate-400')
                             : signupConfirmPassword.length === 4 && signupConfirmPassword === signupPassword
@@ -1202,7 +1206,7 @@ export const AuthPage: React.FC = () => {
                         type="button"
                         aria-label={showSignupConfirmPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
                         onClick={() => setShowSignupConfirmPassword(!showSignupConfirmPassword)}
-                        className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                       >
                         {showSignupConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
@@ -1223,7 +1227,7 @@ export const AuthPage: React.FC = () => {
                 </div>
 
                 {/* Save Credentials Checkbox on Signup */}
-                <div className="pt-1">
+                <div className="pt-0.5">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       id="signup-save-credentials-checkbox"
@@ -1245,7 +1249,7 @@ export const AuthPage: React.FC = () => {
                   disabled={isSigningUp || signupSuccess}
                   whileHover={!(isSigningUp || signupSuccess) ? { scale: 1.015 } : {}}
                   whileTap={!(isSigningUp || signupSuccess) ? { scale: 0.985 } : {}}
-                  className={`w-full py-3.5 rounded-full text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-4 relative overflow-hidden ${
+                  className={`w-full py-3 rounded-full text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-1.5 relative overflow-hidden ${
                     signupSuccess
                       ? 'bg-emerald-600 text-white shadow-emerald-600/30'
                       : isDark 
@@ -1276,7 +1280,7 @@ export const AuthPage: React.FC = () => {
                 </motion.button>
 
                 {/* Already have an account? Back to Login section */}
-                <div className="pt-3">
+                <div className="pt-2">
                   <div className="flex items-center gap-3" aria-hidden="true">
                     <span className={`h-px flex-1 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
                     <span className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -1292,7 +1296,7 @@ export const AuthPage: React.FC = () => {
                       setErrorMessage(null);
                       setSuccessMessage(null);
                     }}
-                    className={`group mt-3 w-full py-3 rounded-full border-2 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${
+                    className={`group mt-2.5 w-full py-2.5 rounded-full border-2 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${
                       isDark
                         ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400'
                         : 'border-emerald-600/50 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-600'
