@@ -524,12 +524,33 @@ export const AuthPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex">
-          {/* Intro panel (desktop only) */}
-          <div className="hidden lg:flex w-[42%] shrink-0 flex-col justify-between gap-8 bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#065f46] text-white p-9 relative overflow-hidden">
+        <div className="relative flex lg:min-h-[580px]">
+          {/* Intro panel (desktop only) — slides right on Register */}
+          <div
+            style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(138.1%)' : 'translateX(0)' }}
+            className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-8 bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#065f46] text-white p-9 overflow-hidden transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          >
             <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-emerald-400/10" />
             <div className="absolute -left-20 -bottom-24 w-64 h-64 rounded-full bg-emerald-300/10" />
-            <div className="relative space-y-4">
+            <AnimatePresence mode="wait" initial={false}>
+            {authView === 'USER_SIGNUP' ? (
+            <motion.div key="register-guide" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="relative space-y-4">
+              <h1 className="text-3xl font-extrabold leading-snug tracking-tight">
+                {isBn ? 'আউটলেট অ্যাকাউন্ট তৈরি করুন' : 'Create Your Outlet Account'}
+              </h1>
+              <p className="text-sm leading-relaxed text-emerald-50/85">
+                {isBn
+                  ? 'সঠিক তথ্য দিয়ে নিবন্ধন সম্পন্ন করুন — আপনার আউটলেটের কাজ এক জায়গা থেকেই পরিচালনা করুন।'
+                  : 'Register with correct information to manage your outlet work from one secure place.'}
+              </p>
+              <ul className="space-y-2.5 pt-2 text-[13px] font-medium text-emerald-50/90">
+                <li className="flex items-center gap-2.5"><Building2 className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'নির্ধারিত আউটলেটের নাম ও কোড সঠিকভাবে দিন' : 'Use your assigned outlet name and code correctly'}</li>
+                <li className="flex items-center gap-2.5"><Mail className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'Gmail দিয়ে যাচাই সম্পন্ন করুন' : 'Verify your identity with Gmail'}</li>
+                <li className="flex items-center gap-2.5"><Lock className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? '৪-সংখ্যার PIN বেছে নিন ও গোপন রাখুন' : 'Choose a 4-digit PIN and keep it secret'}</li>
+              </ul>
+            </motion.div>
+            ) : (
+            <motion.div key="login-guide" initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="relative space-y-4">
               <h1 className="text-3xl font-extrabold leading-snug tracking-tight">
                 {isBn ? 'আউটলেট ওয়ার্ক পোর্টাল' : 'Outlet Work Portal'}
               </h1>
@@ -543,7 +564,9 @@ export const AuthPage: React.FC = () => {
                 <li className="flex items-center gap-2.5"><Building2 className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'আউটলেটভিত্তিক প্রবেশাধিকার' : 'Outlet-based access control'}</li>
                 <li className="flex items-center gap-2.5"><Lock className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'আপনার তথ্য সম্পূর্ণ সুরক্ষিত' : 'Your information stays protected'}</li>
               </ul>
-            </div>
+            </motion.div>
+            )}
+            </AnimatePresence>
             <p className="relative flex items-center gap-2 text-[11px] font-semibold text-emerald-100/75">
               <Lock className="w-3.5 h-3.5 shrink-0" />
               {isBn ? 'নিরাপত্তার জন্য আপনার PIN কারো সঙ্গে শেয়ার করবেন না।' : 'For your security, never share your PIN with anyone.'}
@@ -553,7 +576,7 @@ export const AuthPage: React.FC = () => {
       {/* Form Card Container */}
       <div
         id="auth-card-container"
-        className={`flex-1 min-w-0 p-6 sm:p-8 space-y-6 transition-colors duration-200 ${
+        className={`w-full lg:w-[58%] min-w-0 p-6 sm:p-8 space-y-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${authView === 'USER_SIGNUP' ? 'lg:ml-0' : 'lg:ml-[42%]'} ${
           isDark
             ? 'bg-[#1E293B] text-white'
             : 'bg-white text-slate-900'
