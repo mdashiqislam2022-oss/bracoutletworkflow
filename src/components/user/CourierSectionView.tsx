@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { CustomDatePicker } from '../common/CustomDatePicker';
@@ -103,6 +103,28 @@ const BoxDatePicker: React.FC<{
   accent: 'amber' | 'emerald';
 }> = ({ value, onChange, isDark, isBn, accent }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside, true);
+    document.addEventListener('touchstart', handleOutside, true);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside, true);
+      document.removeEventListener('touchstart', handleOutside, true);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen]);
+
   const initial = value ? new Date(`${value}T00:00:00`) : new Date();
   const [viewYear, setViewYear] = useState(initial.getFullYear());
   const [viewMonth, setViewMonth] = useState(initial.getMonth());
@@ -126,7 +148,7 @@ const BoxDatePicker: React.FC<{
   };
 
   return (
-    <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+    <div ref={wrapperRef} className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         title={isBn ? 'তারিখ বেছে নিন' : 'Pick a date'}
@@ -150,7 +172,6 @@ const BoxDatePicker: React.FC<{
 
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
           <div
             className={`absolute right-0 top-full mt-2 z-50 w-[216px] rounded-xl border shadow-2xl p-2 courier-menu-pop ${
               isDark ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
@@ -1520,10 +1541,24 @@ export const CourierSectionView: React.FC = () => {
                           className={`flex items-center gap-1 text-[10px] font-medium mt-0.5 ${
                             isDark ? 'text-slate-500' : 'text-slate-400'
                           }`}
+                          title={isBn ? 'ইনপুট তারিখ' : 'Input date'}
                         >
-                          <CalendarDays className="w-3 h-3" />
+                          <CalendarDays className="w-3 h-3 shrink-0" />
+                          {activeBox === 'TOTAL' && (
+                            <span className="font-bold">{isBn ? 'ইনপুট:' : 'Input:'}</span>
+                          )}
                           {formatDate(r.courier_date, isBn)}
                         </span>
+                        {activeBox === 'TOTAL' && (
+                          <span
+                            className="flex items-center gap-1 text-[10px] font-medium mt-0.5 text-emerald-600 dark:text-emerald-400"
+                            title={isBn ? 'কুরিয়ার পাঠানোর তারিখ' : 'Courier sent date'}
+                          >
+                            <SendHorizonal className="w-3 h-3 shrink-0" />
+                            <span className="font-bold">{isBn ? 'পাঠানো:' : 'Sent:'}</span>
+                            {formatDate(r.sent_date || r.courier_date, isBn)}
+                          </span>
+                        )}
                       </td>
                       <td
                         className={`px-4 py-3.5 text-xs font-mono font-semibold ${
