@@ -2126,11 +2126,6 @@ export const CourierSectionView: React.FC = () => {
                             <span className="font-bold">{isBn ? 'ইনপুট:' : 'Input:'}</span>
                           )}
                           {formatDate(r.courier_date, isBn)}
-                          {r.serial_number && (
-                            <span className={`ml-1 px-1.5 py-px rounded-md text-[9px] font-extrabold tracking-wide ${isDark ? 'bg-slate-700/70 text-slate-300' : 'bg-slate-100 text-slate-500'}`}>
-                              {formatSerial(r.serial_number)}
-                            </span>
-                          )}
                         </span>
                         {(r.status || 'PENDING') === 'PENDING' && ageDays > 0 && (
                           <span
@@ -2186,6 +2181,11 @@ export const CourierSectionView: React.FC = () => {
                         >
                           {r.account_type}
                         </span>
+                        {r.serial_number && (
+                          <span className={`mt-1 block whitespace-nowrap text-[9px] font-extrabold tracking-wide ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                            {formatSerial(r.serial_number)}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3.5">
                         {r.status === 'SENT' ? (
