@@ -407,6 +407,8 @@ export const CourierSectionView: React.FC = () => {
   const [isBulkSaving, setIsBulkSaving] = useState(false);
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const [sortOldest, setSortOldest] = useState(false);
+  const [undoRecord, setUndoRecord] = useState<CourierRecord | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
 
   // Form state — courier date defaults to the present date, always.
   const [courierDate, setCourierDate] = useState(todayStr());
@@ -786,9 +788,26 @@ export const CourierSectionView: React.FC = () => {
       showToast({ message: error.message, type: 'error' });
       return;
     }
+    const deleted = deleteTarget;
     closeDeleteModal();
+    setUndoRecord(deleted);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = window.setTimeout(() => setUndoRecord(null), 8000);
+    loadRecords();
+  };
+
+  const handleUndoDelete = async () => {
+    if (!undoRecord || !supabase) return;
+    const record = undoRecord;
+    setUndoRecord(null);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    const { error } = await supabase.from('courier_records').insert(record);
+    if (error) {
+      showToast({ message: error.message, type: 'error' });
+      return;
+    }
     showToast({
-      message: isBn ? 'কুরিয়ার রেকর্ড মুছে ফেলা হয়েছে।' : 'Courier record deleted.',
+      message: isBn ? 'ফাইলটি ফিরিয়ে আনা হয়েছে।' : 'File restored.',
       type: 'success'
     });
     loadRecords();
@@ -3184,6 +3203,39 @@ export const CourierSectionView: React.FC = () => {
                 {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Undo delete bar */}
+      {undoRecord && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 courier-panel">
+          <div
+            className={`flex items-center gap-3 pl-5 pr-2 py-2 rounded-full shadow-2xl border ${
+              isDark
+                ? 'bg-[#16202F] border-slate-700 text-slate-100 shadow-black/50'
+                : 'bg-slate-900 border-slate-800 text-white shadow-slate-900/30'
+            }`}
+          >
+            <span className="text-xs font-bold whitespace-nowrap">
+              {isBn ? 'ফাইলটি মুছে ফেলা হয়েছে' : 'File deleted'} — {undoRecord.account_title}
+            </span>
+            <button
+              type="button"
+              onClick={() => setUndoRecord(null)}
+              className="px-2 py-2 rounded-full text-slate-300 hover:bg-white/10 cursor-pointer"
+              title={isBn ? 'বন্ধ করুন' : 'Dismiss'}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleUndoDelete}
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              {isBn ? 'ফিরিয়ে আনুন' : 'Undo'}
+            </button>
           </div>
         </div>
       )}
