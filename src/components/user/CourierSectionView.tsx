@@ -303,6 +303,7 @@ export const CourierSectionView: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<CourierRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [focusRecordId, setFocusRecordId] = useState<string | null>(null);
 
   // Form state — courier date defaults to the present date, always.
   const [courierDate, setCourierDate] = useState(todayStr());
@@ -354,6 +355,29 @@ export const CourierSectionView: React.FC = () => {
   useEffect(() => {
     loadRecords();
   }, [loadRecords]);
+
+  // Arriving from a courier notification: show Pending and highlight that file.
+  useEffect(() => {
+    const focusId = sessionStorage.getItem('courier-focus-record');
+    if (!focusId) return;
+    sessionStorage.removeItem('courier-focus-record');
+    setFocusRecordId(focusId);
+    setActiveBox('PENDING');
+    setStatusFilter('PENDING');
+    setPeriod('ALL');
+    setDateFilter('');
+    setSearch('');
+  }, []);
+
+  useEffect(() => {
+    if (!focusRecordId || records.length === 0) return;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById(`courier-row-${focusRecordId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [focusRecordId, records]);
 
   const today = todayStr();
   const thisMonthPrefix = today.slice(0, 7);
@@ -1554,6 +1578,7 @@ export const CourierSectionView: React.FC = () => {
                     return (
                     <tr
                       key={r.id}
+                      id={`courier-row-${r.id}`}
                       className={`border-t ${
                         isDark
                           ? 'border-slate-800 hover:bg-slate-900/40'
@@ -1564,11 +1589,13 @@ export const CourierSectionView: React.FC = () => {
                         className={`px-4 md:px-5 py-3.5 text-xs font-bold ${
                           isDark ? 'text-slate-100' : 'text-slate-800'
                         } ${
-                          isOverdue
-                            ? 'shadow-[inset_3px_0_0_#ef4444]'
-                            : ageDays >= 3
-                              ? 'shadow-[inset_3px_0_0_#f59e0b]'
-                              : ''
+                          focusRecordId === r.id
+                            ? 'shadow-[inset_3px_0_0_#ef4444] bg-red-50/70 dark:bg-red-500/10'
+                            : isOverdue
+                              ? 'shadow-[inset_3px_0_0_#ef4444]'
+                              : ageDays >= 3
+                                ? 'shadow-[inset_3px_0_0_#f59e0b]'
+                                : ''
                         }`}
                       >
                         {r.account_title}

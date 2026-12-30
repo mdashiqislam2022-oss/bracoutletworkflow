@@ -1,0 +1,77 @@
+import { supabase, isSupabaseConfigured } from './supabase';
+
+export interface CourierAlert {
+  id: string;
+  accountTitle: string;
+  accountNumber: string;
+  mobileNumber: string;
+  courierDate: string;
+  ageDays: number;
+  level: 'NEAR' | 'DUE' | 'OVERDUE';
+}
+
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+export async function fetchCourierAlerts(outletId?: string | null): Promise<CourierAlert[]> {
+  if (!isSupabaseConfigured || !supabase) return [];
+  let query = supabase
+    .from('courier_records')
+    .select('id, courier_date, account_title, account_number, mobile_number, status')
+    .eq('status', 'PENDING')
+    .order('courier_date', { ascending: true });
+  if (outletId) query = query.eq('outlet_id', outletId);
+  const { data, error } = await query;
+  if (error || !data) return [];
+  const today = new Date(`${todayStr()}T00:00:00`).getTime();
+  return data
+    .map((r: any) => {
+      const ageDays = Math.max(
+        0,
+        Math.floor((today - new Date(`${r.courier_date}T00:00:00`).getTime()) / 86400000)
+      );
+      return {
+        id: r.id,
+        accountTitle: r.account_title,
+        accountNumber: r.account_number,
+        mobileNumber: r.mobile_number,
+        courierDate: r.courier_date,
+        ageDays,
+        level: (ageDays > 7 ? 'OVERDUE' : ageDays === 7 ? 'DUE' : 'NEAR') as CourierAlert['level']
+      };
+    })
+    .filter((a) => a.ageDays >= 6)
+    .sort((a, b) => b.ageDays - a.ageDays);
+}
+
+/** Soft two-note "tunn" chime, like a phone notification. */
+export function playNotificationSound(): boolean {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return false;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+    const notes = [1318.5, 1760];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + i * 0.16;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.22, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.6);
+    });
+    window.setTimeout(() => void ctx.close().catch(() => undefined), 1400);
+    return ctx.state === 'running';
+  } catch {
+    return false;
+  }
+}

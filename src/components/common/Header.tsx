@@ -31,6 +31,7 @@ import { t } from '../../utils/translations';
 import { MailModal } from './MailModal';
 import { NotificationModal } from './NotificationModal';
 import { LogoutConfirmModal } from './LogoutConfirmModal';
+import { fetchCourierAlerts, playNotificationSound } from '../../lib/courierAlerts';
 
 export const Header: React.FC = () => {
   const {
@@ -61,6 +62,46 @@ export const Header: React.FC = () => {
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const [courierAlertCount, setCourierAlertCount] = useState(0);
+
+  // Courier pending alerts: check on login, ring the bell, play a soft chime once.
+  useEffect(() => {
+    if (authMode !== 'USER' || !currentUser) {
+      setCourierAlertCount(0);
+      return;
+    }
+    let cancelled = false;
+    let cleanupGesture: (() => void) | undefined;
+    fetchCourierAlerts(currentUser.outletId).then((alerts) => {
+      if (cancelled) return;
+      setCourierAlertCount(alerts.length);
+      if (alerts.length === 0) return;
+      const key = `courier-alert-sound-${currentUser.id}-${new Date().toDateString()}-${alerts.map((a) => a.id).join(',')}`;
+      if (sessionStorage.getItem(key)) return;
+      const played = playNotificationSound();
+      if (played) {
+        sessionStorage.setItem(key, '1');
+      } else {
+        // Browsers may block sound before the first tap/click after login.
+        const onGesture = () => {
+          if (playNotificationSound()) sessionStorage.setItem(key, '1');
+          cleanupGesture?.();
+        };
+        cleanupGesture = () => {
+          document.removeEventListener('pointerdown', onGesture);
+          document.removeEventListener('keydown', onGesture);
+        };
+        document.addEventListener('pointerdown', onGesture);
+        document.addEventListener('keydown', onGesture);
+      }
+    });
+    return () => {
+      cancelled = true;
+      cleanupGesture?.();
+    };
+  }, [authMode, currentUser?.id, currentUser?.outletId]);
+
+  const totalNotificationCount = unreadNotificationsCount + courierAlertCount;
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -232,12 +273,14 @@ export const Header: React.FC = () => {
               isDark
                 ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
                 : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200/80'
-            } ${unreadNotificationsCount > 0 ? 'ring-2 ring-emerald-500/30' : ''}`}
-            title={unreadNotificationsCount > 0 ? `${unreadNotificationsCount} Unread Notifications` : 'Notifications'}
+            } ${totalNotificationCount > 0 ? (courierAlertCount > 0 ? 'ring-2 ring-red-500/40' : 'ring-2 ring-emerald-500/30') : ''}`}
+            title={totalNotificationCount > 0 ? `${totalNotificationCount} Notifications` : 'Notifications'}
           >
-            <Bell className={`w-4 h-4 ${unreadNotificationsCount > 0 ? 'animate-bell-shake text-emerald-500' : ''}`} />
-            {unreadNotificationsCount > 0 && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-2 right-2 ring-1.5 ring-white dark:ring-slate-900 shadow-2xs animate-pulse" />
+            <Bell className={`w-4 h-4 ${totalNotificationCount > 0 ? `animate-bell-shake ${courierAlertCount > 0 ? 'text-red-500' : 'text-emerald-500'}` : ''}`} />
+            {totalNotificationCount > 0 && (
+              <span className={`min-w-4 h-4 px-1 rounded-full text-white text-[9px] font-extrabold flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-white dark:ring-slate-900 shadow animate-pulse ${courierAlertCount > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
+                {totalNotificationCount}
+              </span>
             )}
           </button>
 

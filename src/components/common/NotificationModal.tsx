@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Bell,
@@ -10,9 +10,12 @@ import {
   Calendar,
   LayoutDashboard,
   Building2,
-  ExternalLink
+  ExternalLink,
+  Truck,
+  TriangleAlert
 } from 'lucide-react';
 import { StationNotification } from '../../types';
+import { fetchCourierAlerts, CourierAlert } from '../../lib/courierAlerts';
 
 interface NotificationModalProps {
   isOpen: boolean;
@@ -34,6 +37,19 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
 
   const isDark = userPreferences.theme === 'dark';
   const [selectedNotifForReading, setSelectedNotifForReading] = useState<StationNotification | null>(null);
+  const [courierAlerts, setCourierAlerts] = useState<CourierAlert[]>([]);
+  const isBn = userPreferences.language === 'bn';
+
+  useEffect(() => {
+    if (!isOpen || authMode !== 'USER' || !currentUser) return;
+    let cancelled = false;
+    fetchCourierAlerts(currentUser.outletId).then((alerts) => {
+      if (!cancelled) setCourierAlerts(alerts);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, authMode, currentUser?.id, currentUser?.outletId]);
 
   if (!isOpen) return null;
 
@@ -170,6 +186,67 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
 
           {/* Notification Message View List */}
           <div className="p-4 overflow-y-auto space-y-3 flex-1">
+            {courierAlerts.map((alert) => (
+              <div
+                key={`courier-${alert.id}`}
+                onClick={() => {
+                  sessionStorage.setItem('courier-focus-record', alert.id);
+                  onClose();
+                  setActiveNavTab('courier_section');
+                }}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer group hover:scale-[1.01] ${
+                  alert.level === 'OVERDUE'
+                    ? isDark
+                      ? 'bg-red-500/10 border-red-500/50'
+                      : 'bg-red-50 border-red-300'
+                    : isDark
+                      ? 'bg-amber-500/10 border-amber-500/50'
+                      : 'bg-amber-50 border-amber-300'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${alert.level === 'OVERDUE' ? 'bg-red-500 text-white' : 'bg-amber-500 text-white'}`}>
+                      <Truck className="w-4 h-4" />
+                    </span>
+                    <h4 className={`text-xs sm:text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      {alert.level === 'OVERDUE'
+                        ? isBn
+                          ? 'কুরিয়ার ফাইল ৭ দিনের বেশি পেন্ডিং!'
+                          : 'Courier file pending over 7 days!'
+                        : alert.level === 'DUE'
+                          ? isBn
+                            ? 'কুরিয়ার ফাইল আজ ৭ দিন পূর্ণ হলো'
+                            : 'Courier file reaches 7 days today'
+                          : isBn
+                            ? 'কুরিয়ার ফাইল ৭ দিন পূর্ণ হতে ১ দিন বাকি'
+                            : 'Courier file is 1 day away from 7 days'}
+                    </h4>
+                  </div>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase shrink-0 border ${alert.level === 'OVERDUE' ? 'bg-red-500/15 text-red-600 border-red-500/30 dark:text-red-400' : 'bg-amber-500/15 text-amber-600 border-amber-500/30 dark:text-amber-400'}`}>
+                    {alert.ageDays} {isBn ? 'দিন' : 'days'}
+                  </span>
+                </div>
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  <span className="font-bold">{alert.accountTitle}</span>
+                  {' • '}
+                  <span className="font-mono">{alert.accountNumber}</span>
+                  {' • '}
+                  {alert.mobileNumber}
+                  <br />
+                  {isBn
+                    ? `ইনপুট তারিখ: ${alert.courierDate} — ফাইলটি ${alert.ageDays} দিন ধরে পেন্ডিং, এখনো কুরিয়ার করা হয়নি।`
+                    : `Input date: ${alert.courierDate} — pending for ${alert.ageDays} days, not couriered yet.`}
+                </p>
+                <div className={`mt-3 pt-2 border-t flex items-center justify-between text-[11px] ${isDark ? 'border-slate-700/70' : 'border-slate-200'}`}>
+                  <span className={`font-bold flex items-center gap-1 group-hover:underline ${alert.level === 'OVERDUE' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                    <TriangleAlert className="w-3.5 h-3.5" />
+                    {isBn ? 'পেন্ডিং ফাইলটি দেখতে চাপ দিন' : 'Click to view the pending file'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            ))}
             {relevantNotifications.length > 0 ? (
               relevantNotifications.map((notif, idx) => (
                 <div
@@ -223,7 +300,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   </div>
                 </div>
               ))
-            ) : (
+            ) : courierAlerts.length === 0 ? (
               <div className="text-center py-12">
                 <div className={`w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2.5 ${
                   isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'
@@ -233,7 +310,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 <p className={`font-bold text-xs ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>No Notifications</p>
                 <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>You have no pending notification directives.</p>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
