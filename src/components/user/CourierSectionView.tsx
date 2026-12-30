@@ -2060,6 +2060,12 @@ export const CourierSectionView: React.FC = () => {
                   <CalendarDays className="w-3.5 h-3.5" />
                   {formatDate(viewTarget.courier_date, isBn)}
                 </span>
+                {viewTarget.status === 'SENT' && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-300/90 text-emerald-950 border border-emerald-200 text-[11px] font-extrabold">
+                    <SendHorizonal className="w-3.5 h-3.5" />
+                    {isBn ? 'পাঠানো:' : 'Sent:'} {formatDate(viewTarget.sent_date || viewTarget.courier_date, isBn)}
+                  </span>
+                )}
                 <a
                   href={`tel:${viewTarget.mobile_number}`}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold font-mono backdrop-blur-sm hover:bg-white/25 transition-colors"
@@ -2182,6 +2188,39 @@ export const CourierSectionView: React.FC = () => {
                   );
                 })}
               </div>
+
+              {/* Courier sent date — only for sent files */}
+              {viewTarget.status === 'SENT' && (
+                <div
+                  className={`mt-3 rounded-2xl border px-4 py-3.5 flex items-center gap-3.5 ${
+                    isDark
+                      ? 'border-emerald-500/30 bg-emerald-500/10'
+                      : 'border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50/70'
+                  }`}
+                >
+                  <div className="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/25">
+                    <SendHorizonal className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      {isBn ? 'কুরিয়ার পাঠানোর তারিখ' : 'Courier Sent Date'}
+                    </p>
+                    <p className="mt-0.5 text-[16px] font-extrabold leading-snug">
+                      {formatDate(viewTarget.sent_date || viewTarget.courier_date, isBn)}
+                    </p>
+                    <p className={`text-[11px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {isBn ? 'ইনপুট তারিখ' : 'Input date'}: {formatDate(viewTarget.courier_date, isBn)}
+                      {'  →  '}
+                      {isBn ? 'পাঠানোর তারিখ' : 'Sent date'}:{' '}
+                      {formatDate(viewTarget.sent_date || viewTarget.courier_date, isBn)}
+                    </p>
+                  </div>
+                  <span className="ml-auto shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">
+                    <Check className="w-3 h-3" />
+                    {isBn ? 'পাঠানো হয়েছে' : 'Sent'}
+                  </span>
+                </div>
+              )}
 
               {/* Note — full width */}
               <div
