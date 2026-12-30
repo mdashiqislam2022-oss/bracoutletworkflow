@@ -702,3 +702,6 @@ create index if not exists idx_courier_records_tracking_id on public.courier_rec
 -- Courier company name (optional, chosen when a file is sent).
 alter table public.courier_records add column if not exists courier_company text;
 create index if not exists idx_courier_records_company on public.courier_records (courier_company);
+
+-- Urgent flag for courier files.
+alter table public.courier_records add column if not exists is_urgent boolean not null default false;

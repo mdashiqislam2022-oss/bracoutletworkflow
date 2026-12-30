@@ -8,6 +8,7 @@ export interface CourierAlert {
   courierDate: string;
   ageDays: number;
   level: 'NEAR' | 'DUE' | 'OVERDUE';
+  isUrgent: boolean;
 }
 
 const todayStr = () => {
@@ -19,7 +20,7 @@ export async function fetchCourierAlerts(outletId?: string | null): Promise<Cour
   if (!isSupabaseConfigured || !supabase) return [];
   let query = supabase
     .from('courier_records')
-    .select('id, courier_date, account_title, account_number, mobile_number, status')
+    .select('id, courier_date, account_title, account_number, mobile_number, status, is_urgent')
     .eq('status', 'PENDING')
     .order('courier_date', { ascending: true });
   if (outletId) query = query.eq('outlet_id', outletId);
@@ -39,11 +40,12 @@ export async function fetchCourierAlerts(outletId?: string | null): Promise<Cour
         mobileNumber: r.mobile_number,
         courierDate: r.courier_date,
         ageDays,
-        level: (ageDays > 7 ? 'OVERDUE' : ageDays === 7 ? 'DUE' : 'NEAR') as CourierAlert['level']
+        level: (ageDays > 7 ? 'OVERDUE' : ageDays === 7 ? 'DUE' : 'NEAR') as CourierAlert['level'],
+        isUrgent: !!r.is_urgent
       };
     })
     .filter((a) => a.ageDays >= 6)
-    .sort((a, b) => b.ageDays - a.ageDays);
+    .sort((a, b) => Number(b.isUrgent) - Number(a.isUrgent) || b.ageDays - a.ageDays);
 }
 
 /** Soft two-note "tunn" chime, like a phone notification.

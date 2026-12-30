@@ -267,6 +267,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 </div>
                 <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                   <span className="font-bold">{alert.accountTitle}</span>
+                      {alert.isUrgent && (
+                        <span className="px-1.5 py-px rounded-full bg-red-600 text-white text-[9px] font-extrabold uppercase tracking-wide">
+                          {isBn ? 'জরুরি' : 'Urgent'}
+                        </span>
+                      )}
                   {' • '}
                   <span className="font-mono">{alert.accountNumber}</span>
                   {' • '}

@@ -79,6 +79,7 @@ interface CourierRecord {
   sent_date: string | null;
   tracking_id: string | null;
   courier_company: string | null;
+  is_urgent: boolean | null;
   note: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
@@ -405,6 +406,7 @@ export const CourierSectionView: React.FC = () => {
   const [duplicateRecord, setDuplicateRecord] = useState<CourierRecord | null>(null);
   const [isBulkSaving, setIsBulkSaving] = useState(false);
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
+  const [sortOldest, setSortOldest] = useState(false);
 
   // Form state — courier date defaults to the present date, always.
   const [courierDate, setCourierDate] = useState(todayStr());
@@ -414,6 +416,7 @@ export const CourierSectionView: React.FC = () => {
   const [accountType, setAccountType] = useState<AccountTypeCode>('SBA');
   const [note, setNote] = useState('');
   const [formCompany, setFormCompany] = useState<string>('');
+  const [isUrgent, setIsUrgent] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const companySelect = (value: string, setter: (v: string) => void) => (
@@ -588,8 +591,13 @@ export const CourierSectionView: React.FC = () => {
       list.push(r);
       groups.set(r.courier_date, list);
     }
-    return Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-  }, [filtered]);
+    for (const list of groups.values()) {
+      list.sort((a, b) => Number(!!b.is_urgent) - Number(!!a.is_urgent));
+    }
+    return Array.from(groups.entries()).sort((a, b) =>
+      sortOldest ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0])
+    );
+  }, [filtered, sortOldest]);
 
   const dateFilterCount = useMemo(
     () => (dateFilter ? records.filter((r) => r.courier_date === dateFilter).length : 0),
@@ -647,6 +655,7 @@ export const CourierSectionView: React.FC = () => {
     setFileStatus('PENDING');
     setNote('');
     setFormCompany('Sundarban Courier');
+    setIsUrgent(false);
     setDuplicateRecord(null);
     setFormError(null);
     setIsTypeDropdownOpen(false);
@@ -671,6 +680,7 @@ export const CourierSectionView: React.FC = () => {
     setFileStatus(r.status === 'SENT' ? 'SENT' : 'PENDING');
     setNote(r.note || '');
     setFormCompany(r.courier_company || 'Sundarban Courier');
+    setIsUrgent(!!r.is_urgent);
     setDuplicateRecord(null);
     setFormError(null);
     setIsModalOpen(true);
@@ -730,7 +740,8 @@ export const CourierSectionView: React.FC = () => {
           ? records.find((r) => r.id === editingId)?.sent_date || courierDate
           : null,
       note: note.trim() || null,
-      courier_company: fileStatus === 'SENT' ? formCompany || null : formCompany || null,
+      courier_company: formCompany || null,
+      is_urgent: isUrgent,
       outlet_id: currentUser?.outletId || null,
       outlet_name: currentUser?.outletName || null,
       outlet_code: currentUser?.outletCode || null,
@@ -906,7 +917,7 @@ export const CourierSectionView: React.FC = () => {
       list.length === 0
         ? [isBn ? '   কোনো ফাইল নেই।' : '   No files.']
         : list.flatMap((r, i) => [
-            `${i + 1}. ${r.account_title}`,
+            `${i + 1}. ${r.account_title}${r.is_urgent ? (isBn ? ' 🔴 জরুরি' : ' 🔴 URGENT') : ''}`,
             `   ${isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}: ${r.account_number}`,
             `   ${isBn ? 'মোবাইল' : 'Mobile'}: ${r.mobile_number}`,
             `   ${isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}: ${r.account_type}`,
@@ -1786,6 +1797,20 @@ export const CourierSectionView: React.FC = () => {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => setSortOldest((v) => !v)}
+              title={isBn ? 'সবচেয়ে পুরনো পেন্ডিং আগে দেখান' : 'Show oldest pending first'}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer whitespace-nowrap transition-all ${
+                sortOldest
+                  ? 'bg-amber-500 border-amber-500 text-white shadow-sm'
+                  : isDark
+                    ? 'bg-slate-800/60 hover:bg-slate-800 text-slate-300 border-slate-700/60'
+                    : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
+              }`}
+            >
+              {isBn ? 'পুরনো আগে' : 'Oldest First'}
+            </button>
           </div>
         </div>
 
@@ -1964,7 +1989,15 @@ export const CourierSectionView: React.FC = () => {
                                 : ''
                         }`}
                       >
-                        {r.account_title}
+                        <span className="inline-flex items-center gap-1.5 flex-wrap">
+                          {r.account_title}
+                          {r.is_urgent && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-px rounded-full bg-red-600 text-white text-[9px] font-extrabold uppercase tracking-wide">
+                              <TriangleAlert className="w-2.5 h-2.5" />
+                              {isBn ? 'জরুরি' : 'Urgent'}
+                            </span>
+                          )}
+                        </span>
                         <span
                           className={`flex items-center gap-1 text-[10px] font-medium mt-0.5 ${
                             isDark ? 'text-slate-500' : 'text-slate-400'
@@ -2374,6 +2407,33 @@ export const CourierSectionView: React.FC = () => {
                       : 'The file has already been sent by courier.'}
                 </p>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setIsUrgent((v) => !v)}
+                className={`w-full flex items-center gap-2.5 rounded-xl border px-3.5 py-3 cursor-pointer transition-all text-left ${
+                  isUrgent
+                    ? 'border-red-300 bg-red-50 dark:bg-red-500/10 dark:border-red-500/40'
+                    : isDark
+                      ? 'border-slate-700 bg-slate-900/60 hover:bg-slate-800'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isUrgent ? 'bg-red-600 text-white' : isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
+                  <TriangleAlert className="w-4 h-4" />
+                </span>
+                <span className="flex-1">
+                  <span className={`block text-xs font-extrabold ${isUrgent ? 'text-red-600 dark:text-red-400' : isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                    {isBn ? 'জরুরি ফাইল (Urgent)' : 'Urgent File'}
+                  </span>
+                  <span className={`block text-[11px] mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                    {isBn ? 'চালু করলে তালিকার উপরে লাল ব্যাজসহ দেখাবে।' : 'Shows at the top with a red badge.'}
+                  </span>
+                </span>
+                <span className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${isUrgent ? 'bg-red-600' : isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                  <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${isUrgent ? 'left-[18px]' : 'left-0.5'}`} />
+                </span>
+              </button>
 
               {fileStatus === 'SENT' && companySelect(formCompany, setFormCompany)}
 
