@@ -326,7 +326,7 @@ export const CourierSectionView: React.FC = () => {
   const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [bulkDate, setBulkDate] = useState<string>(todayStr());
   const [bulkTrackingId, setBulkTrackingId] = useState<string>('');
-  const [bulkCompany, setBulkCompany] = useState<string>('');
+  const [bulkCompany, setBulkCompany] = useState<string>('Sundarban Courier');
   const [duplicateRecord, setDuplicateRecord] = useState<CourierRecord | null>(null);
   const [isBulkSaving, setIsBulkSaving] = useState(false);
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
@@ -592,7 +592,7 @@ export const CourierSectionView: React.FC = () => {
     setAccountType('SBA');
     setFileStatus('PENDING');
     setNote('');
-    setFormCompany('');
+    setFormCompany('Sundarban Courier');
     setDuplicateRecord(null);
     setFormError(null);
     setIsTypeDropdownOpen(false);
@@ -616,7 +616,7 @@ export const CourierSectionView: React.FC = () => {
     );
     setFileStatus(r.status === 'SENT' ? 'SENT' : 'PENDING');
     setNote(r.note || '');
-    setFormCompany(r.courier_company || '');
+    setFormCompany(r.courier_company || 'Sundarban Courier');
     setDuplicateRecord(null);
     setFormError(null);
     setIsModalOpen(true);
@@ -776,7 +776,7 @@ export const CourierSectionView: React.FC = () => {
     closeBulkModal();
     setSelectedIds([]);
     setBulkTrackingId('');
-    setBulkCompany('');
+    setBulkCompany('Sundarban Courier');
     showToast({
       message: isBn
         ? `${count}টি ফাইল কুরিয়ার সম্পন্ন হিসেবে সেভ হয়েছে।`
@@ -798,7 +798,7 @@ export const CourierSectionView: React.FC = () => {
   const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
     setActionDate(todayStr());
     setActionTrackingId('');
-    setActionCompany('');
+    setActionCompany('Sundarban Courier');
     setStatusAction({ record, target });
   };
 
@@ -3064,6 +3064,7 @@ export const CourierSectionView: React.FC = () => {
               type="button"
               onClick={() => {
                 setBulkDate(todayStr());
+                setBulkCompany('Sundarban Courier');
                 setIsBulkOpen(true);
               }}
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
