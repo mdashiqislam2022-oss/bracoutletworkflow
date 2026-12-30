@@ -83,7 +83,12 @@ export async function playNotificationSound(): Promise<boolean> {
 
 export type CourierAlertState = 'read' | 'cleared';
 
-export const courierAlertKey = (alert: CourierAlert) => `${alert.id}:${alert.level}`;
+// Overdue alerts are daily: reading/clearing hides today's alert only,
+// and a fresh one appears the next day until the file is sent.
+export const courierAlertKey = (alert: CourierAlert) =>
+  alert.level === 'OVERDUE'
+    ? `${alert.id}:OVERDUE:${todayStr()}`
+    : `${alert.id}:${alert.level}`;
 
 const storageKey = (userId: string) => `courier-alert-states-${userId}`;
 
