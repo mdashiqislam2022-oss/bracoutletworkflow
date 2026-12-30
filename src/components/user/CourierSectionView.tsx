@@ -1536,8 +1536,8 @@ export const CourierSectionView: React.FC = () => {
         </div>
       </div>
 
-      <div className={`relative z-0 rounded-2xl border p-3 md:p-4 ${cardBg}`}>
-        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className={`relative z-0 rounded-2xl border p-2.5 md:p-3 ${cardBg}`}>
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2">
           <div className="relative flex-1">
             <Search
               className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
@@ -1552,7 +1552,7 @@ export const CourierSectionView: React.FC = () => {
                   ? 'নাম, অ্যাকাউন্ট নম্বর, মোবাইল বা নোট দিয়ে খুঁজুন…'
                   : 'Search by name, account number, mobile or note…'
               }
-              className={`${inputCls} pl-10 rounded-full`}
+              className={`${inputCls} pl-10 rounded-full !py-2`}
             />
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -1567,7 +1567,7 @@ export const CourierSectionView: React.FC = () => {
                 key={p.id}
                 type="button"
                 onClick={() => { setPeriod(p.id); setDateFilter(''); setActiveBox(null); setStatusFilter('ALL'); }}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   period === p.id && !dateFilter
                     ? isDark
                       ? 'bg-white text-slate-900 shadow-sm'
@@ -1584,7 +1584,7 @@ export const CourierSectionView: React.FC = () => {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               title={isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}
-              className={`px-3 py-2 rounded-full border text-xs font-bold outline-none cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full border text-xs font-bold outline-none cursor-pointer ${
                 isDark
                   ? 'bg-slate-900 border-slate-700 text-slate-100'
                   : 'bg-white border-slate-200 text-slate-700'
@@ -1601,8 +1601,8 @@ export const CourierSectionView: React.FC = () => {
         </div>
 
         {/* Specific date filter — pick a date to see only that day's couriers */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3">
-          <div className="w-full sm:w-[260px] shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-2">
+          <div className="w-full sm:w-[260px] shrink-0 [&_button]:!py-1.5">
             <CustomDatePicker
               value={dateFilter}
               onChange={(d) => setDateFilter(d)}
