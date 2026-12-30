@@ -1607,28 +1607,7 @@ export const CourierSectionView: React.FC = () => {
                       isDark ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >
-                    <th className="pl-4 md:pl-5 pr-1 py-3 w-10">
-                      {items.some((r) => (r.status || 'PENDING') === 'PENDING') && (
-                        <input
-                          type="checkbox"
-                          title={isBn ? 'সব পেন্ডিং ফাইল বেছে নিন' : 'Select all pending files'}
-                          checked={items
-                            .filter((r) => (r.status || 'PENDING') === 'PENDING')
-                            .every((r) => selectedIds.includes(r.id))}
-                          onChange={(e) => {
-                            const pendingIds = items
-                              .filter((r) => (r.status || 'PENDING') === 'PENDING')
-                              .map((r) => r.id);
-                            setSelectedIds((prev) =>
-                              e.target.checked
-                                ? Array.from(new Set([...prev, ...pendingIds]))
-                                : prev.filter((id) => !pendingIds.includes(id))
-                            );
-                          }}
-                          className="w-4 h-4 rounded accent-emerald-600 cursor-pointer align-middle"
-                        />
-                      )}
-                    </th>
+                    <th className="pl-4 md:pl-5 pr-1 py-3 w-10" />
                     <th className="px-4 md:px-5 py-3 font-bold">
                       {isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title'}
                     </th>
