@@ -797,8 +797,8 @@ export const CourierSectionView: React.FC = () => {
 
   const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
     setActionDate(todayStr());
-    setActionTrackingId(record.tracking_id || '');
-    setActionCompany(record.courier_company || '');
+    setActionTrackingId('');
+    setActionCompany('');
     setStatusAction({ record, target });
   };
 
@@ -811,9 +811,9 @@ export const CourierSectionView: React.FC = () => {
         status: statusAction.target,
         sent_date: statusAction.target === 'SENT' ? actionDate : null,
         tracking_id:
-          statusAction.target === 'SENT' ? actionTrackingId.trim() || null : statusAction.record.tracking_id,
+          statusAction.target === 'SENT' ? actionTrackingId.trim() || statusAction.record.tracking_id : statusAction.record.tracking_id,
         courier_company:
-          statusAction.target === 'SENT' ? actionCompany || null : statusAction.record.courier_company,
+          statusAction.target === 'SENT' ? actionCompany || statusAction.record.courier_company : statusAction.record.courier_company,
         updated_at: new Date().toISOString()
       })
       .eq('id', statusAction.record.id);
