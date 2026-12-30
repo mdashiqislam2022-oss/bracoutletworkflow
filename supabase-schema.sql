@@ -691,3 +691,6 @@ ALTER TABLE public.courier_records ADD COLUMN IF NOT EXISTS status TEXT NOT NULL
 ALTER TABLE public.courier_records DROP CONSTRAINT IF EXISTS courier_records_status_check;
 ALTER TABLE public.courier_records ADD CONSTRAINT courier_records_status_check CHECK (status IN ('PENDING','SENT'));
 CREATE INDEX IF NOT EXISTS idx_courier_records_status ON public.courier_records(status);
+
+-- Date a pending courier file was actually sent
+ALTER TABLE public.courier_records ADD COLUMN IF NOT EXISTS sent_date DATE;

@@ -30,7 +30,8 @@ import {
   Clock3,
   SendHorizonal,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Undo2
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -60,6 +61,7 @@ interface CourierRecord {
   mobile_number: string;
   account_type: string;
   status: CourierStatus | null;
+  sent_date: string | null;
   note: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
@@ -249,13 +251,19 @@ export const CourierSectionView: React.FC = () => {
   const [dateFilter, setDateFilter] = useState<string>('');
   const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | null>(null);
+  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
   const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
   const [pendingDate, setPendingDate] = useState<string>('');
   const [sentDate, setSentDate] = useState<string>('');
+  const [statusAction, setStatusAction] = useState<{
+    record: CourierRecord;
+    target: CourierStatus;
+  } | null>(null);
+  const [actionDate, setActionDate] = useState<string>(todayStr());
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -332,14 +340,18 @@ export const CourierSectionView: React.FC = () => {
       (!pendingDate || r.courier_date === pendingDate)
   ).length;
   const sentCount = records.filter(
-    (r) => r.status === 'SENT' && (!sentDate || r.courier_date === sentDate)
+    (r) => r.status === 'SENT' && (!sentDate || (r.sent_date || r.courier_date) === sentDate)
   ).length;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((r) => {
       if (statusFilter !== 'ALL' && (r.status || 'PENDING') !== statusFilter) return false;
-      if (dateFilter && r.courier_date !== dateFilter) return false;
+      if (dateFilter) {
+        const matchDate =
+          statusFilter === 'SENT' ? r.sent_date || r.courier_date : r.courier_date;
+        if (matchDate !== dateFilter) return false;
+      }
       if (!dateFilter && period === 'TODAY' && r.courier_date !== today) return false;
       if (!dateFilter && period === 'MONTH' && !r.courier_date?.startsWith(thisMonthPrefix)) return false;
       if (typeFilter !== 'ALL' && r.account_type !== typeFilter) return false;
@@ -386,6 +398,14 @@ export const CourierSectionView: React.FC = () => {
     setClosingModal('view');
     window.setTimeout(() => {
       setViewTarget(null);
+      setClosingModal(null);
+    }, 210);
+  };
+
+  const closeStatusModal = () => {
+    setClosingModal('status');
+    window.setTimeout(() => {
+      setStatusAction(null);
       setClosingModal(null);
     }, 210);
   };
@@ -471,6 +491,10 @@ export const CourierSectionView: React.FC = () => {
       mobile_number: mobile,
       account_type: accountType,
       status: fileStatus,
+      sent_date:
+        fileStatus === 'SENT'
+          ? records.find((r) => r.id === editingId)?.sent_date || courierDate
+          : null,
       note: note.trim() || null,
       outlet_id: currentUser?.outletId || null,
       outlet_name: currentUser?.outletName || null,
@@ -528,6 +552,42 @@ export const CourierSectionView: React.FC = () => {
     ? records.filter((r) => r.courier_date === exportDate)
     : filtered;
 
+  const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
+    setActionDate(todayStr());
+    setStatusAction({ record, target });
+  };
+
+  const handleStatusChange = async () => {
+    if (!statusAction || !supabase) return;
+    setIsUpdatingStatus(true);
+    const { error } = await supabase
+      .from('courier_records')
+      .update({
+        status: statusAction.target,
+        sent_date: statusAction.target === 'SENT' ? actionDate : null,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', statusAction.record.id);
+    setIsUpdatingStatus(false);
+    if (error) {
+      showToast({ message: error.message, type: 'error' });
+      return;
+    }
+    closeStatusModal();
+    showToast({
+      message:
+        statusAction.target === 'SENT'
+          ? isBn
+            ? 'ফাইলটি কুরিয়ার সম্পন্ন হিসেবে সেভ হয়েছে।'
+            : 'File marked as Courier Sent.'
+          : isBn
+            ? 'ফাইলটি আবার পেন্ডিংয়ে ফিরিয়ে আনা হয়েছে।'
+            : 'File moved back to Pending.',
+      type: 'success'
+    });
+    loadRecords();
+  };
+
   const exportRows = () =>
     exportSource.map((r) => [
       r.courier_date,
@@ -537,6 +597,7 @@ export const CourierSectionView: React.FC = () => {
       r.account_type,
       ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
       r.status === 'SENT' ? 'Sent' : 'Pending',
+      r.sent_date || '',
       r.note || '',
       r.outlet_name || '',
       r.user_name || ''
@@ -550,6 +611,7 @@ export const CourierSectionView: React.FC = () => {
     'Account Type',
     'Account Type Name',
     'File Status',
+    'Sent Date',
     'Note',
     'Outlet',
     'Entered By'
@@ -827,7 +889,24 @@ export const CourierSectionView: React.FC = () => {
         {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
       </p>
       <div className="relative z-30 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
-        <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            if (period === 'TODAY' && statusFilter === 'ALL' && !dateFilter) {
+              setPeriod('ALL');
+            } else {
+              setPeriod('TODAY');
+              setStatusFilter('ALL');
+              setDateFilter('');
+            }
+          }}
+          className={`rounded-2xl border p-4 md:p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
+            period === 'TODAY' && statusFilter === 'ALL' && !dateFilter
+              ? 'ring-2 ring-emerald-500/60 border-emerald-400'
+              : ''
+          }`}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -838,6 +917,15 @@ export const CourierSectionView: React.FC = () => {
               </p>
               <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                 {formatDate(today, isBn)}
+              </p>
+              <p className="text-[10px] font-bold mt-1.5 text-emerald-600 dark:text-emerald-400">
+                {period === 'TODAY' && statusFilter === 'ALL' && !dateFilter
+                  ? isBn
+                    ? 'সব দেখতে আবার চাপ দিন'
+                    : 'Click again to show all'
+                  : isBn
+                    ? 'আজকের তথ্য দেখতে চাপ দিন'
+                    : "Click to view today's records"}
               </p>
             </div>
             <div
@@ -850,7 +938,16 @@ export const CourierSectionView: React.FC = () => {
           </div>
         </div>
 
-        <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            setPeriod('ALL');
+            setStatusFilter('ALL');
+            setDateFilter('');
+          }}
+          className={`rounded-2xl border p-4 md:p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${cardBg}`}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -1303,6 +1400,27 @@ export const CourierSectionView: React.FC = () => {
                       </td>
                       <td className="px-4 md:px-5 py-3.5">
                         <div className="flex items-center justify-end gap-1.5">
+                          {r.status === 'SENT' ? (
+                            <button
+                              type="button"
+                              onClick={() => openStatusAction(r, 'PENDING')}
+                              title={isBn ? 'পেন্ডিংয়ে ফিরিয়ে আনুন' : 'Move back to Pending'}
+                              className="h-8 px-3 rounded-full flex items-center gap-1.5 border text-[11px] font-bold transition-all cursor-pointer bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 dark:hover:bg-amber-500/20"
+                            >
+                              <Undo2 className="w-3.5 h-3.5" />
+                              {isBn ? 'পেন্ডিংয়ে ফেরত' : 'To Pending'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openStatusAction(r, 'SENT')}
+                              title={isBn ? 'কুরিয়ার পাঠানো হয়েছে' : 'Mark as sent'}
+                              className="h-8 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-extrabold transition-all cursor-pointer bg-emerald-600 text-white shadow-sm hover:bg-emerald-500"
+                            >
+                              <SendHorizonal className="w-3.5 h-3.5" />
+                              {isBn ? 'পাঠান' : 'Send'}
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setViewTarget(r)}
@@ -1897,6 +2015,102 @@ export const CourierSectionView: React.FC = () => {
                 className="px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer"
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Send / back-to-pending confirmation */}
+      {statusAction && (
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'status' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeStatusModal(); }}
+        >
+          <div
+            className={`w-full max-w-md rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'status' ? 'courier-panel-closing' : 'courier-panel'} ${
+              isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className="px-6 pt-6 pb-4 text-center">
+              <div
+                className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center ${
+                  statusAction.target === 'SENT'
+                    ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+                    : 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400'
+                }`}
+              >
+                {statusAction.target === 'SENT' ? (
+                  <SendHorizonal className="w-7 h-7" />
+                ) : (
+                  <Undo2 className="w-7 h-7" />
+                )}
+              </div>
+              <h2 className="text-base font-extrabold mt-3">
+                {statusAction.target === 'SENT'
+                  ? isBn
+                    ? 'ফাইলটি কি কুরিয়ার করা হয়েছে?'
+                    : 'Has this file been couriered?'
+                  : isBn
+                    ? 'ফাইলটি পেন্ডিংয়ে ফিরিয়ে আনবেন?'
+                    : 'Move this file back to Pending?'}
+              </h2>
+              <p className={`text-xs mt-1.5 leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <span className="font-bold">{statusAction.record.account_title}</span>
+                {' • '}
+                <span className="font-mono">{statusAction.record.account_number}</span>
+                <br />
+                {statusAction.target === 'SENT'
+                  ? isBn
+                    ? 'নিশ্চিত করলে ফাইলটি Courier Sent হিসেবে গণনা হবে।'
+                    : 'Confirming will count this file as Courier Sent.'
+                  : isBn
+                    ? 'ফাইলটি আবার Pending Files-এ ফিরে যাবে।'
+                    : 'The file will return to Pending Files.'}
+              </p>
+            </div>
+
+            {statusAction.target === 'SENT' && (
+              <div className="px-6 pb-2">
+                <CustomDatePicker
+                  value={actionDate}
+                  onChange={setActionDate}
+                  label={isBn ? 'কুরিয়ার পাঠানোর তারিখ' : 'Courier Sent Date'}
+                  required
+                  isDark={isDark}
+                />
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 px-6 py-4">
+              <button
+                type="button"
+                onClick={closeStatusModal}
+                disabled={isUpdatingStatus}
+                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer disabled:opacity-50 ${
+                  isDark
+                    ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {isBn ? 'বাতিল' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleStatusChange}
+                disabled={isUpdatingStatus || (statusAction.target === 'SENT' && !actionDate)}
+                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md cursor-pointer disabled:opacity-50 ${
+                  statusAction.target === 'SENT'
+                    ? 'bg-emerald-600 hover:bg-emerald-500'
+                    : 'bg-amber-500 hover:bg-amber-400'
+                }`}
+              >
+                {isUpdatingStatus ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Check className="w-3.5 h-3.5" />
+                )}
+                {isBn ? 'নিশ্চিত করুন' : 'Confirm'}
               </button>
             </div>
           </div>
