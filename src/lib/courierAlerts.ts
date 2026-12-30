@@ -46,31 +46,36 @@ export async function fetchCourierAlerts(outletId?: string | null): Promise<Cour
     .sort((a, b) => b.ageDays - a.ageDays);
 }
 
-/** Soft two-note "tunn" chime, like a phone notification. */
-export function playNotificationSound(): boolean {
+/** Soft two-note "tunn" chime, like a phone notification.
+ *  Resolves true only when the sound actually started playing. */
+export async function playNotificationSound(): Promise<boolean> {
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioCtx) return false;
-    const ctx = new AudioCtx();
+    const ctx: AudioContext = new AudioCtx();
     if (ctx.state === 'suspended') {
-      void ctx.resume();
+      await ctx.resume().catch(() => undefined);
     }
-    const notes = [1318.5, 1760];
+    if (ctx.state !== 'running') {
+      void ctx.close().catch(() => undefined);
+      return false;
+    }
+    const notes = [1318.5, 1760, 1318.5];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freq;
-      const start = ctx.currentTime + i * 0.16;
+      const start = ctx.currentTime + 0.03 + i * 0.18;
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.22, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+      gain.gain.linearRampToValueAtTime(0.35, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
       osc.connect(gain).connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + 0.6);
+      osc.stop(start + 0.75);
     });
-    window.setTimeout(() => void ctx.close().catch(() => undefined), 1400);
-    return ctx.state === 'running';
+    window.setTimeout(() => void ctx.close().catch(() => undefined), 1800);
+    return true;
   } catch {
     return false;
   }

@@ -87,24 +87,23 @@ export const Header: React.FC = () => {
     checkAlerts().then((alerts) => {
       if (!alerts || cancelled) return;
       if (alerts.length === 0) return;
-      const key = `courier-alert-sound-${currentUser.id}-${new Date().toDateString()}-${alerts.map((a) => a.id).join(',')}`;
-      if (sessionStorage.getItem(key)) return;
-      const played = playNotificationSound();
-      if (played) {
-        sessionStorage.setItem(key, '1');
-      } else {
-        // Browsers may block sound before the first tap/click after login.
-        const onGesture = () => {
-          if (playNotificationSound()) sessionStorage.setItem(key, '1');
-          cleanupGesture?.();
-        };
-        cleanupGesture = () => {
-          document.removeEventListener('pointerdown', onGesture);
-          document.removeEventListener('keydown', onGesture);
-        };
-        document.addEventListener('pointerdown', onGesture);
-        document.addEventListener('keydown', onGesture);
-      }
+      // Play on every login while the notification is still unread.
+      let played = false;
+      const attempt = async () => {
+        if (played || cancelled) return;
+        played = await playNotificationSound();
+        if (played) cleanupGesture?.();
+      };
+      void attempt();
+      const onGesture = () => void attempt();
+      cleanupGesture = () => {
+        document.removeEventListener('pointerdown', onGesture, true);
+        document.removeEventListener('touchstart', onGesture, true);
+        document.removeEventListener('keydown', onGesture, true);
+      };
+      document.addEventListener('pointerdown', onGesture, true);
+      document.addEventListener('touchstart', onGesture, true);
+      document.addEventListener('keydown', onGesture, true);
     });
     return () => {
       cancelled = true;
