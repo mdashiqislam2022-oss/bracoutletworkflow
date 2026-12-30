@@ -760,7 +760,7 @@ export const CourierSectionView: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleSave = async (force = false) => {
+  const handleSave = async (force = false, addAnother = false) => {
     if (!courierDate) {
       setFormError(isBn ? 'কুরিয়ারের তারিখ বেছে নিন।' : 'Please select the courier date.');
       return;
@@ -836,8 +836,14 @@ export const CourierSectionView: React.FC = () => {
       setFormError(error.message);
       return;
     }
-    closeFormModal();
-    resetForm();
+    if (addAnother && !editingId) {
+      const keepDate = courierDate;
+      resetForm();
+      setCourierDate(keepDate);
+    } else {
+      closeFormModal();
+      resetForm();
+    }
     showToast({
       message: isBn
         ? editingId
@@ -2676,6 +2682,21 @@ export const CourierSectionView: React.FC = () => {
               >
                 {isBn ? 'বাতিল' : 'Cancel'}
               </button>
+              {!editingId && (
+                <button
+                  type="button"
+                  onClick={() => handleSave(false, true)}
+                  disabled={isSaving}
+                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold border cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50 ${
+                    isDark
+                      ? 'border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10'
+                      : 'border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
+                  }`}
+                >
+                  <Plus className="w-4 h-4" />
+                  {isBn ? 'সেভ করে আরেকটা' : 'Save & Add Another'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => handleSave()}
