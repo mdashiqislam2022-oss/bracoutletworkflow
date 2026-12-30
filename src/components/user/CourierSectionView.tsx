@@ -129,7 +129,7 @@ const BoxDatePicker: React.FC<{
         type="button"
         title={isBn ? 'তারিখ বেছে নিন' : 'Pick a date'}
         onClick={() => setIsOpen((open) => !open)}
-        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
+        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer shadow-[0_5px_12px_rgba(15,23,42,0.16)] hover:shadow-[0_7px_16px_rgba(15,23,42,0.20)] hover:-translate-y-px active:translate-y-0 active:shadow-[0_3px_8px_rgba(15,23,42,0.16)] ${
           value
             ? accent === 'amber'
               ? 'bg-amber-500 text-white border-amber-500 shadow-md'
@@ -1419,13 +1419,14 @@ export const CourierSectionView: React.FC = () => {
                         {r.account_number}
                       </td>
                       <td className="px-4 py-3.5">
-                        <a
-                          href={`tel:${r.mobile_number}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-semibold select-text ${
+                            isDark ? 'text-slate-300' : 'text-slate-700'
+                          }`}
                         >
-                          <Phone className="w-3 h-3" />
+                          <Phone className="w-3 h-3 text-emerald-500" />
                           {r.mobile_number}
-                        </a>
+                        </span>
                       </td>
                       <td className="px-4 py-3.5">
                         <span
