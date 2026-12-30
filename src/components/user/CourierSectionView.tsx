@@ -3373,6 +3373,26 @@ export const CourierSectionView: React.FC = () => {
           d.setMonth(d.getMonth() + delta);
           setSummaryMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
         };
+        const prevDate = new Date(`${summaryMonth}-01T00:00:00`);
+        prevDate.setMonth(prevDate.getMonth() - 1);
+        const prevMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        const prevRecords = records.filter((r) => r.courier_date.startsWith(prevMonth));
+        const prevSent = prevRecords.filter((r) => r.status === 'SENT').length;
+        const prevMonthLabel = prevDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'long', year: 'numeric' });
+        const compareLine = (current: number, prev: number) => {
+          if (prev === 0 && current === 0) return { text: isBn ? 'আগের মাসের সমান' : 'Same as last month', up: null as boolean | null };
+          if (prev === 0) return { text: isBn ? `আগের মাসে ০ ছিল, এবার ${current}টি` : `Up from 0 last month`, up: true as boolean | null };
+          const pct = Math.round(((current - prev) / prev) * 100);
+          if (pct === 0) return { text: isBn ? 'আগের মাসের সমান' : 'Same as last month', up: null as boolean | null };
+          return {
+            text: isBn
+              ? `আগের মাসের চেয়ে ${Math.abs(pct)}% ${pct > 0 ? 'বেশি' : 'কম'} (${prev} → ${current})`
+              : `${Math.abs(pct)}% ${pct > 0 ? 'more' : 'less'} than last month (${prev} → ${current})`,
+            up: (pct > 0) as boolean | null
+          };
+        };
+        const sentCompare = compareLine(sentRecords.length, prevSent);
+        const receivedCompare = compareLine(monthRecords.length, prevRecords.length);
         const summaryText = [
           `📊 ${isBn ? 'মাসের কুরিয়ার সারসংক্ষেপ' : 'Monthly Courier Summary'}`,
           `🏢 ${isBn ? 'আউটলেট' : 'Outlet'}: ${currentUser?.outletName || ''}`,
@@ -3395,26 +3415,6 @@ export const CourierSectionView: React.FC = () => {
           { label: isBn ? 'পেন্ডিং আছে' : 'Pending', value: pendingRecords.length, dot: 'bg-amber-500' },
           { label: isBn ? 'গড়ে পাঠাতে (দিন)' : 'Avg. Days to Send', value: avgDays !== null ? avgDays.toFixed(1) : '—', dot: 'bg-slate-400' }
         ];
-        const prevDate = new Date(`${summaryMonth}-01T00:00:00`);
-        prevDate.setMonth(prevDate.getMonth() - 1);
-        const prevMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-        const prevRecords = records.filter((r) => r.courier_date.startsWith(prevMonth));
-        const prevSent = prevRecords.filter((r) => r.status === 'SENT').length;
-        const prevMonthLabel = prevDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'long', year: 'numeric' });
-        const compareLine = (current: number, prev: number) => {
-          if (prev === 0 && current === 0) return { text: isBn ? 'আগের মাসের সমান' : 'Same as last month', up: null as boolean | null };
-          if (prev === 0) return { text: isBn ? `আগের মাসে ০ ছিল, এবার ${current}টি` : `Up from 0 last month`, up: true as boolean | null };
-          const pct = Math.round(((current - prev) / prev) * 100);
-          if (pct === 0) return { text: isBn ? 'আগের মাসের সমান' : 'Same as last month', up: null as boolean | null };
-          return {
-            text: isBn
-              ? `আগের মাসের চেয়ে ${Math.abs(pct)}% ${pct > 0 ? 'বেশি' : 'কম'} (${prev} → ${current})`
-              : `${Math.abs(pct)}% ${pct > 0 ? 'more' : 'less'} than last month (${prev} → ${current})`,
-            up: (pct > 0) as boolean | null
-          };
-        };
-        const sentCompare = compareLine(sentRecords.length, prevSent);
-        const receivedCompare = compareLine(monthRecords.length, prevRecords.length);
         return (
           <div
             className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'summary' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
