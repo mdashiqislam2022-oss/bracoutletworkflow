@@ -15,7 +15,14 @@ import {
   Phone,
   CalendarDays,
   Loader2,
-  Inbox
+  Inbox,
+  Eye,
+  ChevronDown,
+  Check,
+  Building2,
+  UserRound,
+  Hash,
+  StickyNote
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -83,6 +90,9 @@ export const CourierSectionView: React.FC = () => {
   const [search, setSearch] = useState('');
   const [period, setPeriod] = useState<'ALL' | 'TODAY' | 'MONTH'>('ALL');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
+  const [dateFilter, setDateFilter] = useState<string>('');
+  const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
+  const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -156,8 +166,9 @@ export const CourierSectionView: React.FC = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((r) => {
-      if (period === 'TODAY' && r.courier_date !== today) return false;
-      if (period === 'MONTH' && !r.courier_date?.startsWith(thisMonthPrefix)) return false;
+      if (dateFilter && r.courier_date !== dateFilter) return false;
+      if (!dateFilter && period === 'TODAY' && r.courier_date !== today) return false;
+      if (!dateFilter && period === 'MONTH' && !r.courier_date?.startsWith(thisMonthPrefix)) return false;
       if (typeFilter !== 'ALL' && r.account_type !== typeFilter) return false;
       if (!q) return true;
       return [
@@ -172,7 +183,7 @@ export const CourierSectionView: React.FC = () => {
         .toLowerCase()
         .includes(q);
     });
-  }, [records, search, period, typeFilter, today, thisMonthPrefix]);
+  }, [records, search, period, typeFilter, dateFilter, today, thisMonthPrefix]);
 
   // Group the visible records by courier date, newest date first.
   const grouped = useMemo(() => {
@@ -185,6 +196,11 @@ export const CourierSectionView: React.FC = () => {
     return Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
   }, [filtered]);
 
+  const dateFilterCount = useMemo(
+    () => (dateFilter ? records.filter((r) => r.courier_date === dateFilter).length : 0),
+    [records, dateFilter]
+  );
+
   const resetForm = () => {
     setEditingId(null);
     setCourierDate(todayStr());
@@ -194,6 +210,7 @@ export const CourierSectionView: React.FC = () => {
     setAccountType('SBA');
     setNote('');
     setFormError(null);
+    setIsTypeDropdownOpen(false);
   };
 
   const openAddModal = () => {
@@ -479,9 +496,9 @@ export const CourierSectionView: React.FC = () => {
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setPeriod(p.id)}
+                onClick={() => { setPeriod(p.id); setDateFilter(''); }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  period === p.id
+                  period === p.id && !dateFilter
                     ? isDark
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'bg-[#18181B] text-white shadow-sm'
@@ -511,6 +528,45 @@ export const CourierSectionView: React.FC = () => {
               ))}
             </select>
           </div>
+        </div>
+
+        {/* Specific date filter — pick a date to see only that day's couriers */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3">
+          <div className="w-full sm:w-[260px] shrink-0">
+            <CustomDatePicker
+              value={dateFilter}
+              onChange={(d) => setDateFilter(d)}
+              label=""
+              isDark={isDark}
+            />
+          </div>
+          {dateFilter ? (
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30">
+                <CalendarDays className="w-3.5 h-3.5" />
+                {formatDate(dateFilter, isBn)} — {dateFilterCount}{' '}
+                {isBn ? 'টি কুরিয়ার' : dateFilterCount === 1 ? 'courier' : 'couriers'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDateFilter('')}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${
+                  isDark
+                    ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <X className="w-3 h-3" />
+                {isBn ? 'সব তারিখ দেখুন' : 'Show All Dates'}
+              </button>
+            </div>
+          ) : (
+            <p className={`text-[11px] font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+              {isBn
+                ? 'নির্দিষ্ট তারিখ বেছে নিলে শুধু ওই দিনের কুরিয়ার তথ্য দেখাবে।'
+                : 'Pick a specific date to see only that day\'s courier records.'}
+            </p>
+          )}
         </div>
       </div>
 
@@ -673,6 +729,15 @@ export const CourierSectionView: React.FC = () => {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
+                            onClick={() => setViewTarget(r)}
+                            title={isBn ? 'বিস্তারিত দেখুন' : 'View Details'}
+                            className="h-8 px-3 rounded-full flex items-center gap-1.5 border text-[11px] font-bold transition-all cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 dark:hover:bg-emerald-500/20"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            {isBn ? 'দেখুন' : 'View'}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEditModal(r)}
                             title={isBn ? 'সম্পাদনা' : 'Edit'}
                             className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
@@ -762,26 +827,87 @@ export const CourierSectionView: React.FC = () => {
                   required
                   isDark={isDark}
                 />
-                <div>
+                <div className="relative">
                   <label className={labelCls}>
                     {isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}{' '}
                     <span className="text-rose-500">*</span>
                   </label>
-                  <select
-                    value={accountType}
-                    onChange={(e) => setAccountType(e.target.value as AccountTypeCode)}
-                    className={`${inputCls} cursor-pointer font-bold`}
+                  <button
+                    type="button"
+                    onClick={() => setIsTypeDropdownOpen((open) => !open)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer select-none ${
+                      isTypeDropdownOpen
+                        ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                        : isDark
+                          ? 'bg-slate-900 border-slate-700 hover:border-slate-600'
+                          : 'bg-white border-slate-300 hover:border-slate-400 shadow-2xs'
+                    }`}
                   >
-                    {ACCOUNT_TYPES.map((t) => (
-                      <option key={t.code} value={t.code} title={t.name}>
-                        {t.code}
-                      </option>
-                    ))}
-                  </select>
-                  {selectedTypeName && (
-                    <p className={`text-[10px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                      {selectedTypeName}
-                    </p>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 shrink-0">
+                        {accountType}
+                      </span>
+                      <span
+                        className={`text-[11px] font-medium truncate ${
+                          isDark ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        {selectedTypeName}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                        isTypeDropdownOpen ? 'rotate-180' : ''
+                      } ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                    />
+                  </button>
+                  {isTypeDropdownOpen && (
+                    <div
+                      className={`absolute left-0 right-0 top-full mt-1.5 z-50 rounded-2xl border shadow-2xl p-1.5 max-h-[264px] overflow-y-auto animate-in fade-in zoom-in-95 duration-150 ${
+                        isDark
+                          ? 'bg-[#1E293B] border-slate-700'
+                          : 'bg-white border-slate-200 shadow-xl'
+                      }`}
+                    >
+                      {ACCOUNT_TYPES.map((t) => {
+                        const isSelected = t.code === accountType;
+                        return (
+                          <button
+                            key={t.code}
+                            type="button"
+                            onClick={() => {
+                              setAccountType(t.code);
+                              setIsTypeDropdownOpen(false);
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-emerald-50 dark:bg-emerald-500/10'
+                                : isDark
+                                  ? 'hover:bg-slate-800'
+                                  : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border shrink-0 min-w-[64px] text-center ${
+                                isSelected
+                                  ? 'bg-emerald-600 text-white border-emerald-600'
+                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30'
+                              }`}
+                            >
+                              {t.code}
+                            </span>
+                            <span
+                              className={`flex-1 text-[11px] font-medium leading-tight ${
+                                isDark ? 'text-slate-300' : 'text-slate-600'
+                              }`}
+                            >
+                              {t.name}
+                            </span>
+                            {isSelected && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
               </div>
@@ -793,8 +919,8 @@ export const CourierSectionView: React.FC = () => {
                 </label>
                 <input
                   value={accountTitle}
-                  onChange={(e) => setAccountTitle(e.target.value)}
-                  placeholder={isBn ? 'যেমন: MD RAHIM UDDIN' : 'e.g. MD RAHIM UDDIN'}
+                  onChange={(e) => setAccountTitle(e.target.value.replace(/[0-9\u09E6-\u09EF]/g, ''))}
+                  placeholder="Input Account Title"
                   className={`${inputCls} uppercase`}
                 />
               </div>
@@ -807,11 +933,15 @@ export const CourierSectionView: React.FC = () => {
                   </label>
                   <input
                     value={accountNumber}
-                    onChange={(e) => setAccountNumber(e.target.value.replace(/[^\d]/g, ''))}
+                    onChange={(e) => setAccountNumber(e.target.value.replace(/[^\d]/g, '').slice(0, 16))}
                     inputMode="numeric"
-                    placeholder="2075…"
+                    placeholder="Input Account Number"
+                    maxLength={16}
                     className={`${inputCls} font-mono`}
                   />
+                  <p className={`text-[10px] mt-1 text-right font-mono ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                    {accountNumber.length}/16
+                  </p>
                 </div>
                 <div>
                   <label className={labelCls}>
@@ -886,6 +1016,185 @@ export const CourierSectionView: React.FC = () => {
                   : isBn
                     ? 'সেভ করুন'
                     : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View courier details popup */}
+      {viewTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm">
+          <div
+            className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${
+              isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between px-5 py-4 border-b sticky top-0 z-10 ${
+                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+                  }`}
+                >
+                  <Truck className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-extrabold truncate">{viewTarget.account_title}</h2>
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {formatDate(viewTarget.courier_date, isBn)}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewTarget(null)}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0 ${
+                  isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-500'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-4 space-y-3">
+              {[
+                {
+                  icon: CalendarDays,
+                  label: isBn ? 'কুরিয়ারের তারিখ' : 'Courier Date',
+                  value: formatDate(viewTarget.courier_date, isBn)
+                },
+                {
+                  icon: UserRound,
+                  label: isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title',
+                  value: viewTarget.account_title
+                },
+                {
+                  icon: Hash,
+                  label: isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number',
+                  value: viewTarget.account_number,
+                  mono: true
+                },
+                {
+                  icon: Phone,
+                  label: isBn ? 'মোবাইল নম্বর' : 'Mobile Number',
+                  value: viewTarget.mobile_number,
+                  mono: true,
+                  href: `tel:${viewTarget.mobile_number}`
+                },
+                {
+                  icon: Building2,
+                  label: isBn ? 'আউটলেট' : 'Outlet',
+                  value: [viewTarget.outlet_name, viewTarget.outlet_code]
+                    .filter(Boolean)
+                    .join(' • ') || '—'
+                },
+                {
+                  icon: UserRound,
+                  label: isBn ? 'এন্ট্রি দিয়েছেন' : 'Entered By',
+                  value: viewTarget.user_name || '—'
+                }
+              ].map((row) => {
+                const Icon = row.icon;
+                return (
+                  <div
+                    key={row.label}
+                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+                      isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
+                    }`}
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                        isDark ? 'bg-slate-800 text-emerald-400' : 'bg-white text-emerald-600 border border-slate-200'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                        {row.label}
+                      </p>
+                      {row.href ? (
+                        <a
+                          href={row.href}
+                          className={`text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:underline ${row.mono ? 'font-mono' : ''}`}
+                        >
+                          {row.value}
+                        </a>
+                      ) : (
+                        <p className={`text-sm font-bold break-words ${row.mono ? 'font-mono' : ''}`}>
+                          {row.value}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div
+                className={`rounded-2xl border px-4 py-3 ${
+                  isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
+                }`}
+              >
+                <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  {isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}
+                </p>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="px-3 py-1.5 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30">
+                    {viewTarget.account_type}
+                  </span>
+                  <span className={`text-xs font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    {ACCOUNT_TYPES.find((t) => t.code === viewTarget.account_type)?.name || ''}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className={`rounded-2xl border px-4 py-3 ${
+                  isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
+                }`}
+              >
+                <p className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <StickyNote className="w-3.5 h-3.5" />
+                  {isBn ? 'নোট' : 'Note'}
+                </p>
+                <p className={`text-sm whitespace-pre-wrap break-words ${viewTarget.note ? '' : isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  {viewTarget.note || (isBn ? 'কোনো নোট নেই।' : 'No note.')}
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={`flex items-center justify-end gap-2 px-5 py-4 border-t sticky bottom-0 ${
+                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  const target = viewTarget;
+                  setViewTarget(null);
+                  openEditModal(target);
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
+                  isDark
+                    ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                {isBn ? 'সম্পাদনা' : 'Edit'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewTarget(null)}
+                className="px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer"
+              >
+                {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
             </div>
           </div>
