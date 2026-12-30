@@ -1229,7 +1229,7 @@ export const CourierSectionView: React.FC = () => {
           <button
             type="button"
             onClick={() => { setSummaryMonth(todayStr().slice(0, 7)); setIsSummaryOpen(true); }}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md transition-all cursor-pointer bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 hover:shadow-lg active:scale-[0.98]"
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md transition-all cursor-pointer bg-slate-900 hover:bg-slate-700 hover:shadow-lg active:scale-[0.98]"
           >
             <BarChart3 className="w-3.5 h-3.5" />
             {isBn ? 'মাসের সারসংক্ষেপ' : 'Monthly Summary'}
@@ -3382,10 +3382,10 @@ export const CourierSectionView: React.FC = () => {
           ...(busiest ? ['', `🔥 ${isBn ? 'সবচেয়ে ব্যস্ত দিন' : 'Busiest day'}: ${formatDate(busiest[0], isBn)} (${busiest[1]} ${isBn ? 'টি ফাইল' : 'files'})`] : [])
         ].join('\n');
         const statCards = [
-          { label: isBn ? 'মোট ফাইল এসেছে' : 'Total Received', value: monthRecords.length, cls: 'from-sky-500 to-blue-600' },
-          { label: isBn ? 'পাঠানো হয়েছে' : 'Sent', value: sentRecords.length, cls: 'from-emerald-500 to-teal-600' },
-          { label: isBn ? 'পেন্ডিং আছে' : 'Pending', value: pendingRecords.length, cls: 'from-amber-500 to-orange-600' },
-          { label: isBn ? 'গড়ে পাঠাতে (দিন)' : 'Avg. Days to Send', value: avgDays !== null ? avgDays.toFixed(1) : '—', cls: 'from-violet-500 to-indigo-600' }
+          { label: isBn ? 'মোট ফাইল এসেছে' : 'Total Received', value: monthRecords.length, dot: 'bg-slate-500' },
+          { label: isBn ? 'পাঠানো হয়েছে' : 'Sent', value: sentRecords.length, dot: 'bg-emerald-500' },
+          { label: isBn ? 'পেন্ডিং আছে' : 'Pending', value: pendingRecords.length, dot: 'bg-amber-500' },
+          { label: isBn ? 'গড়ে পাঠাতে (দিন)' : 'Avg. Days to Send', value: avgDays !== null ? avgDays.toFixed(1) : '—', dot: 'bg-slate-400' }
         ];
         return (
           <div
@@ -3393,31 +3393,34 @@ export const CourierSectionView: React.FC = () => {
             onClick={(e) => { if (e.target === e.currentTarget) closeSummaryModal(); }}
           >
             <div className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'summary' ? 'courier-panel-closing' : 'courier-panel'} ${isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}>
-              <div className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+              <div className={`px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/80">{currentUser?.outletName || ''}</p>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{currentUser?.outletName || ''}</p>
                   <h2 className="text-lg font-extrabold leading-tight">{isBn ? 'মাসের সারসংক্ষেপ' : 'Monthly Summary'}</h2>
                 </div>
-                <button type="button" onClick={closeSummaryModal} className="p-2 rounded-full hover:bg-white/20 cursor-pointer">
+                <button type="button" onClick={closeSummaryModal} className={`p-2 rounded-full cursor-pointer ${isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-600'}`}>
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <div className="px-5 sm:px-6 py-4">
                 <div className={`flex items-center justify-between rounded-full border px-2 py-1.5 ${isDark ? 'border-slate-700 bg-slate-800/60' : 'border-slate-200 bg-slate-50'}`}>
-                  <button type="button" onClick={() => shiftMonth(-1)} className="p-2 rounded-full hover:bg-teal-500/15 text-teal-600 cursor-pointer">
+                  <button type="button" onClick={() => shiftMonth(-1)} className="p-2 rounded-full hover:bg-slate-500/10 text-slate-500 cursor-pointer">
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <span className="text-sm font-extrabold">{monthLabel}</span>
-                  <button type="button" onClick={() => shiftMonth(1)} className="p-2 rounded-full hover:bg-teal-500/15 text-teal-600 cursor-pointer">
+                  <button type="button" onClick={() => shiftMonth(1)} className="p-2 rounded-full hover:bg-slate-500/10 text-slate-500 cursor-pointer">
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
                   {statCards.map((card) => (
-                    <div key={card.label} className={`rounded-2xl bg-gradient-to-br ${card.cls} text-white px-4 py-3 shadow-md`}>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">{card.label}</p>
-                      <p className="mt-0.5 text-2xl font-black leading-none">{card.value}</p>
+                    <div key={card.label} className={`rounded-2xl border px-4 py-3.5 ${isDark ? 'border-slate-700/60 bg-slate-800/40' : 'border-slate-200 bg-slate-50/80'}`}>
+                      <p className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                        <span className={`w-2 h-2 rounded-full ${card.dot}`} />
+                        {card.label}
+                      </p>
+                      <p className="mt-1.5 text-[26px] font-extrabold leading-none tracking-tight">{card.value}</p>
                     </div>
                   ))}
                 </div>
@@ -3432,7 +3435,7 @@ export const CourierSectionView: React.FC = () => {
                         <div key={t.code} className="flex items-center gap-2.5">
                           <span className="w-14 shrink-0 text-[11px] font-extrabold">{t.code}</span>
                           <div className={`flex-1 h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
-                            <div className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-500" style={{ width: `${(t.count / maxType) * 100}%` }} />
+                            <div className="h-full rounded-full bg-slate-500 transition-all duration-500" style={{ width: `${(t.count / maxType) * 100}%` }} />
                           </div>
                           <span className="w-8 shrink-0 text-right text-[11px] font-extrabold">{t.count}</span>
                         </div>
@@ -3470,7 +3473,7 @@ export const CourierSectionView: React.FC = () => {
                       showToast({ message: isBn ? 'কপি করা যায়নি।' : 'Copy failed.', type: 'error' });
                     }
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 shadow-md cursor-pointer transition-all active:scale-[0.98]"
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-slate-900 hover:bg-slate-700 shadow-md cursor-pointer transition-all active:scale-[0.98]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   {isBn ? 'কপি করুন' : 'Copy'}
