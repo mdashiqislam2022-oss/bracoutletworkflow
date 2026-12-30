@@ -289,7 +289,7 @@ const PinBoxes: React.FC<{
           id={`${idPrefix}-${i}`}
           type={show ? 'text' : 'password'}
           inputMode="numeric"
-          autoComplete={i === 0 ? 'current-password' : 'off'}
+          autoComplete="off"
           maxLength={1}
           value={d}
           onChange={(e) => setDigit(i, e.target.value)}
@@ -339,6 +339,53 @@ export const AuthPage: React.FC = () => {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const loginUsernameRef = React.useRef<HTMLInputElement | null>(null);
+  const loginPasswordRef = React.useRef<HTMLInputElement | null>(null);
+
+  // Remembered credentials (localStorage): prefill on page load.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('outlet_saved_login_credentials');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved.username === 'string' && saved.username) {
+        setLoginIdentifier(saved.username);
+        if (typeof saved.password === 'string') {
+          setLoginPassword(saved.password.replace(/[^0-9]/g, '').slice(0, 4));
+        }
+        setRememberMe(true);
+      }
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Browser password managers may autofill the hidden password field
+  // without firing React change events; poll briefly to sync into PIN boxes.
+  useEffect(() => {
+    if (authView !== 'USER_LOGIN') return;
+    const sync = () => {
+      const u = loginUsernameRef.current?.value;
+      if (u && u !== loginIdentifier) setLoginIdentifier(u);
+      const pw = loginPasswordRef.current?.value;
+      if (pw) {
+        const digits = pw.replace(/[^0-9]/g, '').slice(0, 4);
+        if (digits && digits !== loginPassword) setLoginPassword(digits);
+      }
+    };
+    const iv = setInterval(sync, 400);
+    const stop = setTimeout(() => clearInterval(iv), 10000);
+    return () => { clearInterval(iv); clearTimeout(stop); };
+  }, [authView, loginIdentifier, loginPassword]);
+
+  const persistRemembered = (username: string, password: string, remember: boolean) => {
+    try {
+      if (remember) {
+        localStorage.setItem('outlet_saved_login_credentials', JSON.stringify({ username, password }));
+      } else {
+        localStorage.removeItem('outlet_saved_login_credentials');
+      }
+    } catch { /* ignore */ }
+  };
 
   // User Signup State (Strict Validations & No Default Values)
   const [signupOutletName, setSignupOutletName] = useState('');
@@ -480,8 +527,12 @@ export const AuthPage: React.FC = () => {
       return;
     }
 
-      const cleanId = loginIdentifier.trim();
-      const cleanPass = loginPassword.trim();
+      // Read DOM values too: browser autofill may set them without React state.
+      const cleanId = (loginUsernameRef.current?.value || loginIdentifier).trim();
+      const domPass = (loginPasswordRef.current?.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+      const cleanPass = (loginPassword.trim() || domPass).trim();
+      if (cleanId !== loginIdentifier) setLoginIdentifier(cleanId);
+      if (cleanPass !== loginPassword) setLoginPassword(cleanPass);
 
       if (!cleanId) {
         triggerError(isBn ? 'অনুগ্রহ করে আপনার ইউজারনেম বা নিবন্ধিত Gmail ঠিকানা লিখুন।' : 'Please enter your username or registered Gmail address.');
@@ -505,6 +556,7 @@ export const AuthPage: React.FC = () => {
       if (matchesAdmin) {
         const adminRes = await loginAdminByPin(cleanId, cleanPass);
         if (adminRes.success) {
+          persistRemembered(cleanId, cleanPass, rememberMe);
           setIsLoggingIn(false);
           return;
         }
@@ -514,6 +566,10 @@ export const AuthPage: React.FC = () => {
       const res = await loginUserWithCredentials(cleanId, cleanPass);
       setIsLoggingIn(false);
 
+      if (res.success) {
+        persistRemembered(cleanId, cleanPass, rememberMe);
+        return;
+      }
       if (!res.success) {
         triggerError(localizeAuthMessage(res.message) || (isBn ? 'ভুল লগইন তথ্য। অনুগ্রহ করে আপনার ইউজারনেম ও ৪-সংখ্যার পাসওয়ার্ড যাচাই করুন।' : 'Invalid login credentials. Please check your username and 4-digit password.'));
         return;
@@ -603,6 +659,10 @@ export const AuthPage: React.FC = () => {
 
       setSignupSuccess(true);
       setIsSigningUp(false);
+      if (saveOnSignup) {
+        persistRemembered(cleanUser, cleanPass, true);
+        setRememberMe(true);
+      }
 
       // Pre-fill login credentials so user can log in seamlessly
       setLoginIdentifier(cleanUser);
@@ -837,7 +897,9 @@ export const AuthPage: React.FC = () => {
                   <div className="relative group">
                     <User className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-3" />
                     <input
+                      ref={loginUsernameRef}
                       id="user-login-identifier-input"
+                      name="username"
                       type="text"
                       required
                       autoComplete="username"
@@ -873,7 +935,21 @@ export const AuthPage: React.FC = () => {
                       {isBn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}
                     </button>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="relative flex items-center gap-3">
+                    {/* Real password field for browser password managers:
+                        autofill lands here and syncs into the PIN boxes. */}
+                    <input
+                      ref={loginPasswordRef}
+                      id="user-login-password-input"
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                      className="absolute left-0 top-0 w-px h-px opacity-0 pointer-events-none"
+                    />
                     <PinBoxes
                       value={loginPassword}
                       onChange={setLoginPassword}
@@ -1148,8 +1224,10 @@ export const AuthPage: React.FC = () => {
                         <AtSign className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
                         <input
                           id="signup-username-input"
+                          name="username"
                           type="text"
                           required
+                          autoComplete="username"
                           value={signupUsername}
                           onChange={(e) => setSignupUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
                           placeholder={isBn ? 'আপনার ইউজারনেম লিখুন' : 'Type your username'}
@@ -1173,8 +1251,10 @@ export const AuthPage: React.FC = () => {
                       <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors absolute left-3.5 top-2.5" />
                       <input
                         id="signup-password-input"
+                        name="password"
                         type={showSignupPassword ? 'text' : 'password'}
                         required
+                        autoComplete="new-password"
                         inputMode="numeric"
                         maxLength={4}
                         value={signupPassword}
