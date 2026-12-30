@@ -52,26 +52,26 @@ export const Sidebar: React.FC = () => {
     {
       section: 'MAIN',
       items: [
-        { id: 'dashboard', icon: LayoutDashboard, label: langText.dashboard, isDashboard: true }
+        { id: 'dashboard', color: '#6366f1', icon: LayoutDashboard, label: langText.dashboard, isDashboard: true }
       ]
     },
         {
       section: 'OPERATIONS',
       items: [
-               { id: 'cheque_cards', icon: CreditCard, label: langText.chequeCardRegistry },
-        { id: 'loan_accounts', icon: Landmark, label: langText.loanAccounts },
-        { id: 'denomination_segregation', icon: Calculator, label: langText.denominationSegregation },
-        { id: 'cash_transfer', icon: ArrowRightLeft, label: langText.cashTransfer },
-        { id: 'supporting', icon: HandCoins, label: langText.supporting },
-        { id: 'courier_section', icon: Truck, label: currentLang === 'bn' ? 'কুরিয়ার সেকশন' : 'Courier Section' },
-        { id: 'note_rule', icon: StickyNote, label: langText.noteRule }
+               { id: 'cheque_cards', color: '#0ea5e9', icon: CreditCard, label: langText.chequeCardRegistry },
+        { id: 'loan_accounts', color: '#8b5cf6', icon: Landmark, label: langText.loanAccounts },
+        { id: 'denomination_segregation', color: '#f59e0b', icon: Calculator, label: langText.denominationSegregation },
+        { id: 'cash_transfer', color: '#ec4899', icon: ArrowRightLeft, label: langText.cashTransfer },
+        { id: 'supporting', color: '#10b981', icon: HandCoins, label: langText.supporting },
+        { id: 'courier_section', color: '#14b8a6', icon: Truck, label: currentLang === 'bn' ? 'কুরিয়ার সেকশন' : 'Courier Section' },
+        { id: 'note_rule', color: '#eab308', icon: StickyNote, label: langText.noteRule }
       ]
     },
     {
       section: 'ACCOUNT',
       items: [
-        { id: 'profile', icon: UserCircle, label: langText.profile },
-        { id: 'settings', icon: Settings, label: langText.preferences }
+        { id: 'profile', color: '#3b82f6', icon: UserCircle, label: langText.profile },
+        { id: 'settings', color: '#64748b', icon: Settings, label: langText.preferences }
       ]
     }
   ];
@@ -287,19 +287,8 @@ export const Sidebar: React.FC = () => {
                       }`}
                     >
                       <Icon
-                        className={`w-4 h-4 shrink-0 transition-colors ${
-                          isActive
-                            ? isDark
-                              ? 'text-slate-900'
-                              : 'text-white'
-                            : isDashboard
-                              ? isDark
-                                ? 'text-indigo-400'
-                                : 'text-indigo-600'
-                              : isDark
-                                ? 'text-slate-400'
-                                : 'text-slate-500'
-                        }`}
+                        style={{ color: (item as any).color }}
+                        className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
                         <span className="truncate whitespace-nowrap transition-all duration-300 ease-out">{item.label}</span>
