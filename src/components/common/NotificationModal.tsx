@@ -39,6 +39,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
   const [selectedNotifForReading, setSelectedNotifForReading] = useState<StationNotification | null>(null);
   const [courierAlerts, setCourierAlerts] = useState<CourierAlert[]>([]);
   const [courierAlertStates, setCourierAlertStates] = useState<Record<string, CourierAlertState>>({});
+  const [clearingKeys, setClearingKeys] = useState<string[]>([]);
+
+  const handleClearCourierAlert = (alert: CourierAlert) => {
+    const key = courierAlertKey(alert);
+    if (clearingKeys.includes(key)) return;
+    setClearingKeys((prev) => [...prev, key]);
+    window.setTimeout(() => {
+      saveCourierAlertState(currentUser?.id, alert, 'cleared');
+      setCourierAlertStates(loadCourierAlertStates(currentUser?.id));
+      setClearingKeys((prev) => prev.filter((k) => k !== key));
+    }, 480);
+  };
   const isBn = userPreferences.language === 'bn';
 
   useEffect(() => {
@@ -120,6 +132,21 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
 
   return (
     <>
+      <style>{`
+        @keyframes courier-notif-clear {
+          0% { opacity: 1; transform: translateX(0) scale(1); max-height: 260px; margin-bottom: 0; }
+          45% { opacity: 0; transform: translateX(56px) scale(0.97); max-height: 260px; }
+          100% { opacity: 0; transform: translateX(56px) scale(0.97); max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: -12px; border-width: 0; }
+        }
+        .courier-notif-clearing {
+          animation: courier-notif-clear 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          overflow: hidden;
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .courier-notif-clearing { animation-duration: 120ms; }
+        }
+      `}</style>
       <div 
         className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
         onClick={(e) => {
@@ -198,7 +225,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   onClose();
                   setActiveNavTab('courier_section');
                 }}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer group hover:scale-[1.01] ${isRead ? 'opacity-60 saturate-50' : ''} ${
+                className={`p-4 rounded-2xl border transition-all cursor-pointer group hover:scale-[1.01] ${clearingKeys.includes(courierAlertKey(alert)) ? 'courier-notif-clearing' : ''} ${isRead ? 'opacity-60 saturate-50' : ''} ${
                   alert.level === 'OVERDUE'
                     ? isDark
                       ? 'bg-red-500/10 border-red-500/50'
@@ -273,8 +300,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        saveCourierAlertState(currentUser?.id, alert, 'cleared');
-                        setCourierAlertStates(loadCourierAlertStates(currentUser?.id));
+                        handleClearCourierAlert(alert);
                       }}
                       className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-red-500/40 text-red-400 hover:bg-red-500/10' : 'border-red-200 bg-white text-red-600 hover:bg-red-50'}`}
                     >
