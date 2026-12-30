@@ -364,7 +364,7 @@ export const CourierSectionView: React.FC = () => {
   const [dateFilter, setDateFilter] = useState<string>('');
   const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | 'bulk' | null>(null);
+  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | 'bulk' | 'summary' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
   const [exportFrom, setExportFrom] = useState<string>('');
@@ -387,6 +387,8 @@ export const CourierSectionView: React.FC = () => {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [animatingSendId, setAnimatingSendId] = useState<string | null>(null);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [summaryMonth, setSummaryMonth] = useState(() => todayStr().slice(0, 7));
   const [generateScope, setGenerateScope] = useState<'PENDING' | 'SENT' | 'BOTH'>('BOTH');
   const [generateDate, setGenerateDate] = useState<string>('');
   const [generateFrom, setGenerateFrom] = useState<string>('');
@@ -646,6 +648,14 @@ export const CourierSectionView: React.FC = () => {
       setIsGenerateOpen(false);
       setClosingModal(null);
       setIsCopied(false);
+    }, 210);
+  };
+
+  const closeSummaryModal = () => {
+    setClosingModal('summary');
+    window.setTimeout(() => {
+      setIsSummaryOpen(false);
+      setClosingModal(null);
     }, 210);
   };
 
@@ -1216,6 +1226,14 @@ export const CourierSectionView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={() => { setSummaryMonth(todayStr().slice(0, 7)); setIsSummaryOpen(true); }}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md transition-all cursor-pointer bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 hover:shadow-lg active:scale-[0.98]"
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            {isBn ? 'মাসের সারসংক্ষেপ' : 'Monthly Summary'}
+          </button>
           <button
             type="button"
             onClick={() => setIsGenerateOpen(true)}
@@ -3318,6 +3336,157 @@ export const CourierSectionView: React.FC = () => {
           </div>
         </div>
       )}
+
+
+      {/* Monthly summary popup */}
+      {isSummaryOpen && (() => {
+        const monthRecords = records.filter((r) => r.courier_date.startsWith(summaryMonth));
+        const sentRecords = monthRecords.filter((r) => r.status === 'SENT');
+        const pendingRecords = monthRecords.filter((r) => r.status !== 'SENT');
+        const sentInMonth = records.filter(
+          (r) => r.status === 'SENT' && (r.sent_date || r.courier_date).startsWith(summaryMonth)
+        );
+        const avgDays = sentRecords.length
+          ? sentRecords.reduce((sum, r) => {
+              const end = r.sent_date || r.courier_date;
+              return sum + Math.max(0, Math.round((new Date(`${end}T00:00:00`).getTime() - new Date(`${r.courier_date}T00:00:00`).getTime()) / 86400000));
+            }, 0) / sentRecords.length
+          : null;
+        const typeCounts = ACCOUNT_TYPES.map((t) => ({
+          code: t.code,
+          count: monthRecords.filter((r) => r.account_type === t.code).length
+        })).filter((t) => t.count > 0).sort((a, b) => b.count - a.count);
+        const maxType = typeCounts[0]?.count || 1;
+        const dayCounts = new Map<string, number>();
+        sentInMonth.forEach((r) => {
+          const d = r.sent_date || r.courier_date;
+          dayCounts.set(d, (dayCounts.get(d) || 0) + 1);
+        });
+        const busiest = [...dayCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+        const monthLabel = new Date(`${summaryMonth}-01T00:00:00`).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'long', year: 'numeric' });
+        const shiftMonth = (delta: number) => {
+          const d = new Date(`${summaryMonth}-01T00:00:00`);
+          d.setMonth(d.getMonth() + delta);
+          setSummaryMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        };
+        const summaryText = [
+          `📊 ${isBn ? 'মাসের কুরিয়ার সারসংক্ষেপ' : 'Monthly Courier Summary'}`,
+          `🏢 ${isBn ? 'আউটলেট' : 'Outlet'}: ${currentUser?.outletName || ''}`,
+          `📅 ${monthLabel}`,
+          '',
+          `📁 ${isBn ? 'মোট ফাইল এসেছে' : 'Total files received'}: ${monthRecords.length}`,
+          `✅ ${isBn ? 'পাঠানো হয়েছে' : 'Sent'}: ${sentRecords.length}`,
+          `⏳ ${isBn ? 'পেন্ডিং আছে' : 'Pending'}: ${pendingRecords.length}`,
+          ...(avgDays !== null ? [`⏱️ ${isBn ? 'গড়ে পাঠাতে লেগেছে' : 'Average days to send'}: ${avgDays.toFixed(1)} ${isBn ? 'দিন' : 'days'}`] : []),
+          ...(typeCounts.length ? ['', `🏷️ ${isBn ? 'টাইপ অনুযায়ী' : 'By account type'}:`, ...typeCounts.map((t) => `   ${t.code}: ${t.count}`)] : []),
+          ...(busiest ? ['', `🔥 ${isBn ? 'সবচেয়ে ব্যস্ত দিন' : 'Busiest day'}: ${formatDate(busiest[0], isBn)} (${busiest[1]} ${isBn ? 'টি ফাইল' : 'files'})`] : [])
+        ].join('\n');
+        const statCards = [
+          { label: isBn ? 'মোট ফাইল এসেছে' : 'Total Received', value: monthRecords.length, cls: 'from-sky-500 to-blue-600' },
+          { label: isBn ? 'পাঠানো হয়েছে' : 'Sent', value: sentRecords.length, cls: 'from-emerald-500 to-teal-600' },
+          { label: isBn ? 'পেন্ডিং আছে' : 'Pending', value: pendingRecords.length, cls: 'from-amber-500 to-orange-600' },
+          { label: isBn ? 'গড়ে পাঠাতে (দিন)' : 'Avg. Days to Send', value: avgDays !== null ? avgDays.toFixed(1) : '—', cls: 'from-violet-500 to-indigo-600' }
+        ];
+        return (
+          <div
+            className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'summary' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+            onClick={(e) => { if (e.target === e.currentTarget) closeSummaryModal(); }}
+          >
+            <div className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'summary' ? 'courier-panel-closing' : 'courier-panel'} ${isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}>
+              <div className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/80">{currentUser?.outletName || ''}</p>
+                  <h2 className="text-lg font-extrabold leading-tight">{isBn ? 'মাসের সারসংক্ষেপ' : 'Monthly Summary'}</h2>
+                </div>
+                <button type="button" onClick={closeSummaryModal} className="p-2 rounded-full hover:bg-white/20 cursor-pointer">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="px-5 sm:px-6 py-4">
+                <div className={`flex items-center justify-between rounded-full border px-2 py-1.5 ${isDark ? 'border-slate-700 bg-slate-800/60' : 'border-slate-200 bg-slate-50'}`}>
+                  <button type="button" onClick={() => shiftMonth(-1)} className="p-2 rounded-full hover:bg-teal-500/15 text-teal-600 cursor-pointer">
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="text-sm font-extrabold">{monthLabel}</span>
+                  <button type="button" onClick={() => shiftMonth(1)} className="p-2 rounded-full hover:bg-teal-500/15 text-teal-600 cursor-pointer">
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                  {statCards.map((card) => (
+                    <div key={card.label} className={`rounded-2xl bg-gradient-to-br ${card.cls} text-white px-4 py-3 shadow-md`}>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">{card.label}</p>
+                      <p className="mt-0.5 text-2xl font-black leading-none">{card.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {typeCounts.length > 0 && (
+                  <div className={`mt-4 rounded-2xl border px-4 py-3.5 ${isDark ? 'border-slate-700/60 bg-slate-800/40' : 'border-slate-200 bg-slate-50/80'}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {isBn ? 'টাইপ অনুযায়ী ফাইল' : 'Files by Account Type'}
+                    </p>
+                    <div className="mt-2.5 space-y-2">
+                      {typeCounts.map((t) => (
+                        <div key={t.code} className="flex items-center gap-2.5">
+                          <span className="w-14 shrink-0 text-[11px] font-extrabold">{t.code}</span>
+                          <div className={`flex-1 h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                            <div className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-500" style={{ width: `${(t.count / maxType) * 100}%` }} />
+                          </div>
+                          <span className="w-8 shrink-0 text-right text-[11px] font-extrabold">{t.count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {busiest && (
+                  <p className={`mt-3 text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    🔥 {isBn ? 'সবচেয়ে ব্যস্ত দিন' : 'Busiest day'}: {formatDate(busiest[0], isBn)} — {busiest[1]} {isBn ? 'টি ফাইল পাঠানো হয়েছে' : 'files sent'}
+                  </p>
+                )}
+                {monthRecords.length === 0 && (
+                  <p className={`mt-4 text-center text-sm font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {isBn ? 'এই মাসে কোনো ফাইল নেই।' : 'No files this month.'}
+                  </p>
+                )}
+              </div>
+              <div className={`flex items-center justify-end gap-2 px-5 sm:px-6 py-4 border-t flex-wrap ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+                <button
+                  type="button"
+                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, '_blank')}
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-[#25D366] hover:bg-[#1eb85a] shadow-md cursor-pointer transition-all active:scale-[0.98]"
+                >
+                  WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(summaryText);
+                      showToast({ message: isBn ? 'সারসংক্ষেপ কপি হয়েছে।' : 'Summary copied.', type: 'success' });
+                    } catch {
+                      showToast({ message: isBn ? 'কপি করা যায়নি।' : 'Copy failed.', type: 'error' });
+                    }
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 shadow-md cursor-pointer transition-all active:scale-[0.98]"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  {isBn ? 'কপি করুন' : 'Copy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={closeSummaryModal}
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
+                >
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Undo delete bar */}
       {undoRecord && (
