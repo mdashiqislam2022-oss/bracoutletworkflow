@@ -241,7 +241,9 @@ const PinBoxes: React.FC<{
   isDark: boolean;
   isBn: boolean;
   idPrefix: string;
-}> = ({ value, onChange, show, isDark, isBn, idPrefix }) => {
+  onFocus?: () => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+}> = ({ value, onChange, show, isDark, isBn, idPrefix, onFocus, onBlur }) => {
   const refs = React.useRef<(HTMLInputElement | null)[]>([]);
   const digits = [0, 1, 2, 3].map((i) => value[i] || '');
 
@@ -298,7 +300,8 @@ const PinBoxes: React.FC<{
             e.preventDefault();
             setDigit(i, e.clipboardData.getData('text'));
           }}
-          onFocus={(e) => e.target.select()}
+          onFocus={(e) => { e.target.select(); onFocus?.(); }}
+          onBlur={onBlur}
           aria-label={`${isBn ? 'সংখ্যা' : 'Digit'} ${i + 1}`}
           className={`w-12 h-12 sm:w-14 sm:h-14 text-center text-lg font-extrabold rounded-2xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-0 transition-all ${
             d
@@ -310,6 +313,233 @@ const PinBoxes: React.FC<{
         />
       ))}
     </div>
+  );
+};
+
+// Animated panda mascot (login only): replaces the eye icon beside the PIN boxes.
+// Covers its eyes while the PIN is typed, peeks with a mischievous smile when shown.
+type PandaMode = 'idle' | 'username' | 'covering' | 'shown';
+
+const PandaPasswordToggle: React.FC<{
+  mode: PandaMode;
+  show: boolean;
+  isBn: boolean;
+  reduceMotion: boolean;
+  onToggle: () => void;
+}> = ({ mode, show, isBn, reduceMotion, onToggle }) => {
+  const rootRef = React.useRef<HTMLButtonElement | null>(null);
+  const [look, setLook] = useState({ x: 0, y: 0 });
+
+  // Pupils/head follow the cursor (fine pointers only, rAF-throttled).
+  useEffect(() => {
+    if (reduceMotion || typeof window === 'undefined') return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    let raf = 0;
+    let pending: { x: number; y: number } | null = null;
+    const onMove = (e: MouseEvent) => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      pending = {
+        x: Math.max(-1, Math.min(1, (e.clientX - cx) / 320)),
+        y: Math.max(-1, Math.min(1, (e.clientY - cy) / 320)),
+      };
+      if (!raf) {
+        raf = window.requestAnimationFrame(() => {
+          raf = 0;
+          if (pending) setLook(pending);
+        });
+      }
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [reduceMotion]);
+
+  const covering = mode === 'covering';
+  const shown = mode === 'shown';
+
+  // Head pose per mode; idle follows the cursor.
+  const head =
+    mode === 'username'
+      ? { x: -2.5, y: -2.5, r: -4 }
+      : covering
+        ? { x: 0, y: 2, r: 0 }
+        : shown
+          ? { x: -2, y: 0.5, r: 3.5 }
+          : { x: look.x * 2.5, y: look.y * 1.6, r: look.x * 4 };
+
+  const pupil =
+    mode === 'username'
+      ? { x: -3, y: -2.2 }
+      : shown
+        ? { x: -3.6, y: 1 }
+        : covering
+          ? { x: 0, y: 1.5 }
+          : { x: look.x * 3, y: look.y * 2.2 };
+
+  const armTransition = { duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] as const };
+  const softTransition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+
+  return (
+    <button
+      ref={rootRef}
+      type="button"
+      data-panda-toggle="true"
+      aria-pressed={show}
+      aria-label={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
+      title={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onToggle}
+      className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 transition-transform hover:scale-[1.04] active:scale-95"
+    >
+      <motion.span
+        className="block w-full h-full"
+        animate={shown && !reduceMotion ? { rotate: [0, -4, 4, 0] } : { rotate: 0 }}
+        transition={{ duration: 0.6, ease: 'easeInOut' }}
+      >
+        <motion.span
+          className="block w-full h-full"
+          animate={reduceMotion ? undefined : { y: [0, -2, 0], rotate: [-1, 1, -1] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <svg viewBox="0 0 120 132" className="w-full h-full drop-shadow-[0_6px_10px_rgba(11,59,57,0.25)]" aria-hidden="true">
+            {/* ground shadow */}
+            <ellipse cx="60" cy="126" rx="30" ry="5" fill="#0B3B39" opacity="0.14" />
+
+            {/* feet */}
+            <ellipse cx="41" cy="118" rx="15" ry="10" fill="#262626" />
+            <ellipse cx="79" cy="118" rx="15" ry="10" fill="#262626" />
+            <ellipse cx="41" cy="120" rx="6.5" ry="4.5" fill="#4B4B4B" />
+            <ellipse cx="79" cy="120" rx="6.5" ry="4.5" fill="#4B4B4B" />
+            <circle cx="34" cy="113" r="2.4" fill="#4B4B4B" />
+            <circle cx="41" cy="111.5" r="2.4" fill="#4B4B4B" />
+            <circle cx="48" cy="113" r="2.4" fill="#4B4B4B" />
+            <circle cx="72" cy="113" r="2.4" fill="#4B4B4B" />
+            <circle cx="79" cy="111.5" r="2.4" fill="#4B4B4B" />
+            <circle cx="86" cy="113" r="2.4" fill="#4B4B4B" />
+
+            {/* body */}
+            <ellipse cx="60" cy="97" rx="35" ry="30" fill="#2E2E2E" />
+            <ellipse cx="60" cy="101" rx="24" ry="22" fill="#FFFFFF" />
+
+            {/* head */}
+            <g
+              style={{
+                transform: `translate(${head.x}px, ${head.y}px) rotate(${head.r}deg)`,
+                transformOrigin: '60px 64px',
+                transition: reduceMotion ? 'none' : softTransition,
+              }}
+            >
+              {/* ears */}
+              <circle cx="27" cy="25" r="13.5" fill="#262626" />
+              <circle cx="93" cy="25" r="13.5" fill="#262626" />
+              <circle cx="29" cy="27" r="6" fill="#F9A8B8" />
+              <circle cx="91" cy="27" r="6" fill="#F9A8B8" />
+              {/* face */}
+              <ellipse cx="60" cy="49" rx="39" ry="35" fill="#FFFFFF" stroke="#E7E5E0" strokeWidth="1.5" />
+              <path d="M54 15 Q58 8 63 12 Q60 10 66 13" fill="none" stroke="#D8D5CF" strokeWidth="2.4" strokeLinecap="round" />
+              {/* eye patches */}
+              <ellipse cx="43" cy="50" rx="11.5" ry="14.5" fill="#262626" transform="rotate(-16 43 50)" />
+              <ellipse cx="77" cy="50" rx="11.5" ry="14.5" fill="#262626" transform="rotate(16 77 50)" />
+              {/* eyes + pupils */}
+              <g
+                style={{
+                  transform: `translate(${pupil.x}px, ${pupil.y}px)`,
+                  transition: reduceMotion ? 'none' : softTransition,
+                }}
+              >
+                <circle cx="43" cy="50" r="6.8" fill="#FFFFFF" />
+                <circle cx="77" cy="50" r="6.8" fill="#FFFFFF" />
+                <circle cx="43" cy="50.5" r="4.4" fill="#1F130E" />
+                <circle cx="77" cy="50.5" r="4.4" fill="#1F130E" />
+                <circle cx="44.6" cy="48.6" r="1.6" fill="#FFFFFF" />
+                <circle cx="78.6" cy="48.6" r="1.6" fill="#FFFFFF" />
+                <circle cx="41.6" cy="52.4" r="0.9" fill="#FFFFFF" opacity="0.85" />
+                <circle cx="75.6" cy="52.4" r="0.9" fill="#FFFFFF" opacity="0.85" />
+              </g>
+              {/* cheeks */}
+              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={shown ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              {/* nose + mouth */}
+              <ellipse cx="60" cy="61" rx="5" ry="3.6" fill="#262626" />
+              <motion.path
+                fill="none"
+                stroke="#4A3728"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                animate={{
+                  d: shown
+                    ? 'M51 66 Q59 74 70 65'
+                    : mode === 'username'
+                      ? 'M54 66 Q60 71 66 66'
+                      : 'M54 66.5 Q60 70.5 66 66.5',
+                }}
+                transition={armTransition}
+              />
+              {/* tongue peeking out on the mischievous grin */}
+              <motion.ellipse
+                cx="63"
+                cy="70.5"
+                rx="4"
+                ry="2.6"
+                fill="#FB7185"
+                animate={{ opacity: shown ? 1 : 0, scale: shown ? 1 : 0.4 }}
+                transition={armTransition}
+                style={{ transformOrigin: '63px 68px' }}
+              />
+            </g>
+
+            {/* arms: raise to cover the eyes while the PIN is typed */}
+            <motion.path
+              fill="none"
+              stroke="#262626"
+              strokeWidth="15"
+              strokeLinecap="round"
+              animate={{ d: covering ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
+              transition={armTransition}
+            />
+            <motion.path
+              fill="none"
+              stroke="#262626"
+              strokeWidth="15"
+              strokeLinecap="round"
+              animate={{ d: covering ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
+              transition={armTransition}
+            />
+            {/* paws */}
+            <motion.circle
+              r="10.5"
+              fill="#262626"
+              animate={{ cx: covering ? 43 : 24, cy: covering ? 50 : 109 }}
+              transition={armTransition}
+            />
+            <motion.circle
+              r="10.5"
+              fill="#262626"
+              animate={{ cx: covering ? 77 : 96, cy: covering ? 50 : 109 }}
+              transition={armTransition}
+            />
+            {/* paw toe lines, visible when covering */}
+            <motion.g
+              stroke="#4B4B4B"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              animate={{ opacity: covering ? 1 : 0 }}
+              transition={armTransition}
+            >
+              <path d="M38 44 Q40 50 38 56" fill="none" />
+              <path d="M44 43 Q46 50 44 57" fill="none" />
+              <path d="M72 44 Q74 50 72 56" fill="none" />
+              <path d="M78 43 Q80 50 78 57" fill="none" />
+            </motion.g>
+          </svg>
+        </motion.span>
+      </motion.span>
+    </button>
   );
 };
 
@@ -366,6 +596,7 @@ export const AuthPage: React.FC = () => {
   const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [loginFocus, setLoginFocus] = useState<'username' | 'pin' | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const loginUsernameRef = React.useRef<HTMLInputElement | null>(null);
@@ -955,6 +1186,10 @@ export const AuthPage: React.FC = () => {
                       autoComplete="username"
                       value={loginIdentifier}
                       onChange={(e) => setLoginIdentifier(e.target.value)}
+                      onFocus={() => setLoginFocus('username')}
+                      onBlur={(e) => {
+                        if (!(e.relatedTarget as HTMLElement | null)?.closest('[data-panda-toggle]')) setLoginFocus(null);
+                      }}
                       placeholder={isBn ? 'আপনার ইউজারনেম বা নিবন্ধিত ইমেইল লিখুন' : 'Type your username or registered email'}
                       className={`w-full pl-10 pr-3 py-2.5 rounded-2xl border text-[13px] leading-5 font-medium placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                         isDark
@@ -1007,15 +1242,21 @@ export const AuthPage: React.FC = () => {
                       isDark={isDark}
                       isBn={isBn}
                       idPrefix="user-login-pin"
+                      onFocus={() => setLoginFocus('pin')}
+                      onBlur={(e) => {
+                        const next = e.relatedTarget as HTMLElement | null;
+                        if (!next?.id?.startsWith('user-login-pin') && !next?.closest('[data-panda-toggle]')) {
+                          setLoginFocus(null);
+                        }
+                      }}
                     />
-                    <button
-                      type="button"
-                      aria-label={showLoginPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
-                      onClick={() => setShowLoginPassword(!showLoginPassword)}
-                      className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1"
-                    >
-                      {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                    <PandaPasswordToggle
+                      mode={showLoginPassword ? 'shown' : loginFocus === 'pin' ? 'covering' : loginFocus === 'username' ? 'username' : 'idle'}
+                      show={showLoginPassword}
+                      isBn={isBn}
+                      reduceMotion={!!shouldReduceMotion}
+                      onToggle={() => setShowLoginPassword(!showLoginPassword)}
+                    />
                   </div>
                 </div>
 
