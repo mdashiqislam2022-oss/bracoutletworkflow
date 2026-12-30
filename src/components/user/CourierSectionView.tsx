@@ -35,7 +35,8 @@ import {
   Sparkles,
   Copy,
   TriangleAlert,
-  BarChart3
+  BarChart3,
+  History
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
