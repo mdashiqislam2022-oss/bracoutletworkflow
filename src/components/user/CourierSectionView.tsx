@@ -1,0 +1,937 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useApp } from '../../context/AppContext';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { CustomDatePicker } from '../common/CustomDatePicker';
+import {
+  Truck,
+  PackageCheck,
+  Plus,
+  Search,
+  Download,
+  Pencil,
+  Trash2,
+  X,
+  Save,
+  Phone,
+  CalendarDays,
+  Loader2,
+  Inbox
+} from 'lucide-react';
+
+// Account type short forms (Agent Banking Type of Account Scheme).
+// The dropdown shows only the short form, as requested; the full name is
+// kept here for the helper text under the dropdown and for CSV export.
+const ACCOUNT_TYPES = [
+  { code: 'SBA', name: 'Savings Bank Account' },
+  { code: 'CAA', name: 'Current Account - Agent/Individual' },
+  { code: 'SPPRB', name: 'Savings Probashi Poribar Remittance Beneficiary' },
+  { code: 'ABSAD', name: 'Agent Banking Savings Account - Digital' },
+  { code: 'ABSDN', name: 'Agent Banking Savings Deposit Normal' },
+  { code: 'SRPPT', name: 'Savings Remittance Probashi Poribar TARA' },
+  { code: 'SRTHM', name: 'Savings Remittance TARA Homemaker' },
+  { code: 'CSTUG', name: 'Current Account - SME TARA Uddokta Group' },
+  { code: 'SRPPR', name: 'Savings Remittance Probashi Poribar Receiver' }
+] as const;
+
+type AccountTypeCode = (typeof ACCOUNT_TYPES)[number]['code'];
+
+interface CourierRecord {
+  id: string;
+  courier_date: string;
+  account_title: string;
+  account_number: string;
+  mobile_number: string;
+  account_type: string;
+  note: string | null;
+  outlet_id: string | null;
+  outlet_name: string | null;
+  outlet_code: string | null;
+  user_id: string | null;
+  user_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+const todayStr = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const formatDate = (dateStr: string, isBn: boolean) => {
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    weekday: 'short'
+  });
+};
+
+export const CourierSectionView: React.FC = () => {
+  const { currentUser, userPreferences, showToast } = useApp();
+  const isDark = userPreferences.theme === 'dark';
+  const isBn = userPreferences.language === 'bn';
+
+  const [records, setRecords] = useState<CourierRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [period, setPeriod] = useState<'ALL' | 'TODAY' | 'MONTH'>('ALL');
+  const [typeFilter, setTypeFilter] = useState<string>('ALL');
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<CourierRecord | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Form state — courier date defaults to the present date, always.
+  const [courierDate, setCourierDate] = useState(todayStr());
+  const [accountTitle, setAccountTitle] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [accountType, setAccountType] = useState<AccountTypeCode>('SBA');
+  const [note, setNote] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
+  const inputCls = `w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-all focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 ${
+    isDark
+      ? 'bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-500'
+      : 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-2xs'
+  }`;
+  const labelCls = `block text-xs font-bold mb-1.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`;
+
+  const loadRecords = useCallback(async () => {
+    if (!supabase || !isSupabaseConfigured) {
+      setIsLoading(false);
+      setLoadError(
+        isBn
+          ? 'Supabase সংযোগ সেট করা নেই, তাই কুরিয়ার তথ্য লোড করা যাচ্ছে না।'
+          : 'Supabase is not configured, so courier records cannot be loaded.'
+      );
+      return;
+    }
+    setIsLoading(true);
+    setLoadError(null);
+    let query = supabase
+      .from('courier_records')
+      .select('*')
+      .order('courier_date', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (currentUser?.outletId) {
+      query = query.eq('outlet_id', currentUser.outletId);
+    }
+    const { data, error } = await query;
+    if (error) {
+      setLoadError(error.message);
+      setRecords([]);
+    } else {
+      setRecords((data || []) as CourierRecord[]);
+    }
+    setIsLoading(false);
+  }, [currentUser?.outletId, isBn]);
+
+  useEffect(() => {
+    loadRecords();
+  }, [loadRecords]);
+
+  const today = todayStr();
+  const thisMonthPrefix = today.slice(0, 7);
+
+  const todaysCount = useMemo(
+    () => records.filter((r) => r.courier_date === today).length,
+    [records, today]
+  );
+  const thisMonthCount = useMemo(
+    () => records.filter((r) => r.courier_date?.startsWith(thisMonthPrefix)).length,
+    [records, thisMonthPrefix]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return records.filter((r) => {
+      if (period === 'TODAY' && r.courier_date !== today) return false;
+      if (period === 'MONTH' && !r.courier_date?.startsWith(thisMonthPrefix)) return false;
+      if (typeFilter !== 'ALL' && r.account_type !== typeFilter) return false;
+      if (!q) return true;
+      return [
+        r.account_title,
+        r.account_number,
+        r.mobile_number,
+        r.account_type,
+        r.note || '',
+        r.courier_date
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [records, search, period, typeFilter, today, thisMonthPrefix]);
+
+  // Group the visible records by courier date, newest date first.
+  const grouped = useMemo(() => {
+    const groups = new Map<string, CourierRecord[]>();
+    for (const r of filtered) {
+      const list = groups.get(r.courier_date) || [];
+      list.push(r);
+      groups.set(r.courier_date, list);
+    }
+    return Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+  }, [filtered]);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setCourierDate(todayStr());
+    setAccountTitle('');
+    setAccountNumber('');
+    setMobileNumber('');
+    setAccountType('SBA');
+    setNote('');
+    setFormError(null);
+  };
+
+  const openAddModal = () => {
+    resetForm();
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (r: CourierRecord) => {
+    setEditingId(r.id);
+    setCourierDate(r.courier_date || todayStr());
+    setAccountTitle(r.account_title || '');
+    setAccountNumber(r.account_number || '');
+    setMobileNumber(r.mobile_number || '');
+    setAccountType(
+      (ACCOUNT_TYPES.some((t) => t.code === r.account_type)
+        ? r.account_type
+        : 'SBA') as AccountTypeCode
+    );
+    setNote(r.note || '');
+    setFormError(null);
+    setIsModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!courierDate) {
+      setFormError(isBn ? 'কুরিয়ারের তারিখ বেছে নিন।' : 'Please select the courier date.');
+      return;
+    }
+    if (!accountTitle.trim()) {
+      setFormError(isBn ? 'Account Title লিখুন।' : 'Please enter the Account Title.');
+      return;
+    }
+    if (!accountNumber.trim()) {
+      setFormError(isBn ? 'Account Number লিখুন।' : 'Please enter the Account Number.');
+      return;
+    }
+    const mobile = mobileNumber.replace(/[\s-]/g, '');
+    if (!/^01\d{9}$/.test(mobile)) {
+      setFormError(
+        isBn
+          ? 'সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।'
+          : 'Please enter a valid 11-digit mobile number starting with 01.'
+      );
+      return;
+    }
+    if (!supabase) {
+      setFormError(
+        isBn ? 'Supabase সংযোগ নেই, সেভ করা যাচ্ছে না।' : 'Supabase is not connected, cannot save.'
+      );
+      return;
+    }
+
+    setIsSaving(true);
+    setFormError(null);
+    const payload = {
+      courier_date: courierDate,
+      account_title: accountTitle.trim().toUpperCase(),
+      account_number: accountNumber.trim(),
+      mobile_number: mobile,
+      account_type: accountType,
+      note: note.trim() || null,
+      outlet_id: currentUser?.outletId || null,
+      outlet_name: currentUser?.outletName || null,
+      outlet_code: currentUser?.outletCode || null,
+      user_id: currentUser?.id || null,
+      user_name: currentUser?.fullName || null,
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = editingId
+      ? await supabase.from('courier_records').update(payload).eq('id', editingId)
+      : await supabase.from('courier_records').insert({
+          id: `courier-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+          ...payload
+        });
+
+    setIsSaving(false);
+    if (error) {
+      setFormError(error.message);
+      return;
+    }
+    setIsModalOpen(false);
+    resetForm();
+    showToast({
+      message: isBn
+        ? editingId
+          ? 'কুরিয়ার তথ্য আপডেট হয়েছে।'
+          : 'কুরিয়ার তথ্য সেভ হয়েছে।'
+        : editingId
+          ? 'Courier record updated.'
+          : 'Courier record saved.',
+      type: 'success'
+    });
+    loadRecords();
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget || !supabase) return;
+    setIsDeleting(true);
+    const { error } = await supabase.from('courier_records').delete().eq('id', deleteTarget.id);
+    setIsDeleting(false);
+    if (error) {
+      showToast({ message: error.message, type: 'error' });
+      return;
+    }
+    setDeleteTarget(null);
+    showToast({
+      message: isBn ? 'কুরিয়ার রেকর্ড মুছে ফেলা হয়েছে।' : 'Courier record deleted.',
+      type: 'success'
+    });
+    loadRecords();
+  };
+
+  const handleExportCsv = () => {
+    const header = [
+      'Courier Date',
+      'Account Title',
+      'Account Number',
+      'Mobile Number',
+      'Account Type',
+      'Account Type Name',
+      'Note',
+      'Outlet',
+      'Entered By'
+    ];
+    const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = filtered.map((r) =>
+      [
+        r.courier_date,
+        r.account_title,
+        r.account_number,
+        r.mobile_number,
+        r.account_type,
+        ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
+        r.note || '',
+        r.outlet_name || '',
+        r.user_name || ''
+      ]
+        .map(escape)
+        .join(',')
+    );
+    const blob = new Blob([[header.map(escape).join(','), ...lines].join('\n')], {
+      type: 'text/csv;charset=utf-8;'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `courier-records-${today}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const selectedTypeName = ACCOUNT_TYPES.find((t) => t.code === accountType)?.name;
+
+  return (
+    <div className="space-y-4 animate-in fade-in duration-200">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              {isBn ? 'আউটলেট ফাইল কুরিয়ার' : 'Outlet File Courier'}
+            </span>
+            <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              • {currentUser?.outletName || ''}
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-slate-900 dark:text-white">
+            {isBn ? 'কুরিয়ার সেকশন' : 'Courier Section'}
+          </h1>
+          <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            {isBn
+              ? 'আউটলেটের ফাইল কুরিয়ারের সকল তথ্য এক জায়গায় সংরক্ষণ ও বিশ্লেষণ করুন।'
+              : 'Save and analyse every outlet file courier record in one place.'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filtered.length === 0}
+            className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              isDark
+                ? 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700'
+                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-2xs'
+            }`}
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-500" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            {isBn ? 'কুরিয়ার যোগ করুন' : 'Add Courier'}
+          </button>
+        </div>
+      </div>
+
+      {/* Stat boxes */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+        <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                {isBn ? 'আজকের কুরিয়ার' : "Today's Courier"}
+              </p>
+              <p className="text-3xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">
+                {todaysCount}
+              </p>
+              <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                {formatDate(today, isBn)}
+              </p>
+            </div>
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+              }`}
+            >
+              <Truck className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+
+        <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                {isBn ? 'মোট কুরিয়ার' : 'Total Courier'}
+              </p>
+              <p
+                className={`text-3xl font-extrabold mt-1 ${
+                  isDark ? 'text-slate-100' : 'text-slate-900'
+                }`}
+              >
+                {records.length}
+              </p>
+              <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                {isBn ? `এই মাসে ${thisMonthCount}টি` : `${thisMonthCount} this month`}
+              </p>
+            </div>
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-600'
+              }`}
+            >
+              <PackageCheck className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Search + filters */}
+      <div className={`rounded-2xl border p-3 md:p-4 ${cardBg}`}>
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div className="relative flex-1">
+            <Search
+              className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
+                isDark ? 'text-slate-500' : 'text-slate-400'
+              }`}
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={
+                isBn
+                  ? 'নাম, অ্যাকাউন্ট নম্বর, মোবাইল বা নোট দিয়ে খুঁজুন…'
+                  : 'Search by name, account number, mobile or note…'
+              }
+              className={`${inputCls} pl-10 rounded-full`}
+            />
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {(
+              [
+                { id: 'ALL', label: isBn ? 'সব' : 'All' },
+                { id: 'TODAY', label: isBn ? 'আজ' : 'Today' },
+                { id: 'MONTH', label: isBn ? 'এই মাস' : 'This Month' }
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPeriod(p.id)}
+                className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  period === p.id
+                    ? isDark
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'bg-[#18181B] text-white shadow-sm'
+                    : isDark
+                      ? 'bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
+                      : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              title={isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}
+              className={`px-3 py-2 rounded-full border text-xs font-bold outline-none cursor-pointer ${
+                isDark
+                  ? 'bg-slate-900 border-slate-700 text-slate-100'
+                  : 'bg-white border-slate-200 text-slate-700'
+              }`}
+            >
+              <option value="ALL">{isBn ? 'সব টাইপ' : 'All Types'}</option>
+              {ACCOUNT_TYPES.map((t) => (
+                <option key={t.code} value={t.code} title={t.name}>
+                  {t.code}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Records, grouped by courier date */}
+      {isLoading ? (
+        <div className={`rounded-2xl border p-10 flex items-center justify-center gap-2 ${cardBg}`}>
+          <Loader2 className="w-5 h-5 animate-spin text-emerald-500" />
+          <span className={`text-sm font-semibold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+            {isBn ? 'কুরিয়ার তথ্য লোড হচ্ছে…' : 'Loading courier records…'}
+          </span>
+        </div>
+      ) : loadError ? (
+        <div className={`rounded-2xl border p-6 text-center ${cardBg}`}>
+          <p className="text-sm font-semibold text-rose-500">{loadError}</p>
+          <button
+            type="button"
+            onClick={loadRecords}
+            className="mt-3 px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+          >
+            {isBn ? 'আবার চেষ্টা করুন' : 'Try Again'}
+          </button>
+        </div>
+      ) : grouped.length === 0 ? (
+        <div className={`rounded-2xl border p-10 text-center ${cardBg}`}>
+          <Inbox className={`w-10 h-10 mx-auto ${isDark ? 'text-slate-600' : 'text-slate-300'}`} />
+          <p
+            className={`text-sm font-bold mt-3 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}
+          >
+            {records.length === 0
+              ? isBn
+                ? 'এখনো কোনো কুরিয়ার তথ্য যোগ করা হয়নি।'
+                : 'No courier records yet.'
+              : isBn
+                ? 'খোঁজার সঙ্গে মিলে এমন কোনো রেকর্ড পাওয়া যায়নি।'
+                : 'No records match your search.'}
+          </p>
+          {records.length === 0 && (
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              {isBn ? 'প্রথম কুরিয়ার যোগ করুন' : 'Add Your First Courier'}
+            </button>
+          )}
+        </div>
+      ) : (
+        grouped.map(([date, items]) => (
+          <div key={date} className={`rounded-2xl border overflow-hidden ${cardBg}`}>
+            <div
+              className={`flex items-center justify-between px-4 md:px-5 py-3 border-b ${
+                isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-emerald-500" />
+                <span
+                  className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
+                >
+                  {formatDate(date, isBn)}
+                </span>
+                {date === today && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                    {isBn ? 'আজ' : 'Today'}
+                  </span>
+                )}
+              </div>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {items.length} {isBn ? 'টি কুরিয়ার' : items.length === 1 ? 'courier' : 'couriers'}
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[820px] text-left">
+                <thead>
+                  <tr
+                    className={`text-[10px] uppercase tracking-wider ${
+                      isDark ? 'text-slate-500' : 'text-slate-400'
+                    }`}
+                  >
+                    <th className="px-4 md:px-5 py-3 font-bold">
+                      {isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title'}
+                    </th>
+                    <th className="px-4 py-3 font-bold">
+                      {isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}
+                    </th>
+                    <th className="px-4 py-3 font-bold">{isBn ? 'মোবাইল' : 'Mobile'}</th>
+                    <th className="px-4 py-3 font-bold">{isBn ? 'টাইপ' : 'Type'}</th>
+                    <th className="px-4 py-3 font-bold">{isBn ? 'নোট' : 'Note'}</th>
+                    <th className="px-4 md:px-5 py-3 font-bold text-right">
+                      {isBn ? 'অ্যাকশন' : 'Actions'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((r) => (
+                    <tr
+                      key={r.id}
+                      className={`border-t ${
+                        isDark
+                          ? 'border-slate-800 hover:bg-slate-900/40'
+                          : 'border-slate-100 hover:bg-slate-50/70'
+                      }`}
+                    >
+                      <td
+                        className={`px-4 md:px-5 py-3.5 text-xs font-bold ${
+                          isDark ? 'text-slate-100' : 'text-slate-800'
+                        }`}
+                      >
+                        {r.account_title}
+                        {r.user_name && (
+                          <span
+                            className={`block text-[10px] font-medium mt-0.5 ${
+                              isDark ? 'text-slate-500' : 'text-slate-400'
+                            }`}
+                          >
+                            {r.user_name}
+                          </span>
+                        )}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 text-xs font-mono font-semibold ${
+                          isDark ? 'text-slate-300' : 'text-slate-700'
+                        }`}
+                      >
+                        {r.account_number}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <a
+                          href={`tel:${r.mobile_number}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                        >
+                          <Phone className="w-3 h-3" />
+                          {r.mobile_number}
+                        </a>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          title={
+                            ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name ||
+                            r.account_type
+                          }
+                          className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30"
+                        >
+                          {r.account_type}
+                        </span>
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 text-xs max-w-[220px] ${
+                          isDark ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        <span className="line-clamp-2">{r.note || '—'}</span>
+                      </td>
+                      <td className="px-4 md:px-5 py-3.5">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(r)}
+                            title={isBn ? 'সম্পাদনা' : 'Edit'}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                              isDark
+                                ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                                : 'border-slate-200 text-slate-500 hover:bg-slate-100'
+                            }`}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(r)}
+                            title={isBn ? 'মুছুন' : 'Delete'}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                              isDark
+                                ? 'border-slate-700 text-rose-400 hover:bg-rose-500/10'
+                                : 'border-slate-200 text-rose-500 hover:bg-rose-50'
+                            }`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))
+      )}
+
+      {/* Add / Edit Courier popup */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm">
+          <div
+            className={`w-full max-w-lg rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${
+              isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between px-5 py-4 border-b sticky top-0 z-10 ${
+                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+                  }`}
+                >
+                  <Truck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-extrabold">
+                    {editingId
+                      ? isBn
+                        ? 'কুরিয়ার তথ্য সম্পাদনা'
+                        : 'Edit Courier'
+                      : isBn
+                        ? 'নতুন কুরিয়ার যোগ করুন'
+                        : 'Add Courier'}
+                  </h2>
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {currentUser?.outletName || ''}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                  isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-500'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <CustomDatePicker
+                  value={courierDate}
+                  onChange={setCourierDate}
+                  label={isBn ? 'কুরিয়ারের তারিখ' : 'Courier Date'}
+                  required
+                  isDark={isDark}
+                />
+                <div>
+                  <label className={labelCls}>
+                    {isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}{' '}
+                    <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    value={accountType}
+                    onChange={(e) => setAccountType(e.target.value as AccountTypeCode)}
+                    className={`${inputCls} cursor-pointer font-bold`}
+                  >
+                    {ACCOUNT_TYPES.map((t) => (
+                      <option key={t.code} value={t.code} title={t.name}>
+                        {t.code}
+                      </option>
+                    ))}
+                  </select>
+                  {selectedTypeName && (
+                    <p className={`text-[10px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                      {selectedTypeName}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>
+                  {isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title'}{' '}
+                  <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  value={accountTitle}
+                  onChange={(e) => setAccountTitle(e.target.value)}
+                  placeholder={isBn ? 'যেমন: MD RAHIM UDDIN' : 'e.g. MD RAHIM UDDIN'}
+                  className={`${inputCls} uppercase`}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className={labelCls}>
+                    {isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}{' '}
+                    <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    value={accountNumber}
+                    onChange={(e) => setAccountNumber(e.target.value.replace(/[^\d]/g, ''))}
+                    inputMode="numeric"
+                    placeholder="2075…"
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>
+                    {isBn ? 'মোবাইল নম্বর' : 'Mobile Number'}{' '}
+                    <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    value={mobileNumber}
+                    onChange={(e) =>
+                      setMobileNumber(e.target.value.replace(/[^\d]/g, '').slice(0, 11))
+                    }
+                    inputMode="numeric"
+                    placeholder="01XXXXXXXXX"
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>{isBn ? 'নোট (ঐচ্ছিক)' : 'Note (optional)'}</label>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={3}
+                  placeholder={
+                    isBn
+                      ? 'এই কুরিয়ার সম্পর্কে কোনো নোট থাকলে লিখুন…'
+                      : 'Write any note about this courier…'
+                  }
+                  className={`${inputCls} resize-none`}
+                />
+              </div>
+
+              {formError && (
+                <p className="text-xs font-semibold text-rose-500 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3.5 py-2.5">
+                  {formError}
+                </p>
+              )}
+            </div>
+
+            <div
+              className={`flex items-center justify-end gap-2 px-5 py-4 border-t sticky bottom-0 ${
+                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
+                  isDark
+                    ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {isBn ? 'বাতিল' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSaving ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
+                {isSaving
+                  ? isBn
+                    ? 'সেভ হচ্ছে…'
+                    : 'Saving…'
+                  : isBn
+                    ? 'সেভ করুন'
+                    : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirmation */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/55 backdrop-blur-sm">
+          <div
+            className={`w-full max-w-sm rounded-[24px] border shadow-2xl p-5 ${
+              isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <h2 className="text-sm font-extrabold">
+              {isBn ? 'রেকর্ডটি মুছে ফেলবেন?' : 'Delete this record?'}
+            </h2>
+            <p className={`text-xs mt-2 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              {deleteTarget.account_title} • {deleteTarget.account_number} •{' '}
+              {formatDate(deleteTarget.courier_date, isBn)}
+            </p>
+            <div className="flex items-center justify-end gap-2 mt-5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
+                  isDark
+                    ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {isBn ? 'বাতিল' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-md cursor-pointer disabled:opacity-50"
+              >
+                {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {isBn ? 'মুছে ফেলুন' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -16,6 +16,7 @@ import { DenominationSegregationView } from './components/user/DenominationSegre
 import { NoteAndRuleView } from './components/user/NoteAndRuleView';
 import { TransferView } from './components/user/TransferView';
 import { SupportingView } from './components/user/SupportingView';
+import { CourierSectionView } from './components/user/CourierSectionView';
 
 // Admin views
 import { AdminDashboard } from './components/admin/AdminDashboard';
@@ -71,6 +72,8 @@ const MainLayout: React.FC = () => {
           return <TransferView />;
         case 'supporting':
           return <SupportingView />;
+        case 'courier_section':
+          return <CourierSectionView />;
         case 'profile':
           return <UserProfileView />;
         case 'settings':

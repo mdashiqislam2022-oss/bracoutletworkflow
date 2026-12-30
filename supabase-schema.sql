@@ -654,3 +654,34 @@ CREATE POLICY "select_denomination_adjustments" ON public.denomination_adjustmen
 CREATE POLICY "insert_denomination_adjustments" ON public.denomination_adjustments FOR INSERT WITH CHECK (true);
 
 ALTER TABLE public.portal_governance ADD COLUMN IF NOT EXISTS allow_denomination_manual_edit BOOLEAN DEFAULT false;
+
+-- ==============================================================================
+-- COURIER SECTION MODULE (outlet file courier records)
+-- ==============================================================================
+
+CREATE TABLE IF NOT EXISTS public.courier_records (
+    id TEXT PRIMARY KEY,
+    courier_date DATE NOT NULL,
+    account_title TEXT NOT NULL,
+    account_number TEXT NOT NULL,
+    mobile_number TEXT NOT NULL,
+    account_type TEXT NOT NULL CHECK (account_type IN ('SBA','CAA','SPPRB','ABSAD','ABSDN','SRPPT','SRTHM','CSTUG','SRPPR')),
+    note TEXT,
+    outlet_id TEXT,
+    outlet_name TEXT,
+    outlet_code TEXT,
+    user_id TEXT,
+    user_name TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_courier_records_outlet_date ON public.courier_records(outlet_id, courier_date DESC);
+CREATE INDEX IF NOT EXISTS idx_courier_records_account_number ON public.courier_records(account_number);
+CREATE INDEX IF NOT EXISTS idx_courier_records_courier_date ON public.courier_records(courier_date DESC);
+
+ALTER TABLE public.courier_records ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "select_courier_records" ON public.courier_records FOR SELECT USING (true);
+CREATE POLICY "insert_courier_records" ON public.courier_records FOR INSERT WITH CHECK (true);
+CREATE POLICY "update_courier_records" ON public.courier_records FOR UPDATE USING (true) WITH CHECK (true);
+CREATE POLICY "delete_courier_records" ON public.courier_records FOR DELETE USING (true);

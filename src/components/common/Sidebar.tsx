@@ -21,7 +21,8 @@ import {
    Calculator,
        BarChart3,
   StickyNote,
-  HandCoins
+  HandCoins,
+  Truck
 } from 'lucide-react';
 import { t } from '../../utils/translations';
 import { SupportModal } from './SupportModal';
@@ -62,6 +63,7 @@ export const Sidebar: React.FC = () => {
         { id: 'denomination_segregation', icon: Calculator, label: langText.denominationSegregation },
         { id: 'cash_transfer', icon: ArrowRightLeft, label: langText.cashTransfer },
         { id: 'supporting', icon: HandCoins, label: langText.supporting },
+        { id: 'courier_section', icon: Truck, label: currentLang === 'bn' ? 'কুরিয়ার সেকশন' : 'Courier Section' },
         { id: 'note_rule', icon: StickyNote, label: langText.noteRule }
       ]
     },
