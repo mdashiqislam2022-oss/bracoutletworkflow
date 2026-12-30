@@ -27,7 +27,8 @@ import {
   ChevronDown,
   Search,
   Check,
-  UserPlus
+  UserPlus,
+  LogIn
 } from 'lucide-react';
 
 type AuthViewMode = 'USER_LOGIN' | 'USER_SIGNUP' | 'USER_FORGOT' | 'USER_FORGOT_SUCCESS';
@@ -947,18 +948,6 @@ export const AuthPage: React.FC = () => {
                   <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
                     {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
                   </span>
-                  <button
-                    id="back-to-login-link"
-                    type="button"
-                    onClick={() => {
-                      setAuthView('USER_LOGIN');
-                      setErrorMessage(null);
-                      setSuccessMessage(null);
-                    }}
-                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1"
-                  >
-                    <span>{isBn ? 'ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন' : 'Already have an account? Login'}</span>
-                  </button>
                 </div>
 
                 {/* 1. Assigned Outlet Name & Code (Hover Zoom) */}
@@ -1285,6 +1274,35 @@ export const AuthPage: React.FC = () => {
                     </>
                   )}
                 </motion.button>
+
+                {/* Already have an account? Back to Login section */}
+                <div className="pt-3">
+                  <div className="flex items-center gap-3" aria-hidden="true">
+                    <span className={`h-px flex-1 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
+                    <span className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {isBn ? 'আগেই অ্যাকাউন্ট আছে?' : 'Already have an account?'}
+                    </span>
+                    <span className={`h-px flex-1 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
+                  </div>
+                  <button
+                    id="back-to-login-link"
+                    type="button"
+                    onClick={() => {
+                      setAuthView('USER_LOGIN');
+                      setErrorMessage(null);
+                      setSuccessMessage(null);
+                    }}
+                    className={`group mt-3 w-full py-3 rounded-full border-2 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${
+                      isDark
+                        ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400'
+                        : 'border-emerald-600/50 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-600'
+                    }`}
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>{isBn ? 'লগইনে ফিরে যান' : 'Back to Login'}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </button>
+                </div>
               </form>
             </motion.div>
           )}
