@@ -31,7 +31,9 @@ import {
   SendHorizonal,
   ChevronLeft,
   ChevronRight,
-  Undo2
+  Undo2,
+  Sparkles,
+  Copy
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -251,7 +253,7 @@ export const CourierSectionView: React.FC = () => {
   const [dateFilter, setDateFilter] = useState<string>('');
   const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | null>(null);
+  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
@@ -266,6 +268,10 @@ export const CourierSectionView: React.FC = () => {
   const [actionDate, setActionDate] = useState<string>(todayStr());
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [animatingSendId, setAnimatingSendId] = useState<string | null>(null);
+  const [isGenerateOpen, setIsGenerateOpen] = useState(false);
+  const [generateScope, setGenerateScope] = useState<'PENDING' | 'SENT' | 'BOTH'>('BOTH');
+  const [generateDate, setGenerateDate] = useState<string>('');
+  const [isCopied, setIsCopied] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -415,6 +421,15 @@ export const CourierSectionView: React.FC = () => {
     window.setTimeout(() => {
       setStatusAction(null);
       setClosingModal(null);
+    }, 210);
+  };
+
+  const closeGenerateModal = () => {
+    setClosingModal('generate');
+    window.setTimeout(() => {
+      setIsGenerateOpen(false);
+      setClosingModal(null);
+      setIsCopied(false);
     }, 210);
   };
 
@@ -603,6 +618,82 @@ export const CourierSectionView: React.FC = () => {
       type: 'success'
     });
     loadRecords();
+  };
+
+
+  const generateRecords = records.filter((r) => {
+    if (!generateDate) return true;
+    return r.courier_date === generateDate || r.sent_date === generateDate;
+  });
+  const generatePending = generateRecords.filter((r) => (r.status || 'PENDING') === 'PENDING');
+  const generateSent = generateRecords.filter((r) => r.status === 'SENT');
+
+  const buildGenerateMessage = () => {
+    const fmt = (d?: string | null) => (d ? formatDate(d, isBn) : '—');
+    const recordLines = (list: CourierRecord[], sent: boolean) =>
+      list.length === 0
+        ? [isBn ? '   কোনো ফাইল নেই।' : '   No files.']
+        : list.flatMap((r, i) => [
+            `${i + 1}. ${r.account_title}`,
+            `   ${isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}: ${r.account_number}`,
+            `   ${isBn ? 'মোবাইল' : 'Mobile'}: ${r.mobile_number}`,
+            `   ${isBn ? 'অ্যাকাউন্ট টাইপ' : 'Account Type'}: ${r.account_type}`,
+            `   ${isBn ? 'ইনপুট তারিখ' : 'Input Date'}: ${fmt(r.courier_date)}`,
+            ...(sent
+              ? [`   ${isBn ? 'পাঠানোর তারিখ' : 'Sent Date'}: ${fmt(r.sent_date || r.courier_date)}`]
+              : []),
+            ...(r.note ? [`   ${isBn ? 'নোট' : 'Note'}: ${r.note}`] : [])
+          ]);
+
+    const lines: string[] = [
+      isBn ? '📦 কুরিয়ার রিপোর্ট' : '📦 Courier Report',
+      '━━━━━━━━━━━━━━━━━━━━',
+      `🏢 ${isBn ? 'আউটলেট' : 'Outlet'}: ${currentUser?.outletName || '—'}${currentUser?.outletCode ? ` (${currentUser.outletCode})` : ''}`,
+      `📅 ${isBn ? 'তারিখ' : 'Date'}: ${generateDate ? fmt(generateDate) : fmt(today)}`,
+      '',
+      isBn ? '📊 সারসংক্ষেপ' : '📊 Summary',
+      `⏳ ${isBn ? 'পেন্ডিং ফাইল' : 'Pending Files'}: ${generatePending.length} ${isBn ? 'টি' : ''}`.trim(),
+      `✅ ${isBn ? 'কুরিয়ার সম্পন্ন' : 'Courier Sent'}: ${generateSent.length} ${isBn ? 'টি' : ''}`.trim(),
+      `📁 ${isBn ? 'মোট ফাইল' : 'Total Files'}: ${generatePending.length + generateSent.length} ${isBn ? 'টি' : ''}`.trim()
+    ];
+
+    if (generateScope === 'PENDING' || generateScope === 'BOTH') {
+      lines.push(
+        '',
+        '━━━━━━━━━━━━━━━━━━━━',
+        `⏳ ${isBn ? 'পেন্ডিং ফাইল' : 'Pending Files'} (${generatePending.length})`,
+        '━━━━━━━━━━━━━━━━━━━━',
+        ...recordLines(generatePending, false)
+      );
+    }
+    if (generateScope === 'SENT' || generateScope === 'BOTH') {
+      lines.push(
+        '',
+        '━━━━━━━━━━━━━━━━━━━━',
+        `✅ ${isBn ? 'কুরিয়ার সম্পন্ন' : 'Courier Sent'} (${generateSent.length})`,
+        '━━━━━━━━━━━━━━━━━━━━',
+        ...recordLines(generateSent, true)
+      );
+    }
+    lines.push('', '━━━━━━━━━━━━━━━━━━━━');
+    return lines.join('\n');
+  };
+
+  const handleCopyGenerate = async () => {
+    try {
+      await navigator.clipboard.writeText(buildGenerateMessage());
+      setIsCopied(true);
+      showToast({
+        message: isBn ? 'মেসেজটি কপি হয়েছে।' : 'Message copied.',
+        type: 'success'
+      });
+      window.setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      showToast({
+        message: isBn ? 'কপি করা যায়নি, লেখাটি সিলেক্ট করে কপি করুন।' : 'Copy failed, please select the text manually.',
+        type: 'error'
+      });
+    }
   };
 
   const exportRows = () =>
@@ -796,7 +887,15 @@ export const CourierSectionView: React.FC = () => {
               : 'Save and analyse every outlet file courier record in one place.'}
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setIsGenerateOpen(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md transition-all cursor-pointer bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 hover:shadow-lg active:scale-[0.98]"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {isBn ? 'জেনারেট' : 'Generate'}
+          </button>
           <div className="relative">
             <button
               type="button"
@@ -2184,6 +2283,162 @@ export const CourierSectionView: React.FC = () => {
                   <Check className="w-3.5 h-3.5" />
                 )}
                 {isBn ? 'নিশ্চিত করুন' : 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Generate message popup */}
+      {isGenerateOpen && (
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'generate' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeGenerateModal(); }}
+        >
+          <div
+            className={`w-full max-w-xl rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'generate' ? 'courier-panel-closing' : 'courier-panel'} ${
+              isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between px-5 py-4 border-b sticky top-0 z-10 ${
+                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shadow-md">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-extrabold">
+                    {isBn ? 'মেসেজ জেনারেট করুন' : 'Generate Message'}
+                  </h2>
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {isBn
+                      ? 'কোন তথ্য দিয়ে মেসেজ তৈরি হবে, বেছে নিন।'
+                      : 'Choose which records to include.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeGenerateModal}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                  isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-500'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-4 space-y-4">
+              <div
+                className={`grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl border ${
+                  isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-100/80 border-slate-200'
+                }`}
+              >
+                {(
+                  [
+                    { id: 'PENDING', label: isBn ? 'পেন্ডিং' : 'Pending', icon: Clock3, active: 'bg-amber-500 text-white shadow-md' },
+                    { id: 'SENT', label: isBn ? 'পাঠানো' : 'Sent', icon: SendHorizonal, active: 'bg-emerald-600 text-white shadow-md' },
+                    { id: 'BOTH', label: isBn ? 'দুটোই' : 'Both', icon: PackageCheck, active: 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md' }
+                  ] as const
+                ).map((option) => {
+                  const Icon = option.icon;
+                  const isActive = generateScope === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setGenerateScope(option.id)}
+                      className={`flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                        isActive
+                          ? option.active
+                          : isDark
+                            ? 'text-slate-300 hover:bg-slate-800'
+                            : 'text-slate-600 hover:bg-white'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                <div className="flex-1">
+                  <CustomDatePicker
+                    value={generateDate}
+                    onChange={setGenerateDate}
+                    label={isBn ? 'নির্দিষ্ট তারিখ (ঐচ্ছিক)' : 'Specific Date (optional)'}
+                    isDark={isDark}
+                  />
+                </div>
+                {generateDate && (
+                  <button
+                    type="button"
+                    onClick={() => setGenerateDate('')}
+                    className={`shrink-0 inline-flex items-center gap-1 px-3 py-2.5 rounded-full text-[11px] font-bold border cursor-pointer ${
+                      isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <X className="w-3 h-3" />
+                    {isBn ? 'সব তারিখ' : 'All dates'}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30">
+                  ⏳ {isBn ? 'পেন্ডিং' : 'Pending'}: {generatePending.length}
+                </span>
+                <span className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30">
+                  ✅ {isBn ? 'পাঠানো' : 'Sent'}: {generateSent.length}
+                </span>
+                <span className={`px-3 py-1.5 rounded-full text-[11px] font-bold border ${isDark ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-600'}`}>
+                  📁 {isBn ? 'মোট' : 'Total'}: {generatePending.length + generateSent.length}
+                </span>
+              </div>
+
+              <pre
+                className={`whitespace-pre-wrap break-words rounded-2xl border px-4 py-4 text-[12.5px] leading-relaxed font-sans max-h-[42vh] overflow-y-auto select-text ${
+                  isDark
+                    ? 'border-slate-800 bg-slate-900/60 text-slate-100'
+                    : 'border-slate-200 bg-slate-50/80 text-slate-800'
+                }`}
+              >
+                {buildGenerateMessage()}
+              </pre>
+            </div>
+
+            <div
+              className={`flex items-center justify-end gap-2 px-5 py-4 border-t sticky bottom-0 ${
+                isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={closeGenerateModal}
+                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${
+                  isDark
+                    ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {isBn ? 'বন্ধ করুন' : 'Close'}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyGenerate}
+                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md cursor-pointer transition-all active:scale-[0.98] ${
+                  isCopied
+                    ? 'bg-emerald-600 hover:bg-emerald-500'
+                    : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500'
+                }`}
+              >
+                {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {isCopied ? (isBn ? 'কপি হয়েছে' : 'Copied') : isBn ? 'মেসেজ কপি করুন' : 'Copy Message'}
               </button>
             </div>
           </div>
