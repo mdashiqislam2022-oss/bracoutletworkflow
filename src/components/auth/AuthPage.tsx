@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { useApp } from '../../context/AppContext';
 import {
@@ -312,6 +312,8 @@ export const AuthPage: React.FC = () => {
 
   // Auth View Modes (No Admin Forgot mode)
   const [authView, setAuthView] = useState<AuthViewMode>('USER_LOGIN');
+  const shouldReduceMotion = useReducedMotion();
+  const viewTransition = { duration: shouldReduceMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] as const };
 
   // User Login State
   const [loginIdentifier, setLoginIdentifier] = useState('');
@@ -665,6 +667,32 @@ export const AuthPage: React.FC = () => {
     setter(sanitized);
   };
 
+  // Brand header rendered inside each view so it crossfades with the form (no layout jump)
+  const brandHeader = (
+        <div className={authView === 'USER_SIGNUP' ? 'flex items-center gap-3' : 'text-center space-y-2'}>
+          <div className={`${authView === 'USER_SIGNUP' ? 'w-9 h-9 rounded-xl shrink-0' : 'w-12 h-12 rounded-2xl mx-auto'} bg-black text-[#D4F63D] flex items-center justify-center shadow-sm`}>
+            <svg className={`${authView === 'USER_SIGNUP' ? 'w-5 h-5' : 'w-6 h-6'} fill-current`} viewBox="0 0 24 24">
+              <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
+            </svg>
+          </div>
+
+          <div className={authView === 'USER_SIGNUP' ? 'min-w-0 flex-1 text-left' : 'space-y-2'}>
+            <h2 className={`${authView === 'USER_SIGNUP' ? 'text-base sm:text-lg leading-tight truncate' : 'text-xl sm:text-2xl'} font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              {isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data'}
+            </h2>
+            <p className={`${authView === 'USER_SIGNUP' ? 'text-[11px] truncate' : 'text-xs'} font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              {isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station'}
+            </p>
+          </div>
+
+          {authView === 'USER_SIGNUP' && (
+            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${isDark ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+              {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
+            </span>
+          )}
+        </div>
+  );
+
   return (
     <div className="w-full max-w-5xl mx-auto my-auto p-3">
       <div className={`rounded-[28px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.12)] border ${isDark ? 'border-slate-800' : 'border-slate-200/70'}`}>
@@ -690,11 +718,11 @@ export const AuthPage: React.FC = () => {
           {/* Intro panel (desktop only) — slides right on Register */}
           <div
             style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(138.1%)' : 'translateX(0)' }}
-            className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-8 bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#065f46] text-white p-9 overflow-hidden transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-8 bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#065f46] text-white p-9 overflow-hidden transition-transform duration-700 will-change-transform transform-gpu ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           >
             <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-emerald-400/10" />
             <div className="absolute -left-20 -bottom-24 w-64 h-64 rounded-full bg-emerald-300/10" />
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="popLayout" initial={false}>
             {authView === 'USER_SIGNUP' ? (
             <motion.div key="register-guide" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="relative space-y-4">
               <h1 className="text-3xl font-extrabold leading-snug tracking-tight">
@@ -738,36 +766,12 @@ export const AuthPage: React.FC = () => {
       {/* Form Card Container */}
       <div
         id="auth-card-container"
-        className={`relative w-full lg:w-[58%] min-w-0 lg:h-full flex flex-col justify-center transition-all ${authView === 'USER_SIGNUP' ? 'p-5 sm:p-6 gap-3' : 'p-6 sm:p-8 gap-6'}  duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${authView === 'USER_SIGNUP' ? 'lg:ml-0' : 'lg:ml-[42%]'} ${
+        className={`relative w-full lg:w-[58%] lg:ml-[42%] min-w-0 lg:h-full flex flex-col justify-center p-5 sm:p-6 lg:transition-transform lg:duration-700 lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform transform-gpu ${authView === 'USER_SIGNUP' ? 'lg:-translate-x-[72.414%]' : 'lg:translate-x-0'} ${
           isDark
             ? 'bg-[#1E293B] text-white'
             : 'bg-white text-slate-900'
         }`}
       >
-        {/* Brand Header — compact row on Register so card height matches Login */}
-        <div className={authView === 'USER_SIGNUP' ? 'flex items-center gap-3' : 'text-center space-y-2'}>
-          <div className={`${authView === 'USER_SIGNUP' ? 'w-9 h-9 rounded-xl shrink-0' : 'w-12 h-12 rounded-2xl mx-auto'} bg-black text-[#D4F63D] flex items-center justify-center shadow-sm transition-all duration-500`}>
-            <svg className={`${authView === 'USER_SIGNUP' ? 'w-5 h-5' : 'w-6 h-6'} fill-current`} viewBox="0 0 24 24">
-              <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
-            </svg>
-          </div>
-
-          <div className={authView === 'USER_SIGNUP' ? 'min-w-0 flex-1 text-left' : 'space-y-2'}>
-            <h2 className={`${authView === 'USER_SIGNUP' ? 'text-base sm:text-lg leading-tight truncate' : 'text-xl sm:text-2xl'} font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              {isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data'}
-            </h2>
-            <p className={`${authView === 'USER_SIGNUP' ? 'text-[11px] truncate' : 'text-xs'} font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              {isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station'}
-            </p>
-          </div>
-
-          {authView === 'USER_SIGNUP' && (
-            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${isDark ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
-              {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
-            </span>
-          )}
-        </div>
-
         {/* Notifications & Shaking Error Feedback */}
         {errorMessage && (
           <div
@@ -792,18 +796,20 @@ export const AuthPage: React.FC = () => {
         )}
 
         {/* Animated Views Container */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout" initial={false}>
           {/* ======================================================== */}
           {/* VIEW 1: USER (AFO) LOGIN                                 */}
           {/* ======================================================== */}
           {authView === 'USER_LOGIN' && (
             <motion.div
               key="USER_LOGIN"
-              initial={{ opacity: 0, x: -16 }}
+              initial={{ opacity: 0, x: -24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 16 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={viewTransition}
+              className="space-y-6"
             >
+              {brandHeader}
               <form id="user-login-form" onSubmit={handleUserLogin} className="space-y-4">
                 <div className="pb-0.5">
                   <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -946,11 +952,13 @@ export const AuthPage: React.FC = () => {
           {authView === 'USER_SIGNUP' && (
             <motion.div
               key="USER_SIGNUP"
-              initial={{ opacity: 0, x: 16 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={viewTransition}
+              className="space-y-3"
             >
+              {brandHeader}
               <form id="user-signup-form" onSubmit={handleUserSignup} className="space-y-2.5">
                 {/* 1. Assigned Outlet Name & Code (Hover Zoom) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1088,7 +1096,7 @@ export const AuthPage: React.FC = () => {
                             </span>
                           </span>
                         </div>
-                        <div id="google-signin-button" className="flex justify-center sm:justify-end shrink-0 sm:w-[272px] [&>div]:!w-full" />
+                        <div id="google-signin-button" className="flex justify-center sm:justify-end shrink-0 sm:w-[272px] min-h-[44px] [&>div]:!w-full" />
                       </div>
                     )}
                   </div>
@@ -1322,9 +1330,10 @@ export const AuthPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              transition={viewTransition}
               className="space-y-4"
             >
+              {brandHeader}
               <div className="flex items-center justify-between pb-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   <RotateCcw className="w-4 h-4" />
@@ -1406,9 +1415,10 @@ export const AuthPage: React.FC = () => {
               initial={{ opacity: 0, x: 25 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -25 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
+              transition={viewTransition}
               className="space-y-4 text-center py-1"
             >
+              {brandHeader}
               {/* Request Sent Icon Badge */}
               <div className="relative mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-md shadow-emerald-500/20">
                 <CheckCircle2 className="w-7 h-7 text-slate-950" />
