@@ -686,7 +686,7 @@ export const AuthPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="relative flex lg:min-h-[580px]">
+        <div className="relative flex lg:h-[632px]">
           {/* Intro panel (desktop only) — slides right on Register */}
           <div
             style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(138.1%)' : 'translateX(0)' }}
@@ -738,33 +738,41 @@ export const AuthPage: React.FC = () => {
       {/* Form Card Container */}
       <div
         id="auth-card-container"
-        className={`w-full lg:w-[58%] min-w-0 transition-all ${authView === 'USER_SIGNUP' ? 'p-5 sm:p-6 space-y-3' : 'p-6 sm:p-8 space-y-6'}  duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${authView === 'USER_SIGNUP' ? 'lg:ml-0' : 'lg:ml-[42%]'} ${
+        className={`relative w-full lg:w-[58%] min-w-0 lg:h-full flex flex-col justify-center transition-all ${authView === 'USER_SIGNUP' ? 'p-5 sm:p-6 gap-3' : 'p-6 sm:p-8 gap-6'}  duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${authView === 'USER_SIGNUP' ? 'lg:ml-0' : 'lg:ml-[42%]'} ${
           isDark
             ? 'bg-[#1E293B] text-white'
             : 'bg-white text-slate-900'
         }`}
       >
-        {/* Brand Header */}
-        <div className={`text-center ${authView === 'USER_SIGNUP' ? 'space-y-1' : 'space-y-2'}`}>
-          <div className={`${authView === 'USER_SIGNUP' ? 'w-9 h-9 rounded-xl' : 'w-12 h-12 rounded-2xl'} bg-black text-[#D4F63D] flex items-center justify-center mx-auto shadow-sm transition-all duration-500`}>
-            <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+        {/* Brand Header — compact row on Register so card height matches Login */}
+        <div className={authView === 'USER_SIGNUP' ? 'flex items-center gap-3' : 'text-center space-y-2'}>
+          <div className={`${authView === 'USER_SIGNUP' ? 'w-9 h-9 rounded-xl shrink-0' : 'w-12 h-12 rounded-2xl mx-auto'} bg-black text-[#D4F63D] flex items-center justify-center shadow-sm transition-all duration-500`}>
+            <svg className={`${authView === 'USER_SIGNUP' ? 'w-5 h-5' : 'w-6 h-6'} fill-current`} viewBox="0 0 24 24">
               <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
             </svg>
           </div>
 
-          <h2 className={`${authView === 'USER_SIGNUP' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'} font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            {isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data'}
-          </h2>
-          <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            {isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station'}
-          </p>
+          <div className={authView === 'USER_SIGNUP' ? 'min-w-0 flex-1 text-left' : 'space-y-2'}>
+            <h2 className={`${authView === 'USER_SIGNUP' ? 'text-base sm:text-lg leading-tight truncate' : 'text-xl sm:text-2xl'} font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              {isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data'}
+            </h2>
+            <p className={`${authView === 'USER_SIGNUP' ? 'text-[11px] truncate' : 'text-xs'} font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              {isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station'}
+            </p>
+          </div>
+
+          {authView === 'USER_SIGNUP' && (
+            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${isDark ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+              {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
+            </span>
+          )}
         </div>
 
         {/* Notifications & Shaking Error Feedback */}
         {errorMessage && (
           <div
             id="auth-error-banner"
-            className={`p-3.5 rounded-2xl bg-rose-500/15 border-2 border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2.5 shadow-sm ${
+            className={`p-3.5 rounded-2xl bg-rose-500/15 border-2 border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2.5 shadow-sm lg:absolute lg:top-4 lg:left-6 lg:right-6 lg:z-40 lg:shadow-lg lg:backdrop-blur ${
               shakeError ? 'animate-shake' : 'animate-fadeIn'
             }`}
           >
@@ -776,7 +784,7 @@ export const AuthPage: React.FC = () => {
         {successMessage && (
           <div
             id="auth-success-banner"
-            className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2.5 animate-fadeIn font-semibold"
+            className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2.5 animate-fadeIn font-semibold lg:absolute lg:top-4 lg:left-6 lg:right-6 lg:z-40 lg:shadow-lg lg:backdrop-blur"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <span className="leading-relaxed">{successMessage}</span>
@@ -944,12 +952,6 @@ export const AuthPage: React.FC = () => {
               transition={{ duration: 0.22, ease: 'easeOut' }}
             >
               <form id="user-signup-form" onSubmit={handleUserSignup} className="space-y-2.5">
-                <div className="flex items-center justify-between pb-0">
-                  <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
-                    {isBn ? 'নিবন্ধন (সাইন আপ)' : 'Register (Sign Up)'}
-                  </span>
-                </div>
-
                 {/* 1. Assigned Outlet Name & Code (Hover Zoom) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="sm:col-span-2 transition-all duration-200 ease-out hover:scale-[1.015] focus-within:scale-[1.015]">
@@ -1036,7 +1038,7 @@ export const AuthPage: React.FC = () => {
                   <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                     {isBn ? '৩. Gmail ঠিকানা (Google দিয়ে যাচাই করুন) *' : '3. Gmail Address (Verify with Google) *'}
                   </label>
-                  <div className={`rounded-2xl border p-2.5 transition-all ${
+                  <div className={`rounded-2xl border p-2 transition-all ${
                     googleEmailVerified && signupEmail
                       ? isDark ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50/60'
                       : isDark ? 'border-slate-700 bg-slate-900/50 hover:border-emerald-500/50' : 'border-slate-200 bg-[#F7FAF8] hover:border-emerald-300'
@@ -1074,14 +1076,14 @@ export const AuthPage: React.FC = () => {
                     ) : (
                       <div key="google-signin-button-wrapper" className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                         <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                          <span className="flex items-center justify-center w-9 h-9 rounded-full bg-white shadow-sm border border-slate-200 shrink-0">
+                          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white shadow-sm border border-slate-200 shrink-0">
                             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>
                           </span>
                           <span className="min-w-0">
                             <span className={`block text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-800'}`}>
                               {isBn ? 'Google দিয়ে Gmail যাচাই করুন' : 'Verify your Gmail with Google'}
                             </span>
-                            <span className={`block text-[11px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                            <span className={`block text-[11px] font-medium truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                               {isBn ? 'নিরাপদ যাচাইয়ের জন্য আপনার Gmail অ্যাকাউন্ট বেছে নিন' : 'Choose your Gmail account for secure verification'}
                             </span>
                           </span>
@@ -1227,7 +1229,7 @@ export const AuthPage: React.FC = () => {
                 </div>
 
                 {/* Save Credentials Checkbox on Signup */}
-                <div className="pt-0.5">
+                <div>
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       id="signup-save-credentials-checkbox"
@@ -1249,7 +1251,7 @@ export const AuthPage: React.FC = () => {
                   disabled={isSigningUp || signupSuccess}
                   whileHover={!(isSigningUp || signupSuccess) ? { scale: 1.015 } : {}}
                   whileTap={!(isSigningUp || signupSuccess) ? { scale: 0.985 } : {}}
-                  className={`w-full py-3 rounded-full text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-1.5 relative overflow-hidden ${
+                  className={`w-full py-3 rounded-full text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden ${
                     signupSuccess
                       ? 'bg-emerald-600 text-white shadow-emerald-600/30'
                       : isDark 
@@ -1280,7 +1282,7 @@ export const AuthPage: React.FC = () => {
                 </motion.button>
 
                 {/* Already have an account? Back to Login section */}
-                <div className="pt-2">
+                <div className="pt-1">
                   <div className="flex items-center gap-3" aria-hidden="true">
                     <span className={`h-px flex-1 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
                     <span className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -1296,7 +1298,7 @@ export const AuthPage: React.FC = () => {
                       setErrorMessage(null);
                       setSuccessMessage(null);
                     }}
-                    className={`group mt-2.5 w-full py-2.5 rounded-full border-2 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${
+                    className={`group mt-2 w-full py-2.5 rounded-full border-2 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${
                       isDark
                         ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400'
                         : 'border-emerald-600/50 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-600'
