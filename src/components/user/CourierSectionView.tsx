@@ -2130,12 +2130,29 @@ export const CourierSectionView: React.FC = () => {
                           </span>
                         )}
                       </td>
-                      <td
-                        className={`px-4 py-3.5 text-xs max-w-[220px] ${
-                          isDark ? 'text-slate-400' : 'text-slate-500'
-                        }`}
-                      >
-                        <span className="line-clamp-2">{r.note || '—'}</span>
+                      <td className="px-4 py-3.5 max-w-[240px]">
+                        {r.note ? (
+                          <span
+                            title={r.note}
+                            className={`relative block rounded-md rounded-br-[14px] px-3 py-2 text-xs font-semibold leading-snug shadow-[0_2px_6px_rgba(180,130,0,0.18)] border ${
+                              isDark
+                                ? 'bg-amber-400/15 border-amber-400/30 text-amber-200'
+                                : 'bg-gradient-to-br from-amber-100 to-yellow-50 border-amber-200 text-amber-900'
+                            }`}
+                          >
+                            <span
+                              className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-2.5 rounded-[2px] ${
+                                isDark ? 'bg-amber-300/25' : 'bg-amber-200/80'
+                              }`}
+                            />
+                            <span className="flex items-start gap-1.5">
+                              <StickyNote className={`w-3.5 h-3.5 shrink-0 mt-px ${isDark ? 'text-amber-300' : 'text-amber-500'}`} />
+                              <span className="line-clamp-3">{r.note}</span>
+                            </span>
+                          </span>
+                        ) : (
+                          <span className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>—</span>
+                        )}
                       </td>
                       <td className="px-4 md:px-5 py-3.5">
                         <div className="flex items-center justify-end gap-1.5">
