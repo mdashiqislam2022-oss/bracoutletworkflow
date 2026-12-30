@@ -36,7 +36,8 @@ import {
   Copy,
   TriangleAlert,
   BarChart3,
-  History
+  History,
+  Pin
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -2134,21 +2135,11 @@ export const CourierSectionView: React.FC = () => {
                         {r.note ? (
                           <span
                             title={r.note}
-                            className={`relative block rounded-md rounded-br-[14px] px-3 py-2 text-xs font-semibold leading-snug shadow-[0_2px_6px_rgba(180,130,0,0.18)] border ${
-                              isDark
-                                ? 'bg-amber-400/15 border-amber-400/30 text-amber-200'
-                                : 'bg-gradient-to-br from-amber-100 to-yellow-50 border-amber-200 text-amber-900'
-                            }`}
+                            className="relative block -rotate-1 rounded-[3px] px-3 pt-3.5 pb-2.5 text-xs font-bold leading-snug text-[#713f12] shadow-[0_4px_10px_rgba(161,98,7,0.25)] border border-yellow-300/70 bg-gradient-to-br from-[#fef9c3] via-[#fef08a] to-[#fde68a]"
                           >
-                            <span
-                              className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-2.5 rounded-[2px] ${
-                                isDark ? 'bg-amber-300/25' : 'bg-amber-200/80'
-                              }`}
-                            />
-                            <span className="flex items-start gap-1.5">
-                              <StickyNote className={`w-3.5 h-3.5 shrink-0 mt-px ${isDark ? 'text-amber-300' : 'text-amber-500'}`} />
-                              <span className="line-clamp-3">{r.note}</span>
-                            </span>
+                            <Pin className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 text-red-500 fill-red-500 drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)] rotate-45" />
+                            <span className="line-clamp-3">{r.note}</span>
+                            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-tl from-yellow-400/60 to-transparent rounded-tl-[10px]" />
                           </span>
                         ) : (
                           <span className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>—</span>
