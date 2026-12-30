@@ -9,7 +9,6 @@ import {
   Lock,
   ArrowRight,
   UserCheck,
-  KeyRound,
   AlertCircle,
   Phone,
   User,
@@ -26,7 +25,7 @@ import {
   PartyPopper
 } from 'lucide-react';
 
-type AuthViewMode = 'USER_LOGIN' | 'USER_SIGNUP' | 'USER_FORGOT' | 'USER_FORGOT_SUCCESS' | 'ADMIN_LOGIN';
+type AuthViewMode = 'USER_LOGIN' | 'USER_SIGNUP' | 'USER_FORGOT' | 'USER_FORGOT_SUCCESS';
 
 const BANGLADESH_DISTRICTS = [
   'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria',
@@ -62,6 +61,86 @@ const DISTRICT_NAMES_BN: Record<string, string> = {
   'Tangail': 'টাঙ্গাইল', 'Thakurgaon': 'ঠাকুরগাঁও'
 };
 
+
+const PinBoxes: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+  show: boolean;
+  isDark: boolean;
+  isBn: boolean;
+  idPrefix: string;
+}> = ({ value, onChange, show, isDark, isBn, idPrefix }) => {
+  const refs = React.useRef<(HTMLInputElement | null)[]>([]);
+  const digits = [0, 1, 2, 3].map((i) => value[i] || '');
+
+  const setDigit = (idx: number, raw: string) => {
+    const clean = raw.replace(/[^0-9]/g, '');
+    if (!clean) {
+      const next = digits.slice();
+      next[idx] = '';
+      onChange(next.join('').slice(0, 4));
+      return;
+    }
+    // Typing or pasting: fill from this box onwards
+    const next = digits.slice();
+    clean.slice(0, 4 - idx).split('').forEach((d, k) => { next[idx + k] = d; });
+    onChange(next.join('').slice(0, 4));
+    const focusIdx = Math.min(idx + clean.length, 3);
+    refs.current[focusIdx]?.focus();
+    refs.current[focusIdx]?.select();
+  };
+
+  const handleKeyDown = (idx: number) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
+      e.preventDefault();
+      const next = digits.slice();
+      next[idx - 1] = '';
+      onChange(next.join('').slice(0, 4));
+      refs.current[idx - 1]?.focus();
+    } else if (e.key === 'ArrowLeft' && idx > 0) {
+      e.preventDefault();
+      refs.current[idx - 1]?.focus();
+      refs.current[idx - 1]?.select();
+    } else if (e.key === 'ArrowRight' && idx < 3) {
+      e.preventDefault();
+      refs.current[idx + 1]?.focus();
+      refs.current[idx + 1]?.select();
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-2.5" role="group" aria-label={isBn ? '৪-সংখ্যার পাসওয়ার্ড' : '4-digit password'}>
+      {digits.map((d, i) => (
+        <input
+          key={i}
+          ref={(el) => { refs.current[i] = el; }}
+          id={`${idPrefix}-${i}`}
+          type={show ? 'text' : 'password'}
+          inputMode="numeric"
+          autoComplete={i === 0 ? 'current-password' : 'off'}
+          maxLength={1}
+          value={d}
+          onChange={(e) => setDigit(i, e.target.value)}
+          onKeyDown={handleKeyDown(i)}
+          onPaste={(e) => {
+            e.preventDefault();
+            setDigit(i, e.clipboardData.getData('text'));
+          }}
+          onFocus={(e) => e.target.select()}
+          aria-label={`${isBn ? 'সংখ্যা' : 'Digit'} ${i + 1}`}
+          className={`w-12 h-12 sm:w-14 sm:h-14 text-center text-lg font-extrabold font-mono rounded-2xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-0 transition-all ${
+            d
+              ? 'border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/25'
+              : isDark
+                ? 'border-slate-700 focus:border-emerald-500 focus:ring-emerald-500/25'
+                : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/25'
+          } ${isDark ? 'bg-slate-900/70 text-white' : 'bg-[#F8FAFC] text-slate-900'}`}
+        />
+      ))}
+    </div>
+  );
+};
+
 export const AuthPage: React.FC = () => {
   const {
     loginUserWithCredentials,
@@ -69,6 +148,7 @@ export const AuthPage: React.FC = () => {
     loginAdminByPin,
         requestPasswordResetFromAdmin,
     outlets,
+    admins,
     userPreferences,
     isCloudDataLoaded
   } = useApp();
@@ -169,10 +249,6 @@ export const AuthPage: React.FC = () => {
     note: string;
   } | null>(null);
 
-  // Admin Login State (No hardcoded credentials in UI)
-  const [adminUsername, setAdminUsername] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   // Error & Feedback state
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -215,7 +291,9 @@ export const AuthPage: React.FC = () => {
     setTimeout(() => setShakeError(false), 600);
   };
 
-  // Handle User Login with animated sliding arrow
+  // Unified login: admin credentials entered in this same form open the
+  // Admin panel; normal credentials open the user panel. Nothing on the
+  // page reveals that an admin panel exists.
     const handleUserLogin = (e: React.FormEvent) => {
       e.preventDefault();
       setErrorMessage(null);
@@ -225,10 +303,10 @@ export const AuthPage: React.FC = () => {
       triggerError(isBn ? 'সিস্টেম এখনো আপনার অ্যাকাউন্টের তথ্য লোড করছে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' : 'System is still loading your account data. Please wait a moment and try again.');
       return;
     }
-  
+
       const cleanId = loginIdentifier.trim();
       const cleanPass = loginPassword.trim();
-  
+
       if (!cleanId) {
         triggerError(isBn ? 'অনুগ্রহ করে আপনার ইউজারনেম বা নিবন্ধিত Gmail ঠিকানা লিখুন।' : 'Please enter your username or registered Gmail address.');
         return;
@@ -242,6 +320,21 @@ export const AuthPage: React.FC = () => {
     setIsLoggingIn(true);
 
         setTimeout(async () => {
+      // Only attempt admin verification when the identifier matches an
+      // admin username (incl. delegated admins) — normal users never
+      // trigger an admin attempt or audit entry.
+      const matchesAdmin = (admins || []).some(
+        (a: any) => a.username && a.username.toLowerCase() === cleanId.toLowerCase()
+      );
+      if (matchesAdmin) {
+        const adminRes = await loginAdminByPin(cleanId, cleanPass);
+        if (adminRes.success) {
+          setIsLoggingIn(false);
+          return;
+        }
+        // Fall through to normal user login (same username may also be a
+        // user account); error shown below stays generic.
+      }
       const res = await loginUserWithCredentials(cleanId, cleanPass);
       setIsLoggingIn(false);
 
@@ -395,31 +488,6 @@ export const AuthPage: React.FC = () => {
     setAuthView('USER_LOGIN');
   };
 
-  // Handle Admin Login
-    const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-        setErrorMessage(null);
-    setSuccessMessage(null);
-
-    if (!isCloudDataLoaded) {
-      triggerError(isBn ? 'সিস্টেম এখনো অ্যাডমিন তথ্য লোড করছে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।' : 'System is still loading admin data. Please wait a moment and try again.');
-      return;
-    }
-
-    const cleanUser = adminUsername.trim();
-    const cleanPass = adminPassword.trim();
-
-    if (!cleanUser || !cleanPass) {
-      triggerError(isBn ? 'অনুগ্রহ করে অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড দুটোই লিখুন।' : 'Please enter both admin username and password.');
-      return;
-    }
-
-        const res = await loginAdminByPin(cleanUser, cleanPass);
-    if (!res.success) {
-      triggerError(localizeAuthMessage(res.message) || (isBn ? 'ভুল অ্যাডমিন তথ্য। প্রবেশাধিকার অস্বীকার করা হয়েছে।' : 'Invalid admin credentials. Access denied.'));
-    }
-  };
-
   // Helper for text-only input sanitization (letters and spaces only)
   const handleTextOnlyChange = (setter: (val: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const sanitized = e.target.value.replace(/[^a-zA-Z\s.-]/g, '');
@@ -436,14 +504,59 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto my-auto p-3">
-      {/* Minimalist Card Container */}
+    <div className="w-full max-w-5xl mx-auto my-auto p-3">
+      <div className={`rounded-[28px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.12)] border ${isDark ? 'border-slate-800' : 'border-slate-200/70'}`}>
+        {/* Dark green branding bar */}
+        <div className="bg-gradient-to-r from-[#064e3b] via-[#065f46] to-[#047857] text-white px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-black text-[#D4F63D] flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(212,246,61,0.35)]">
+              <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
+              </svg>
+            </div>
+            <div className="leading-tight min-w-0">
+              <p className="text-sm sm:text-base font-extrabold tracking-tight truncate">BRAC Bank</p>
+              <p className="text-[10px] sm:text-[11px] text-emerald-100/80 font-medium truncate">{isBn ? 'আউটলেট ওয়ার্ক পোর্টাল' : 'Outlet Work Portal'}</p>
+            </div>
+          </div>
+          <p className="hidden sm:block text-[11px] font-bold tracking-wide text-emerald-50/90 whitespace-nowrap">
+            {isBn ? 'এজেন্ট ব্যাংকিং • আউটলেট পোর্টাল' : 'Agent Banking • Outlet Portal'}
+          </p>
+        </div>
+
+        <div className="flex">
+          {/* Intro panel (desktop only) */}
+          <div className="hidden lg:flex w-[42%] shrink-0 flex-col justify-between gap-8 bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#065f46] text-white p-9 relative overflow-hidden">
+            <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-emerald-400/10" />
+            <div className="absolute -left-20 -bottom-24 w-64 h-64 rounded-full bg-emerald-300/10" />
+            <div className="relative space-y-4">
+              <h1 className="text-3xl font-extrabold leading-snug tracking-tight">
+                {isBn ? 'আউটলেট ওয়ার্ক পোর্টাল' : 'Outlet Work Portal'}
+              </h1>
+              <p className="text-sm leading-relaxed text-emerald-50/85">
+                {isBn
+                  ? 'এজেন্ট ব্যাংকিং আউটলেটের দৈনন্দিন কাজ, হিসাব ও রিপোর্ট — সব এক জায়গায়, নিরাপদে।'
+                  : 'Daily outlet operations, accounts and reports for Agent Banking — all in one secure place.'}
+              </p>
+              <ul className="space-y-2.5 pt-2 text-[13px] font-medium text-emerald-50/90">
+                <li className="flex items-center gap-2.5"><ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'সুরক্ষিত লগইন ও সেশন' : 'Secure login & session'}</li>
+                <li className="flex items-center gap-2.5"><Building2 className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'আউটলেটভিত্তিক প্রবেশাধিকার' : 'Outlet-based access control'}</li>
+                <li className="flex items-center gap-2.5"><Lock className="w-4 h-4 text-emerald-300 shrink-0" />{isBn ? 'আপনার তথ্য সম্পূর্ণ সুরক্ষিত' : 'Your information stays protected'}</li>
+              </ul>
+            </div>
+            <p className="relative flex items-center gap-2 text-[11px] font-semibold text-emerald-100/75">
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              {isBn ? 'নিরাপত্তার জন্য আপনার PIN কারো সঙ্গে শেয়ার করবেন না।' : 'For your security, never share your PIN with anyone.'}
+            </p>
+          </div>
+
+      {/* Form Card Container */}
       <div
         id="auth-card-container"
-        className={`rounded-[28px] p-6 sm:p-8 shadow-[0_15px_40px_rgba(0,0,0,0.08)] border space-y-6 transition-colors duration-200 ${
-          isDark 
-            ? 'bg-[#1E293B] border-slate-800 text-white' 
-            : 'bg-white border-slate-100 text-slate-900'
+        className={`flex-1 min-w-0 p-6 sm:p-8 space-y-6 transition-colors duration-200 ${
+          isDark
+            ? 'bg-[#1E293B] text-white'
+            : 'bg-white text-slate-900'
         }`}
       >
         {/* Brand Header */}
@@ -455,12 +568,10 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <h2 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            {authView === 'ADMIN_LOGIN' ? (isBn ? 'কেন্দ্রীয় অ্যাডমিন পোর্টাল' : 'Central Admin Portal') : (isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data')}
+            {isBn ? 'আউটলেটের কাজের তথ্য' : 'Outlet Work Data'}
           </h2>
           <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            {authView === 'ADMIN_LOGIN'
-              ? (isBn ? 'প্রধান কার্যালয়ের মাস্টার ব্যবস্থাপনা অনুমোদন' : 'Head Office Master Management Authorization')
-              : (isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station')}
+            {isBn ? 'BRAC ব্যাংক ফিল্ড অফিসার (AFO) ওয়ার্ক স্টেশন' : 'BRAC Bank Field Officer (AFO) Work Station'}
           </p>
         </div>
 
@@ -564,29 +675,20 @@ export const AuthPage: React.FC = () => {
                       {isBn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}
                     </button>
                   </div>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      id="user-login-password-input"
-                      type={showLoginPassword ? 'text' : 'password'}
-                      required
-                      maxLength={4}
-                      inputMode="numeric"
-                      autoComplete="current-password"
+                  <div className="flex items-center gap-3">
+                    <PinBoxes
                       value={loginPassword}
-                      onChange={handleNumericOnlyChange(setLoginPassword, 4)}
-                      placeholder={isBn ? '৪-সংখ্যার পাসওয়ার্ড লিখুন' : 'Enter 4-digit password'}
-                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 ${
-                        isDark
-                          ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
-                          : 'bg-[#F8FAFC] border-slate-200 text-slate-900 placeholder-slate-400 focus:border-slate-800 focus:ring-slate-900/10'
-                      }`}
+                      onChange={setLoginPassword}
+                      show={showLoginPassword}
+                      isDark={isDark}
+                      isBn={isBn}
+                      idPrefix="user-login-pin"
                     />
                     <button
                       type="button"
                       aria-label={showLoginPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                      className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1"
                     >
                       {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -614,11 +716,7 @@ export const AuthPage: React.FC = () => {
                   id="user-login-submit-btn"
                   type="submit"
                   disabled={isLoggingIn || !isCloudDataLoaded}
-                  className={`group w-full py-3 rounded-full text-xs font-bold transition-all active:scale-98 shadow-sm flex items-center justify-center gap-2 cursor-pointer mt-2 overflow-hidden ${
-                    isDark 
-                      ? 'bg-white hover:bg-slate-100 text-slate-900' 
-                      : 'bg-[#18181B] hover:bg-black text-white'
-                  }`}
+                  className="group w-full py-3 rounded-full text-xs font-bold transition-all active:scale-98 shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer mt-2 overflow-hidden bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 hover:from-emerald-600 hover:via-emerald-500 hover:to-teal-500 text-white disabled:opacity-60"
                 >
                     <span>{!isCloudDataLoaded ? (isBn ? 'লোড হচ্ছে...' : 'Loading...') : isLoggingIn ? (isBn ? 'যাচাই করা হচ্ছে...' : 'Verifying...') : (isBn ? 'লগইন' : 'Login')}</span>
                   <motion.span
@@ -1068,136 +1166,21 @@ export const AuthPage: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ======================================================== */}
-          {/* VIEW 5: ADMIN LOGIN (Clean, Permanent, No Demo Text)     */}
-          {/* ======================================================== */}
-          {authView === 'ADMIN_LOGIN' && (
-            <motion.div
-              key="ADMIN_LOGIN"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="space-y-4"
-            >
-              <div className="flex items-center justify-between pb-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>{isBn ? 'কেন্দ্রীয় অ্যাডমিন অনুমোদন' : 'Central Admin Authorization'}</span>
-                </div>
-                <button
-                  id="back-to-user-from-admin-btn"
-                  type="button"
-                  onClick={() => {
-                    setAuthView('USER_LOGIN');
-                    setErrorMessage(null);
-                    setSuccessMessage(null);
-                  }}
-                  className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>{isBn ? 'ব্যবহারকারী লগইনে ফিরে যান' : 'Back to User Login'}</span>
-                </button>
-              </div>
-
-              <form id="admin-login-form" onSubmit={handleAdminLogin} className="space-y-3.5">
-                {/* Admin Username (Instructional placeholder only) */}
-                <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {isBn ? 'অ্যাডমিন ইউজারনেম *' : 'Admin Username *'}
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      id="admin-username-input"
-                      type="text"
-                      required
-                      autoComplete="username"
-                      value={adminUsername}
-                      onChange={(e) => setAdminUsername(e.target.value)}
-                      placeholder={isBn ? 'আপনার অ্যাডমিন ইউজারনেম লিখুন' : 'Type your admin username'}
-                      className={`w-full pl-10 pr-3 py-2.5 rounded-xl border text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-offset-0 ${
-                        isDark
-                          ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
-                          : 'bg-[#F8FAFC] border-slate-200 text-slate-900 placeholder-slate-400 focus:border-slate-800 focus:ring-slate-900/10'
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                {/* Admin 4-Digit PIN (Instructional placeholder only) */}
-                <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {isBn ? 'অ্যাডমিন ৪-সংখ্যার পাসওয়ার্ড / PIN *' : 'Admin 4-Digit Password / PIN *'}
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      id="admin-password-input"
-                      type={showAdminPassword ? 'text' : 'password'}
-                      required
-                      maxLength={4}
-                      inputMode="numeric"
-                      autoComplete="current-password"
-                      value={adminPassword}
-                      onChange={handleNumericOnlyChange(setAdminPassword, 4)}
-                      placeholder={isBn ? '৪-সংখ্যার PIN লিখুন' : 'Enter 4-digit PIN'}
-                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-0 ${
-                        isDark
-                          ? 'bg-slate-900/70 border-slate-700 text-white placeholder-slate-500 focus:border-slate-500 focus:ring-slate-500/20'
-                          : 'bg-[#F8FAFC] border-slate-200 text-slate-900 placeholder-slate-400 focus:border-slate-800 focus:ring-slate-900/10'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      aria-label={showAdminPassword ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
-                      onClick={() => setShowAdminPassword(!showAdminPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                    >
-                      {showAdminPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Admin Login Submit Button */}
-                <button
-                                    id="admin-login-submit-btn"
-                  type="submit"
-                  disabled={!isCloudDataLoaded}
-                  className={`w-full py-3 rounded-full text-xs font-bold transition-transform active:scale-98 shadow-sm flex items-center justify-center gap-2 cursor-pointer mt-3 ${
-                    isDark 
-                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black' 
-                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  }`}
-                >
-                  <KeyRound className="w-4 h-4" />
-                  <span>{isBn ? 'অ্যাডমিন পোর্টালে প্রবেশ করুন' : 'Authorize Admin Portal'}</span>
-                </button>
-              </form>
-            </motion.div>
-          )}
         </AnimatePresence>
 
-        {/* Small subtle Admin text link at bottom footer when in user mode */}
-        {authView !== 'ADMIN_LOGIN' && (
-          <div className="pt-2 text-center">
-            <button
-              id="admin-entry-text-link"
-              type="button"
-              onClick={() => {
-                setAuthView('ADMIN_LOGIN');
-                setAdminUsername('');
-                setAdminPassword('');
-                setErrorMessage(null);
-                setSuccessMessage(null);
-              }}
-              className="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors inline-flex items-center gap-1 cursor-pointer py-1 px-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60"
-            >
-              <KeyRound className="w-3 h-3 opacity-60" />
-              <span>{isBn ? 'অ্যাডমিন' : 'admin'}</span>
-            </button>
-          </div>
-        )}
+      </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className={`pt-4 pb-1 text-center space-y-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+        <p className="text-[11px] font-semibold">
+          © {new Date().getFullYear()} BRAC Bank • {isBn ? 'এজেন্ট ব্যাংকিং ডিভিশন' : 'Agent Banking Division'}
+        </p>
+        <p className="text-[11px] flex items-center justify-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          {isBn ? 'আপনার PIN কারো সঙ্গে শেয়ার করবেন না। ব্যাংক কখনো আপনার PIN জানতে চাইবে না।' : 'Never share your PIN with anyone. The bank will never ask for your PIN.'}
+        </p>
       </div>
     </div>
   );
