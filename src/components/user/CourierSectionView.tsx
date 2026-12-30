@@ -1229,9 +1229,13 @@ export const CourierSectionView: React.FC = () => {
           <button
             type="button"
             onClick={() => { setSummaryMonth(todayStr().slice(0, 7)); setIsSummaryOpen(true); }}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md transition-all cursor-pointer bg-slate-900 hover:bg-slate-700 hover:shadow-lg active:scale-[0.98]"
+            className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-extrabold border shadow-sm transition-all cursor-pointer active:scale-[0.98] ${
+              isDark
+                ? 'bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border-teal-500/30'
+                : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200'
+            }`}
           >
-            <BarChart3 className="w-3.5 h-3.5" />
+            <BarChart3 className="w-3.5 h-3.5 text-teal-600" />
             {isBn ? 'মাসের সারসংক্ষেপ' : 'Monthly Summary'}
           </button>
           <button
