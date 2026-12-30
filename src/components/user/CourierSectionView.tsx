@@ -276,7 +276,7 @@ export const CourierSectionView: React.FC = () => {
   const [dateFilter, setDateFilter] = useState<string>('');
   const [viewTarget, setViewTarget] = useState<CourierRecord | null>(null);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | null>(null);
+  const [closingModal, setClosingModal] = useState<'form' | 'view' | 'delete' | 'status' | 'generate' | 'bulk' | null>(null);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [exportDate, setExportDate] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
@@ -304,6 +304,11 @@ export const CourierSectionView: React.FC = () => {
   const [deleteTarget, setDeleteTarget] = useState<CourierRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [focusRecordId, setFocusRecordId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isBulkOpen, setIsBulkOpen] = useState(false);
+  const [bulkDate, setBulkDate] = useState<string>(todayStr());
+  const [bulkTrackingId, setBulkTrackingId] = useState<string>('');
+  const [isBulkSaving, setIsBulkSaving] = useState(false);
 
   // Form state — courier date defaults to the present date, always.
   const [courierDate, setCourierDate] = useState(todayStr());
@@ -630,6 +635,52 @@ export const CourierSectionView: React.FC = () => {
   const exportSource = exportDate
     ? records.filter((r) => r.courier_date === exportDate)
     : filtered;
+
+  const selectedRecords = records.filter(
+    (r) => selectedIds.includes(r.id) && (r.status || 'PENDING') === 'PENDING'
+  );
+
+  const toggleSelected = (id: string) =>
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const closeBulkModal = () => {
+    setClosingModal('bulk');
+    window.setTimeout(() => {
+      setIsBulkOpen(false);
+      setClosingModal(null);
+    }, 210);
+  };
+
+  const handleBulkSend = async () => {
+    if (!supabase || selectedRecords.length === 0 || !bulkDate) return;
+    setIsBulkSaving(true);
+    const payload: Record<string, unknown> = {
+      status: 'SENT',
+      sent_date: bulkDate,
+      updated_at: new Date().toISOString()
+    };
+    if (bulkTrackingId.trim()) payload.tracking_id = bulkTrackingId.trim();
+    const { error } = await supabase
+      .from('courier_records')
+      .update(payload)
+      .in('id', selectedRecords.map((r) => r.id));
+    setIsBulkSaving(false);
+    if (error) {
+      showToast({ message: error.message, type: 'error' });
+      return;
+    }
+    const count = selectedRecords.length;
+    closeBulkModal();
+    setSelectedIds([]);
+    setBulkTrackingId('');
+    showToast({
+      message: isBn
+        ? `${count}টি ফাইল কুরিয়ার সম্পন্ন হিসেবে সেভ হয়েছে।`
+        : `${count} file${count > 1 ? 's' : ''} marked as Courier Sent.`,
+      type: 'success'
+    });
+    loadRecords();
+  };
 
   const handleSendClick = (record: CourierRecord) => {
     if (animatingSendId) return;
@@ -1556,6 +1607,28 @@ export const CourierSectionView: React.FC = () => {
                       isDark ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >
+                    <th className="pl-4 md:pl-5 pr-1 py-3 w-10">
+                      {items.some((r) => (r.status || 'PENDING') === 'PENDING') && (
+                        <input
+                          type="checkbox"
+                          title={isBn ? 'সব পেন্ডিং ফাইল বেছে নিন' : 'Select all pending files'}
+                          checked={items
+                            .filter((r) => (r.status || 'PENDING') === 'PENDING')
+                            .every((r) => selectedIds.includes(r.id))}
+                          onChange={(e) => {
+                            const pendingIds = items
+                              .filter((r) => (r.status || 'PENDING') === 'PENDING')
+                              .map((r) => r.id);
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? Array.from(new Set([...prev, ...pendingIds]))
+                                : prev.filter((id) => !pendingIds.includes(id))
+                            );
+                          }}
+                          className="w-4 h-4 rounded accent-emerald-600 cursor-pointer align-middle"
+                        />
+                      )}
+                    </th>
                     <th className="px-4 md:px-5 py-3 font-bold">
                       {isBn ? 'অ্যাকাউন্ট টাইটেল' : 'Account Title'}
                     </th>
@@ -1585,6 +1658,17 @@ export const CourierSectionView: React.FC = () => {
                           : 'border-slate-100 hover:bg-slate-50/70'
                       }`}
                     >
+                      <td className="pl-4 md:pl-5 pr-1 py-3.5 w-10 align-top">
+                        {(r.status || 'PENDING') === 'PENDING' && (
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(r.id)}
+                            onChange={() => toggleSelected(r.id)}
+                            title={isBn ? 'ফাইলটি বেছে নিন' : 'Select this file'}
+                            className="w-4 h-4 mt-0.5 rounded accent-emerald-600 cursor-pointer"
+                          />
+                        )}
+                      </td>
                       <td
                         className={`px-4 md:px-5 py-3.5 text-xs font-bold ${
                           isDark ? 'text-slate-100' : 'text-slate-800'
@@ -2696,6 +2780,146 @@ export const CourierSectionView: React.FC = () => {
                 }`}
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk send floating bar */}
+      {selectedRecords.length > 0 && !isBulkOpen && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 courier-panel">
+          <div
+            className={`flex items-center gap-3 pl-5 pr-2 py-2 rounded-full shadow-2xl border ${
+              isDark
+                ? 'bg-[#16202F] border-slate-700 text-slate-100 shadow-black/50'
+                : 'bg-slate-900 border-slate-800 text-white shadow-slate-900/30'
+            }`}
+          >
+            <span className="flex items-center gap-2 text-xs font-extrabold whitespace-nowrap">
+              <span className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px]">
+                {selectedRecords.length}
+              </span>
+              {isBn ? 'টি ফাইল বেছে নেওয়া হয়েছে' : `file${selectedRecords.length > 1 ? 's' : ''} selected`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="px-3 py-2 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 cursor-pointer whitespace-nowrap"
+            >
+              {isBn ? 'বাতিল' : 'Clear'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBulkDate(todayStr());
+                setIsBulkOpen(true);
+              }}
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
+            >
+              <SendHorizonal className="w-3.5 h-3.5" />
+              {isBn ? 'Send করুন' : 'Send'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk send popup */}
+      {isBulkOpen && (
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'bulk' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeBulkModal(); }}
+        >
+          <div
+            className={`relative w-full max-w-md rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'bulk' ? 'courier-panel-closing' : 'courier-panel'} ${
+              isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className="px-6 pt-6 pb-4 text-center">
+              <div className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                <SendHorizonal className="w-7 h-7" />
+              </div>
+              <h2 className="text-base font-extrabold mt-3">
+                {isBn
+                  ? `${selectedRecords.length}টি ফাইল কুরিয়ার করা হয়েছে?`
+                  : `Have these ${selectedRecords.length} files been couriered?`}
+              </h2>
+              <p className={`text-xs mt-1.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                {isBn
+                  ? 'নিশ্চিত করলে সবগুলো ফাইল Courier Sent হিসেবে গণনা হবে।'
+                  : 'Confirming will count all of them as Courier Sent.'}
+              </p>
+            </div>
+
+            <div className="px-6 space-y-3">
+              <div
+                className={`rounded-2xl border max-h-40 overflow-y-auto divide-y ${
+                  isDark ? 'border-slate-800 divide-slate-800 bg-slate-900/50' : 'border-slate-200 divide-slate-100 bg-slate-50/70'
+                }`}
+              >
+                {selectedRecords.map((r) => (
+                  <div key={r.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                    <span className="text-xs font-bold truncate">{r.account_title}</span>
+                    <span className={`text-[11px] font-mono shrink-0 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {r.account_number}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="relative z-20">
+                <CustomDatePicker
+                  value={bulkDate}
+                  onChange={setBulkDate}
+                  label={isBn ? 'কুরিয়ার পাঠানোর তারিখ' : 'Courier Sent Date'}
+                  required
+                  isDark={isDark}
+                />
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-bold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  {isBn ? 'কুরিয়ার ট্র্যাকিং আইডি' : 'Courier Tracking ID'}{' '}
+                  <span className={`font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                    ({isBn ? 'ঐচ্ছিক — সব ফাইলে একই আইডি বসবে' : 'optional — same ID for all files'})
+                  </span>
+                </label>
+                <div className="relative">
+                  <Truck className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+                  <input
+                    type="text"
+                    value={bulkTrackingId}
+                    onChange={(e) => setBulkTrackingId(e.target.value)}
+                    placeholder={isBn ? 'ট্র্যাকিং আইডি লিখুন (না লিখলেও চলবে)' : 'Enter tracking ID (optional)'}
+                    className={`w-full rounded-xl border pl-10 pr-3.5 py-3 text-sm font-semibold outline-none transition-all focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 ${
+                      isDark
+                        ? 'bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500'
+                        : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                    }`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 px-6 py-4">
+              <button
+                type="button"
+                onClick={closeBulkModal}
+                disabled={isBulkSaving}
+                className={`px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer disabled:opacity-50 ${
+                  isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {isBn ? 'বাতিল' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkSend}
+                disabled={isBulkSaving || !bulkDate || selectedRecords.length === 0}
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-extrabold text-white shadow-md cursor-pointer disabled:opacity-50 bg-emerald-600 hover:bg-emerald-500"
+              >
+                {isBulkSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                {isBn ? 'নিশ্চিত করুন' : 'Confirm'}
               </button>
             </div>
           </div>
