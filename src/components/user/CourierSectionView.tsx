@@ -3383,7 +3383,11 @@ export const CourierSectionView: React.FC = () => {
           `⏳ ${isBn ? 'পেন্ডিং আছে' : 'Pending'}: ${pendingRecords.length}`,
           ...(avgDays !== null ? [`⏱️ ${isBn ? 'গড়ে পাঠাতে লেগেছে' : 'Average days to send'}: ${avgDays.toFixed(1)} ${isBn ? 'দিন' : 'days'}`] : []),
           ...(typeCounts.length ? ['', `🏷️ ${isBn ? 'টাইপ অনুযায়ী' : 'By account type'}:`, ...typeCounts.map((t) => `   ${t.code}: ${t.count}`)] : []),
-          ...(busiest ? ['', `🔥 ${isBn ? 'সবচেয়ে ব্যস্ত দিন' : 'Busiest day'}: ${formatDate(busiest[0], isBn)} (${busiest[1]} ${isBn ? 'টি ফাইল' : 'files'})`] : [])
+          ...(busiest ? ['', `🔥 ${isBn ? 'সবচেয়ে ব্যস্ত দিন' : 'Busiest day'}: ${formatDate(busiest[0], isBn)} (${busiest[1]} ${isBn ? 'টি ফাইল' : 'files'})`] : []),
+          '',
+          `📈 ${isBn ? 'আগের মাসের সঙ্গে তুলনা' : 'Compared to last month'} (${prevMonthLabel}):`,
+          `   ${isBn ? 'পাঠানো' : 'Sent'}: ${sentCompare.text}`,
+          `   ${isBn ? 'মোট ফাইল' : 'Received'}: ${receivedCompare.text}`
         ].join('\n');
         const statCards = [
           { label: isBn ? 'মোট ফাইল এসেছে' : 'Total Received', value: monthRecords.length, dot: 'bg-slate-500' },
@@ -3391,6 +3395,26 @@ export const CourierSectionView: React.FC = () => {
           { label: isBn ? 'পেন্ডিং আছে' : 'Pending', value: pendingRecords.length, dot: 'bg-amber-500' },
           { label: isBn ? 'গড়ে পাঠাতে (দিন)' : 'Avg. Days to Send', value: avgDays !== null ? avgDays.toFixed(1) : '—', dot: 'bg-slate-400' }
         ];
+        const prevDate = new Date(`${summaryMonth}-01T00:00:00`);
+        prevDate.setMonth(prevDate.getMonth() - 1);
+        const prevMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        const prevRecords = records.filter((r) => r.courier_date.startsWith(prevMonth));
+        const prevSent = prevRecords.filter((r) => r.status === 'SENT').length;
+        const prevMonthLabel = prevDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'long', year: 'numeric' });
+        const compareLine = (current: number, prev: number) => {
+          if (prev === 0 && current === 0) return { text: isBn ? 'আগের মাসের সমান' : 'Same as last month', up: null as boolean | null };
+          if (prev === 0) return { text: isBn ? `আগের মাসে ০ ছিল, এবার ${current}টি` : `Up from 0 last month`, up: true as boolean | null };
+          const pct = Math.round(((current - prev) / prev) * 100);
+          if (pct === 0) return { text: isBn ? 'আগের মাসের সমান' : 'Same as last month', up: null as boolean | null };
+          return {
+            text: isBn
+              ? `আগের মাসের চেয়ে ${Math.abs(pct)}% ${pct > 0 ? 'বেশি' : 'কম'} (${prev} → ${current})`
+              : `${Math.abs(pct)}% ${pct > 0 ? 'more' : 'less'} than last month (${prev} → ${current})`,
+            up: (pct > 0) as boolean | null
+          };
+        };
+        const sentCompare = compareLine(sentRecords.length, prevSent);
+        const receivedCompare = compareLine(monthRecords.length, prevRecords.length);
         return (
           <div
             className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingModal === 'summary' ? 'courier-backdrop-closing' : 'courier-backdrop'}`}
@@ -3427,6 +3451,26 @@ export const CourierSectionView: React.FC = () => {
                       <p className="mt-1.5 text-[26px] font-extrabold leading-none tracking-tight">{card.value}</p>
                     </div>
                   ))}
+                </div>
+
+                <div className={`mt-3 rounded-2xl border px-4 py-3.5 ${isDark ? 'border-slate-700/60 bg-slate-800/40' : 'border-slate-200 bg-slate-50/80'}`}>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {isBn ? `আগের মাসের সঙ্গে তুলনা (${prevMonthLabel})` : `Compared to Last Month (${prevMonthLabel})`}
+                  </p>
+                  <div className="mt-2 space-y-1.5 text-[13px] font-bold">
+                    <p className="flex items-center gap-2">
+                      <span className={sentCompare.up === null ? 'text-slate-400' : sentCompare.up ? 'text-emerald-500' : 'text-red-500'}>
+                        {sentCompare.up === null ? '→' : sentCompare.up ? '▲' : '▼'}
+                      </span>
+                      <span>{isBn ? 'পাঠানো' : 'Sent'}: {sentCompare.text}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <span className={receivedCompare.up === null ? 'text-slate-400' : receivedCompare.up ? 'text-emerald-500' : 'text-red-500'}>
+                        {receivedCompare.up === null ? '→' : receivedCompare.up ? '▲' : '▼'}
+                      </span>
+                      <span>{isBn ? 'মোট ফাইল' : 'Received'}: {receivedCompare.text}</span>
+                    </p>
+                  </div>
                 </div>
 
                 {typeCounts.length > 0 && (
