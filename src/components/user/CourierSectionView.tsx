@@ -1170,7 +1170,7 @@ export const CourierSectionView: React.FC = () => {
       <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
         {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
       </p>
-      <div className="relative z-30 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+      <div className="relative z-30 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 items-start">
         <div
           role="button"
           tabIndex={0}
@@ -1333,7 +1333,7 @@ export const CourierSectionView: React.FC = () => {
                     : 'Click to view'}
               </p>
               {overduePendingCount > 0 && (
-                <p className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 text-[10px] font-extrabold dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30">
+                <p className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-full whitespace-nowrap bg-red-50 text-red-600 border border-red-200 text-[10px] font-extrabold dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30">
                   <TriangleAlert className="w-3 h-3 shrink-0" />
                   {isBn
                     ? `${overduePendingCount}টি ফাইল ৭ দিনের বেশি পেন্ডিং`
