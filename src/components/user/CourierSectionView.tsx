@@ -256,6 +256,7 @@ export const CourierSectionView: React.FC = () => {
   const [exportDate, setExportDate] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
   const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
+  const [totalDate, setTotalDate] = useState<string>('');
   const [pendingDate, setPendingDate] = useState<string>('');
   const [sentDate, setSentDate] = useState<string>('');
   const [statusAction, setStatusAction] = useState<{
@@ -335,6 +336,12 @@ export const CourierSectionView: React.FC = () => {
     [records, thisMonthPrefix]
   );
 
+  const totalSentCount = records.filter(
+    (r) => r.status === 'SENT' && (!totalDate || (r.sent_date || r.courier_date) === totalDate)
+  ).length;
+  const sentThisMonthCount = records.filter(
+    (r) => r.status === 'SENT' && (r.sent_date || r.courier_date)?.startsWith(thisMonthPrefix)
+  ).length;
   const pendingCount = records.filter(
     (r) =>
       (r.status || 'PENDING') === 'PENDING' &&
@@ -559,7 +566,7 @@ export const CourierSectionView: React.FC = () => {
     window.setTimeout(() => {
       openStatusAction(record, 'SENT');
       window.setTimeout(() => setAnimatingSendId(null), 60);
-    }, 500);
+    }, 360);
   };
 
   const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
@@ -754,17 +761,17 @@ export const CourierSectionView: React.FC = () => {
         .courier-panel-closing { animation: courier-panel-out 0.21s ease-in both; }
         .courier-menu-pop { animation: courier-menu-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top right; }
         @keyframes courier-send-icon-fly {
-          0% { transform: translateX(0) rotate(0deg); opacity: 1; }
-          55% { transform: translateX(34px) rotate(8deg); opacity: 1; }
-          100% { transform: translateX(52px) rotate(14deg); opacity: 0; }
+          0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+          70% { transform: translate3d(42px, -1px, 0) scale(1.08); opacity: 1; }
+          100% { transform: translate3d(56px, -2px, 0) scale(1.05); opacity: 0; }
         }
         @keyframes courier-send-text-vanish {
-          0% { transform: translateX(0); opacity: 1; }
-          45% { transform: translateX(10px); opacity: 0.35; }
-          100% { transform: translateX(18px); opacity: 0; }
+          0% { opacity: 1; }
+          55% { opacity: 0.25; }
+          100% { opacity: 0; }
         }
-        .courier-send-icon-flying { animation: courier-send-icon-fly 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .courier-send-text-vanishing { animation: courier-send-text-vanish 0.48s ease-in both; }
+        .courier-send-icon-flying { animation: courier-send-icon-fly 0.34s cubic-bezier(0.4, 0, 0.2, 1) both; will-change: transform, opacity; }
+        .courier-send-text-vanishing { animation: courier-send-text-vanish 0.3s ease-out both; will-change: opacity; }
         @media (prefers-reduced-motion: reduce) {
           .courier-backdrop, .courier-backdrop-closing, .courier-panel, .courier-panel-closing, .courier-menu-pop, .courier-send-icon-flying, .courier-send-text-vanishing { animation-duration: 0.01s; }
         }
@@ -964,11 +971,20 @@ export const CourierSectionView: React.FC = () => {
           role="button"
           tabIndex={0}
           onClick={() => {
-            setPeriod('ALL');
-            setStatusFilter('ALL');
-            setDateFilter('');
+            if (statusFilter === 'SENT' && period === 'ALL' && dateFilter === totalDate) {
+              setStatusFilter('ALL');
+              setDateFilter('');
+            } else {
+              setPeriod('ALL');
+              setStatusFilter('SENT');
+              setDateFilter(totalDate);
+            }
           }}
-          className={`rounded-2xl border p-4 md:p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${cardBg}`}
+          className={`rounded-2xl border p-4 md:p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
+            statusFilter === 'SENT' && period === 'ALL' && dateFilter === totalDate
+              ? 'ring-2 ring-indigo-500/60 border-indigo-400'
+              : ''
+          }`}
         >
           <div className="flex items-start justify-between">
             <div>
@@ -980,18 +996,40 @@ export const CourierSectionView: React.FC = () => {
                   isDark ? 'text-slate-100' : 'text-slate-900'
                 }`}
               >
-                {records.length}
+                {totalSentCount}
               </p>
               <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                {isBn ? `এই মাসে ${thisMonthCount}টি` : `${thisMonthCount} this month`}
+                {totalDate
+                  ? formatDate(totalDate, isBn)
+                  : isBn
+                    ? `এই মাসে পাঠানো ${sentThisMonthCount}টি`
+                    : `${sentThisMonthCount} sent this month`}
+              </p>
+              <p className="text-[10px] font-bold mt-1.5 text-indigo-600 dark:text-indigo-400">
+                {statusFilter === 'SENT' && period === 'ALL' && dateFilter === totalDate
+                  ? isBn
+                    ? 'সব দেখতে আবার চাপ দিন'
+                    : 'Click again to show all'
+                  : isBn
+                    ? 'পাঠানো ফাইল দেখতে চাপ দিন'
+                    : 'Click to view sent files'}
               </p>
             </div>
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-600'
-              }`}
-            >
-              <PackageCheck className="w-5 h-5" />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <BoxDatePicker
+                value={totalDate}
+                onChange={setTotalDate}
+                isDark={isDark}
+                isBn={isBn}
+                accent="emerald"
+              />
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-600'
+                }`}
+              >
+                <PackageCheck className="w-5 h-5" />
+              </div>
             </div>
           </div>
         </div>
