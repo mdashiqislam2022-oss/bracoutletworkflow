@@ -75,3 +75,30 @@ export function playNotificationSound(): boolean {
     return false;
   }
 }
+
+export type CourierAlertState = 'read' | 'cleared';
+
+export const courierAlertKey = (alert: CourierAlert) => `${alert.id}:${alert.level}`;
+
+const storageKey = (userId: string) => `courier-alert-states-${userId}`;
+
+export function loadCourierAlertStates(userId?: string | null): Record<string, CourierAlertState> {
+  if (!userId) return {};
+  try {
+    return JSON.parse(localStorage.getItem(storageKey(userId)) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function saveCourierAlertState(
+  userId: string | null | undefined,
+  alert: CourierAlert,
+  state: CourierAlertState
+) {
+  if (!userId) return;
+  const states = loadCourierAlertStates(userId);
+  states[courierAlertKey(alert)] = state;
+  localStorage.setItem(storageKey(userId), JSON.stringify(states));
+  window.dispatchEvent(new CustomEvent('courier-alerts-changed'));
+}

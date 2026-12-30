@@ -31,7 +31,7 @@ import { t } from '../../utils/translations';
 import { MailModal } from './MailModal';
 import { NotificationModal } from './NotificationModal';
 import { LogoutConfirmModal } from './LogoutConfirmModal';
-import { fetchCourierAlerts, playNotificationSound } from '../../lib/courierAlerts';
+import { fetchCourierAlerts, playNotificationSound, loadCourierAlertStates, courierAlertKey } from '../../lib/courierAlerts';
 
 export const Header: React.FC = () => {
   const {
@@ -72,9 +72,20 @@ export const Header: React.FC = () => {
     }
     let cancelled = false;
     let cleanupGesture: (() => void) | undefined;
-    fetchCourierAlerts(currentUser.outletId).then((alerts) => {
-      if (cancelled) return;
-      setCourierAlertCount(alerts.length);
+    let cleanupEvent: (() => void) | undefined;
+    const checkAlerts = () =>
+      fetchCourierAlerts(currentUser.outletId).then((allAlerts) => {
+        if (cancelled) return;
+        const states = loadCourierAlertStates(currentUser.id);
+        const alerts = allAlerts.filter((a) => !states[courierAlertKey(a)]);
+        setCourierAlertCount(alerts.length);
+        return alerts;
+      });
+    const onAlertsChanged = () => void checkAlerts();
+    window.addEventListener('courier-alerts-changed', onAlertsChanged);
+    cleanupEvent = () => window.removeEventListener('courier-alerts-changed', onAlertsChanged);
+    checkAlerts().then((alerts) => {
+      if (!alerts || cancelled) return;
       if (alerts.length === 0) return;
       const key = `courier-alert-sound-${currentUser.id}-${new Date().toDateString()}-${alerts.map((a) => a.id).join(',')}`;
       if (sessionStorage.getItem(key)) return;
@@ -98,6 +109,7 @@ export const Header: React.FC = () => {
     return () => {
       cancelled = true;
       cleanupGesture?.();
+      cleanupEvent?.();
     };
   }, [authMode, currentUser?.id, currentUser?.outletId]);
 

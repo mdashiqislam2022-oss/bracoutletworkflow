@@ -15,7 +15,7 @@ import {
   TriangleAlert
 } from 'lucide-react';
 import { StationNotification } from '../../types';
-import { fetchCourierAlerts, CourierAlert } from '../../lib/courierAlerts';
+import { fetchCourierAlerts, CourierAlert, loadCourierAlertStates, saveCourierAlertState, courierAlertKey, CourierAlertState } from '../../lib/courierAlerts';
 
 interface NotificationModalProps {
   isOpen: boolean;
@@ -38,11 +38,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
   const isDark = userPreferences.theme === 'dark';
   const [selectedNotifForReading, setSelectedNotifForReading] = useState<StationNotification | null>(null);
   const [courierAlerts, setCourierAlerts] = useState<CourierAlert[]>([]);
+  const [courierAlertStates, setCourierAlertStates] = useState<Record<string, CourierAlertState>>({});
   const isBn = userPreferences.language === 'bn';
 
   useEffect(() => {
     if (!isOpen || authMode !== 'USER' || !currentUser) return;
     let cancelled = false;
+    setCourierAlertStates(loadCourierAlertStates(currentUser.id));
     fetchCourierAlerts(currentUser.outletId).then((alerts) => {
       if (!cancelled) setCourierAlerts(alerts);
     });
@@ -186,7 +188,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
 
           {/* Notification Message View List */}
           <div className="p-4 overflow-y-auto space-y-3 flex-1">
-            {courierAlerts.map((alert) => (
+            {courierAlerts.filter((a) => courierAlertStates[courierAlertKey(a)] !== 'cleared').map((alert) => {
+              const isRead = courierAlertStates[courierAlertKey(alert)] === 'read';
+              return (
               <div
                 key={`courier-${alert.id}`}
                 onClick={() => {
@@ -194,7 +198,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   onClose();
                   setActiveNavTab('courier_section');
                 }}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer group hover:scale-[1.01] ${
+                className={`p-4 rounded-2xl border transition-all cursor-pointer group hover:scale-[1.01] ${isRead ? 'opacity-60 saturate-50' : ''} ${
                   alert.level === 'OVERDUE'
                     ? isDark
                       ? 'bg-red-500/10 border-red-500/50'
@@ -223,8 +227,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                             : 'Courier file is 1 day away from 7 days'}
                     </h4>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase shrink-0 border ${alert.level === 'OVERDUE' ? 'bg-red-500/15 text-red-600 border-red-500/30 dark:text-red-400' : 'bg-amber-500/15 text-amber-600 border-amber-500/30 dark:text-amber-400'}`}>
-                    {alert.ageDays} {isBn ? 'দিন' : 'days'}
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {isRead && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase bg-slate-500/15 text-slate-500 border border-slate-500/30">
+                        {isBn ? 'পড়া হয়েছে' : 'Read'}
+                      </span>
+                    )}
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase border ${alert.level === 'OVERDUE' ? 'bg-red-500/15 text-red-600 border-red-500/30 dark:text-red-400' : 'bg-amber-500/15 text-amber-600 border-amber-500/30 dark:text-amber-400'}`}>
+                      {alert.ageDays} {isBn ? 'দিন' : 'days'}
+                    </span>
                   </span>
                 </div>
                 <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -244,9 +255,36 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     {isBn ? 'পেন্ডিং ফাইলটি দেখতে চাপ দিন' : 'Click to view the pending file'}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
+                  <span className="flex items-center gap-2">
+                    {!isRead && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          saveCourierAlertState(currentUser?.id, alert, 'read');
+                          setCourierAlertStates(loadCourierAlertStates(currentUser?.id));
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-slate-600 text-slate-200 hover:bg-slate-700' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
+                      >
+                        {isBn ? 'পড়া হয়েছে' : 'Mark as read'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        saveCourierAlertState(currentUser?.id, alert, 'cleared');
+                        setCourierAlertStates(loadCourierAlertStates(currentUser?.id));
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-red-500/40 text-red-400 hover:bg-red-500/10' : 'border-red-200 bg-white text-red-600 hover:bg-red-50'}`}
+                    >
+                      {isBn ? 'ক্লিয়ার করুন' : 'Clear'}
+                    </button>
+                  </span>
                 </div>
               </div>
-            ))}
+              );
+            })}
             {relevantNotifications.length > 0 ? (
               relevantNotifications.map((notif, idx) => (
                 <div
@@ -300,7 +338,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   </div>
                 </div>
               ))
-            ) : courierAlerts.length === 0 ? (
+            ) : courierAlerts.filter((a) => courierAlertStates[courierAlertKey(a)] !== 'cleared').length === 0 ? (
               <div className="text-center py-12">
                 <div className={`w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2.5 ${
                   isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'
