@@ -28,7 +28,9 @@ import {
   Printer,
   Braces,
   Clock3,
-  SendHorizonal
+  SendHorizonal,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -87,6 +89,159 @@ const formatDate = (dateStr: string, isBn: boolean) => {
   });
 };
 
+
+// Small calendar button that sits inside a stat box (top-right corner).
+const BoxDatePicker: React.FC<{
+  value: string;
+  onChange: (date: string) => void;
+  isDark: boolean;
+  isBn: boolean;
+  accent: 'amber' | 'emerald';
+}> = ({ value, onChange, isDark, isBn, accent }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const initial = value ? new Date(`${value}T00:00:00`) : new Date();
+  const [viewYear, setViewYear] = useState(initial.getFullYear());
+  const [viewMonth, setViewMonth] = useState(initial.getMonth());
+
+  const monthName = new Date(viewYear, viewMonth, 1).toLocaleDateString(
+    isBn ? 'bn-BD' : 'en-GB',
+    { month: 'long', year: 'numeric' }
+  );
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const cells: (number | null)[] = [
+    ...Array.from({ length: firstDay }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
+  ];
+  const toStr = (day: number) =>
+    `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const moveMonth = (delta: number) => {
+    const d = new Date(viewYear, viewMonth + delta, 1);
+    setViewYear(d.getFullYear());
+    setViewMonth(d.getMonth());
+  };
+
+  return (
+    <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        title={isBn ? 'তারিখ বেছে নিন' : 'Pick a date'}
+        onClick={() => setIsOpen((open) => !open)}
+        className={`h-10 px-2.5 rounded-xl flex items-center gap-1.5 border transition-all cursor-pointer ${
+          value
+            ? accent === 'amber'
+              ? 'bg-amber-500 text-white border-amber-500 shadow-md'
+              : 'bg-emerald-600 text-white border-emerald-600 shadow-md'
+            : isDark
+              ? accent === 'amber'
+                ? 'bg-amber-500/15 text-amber-400 border-amber-500/25 hover:bg-amber-500/25'
+                : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/25'
+              : accent === 'amber'
+                ? 'bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-100'
+                : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'
+        }`}
+      >
+        <CalendarDays className="w-5 h-5" />
+        {value && (
+          <span className="text-[10px] font-extrabold leading-none">
+            {new Date(`${value}T00:00:00`).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', {
+              day: '2-digit',
+              month: 'short'
+            })}
+          </span>
+        )}
+      </button>
+
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+          <div
+            className={`absolute right-0 top-full mt-2 z-50 w-[264px] rounded-2xl border shadow-2xl p-3 courier-menu-pop ${
+              isDark ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <button
+                type="button"
+                onClick={() => moveMonth(-1)}
+                className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer ${isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'}`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <p className="text-xs font-extrabold">{monthName}</p>
+              <button
+                type="button"
+                onClick={() => moveMonth(1)}
+                className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer ${isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'}`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-0.5 text-center">
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+                <span key={d} className={`text-[9px] font-bold py-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  {d}
+                </span>
+              ))}
+              {cells.map((day, i) =>
+                day === null ? (
+                  <span key={`empty-${i}`} />
+                ) : (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => {
+                      onChange(toStr(day));
+                      setIsOpen(false);
+                    }}
+                    className={`h-8 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      value === toStr(day)
+                        ? accent === 'amber'
+                          ? 'bg-amber-500 text-white shadow'
+                          : 'bg-emerald-600 text-white shadow'
+                        : toStr(day) === todayStr()
+                          ? isDark
+                            ? 'bg-slate-800 text-emerald-400'
+                            : 'bg-emerald-50 text-emerald-700'
+                          : isDark
+                            ? 'hover:bg-slate-800 text-slate-200'
+                            : 'hover:bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {day}
+                  </button>
+                )
+              )}
+            </div>
+            <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange('');
+                  setIsOpen(false);
+                }}
+                className="text-[11px] font-bold text-rose-500 hover:text-rose-400 cursor-pointer"
+              >
+                {isBn ? 'সব তারিখ' : 'All dates'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(todayStr());
+                  setIsOpen(false);
+                }}
+                className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer"
+              >
+                {isBn ? 'আজ' : 'Today'}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 export const CourierSectionView: React.FC = () => {
   const { currentUser, userPreferences, showToast } = useApp();
   const isDark = userPreferences.theme === 'dark';
@@ -107,7 +262,8 @@ export const CourierSectionView: React.FC = () => {
   const [exportDate, setExportDate] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
   const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
-  const [statusDate, setStatusDate] = useState<string>('');
+  const [pendingDate, setPendingDate] = useState<string>('');
+  const [sentDate, setSentDate] = useState<string>('');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -178,11 +334,14 @@ export const CourierSectionView: React.FC = () => {
     [records, thisMonthPrefix]
   );
 
-  const statusRecords = statusDate
-    ? records.filter((r) => r.courier_date === statusDate)
-    : records;
-  const pendingCount = statusRecords.filter((r) => (r.status || 'PENDING') === 'PENDING').length;
-  const sentCount = statusRecords.filter((r) => r.status === 'SENT').length;
+  const pendingCount = records.filter(
+    (r) =>
+      (r.status || 'PENDING') === 'PENDING' &&
+      (!pendingDate || r.courier_date === pendingDate)
+  ).length;
+  const sentCount = records.filter(
+    (r) => r.status === 'SENT' && (!sentDate || r.courier_date === sentDate)
+  ).length;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -672,33 +831,9 @@ export const CourierSectionView: React.FC = () => {
       </div>
 
       {/* Stat boxes */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-          {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
-        </p>
-        <div className="flex items-center gap-2">
-          <div className="w-[220px]">
-            <CustomDatePicker
-              value={statusDate}
-              onChange={setStatusDate}
-              label=""
-              isDark={isDark}
-            />
-          </div>
-          {statusDate && (
-            <button
-              type="button"
-              onClick={() => setStatusDate('')}
-              className={`shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full text-[11px] font-bold border cursor-pointer ${
-                isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <X className="w-3 h-3" />
-              {isBn ? 'সব তারিখ' : 'All dates'}
-            </button>
-          )}
-        </div>
-      </div>
+      <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+        {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
         <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
           <div className="flex items-start justify-between">
@@ -750,15 +885,16 @@ export const CourierSectionView: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => {
             if (statusFilter === 'PENDING') {
               setStatusFilter('ALL');
-              if (statusDate && dateFilter === statusDate) setDateFilter('');
+              if (pendingDate && dateFilter === pendingDate) setDateFilter('');
             } else {
               setStatusFilter('PENDING');
-              if (statusDate) setDateFilter(statusDate);
+              if (pendingDate) setDateFilter(pendingDate);
             }
           }}
           className={`rounded-2xl border p-4 md:p-5 text-left transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
@@ -772,8 +908,8 @@ export const CourierSectionView: React.FC = () => {
               </p>
               <p className="text-3xl font-extrabold mt-1 text-amber-500">{pendingCount}</p>
               <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                {statusDate
-                  ? formatDate(statusDate, isBn)
+                {pendingDate
+                  ? formatDate(pendingDate, isBn)
                   : isBn
                     ? 'অফিসে থাকা ফাইল'
                     : 'Files still at the office'}
@@ -788,25 +924,26 @@ export const CourierSectionView: React.FC = () => {
                     : 'Click to view'}
               </p>
             </div>
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-600'
-              }`}
-            >
-              <Clock3 className="w-5 h-5" />
-            </div>
+            <BoxDatePicker
+              value={pendingDate}
+              onChange={setPendingDate}
+              isDark={isDark}
+              isBn={isBn}
+              accent="amber"
+            />
           </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => {
             if (statusFilter === 'SENT') {
               setStatusFilter('ALL');
-              if (statusDate && dateFilter === statusDate) setDateFilter('');
+              if (sentDate && dateFilter === sentDate) setDateFilter('');
             } else {
               setStatusFilter('SENT');
-              if (statusDate) setDateFilter(statusDate);
+              if (sentDate) setDateFilter(sentDate);
             }
           }}
           className={`rounded-2xl border p-4 md:p-5 text-left transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
@@ -822,8 +959,8 @@ export const CourierSectionView: React.FC = () => {
                 {sentCount}
               </p>
               <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                {statusDate
-                  ? formatDate(statusDate, isBn)
+                {sentDate
+                  ? formatDate(sentDate, isBn)
                   : isBn
                     ? 'পাঠানো হয়ে গেছে'
                     : 'Files already sent'}
@@ -838,15 +975,15 @@ export const CourierSectionView: React.FC = () => {
                     : 'Click to view'}
               </p>
             </div>
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
-              }`}
-            >
-              <SendHorizonal className="w-5 h-5" />
-            </div>
+            <BoxDatePicker
+              value={sentDate}
+              onChange={setSentDate}
+              isDark={isDark}
+              isBn={isBn}
+              accent="emerald"
+            />
           </div>
-        </button>
+        </div>
       </div>
 
       {statusFilter !== 'ALL' && (
