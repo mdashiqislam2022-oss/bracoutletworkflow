@@ -408,6 +408,7 @@ export const CourierSectionView: React.FC = () => {
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const [sortOldest, setSortOldest] = useState(false);
   const [undoRecord, setUndoRecord] = useState<CourierRecord | null>(null);
+  const [undoSeconds, setUndoSeconds] = useState(10);
   const undoTimerRef = useRef<number | null>(null);
 
   // Form state — courier date defaults to the present date, always.
@@ -468,6 +469,14 @@ export const CourierSectionView: React.FC = () => {
   }, [loadRecords]);
 
   // Arriving from a courier notification: show Pending and highlight that file.
+  useEffect(() => {
+    if (!undoRecord) return;
+    const interval = window.setInterval(() => {
+      setUndoSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [undoRecord]);
+
   useEffect(() => {
     const focusId = sessionStorage.getItem('courier-focus-record');
     if (!focusId) return;
@@ -791,8 +800,9 @@ export const CourierSectionView: React.FC = () => {
     const deleted = deleteTarget;
     closeDeleteModal();
     setUndoRecord(deleted);
+    setUndoSeconds(10);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    undoTimerRef.current = window.setTimeout(() => setUndoRecord(null), 8000);
+    undoTimerRef.current = window.setTimeout(() => setUndoRecord(null), 10000);
     loadRecords();
   };
 
@@ -3209,33 +3219,38 @@ export const CourierSectionView: React.FC = () => {
 
       {/* Undo delete bar */}
       {undoRecord && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 courier-panel">
-          <div
-            className={`flex items-center gap-3 pl-5 pr-2 py-2 rounded-full shadow-2xl border ${
-              isDark
-                ? 'bg-[#16202F] border-slate-700 text-slate-100 shadow-black/50'
-                : 'bg-slate-900 border-slate-800 text-white shadow-slate-900/30'
-            }`}
-          >
-            <span className="text-xs font-bold whitespace-nowrap">
-              {isBn ? 'ফাইলটি মুছে ফেলা হয়েছে' : 'File deleted'} — {undoRecord.account_title}
-            </span>
-            <button
-              type="button"
-              onClick={() => setUndoRecord(null)}
-              className="px-2 py-2 rounded-full text-slate-300 hover:bg-white/10 cursor-pointer"
-              title={isBn ? 'বন্ধ করুন' : 'Dismiss'}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleUndoDelete}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              {isBn ? 'ফিরিয়ে আনুন' : 'Undo'}
-            </button>
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 courier-panel w-[calc(100%-2rem)] max-w-md">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-2xl shadow-teal-600/40 border border-white/25">
+            <div className="flex items-center gap-3 px-4 py-3">
+              <span className="shrink-0 w-10 h-10 rounded-full bg-white text-teal-700 flex items-center justify-center text-sm font-black shadow-inner">
+                {undoSeconds}s
+              </span>
+              <span className="flex-1 min-w-0 text-sm font-extrabold leading-snug drop-shadow-sm">
+                {isBn ? 'ফাইলটি মুছে ফেলা হয়েছে' : 'File deleted'} — {undoRecord.account_title}
+              </span>
+              <button
+                type="button"
+                onClick={() => setUndoRecord(null)}
+                className="shrink-0 p-1.5 rounded-full text-white/90 hover:bg-white/20 cursor-pointer"
+                title={isBn ? 'বন্ধ করুন' : 'Dismiss'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleUndoDelete}
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-black text-teal-800 bg-white hover:bg-teal-50 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
+              >
+                <Undo2 className="w-4 h-4" />
+                {isBn ? 'ফিরিয়ে আনুন' : 'Undo'}
+              </button>
+            </div>
+            <div className="h-1 bg-white/25">
+              <div
+                className="h-full bg-white transition-all duration-1000 ease-linear"
+                style={{ width: `${(undoSeconds / 10) * 100}%` }}
+              />
+            </div>
           </div>
         </div>
       )}
