@@ -3462,13 +3462,6 @@ export const CourierSectionView: React.FC = () => {
               <div className={`flex items-center justify-end gap-2 px-5 sm:px-6 py-4 border-t flex-wrap ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
                 <button
                   type="button"
-                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, '_blank')}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-extrabold text-white bg-[#25D366] hover:bg-[#1eb85a] shadow-md cursor-pointer transition-all active:scale-[0.98]"
-                >
-                  WhatsApp
-                </button>
-                <button
-                  type="button"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(summaryText);
