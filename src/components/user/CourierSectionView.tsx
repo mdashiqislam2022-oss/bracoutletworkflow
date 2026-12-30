@@ -264,6 +264,7 @@ export const CourierSectionView: React.FC = () => {
   } | null>(null);
   const [actionDate, setActionDate] = useState<string>(todayStr());
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [animatingSendId, setAnimatingSendId] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -552,6 +553,15 @@ export const CourierSectionView: React.FC = () => {
     ? records.filter((r) => r.courier_date === exportDate)
     : filtered;
 
+  const handleSendClick = (record: CourierRecord) => {
+    if (animatingSendId) return;
+    setAnimatingSendId(record.id);
+    window.setTimeout(() => {
+      openStatusAction(record, 'SENT');
+      window.setTimeout(() => setAnimatingSendId(null), 60);
+    }, 500);
+  };
+
   const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
     setActionDate(todayStr());
     setStatusAction({ record, target });
@@ -743,8 +753,20 @@ export const CourierSectionView: React.FC = () => {
         .courier-panel { animation: courier-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .courier-panel-closing { animation: courier-panel-out 0.21s ease-in both; }
         .courier-menu-pop { animation: courier-menu-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top right; }
+        @keyframes courier-send-icon-fly {
+          0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+          55% { transform: translateX(34px) rotate(8deg); opacity: 1; }
+          100% { transform: translateX(52px) rotate(14deg); opacity: 0; }
+        }
+        @keyframes courier-send-text-vanish {
+          0% { transform: translateX(0); opacity: 1; }
+          45% { transform: translateX(10px); opacity: 0.35; }
+          100% { transform: translateX(18px); opacity: 0; }
+        }
+        .courier-send-icon-flying { animation: courier-send-icon-fly 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .courier-send-text-vanishing { animation: courier-send-text-vanish 0.48s ease-in both; }
         @media (prefers-reduced-motion: reduce) {
-          .courier-backdrop, .courier-backdrop-closing, .courier-panel, .courier-panel-closing, .courier-menu-pop { animation-duration: 0.01s; }
+          .courier-backdrop, .courier-backdrop-closing, .courier-panel, .courier-panel-closing, .courier-menu-pop, .courier-send-icon-flying, .courier-send-text-vanishing { animation-duration: 0.01s; }
         }
       `}</style>
       {/* Header */}
@@ -1413,12 +1435,24 @@ export const CourierSectionView: React.FC = () => {
                           ) : (
                             <button
                               type="button"
-                              onClick={() => openStatusAction(r, 'SENT')}
+                              onClick={() => handleSendClick(r)}
                               title={isBn ? 'কুরিয়ার পাঠানো হয়েছে' : 'Mark as sent'}
-                              className="h-8 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-extrabold transition-all cursor-pointer bg-emerald-600 text-white shadow-sm hover:bg-emerald-500"
+                              className="relative overflow-hidden h-8 w-[84px] px-3 rounded-full flex items-center gap-1.5 text-[11px] font-extrabold transition-all cursor-pointer bg-emerald-600 text-white shadow-sm hover:bg-emerald-500"
                             >
-                              <SendHorizonal className="w-3.5 h-3.5" />
-                              {isBn ? 'পাঠান' : 'Send'}
+                              <span
+                                className={`relative z-10 flex shrink-0 ${
+                                  animatingSendId === r.id ? 'courier-send-icon-flying' : ''
+                                }`}
+                              >
+                                <SendHorizonal className="w-3.5 h-3.5" />
+                              </span>
+                              <span
+                                className={`relative z-0 whitespace-nowrap ${
+                                  animatingSendId === r.id ? 'courier-send-text-vanishing' : ''
+                                }`}
+                              >
+                                {isBn ? 'পাঠান' : 'Send'}
+                              </span>
                             </button>
                           )}
                           <button
@@ -2028,7 +2062,7 @@ export const CourierSectionView: React.FC = () => {
           onClick={(e) => { if (e.target === e.currentTarget) closeStatusModal(); }}
         >
           <div
-            className={`w-full max-w-md rounded-[24px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingModal === 'status' ? 'courier-panel-closing' : 'courier-panel'} ${
+            className={`relative w-full max-w-md rounded-[24px] border shadow-2xl ${closingModal === 'status' ? 'courier-panel-closing' : 'courier-panel'} ${
               isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -2071,7 +2105,7 @@ export const CourierSectionView: React.FC = () => {
             </div>
 
             {statusAction.target === 'SENT' && (
-              <div className="px-6 pb-2">
+              <div className="relative z-20 px-6 pb-2">
                 <CustomDatePicker
                   value={actionDate}
                   onChange={setActionDate}
