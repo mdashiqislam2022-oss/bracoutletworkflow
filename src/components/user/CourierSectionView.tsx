@@ -2490,7 +2490,66 @@ export const CourierSectionView: React.FC = () => {
               {fileStatus === 'SENT' && companySelect(formCompany, setFormCompany)}
 
               <div>
-                <label className={labelCls}>{isBn ? 'নোট (ঐচ্ছিক)' : 'Note (optional)'}</label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className={labelCls}>{isBn ? 'নোট (ঐচ্ছিক)' : 'Note (optional)'}</label>
+                  {note.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setNote('')}
+                      className="flex items-center gap-1 text-[11px] font-bold text-red-500 hover:text-red-600 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                      {isBn ? 'নোট মুছুন' : 'Clear note'}
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {[
+                    { bn: 'স্বাক্ষর বাকি', en: 'Signature pending' },
+                    { bn: 'ছবি বাকি', en: 'Photo pending' },
+                    { bn: 'ম্যানেজারের অনুমোদন বাকি', en: 'Manager approval pending' },
+                    { bn: 'ইনিশিয়াল ডিপোজিট বাকি', en: 'Initial deposit pending' },
+                    { bn: 'ফাংশন এখনো হয়নি', en: 'Function not done yet' },
+                    { bn: 'NID কপি বাকি', en: 'NID copy pending' },
+                    { bn: 'নমিনির ছবি বাকি', en: 'Nominee photo pending' },
+                    { bn: 'ঠিকানার প্রমাণ বাকি', en: 'Address proof pending' },
+                    { bn: 'গ্রাহককে ফোন করা হয়েছে', en: 'Customer called' },
+                    { bn: 'আবার যাচাই করতে হবে', en: 'Needs re-check' }
+                  ].map((chip) => {
+                    const text = isBn ? chip.bn : chip.en;
+                    const active = note.includes(text);
+                    return (
+                      <button
+                        key={chip.en}
+                        type="button"
+                        onClick={() => {
+                          if (active) {
+                            setNote(
+                              note
+                                .replace(text, '')
+                                .replace(/,\s*,/g, ',')
+                                .replace(/^\s*,\s*/, '')
+                                .replace(/\s*,\s*$/, '')
+                                .trim()
+                            );
+                          } else {
+                            setNote(note.trim() ? `${note.trim().replace(/,\s*$/, '')}, ${text}` : text);
+                          }
+                        }}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-all active:scale-[0.97] ${
+                          active
+                            ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                            : isDark
+                              ? 'border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800'
+                              : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {active ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                        {text}
+                      </button>
+                    );
+                  })}
+                </div>
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
