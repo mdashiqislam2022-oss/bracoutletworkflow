@@ -274,6 +274,79 @@ const BoxDatePicker: React.FC<{
   );
 };
 
+
+const CompanyDropdown: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+  isDark: boolean;
+  isBn: boolean;
+}> = ({ value, onChange, isDark, isBn }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open ]);
+  return (
+    <div>
+      <label className={`block text-[11px] font-bold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+        {isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}{' '}
+        <span className={`font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+          ({isBn ? 'ঐচ্ছিক' : 'optional'})
+        </span>
+      </label>
+      <div className="relative" ref={ref}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className={`w-full flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-semibold cursor-pointer transition-all ${
+            open ? 'ring-2 ring-emerald-500/40 border-emerald-500' : ''
+          } ${isDark ? 'bg-slate-900/60 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
+        >
+          <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <Truck className="w-4 h-4" />
+          </span>
+          <span className="truncate">{value || (isBn ? 'কোম্পানি বেছে নিন' : 'Select company')}</span>
+          <ChevronDown className={`w-4 h-4 ml-auto shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''} ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
+        </button>
+        {open && (
+          <div
+            className={`absolute left-0 right-0 bottom-full mb-2 z-50 rounded-2xl border shadow-2xl p-1.5 courier-menu-pop max-h-64 overflow-y-auto ${
+              isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+            }`}
+          >
+            {COURIER_COMPANIES.map((c) => {
+              const selected = c === value;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => { onChange(c); setOpen(false); }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer transition-colors text-left ${
+                    selected
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : isDark
+                        ? 'text-slate-200 hover:bg-slate-800'
+                        : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Truck className={`w-4 h-4 shrink-0 ${selected ? 'text-emerald-500' : isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+                  <span className="truncate">{c}</span>
+                  {selected && <Check className="w-4 h-4 ml-auto shrink-0 text-emerald-500" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const CourierSectionView: React.FC = () => {
   const { currentUser, userPreferences, showToast } = useApp();
   const isDark = userPreferences.theme === 'dark';
@@ -342,28 +415,7 @@ export const CourierSectionView: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
 
   const companySelect = (value: string, setter: (v: string) => void) => (
-    <div>
-      <label className={`block text-[11px] font-bold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-        {isBn ? 'কুরিয়ার কোম্পানি' : 'Courier Company'}{' '}
-        <span className={`font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-          ({isBn ? 'ঐচ্ছিক' : 'optional'})
-        </span>
-      </label>
-      <select
-        value={value}
-        onChange={(e) => setter(e.target.value)}
-        className={`w-full rounded-xl border px-3.5 py-3 text-sm font-semibold outline-none cursor-pointer transition-all focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 ${
-          isDark
-            ? 'bg-slate-900/60 border-slate-700 text-slate-100'
-            : 'bg-white border-slate-200 text-slate-900'
-        }`}
-      >
-        <option value="">{isBn ? 'কোম্পানি বেছে নিন' : 'Select company'}</option>
-        {COURIER_COMPANIES.map((c) => (
-          <option key={c} value={c}>{c}</option>
-        ))}
-      </select>
-    </div>
+    <CompanyDropdown value={value} onChange={setter} isDark={isDark} isBn={isBn} />
   );
 
   const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
