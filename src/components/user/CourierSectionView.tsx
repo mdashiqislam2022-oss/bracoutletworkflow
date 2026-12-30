@@ -131,7 +131,7 @@ const BoxDatePicker: React.FC<{
         type="button"
         title={isBn ? 'তারিখ বেছে নিন' : 'Pick a date'}
         onClick={() => setIsOpen((open) => !open)}
-        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer shadow-[0_5px_12px_rgba(15,23,42,0.16)] hover:shadow-[0_7px_16px_rgba(15,23,42,0.20)] hover:-translate-y-px active:translate-y-0 active:shadow-[0_3px_8px_rgba(15,23,42,0.16)] ${
+        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
           value
             ? accent === 'amber'
               ? 'bg-amber-500 text-white border-amber-500 shadow-md'
@@ -258,6 +258,7 @@ export const CourierSectionView: React.FC = () => {
   const [exportDate, setExportDate] = useState<string>('');
   const [fileStatus, setFileStatus] = useState<CourierStatus>('PENDING');
   const [statusFilter, setStatusFilter] = useState<'ALL' | CourierStatus>('ALL');
+  const [activeBox, setActiveBox] = useState<'TODAY' | 'TOTAL' | 'PENDING' | 'SENT' | null>(null);
   const [totalDate, setTotalDate] = useState<string>('');
   const [pendingDate, setPendingDate] = useState<string>('');
   const [sentDate, setSentDate] = useState<string>('');
@@ -1026,16 +1027,18 @@ export const CourierSectionView: React.FC = () => {
           role="button"
           tabIndex={0}
           onClick={() => {
-            if (period === 'TODAY' && statusFilter === 'ALL' && !dateFilter) {
+            if (activeBox === 'TODAY') {
+              setActiveBox(null);
               setPeriod('ALL');
             } else {
+              setActiveBox('TODAY');
               setPeriod('TODAY');
               setStatusFilter('ALL');
               setDateFilter('');
             }
           }}
           className={`rounded-2xl border p-4 md:p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
-            period === 'TODAY' && statusFilter === 'ALL' && !dateFilter
+            activeBox === 'TODAY'
               ? 'ring-2 ring-emerald-500/60 border-emerald-400'
               : ''
           }`}
@@ -1052,7 +1055,7 @@ export const CourierSectionView: React.FC = () => {
                 {formatDate(today, isBn)}
               </p>
               <p className="text-[10px] font-bold mt-1.5 text-emerald-600 dark:text-emerald-400">
-                {period === 'TODAY' && statusFilter === 'ALL' && !dateFilter
+                {activeBox === 'TODAY'
                   ? isBn
                     ? 'সব দেখতে আবার চাপ দিন'
                     : 'Click again to show all'
@@ -1075,17 +1078,19 @@ export const CourierSectionView: React.FC = () => {
           role="button"
           tabIndex={0}
           onClick={() => {
-            if (statusFilter === 'SENT' && period === 'ALL' && dateFilter === totalDate) {
+            if (activeBox === 'TOTAL') {
+              setActiveBox(null);
               setStatusFilter('ALL');
               setDateFilter('');
             } else {
+              setActiveBox('TOTAL');
               setPeriod('ALL');
               setStatusFilter('SENT');
               setDateFilter(totalDate);
             }
           }}
           className={`rounded-2xl border p-4 md:p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
-            statusFilter === 'SENT' && period === 'ALL' && dateFilter === totalDate
+            activeBox === 'TOTAL'
               ? 'ring-2 ring-indigo-500/60 border-indigo-400'
               : ''
           }`}
@@ -1110,7 +1115,7 @@ export const CourierSectionView: React.FC = () => {
                     : `${sentThisMonthCount} sent this month`}
               </p>
               <p className="text-[10px] font-bold mt-1.5 text-indigo-600 dark:text-indigo-400">
-                {statusFilter === 'SENT' && period === 'ALL' && dateFilter === totalDate
+                {activeBox === 'TOTAL'
                   ? isBn
                     ? 'সব দেখতে আবার চাপ দিন'
                     : 'Click again to show all'
@@ -1142,16 +1147,19 @@ export const CourierSectionView: React.FC = () => {
           role="button"
           tabIndex={0}
           onClick={() => {
-            if (statusFilter === 'PENDING') {
+            if (activeBox === 'PENDING') {
+              setActiveBox(null);
               setStatusFilter('ALL');
-              if (pendingDate && dateFilter === pendingDate) setDateFilter('');
+              setDateFilter('');
             } else {
+              setActiveBox('PENDING');
+              setPeriod('ALL');
               setStatusFilter('PENDING');
-              if (pendingDate) setDateFilter(pendingDate);
+              setDateFilter(pendingDate);
             }
           }}
           className={`rounded-2xl border p-4 md:p-5 text-left transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
-            statusFilter === 'PENDING' ? 'ring-2 ring-amber-500/60 border-amber-400' : ''
+            activeBox === 'PENDING' ? 'ring-2 ring-amber-500/60 border-amber-400' : ''
           }`}
         >
           <div className="flex items-start justify-between">
@@ -1168,7 +1176,7 @@ export const CourierSectionView: React.FC = () => {
                     : 'Files still at the office'}
               </p>
               <p className="text-[10px] font-bold mt-1.5 text-amber-600 dark:text-amber-400">
-                {statusFilter === 'PENDING'
+                {activeBox === 'PENDING'
                   ? isBn
                     ? 'সব দেখতে আবার চাপ দিন'
                     : 'Click again to show all'
@@ -1200,16 +1208,19 @@ export const CourierSectionView: React.FC = () => {
           role="button"
           tabIndex={0}
           onClick={() => {
-            if (statusFilter === 'SENT') {
+            if (activeBox === 'SENT') {
+              setActiveBox(null);
               setStatusFilter('ALL');
-              if (sentDate && dateFilter === sentDate) setDateFilter('');
+              setDateFilter('');
             } else {
+              setActiveBox('SENT');
+              setPeriod('ALL');
               setStatusFilter('SENT');
-              if (sentDate) setDateFilter(sentDate);
+              setDateFilter(sentDate);
             }
           }}
           className={`rounded-2xl border p-4 md:p-5 text-left transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-md ${cardBg} ${
-            statusFilter === 'SENT' ? 'ring-2 ring-emerald-500/60 border-emerald-400' : ''
+            activeBox === 'SENT' ? 'ring-2 ring-emerald-500/60 border-emerald-400' : ''
           }`}
         >
           <div className="flex items-start justify-between">
@@ -1228,7 +1239,7 @@ export const CourierSectionView: React.FC = () => {
                     : 'Files already sent'}
               </p>
               <p className="text-[10px] font-bold mt-1.5 text-emerald-600 dark:text-emerald-400">
-                {statusFilter === 'SENT'
+                {activeBox === 'SENT'
                   ? isBn
                     ? 'সব দেখতে আবার চাপ দিন'
                     : 'Click again to show all'
@@ -1277,7 +1288,7 @@ export const CourierSectionView: React.FC = () => {
           </span>
           <button
             type="button"
-            onClick={() => setStatusFilter('ALL')}
+            onClick={() => { setStatusFilter('ALL'); setActiveBox(null); setDateFilter(''); }}
             className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${
               isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
@@ -1319,7 +1330,7 @@ export const CourierSectionView: React.FC = () => {
               <button
                 key={p.id}
                 type="button"
-                onClick={() => { setPeriod(p.id); setDateFilter(''); }}
+                onClick={() => { setPeriod(p.id); setDateFilter(''); setActiveBox(null); setStatusFilter('ALL'); }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   period === p.id && !dateFilter
                     ? isDark
