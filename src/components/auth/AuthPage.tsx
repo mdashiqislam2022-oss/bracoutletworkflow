@@ -420,7 +420,7 @@ const PandaPasswordToggle: React.FC<{
       title={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
       onMouseDown={(e) => e.preventDefault()}
       onClick={handleClick}
-      className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 transition-transform hover:scale-[1.04] active:scale-95"
+      className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50"
     >
       <motion.span
         className="block w-full h-full"
