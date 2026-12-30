@@ -64,6 +64,7 @@ interface CourierRecord {
   account_type: string;
   status: CourierStatus | null;
   sent_date: string | null;
+  tracking_id: string | null;
   note: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
@@ -288,6 +289,7 @@ export const CourierSectionView: React.FC = () => {
     target: CourierStatus;
   } | null>(null);
   const [actionDate, setActionDate] = useState<string>(todayStr());
+  const [actionTrackingId, setActionTrackingId] = useState<string>('');
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [animatingSendId, setAnimatingSendId] = useState<string | null>(null);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
@@ -608,6 +610,7 @@ export const CourierSectionView: React.FC = () => {
 
   const openStatusAction = (record: CourierRecord, target: CourierStatus) => {
     setActionDate(todayStr());
+    setActionTrackingId(record.tracking_id || '');
     setStatusAction({ record, target });
   };
 
@@ -619,6 +622,8 @@ export const CourierSectionView: React.FC = () => {
       .update({
         status: statusAction.target,
         sent_date: statusAction.target === 'SENT' ? actionDate : null,
+        tracking_id:
+          statusAction.target === 'SENT' ? actionTrackingId.trim() || null : statusAction.record.tracking_id,
         updated_at: new Date().toISOString()
       })
       .eq('id', statusAction.record.id);
@@ -663,6 +668,9 @@ export const CourierSectionView: React.FC = () => {
             `   ${isBn ? 'ইনপুট তারিখ' : 'Input Date'}: ${fmt(r.courier_date)}`,
             ...(sent
               ? [`   ${isBn ? 'পাঠানোর তারিখ' : 'Sent Date'}: ${fmt(r.sent_date || r.courier_date)}`]
+              : []),
+            ...(sent && r.tracking_id
+              ? [`   ${isBn ? 'ট্র্যাকিং আইডি' : 'Tracking ID'}: ${r.tracking_id}`]
               : []),
             ...(r.note ? [`   ${isBn ? 'নোট' : 'Note'}: ${r.note}`] : [])
           ]);
@@ -733,6 +741,7 @@ export const CourierSectionView: React.FC = () => {
       ACCOUNT_TYPES.find((t) => t.code === r.account_type)?.name || '',
       r.status === 'SENT' ? 'Sent' : 'Pending',
       r.sent_date || '',
+      r.tracking_id || '',
       r.note || '',
       r.outlet_name || '',
       r.user_name || ''
@@ -747,6 +756,7 @@ export const CourierSectionView: React.FC = () => {
     'Account Type Name',
     'File Status',
     'Sent Date',
+    'Tracking ID',
     'Note',
     'Outlet',
     'Entered By'
@@ -2222,6 +2232,54 @@ export const CourierSectionView: React.FC = () => {
                 </div>
               )}
 
+              {/* Tracking ID — only when saved */}
+              {viewTarget.status === 'SENT' && viewTarget.tracking_id && (
+                <div
+                  className={`mt-3 rounded-2xl border px-4 py-3.5 flex items-center gap-3.5 ${
+                    isDark
+                      ? 'border-indigo-500/30 bg-indigo-500/10'
+                      : 'border-indigo-200 bg-gradient-to-r from-indigo-50 to-violet-50/70'
+                  }`}
+                >
+                  <div className="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25">
+                    <Truck className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      {isBn ? 'কুরিয়ার ট্র্যাকিং আইডি' : 'Courier Tracking ID'}
+                    </p>
+                    <p className="mt-0.5 text-[16px] font-extrabold leading-snug font-mono tracking-wide break-all">
+                      {viewTarget.tracking_id}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    title={isBn ? 'ট্র্যাকিং আইডি কপি করুন' : 'Copy tracking ID'}
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(viewTarget.tracking_id || '');
+                        showToast({
+                          message: isBn ? 'ট্র্যাকিং আইডি কপি হয়েছে।' : 'Tracking ID copied.',
+                          type: 'success'
+                        });
+                      } catch {
+                        showToast({
+                          message: isBn ? 'কপি করা যায়নি।' : 'Copy failed.',
+                          type: 'error'
+                        });
+                      }
+                    }}
+                    className={`ml-auto shrink-0 w-9 h-9 rounded-full flex items-center justify-center border cursor-pointer transition-all active:scale-95 ${
+                      isDark
+                        ? 'border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/20'
+                        : 'border-indigo-200 bg-white text-indigo-600 hover:bg-indigo-100'
+                    }`}
+                  >
+                    <Copy className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
               {/* Note — full width */}
               <div
                 className={`mt-3 rounded-2xl border px-4 py-3.5 ${
@@ -2332,7 +2390,7 @@ export const CourierSectionView: React.FC = () => {
             </div>
 
             {statusAction.target === 'SENT' && (
-              <div className="relative z-20 px-6 pb-2">
+              <div className="relative z-20 px-6 pb-2 space-y-3">
                 <CustomDatePicker
                   value={actionDate}
                   onChange={setActionDate}
@@ -2340,6 +2398,36 @@ export const CourierSectionView: React.FC = () => {
                   required
                   isDark={isDark}
                 />
+                <div>
+                  <label
+                    className={`block text-[11px] font-bold mb-1.5 ${
+                      isDark ? 'text-slate-300' : 'text-slate-600'
+                    }`}
+                  >
+                    {isBn ? 'কুরিয়ার ট্র্যাকিং আইডি' : 'Courier Tracking ID'}{' '}
+                    <span className={`font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                      ({isBn ? 'ঐচ্ছিক' : 'optional'})
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <Truck
+                      className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none ${
+                        isDark ? 'text-slate-500' : 'text-slate-400'
+                      }`}
+                    />
+                    <input
+                      type="text"
+                      value={actionTrackingId}
+                      onChange={(e) => setActionTrackingId(e.target.value)}
+                      placeholder={isBn ? 'ট্র্যাকিং আইডি লিখুন (না লিখলেও চলবে)' : 'Enter tracking ID (optional)'}
+                      className={`w-full rounded-xl border pl-10 pr-3.5 py-3 text-sm font-semibold outline-none transition-all focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 ${
+                        isDark
+                          ? 'bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500'
+                          : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                      }`}
+                    />
+                  </div>
+                </div>
               </div>
             )}
 

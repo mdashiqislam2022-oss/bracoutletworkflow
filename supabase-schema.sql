@@ -694,3 +694,7 @@ CREATE INDEX IF NOT EXISTS idx_courier_records_status ON public.courier_records(
 
 -- Date a pending courier file was actually sent
 ALTER TABLE public.courier_records ADD COLUMN IF NOT EXISTS sent_date DATE;
+
+-- Courier tracking ID (optional, added 2026-12-31)
+alter table public.courier_records add column if not exists tracking_id text;
+create index if not exists idx_courier_records_tracking_id on public.courier_records (tracking_id);
