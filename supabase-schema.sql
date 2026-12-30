@@ -711,3 +711,6 @@ alter table public.courier_records add column if not exists serial_number bigint
 create sequence if not exists public.courier_records_serial_seq;
 alter table public.courier_records alter column serial_number set default nextval('public.courier_records_serial_seq');
 create unique index if not exists idx_courier_records_serial on public.courier_records(serial_number);
+
+-- Courier sticky note colour
+alter table public.courier_records add column if not exists note_color text;

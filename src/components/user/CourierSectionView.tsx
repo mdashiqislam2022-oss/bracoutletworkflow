@@ -97,6 +97,7 @@ interface CourierRecord {
   is_urgent: boolean | null;
   serial_number: number | null;
   note: string | null;
+  note_color: string | null;
   outlet_id: string | null;
   outlet_name: string | null;
   outlet_code: string | null;
@@ -105,6 +106,17 @@ interface CourierRecord {
   created_at: string;
   updated_at: string;
 }
+
+
+const NOTE_COLORS: Record<string, { bg: string; text: string; border: string; swatch: string }> = {
+  yellow: { bg: 'linear-gradient(135deg,#fef9c3,#fef08a 55%,#fde68a)', text: '#713f12', border: 'rgba(253,224,71,0.7)', swatch: '#fde047' },
+  pink: { bg: 'linear-gradient(135deg,#fce7f3,#fbcfe8 55%,#f9a8d4)', text: '#831843', border: 'rgba(249,168,212,0.7)', swatch: '#f9a8d4' },
+  mint: { bg: 'linear-gradient(135deg,#d1fae5,#a7f3d0 55%,#6ee7b7)', text: '#064e3b', border: 'rgba(110,231,183,0.7)', swatch: '#6ee7b7' },
+  sky: { bg: 'linear-gradient(135deg,#e0f2fe,#bae6fd 55%,#7dd3fc)', text: '#0c4a6e', border: 'rgba(125,211,252,0.7)', swatch: '#7dd3fc' },
+  lavender: { bg: 'linear-gradient(135deg,#ede9fe,#ddd6fe 55%,#c4b5fd)', text: '#4c1d95', border: 'rgba(196,181,253,0.7)', swatch: '#c4b5fd' },
+  peach: { bg: 'linear-gradient(135deg,#ffedd5,#fed7aa 55%,#fdba74)', text: '#7c2d12', border: 'rgba(253,186,116,0.7)', swatch: '#fdba74' }
+};
+const noteColorOf = (key?: string | null) => NOTE_COLORS[key || 'yellow'] || NOTE_COLORS.yellow;
 
 const formatSerial = (n?: number | null) => (n ? `CR-${String(n).padStart(3, '0')}` : '');
 
@@ -430,6 +442,7 @@ export const CourierSectionView: React.FC = () => {
   const [undoRecord, setUndoRecord] = useState<CourierRecord | null>(null);
   const [noteTarget, setNoteTarget] = useState<CourierRecord | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [noteColor, setNoteColor] = useState('yellow');
   const [isSavingNote, setIsSavingNote] = useState(false);
   const [undoSeconds, setUndoSeconds] = useState(10);
   const undoTimerRef = useRef<number | null>(null);
@@ -684,6 +697,7 @@ export const CourierSectionView: React.FC = () => {
   const openNoteEditor = (record: CourierRecord) => {
     setNoteTarget(record);
     setNoteDraft(record.note || '');
+    setNoteColor(record.note_color || 'yellow');
   };
 
   const closeNoteModal = () => {
@@ -699,7 +713,7 @@ export const CourierSectionView: React.FC = () => {
     setIsSavingNote(true);
     const { error } = await supabase
       .from('courier_records')
-      .update({ note: noteDraft.trim() || null, updated_at: new Date().toISOString() })
+      .update({ note: noteDraft.trim() || null, note_color: noteColor, updated_at: new Date().toISOString() })
       .eq('id', noteTarget.id);
     setIsSavingNote(false);
     if (error) {
@@ -2206,7 +2220,8 @@ export const CourierSectionView: React.FC = () => {
                             type="button"
                             onClick={() => openNoteEditor(r)}
                             title={isBn ? 'নোট বদলাতে চাপ দিন' : 'Click to edit note'}
-                            className="relative block w-full text-left cursor-pointer hover:-rotate-2 hover:scale-[1.03] transition-transform -rotate-1 rounded-[3px] px-3 pt-3.5 pb-2.5 text-xs font-bold leading-snug text-[#713f12] shadow-[0_4px_10px_rgba(161,98,7,0.25)] border border-yellow-300/70 bg-gradient-to-br from-[#fef9c3] via-[#fef08a] to-[#fde68a]"
+                            style={{ background: noteColorOf(r.note_color).bg, color: noteColorOf(r.note_color).text, borderColor: noteColorOf(r.note_color).border }}
+                            className="relative block w-full text-left cursor-pointer hover:-rotate-2 hover:scale-[1.03] transition-transform -rotate-1 rounded-[3px] px-3 pt-3.5 pb-2.5 text-xs font-bold leading-snug shadow-[0_4px_10px_rgba(0,0,0,0.18)] border"
                           >
                             <Pin className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 text-red-500 fill-red-500 drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)] rotate-45" />
                             <span className="line-clamp-3">{r.note}</span>
@@ -3738,7 +3753,19 @@ export const CourierSectionView: React.FC = () => {
                   );
                 })}
               </div>
-              <div className="relative -rotate-1 rounded-[4px] border border-yellow-300/70 bg-gradient-to-br from-[#fef9c3] via-[#fef08a] to-[#fde68a] shadow-[0_6px_16px_rgba(161,98,7,0.25)] px-4 pt-5 pb-3">
+              <div style={{ background: noteColorOf(noteColor).bg, borderColor: noteColorOf(noteColor).border }} className="relative -rotate-1 rounded-[4px] border shadow-[0_6px_16px_rgba(0,0,0,0.18)] px-4 pt-5 pb-3 transition-all">
+                <div className="absolute top-2 right-2.5 flex items-center gap-1.5 bg-white/60 backdrop-blur rounded-full px-2 py-1 shadow-sm">
+                  {Object.entries(NOTE_COLORS).map(([key, c]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setNoteColor(key)}
+                      title={key}
+                      style={{ background: c.swatch }}
+                      className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded-full cursor-pointer transition-transform hover:scale-110 ${noteColor === key ? 'ring-2 ring-slate-700 ring-offset-1 scale-110' : 'ring-1 ring-black/10'}`}
+                    />
+                  ))}
+                </div>
                 <Pin className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 text-red-500 fill-red-500 drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)] rotate-45" />
                 <textarea
                   value={noteDraft}
@@ -3746,7 +3773,8 @@ export const CourierSectionView: React.FC = () => {
                   rows={3}
                   autoFocus
                   placeholder={isBn ? 'নোট লিখুন…' : 'Write a note…'}
-                  className="w-full bg-transparent resize-none outline-none text-sm font-bold text-[#713f12] placeholder:text-[#a16207]/60"
+                  style={{ color: noteColorOf(noteColor).text }}
+                  className="w-full bg-transparent resize-none outline-none text-sm font-bold pr-36 placeholder:opacity-50"
                 />
               </div>
             </div>
