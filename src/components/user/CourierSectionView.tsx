@@ -34,7 +34,8 @@ import {
   Undo2,
   Sparkles,
   Copy,
-  TriangleAlert
+  TriangleAlert,
+  BarChart3
 } from 'lucide-react';
 
 // Account type short forms (Agent Banking Type of Account Scheme).
@@ -309,6 +310,7 @@ export const CourierSectionView: React.FC = () => {
   const [bulkDate, setBulkDate] = useState<string>(todayStr());
   const [bulkTrackingId, setBulkTrackingId] = useState<string>('');
   const [isBulkSaving, setIsBulkSaving] = useState(false);
+  const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
 
   // Form state — courier date defaults to the present date, always.
   const [courierDate, setCourierDate] = useState(todayStr());
@@ -414,6 +416,38 @@ export const CourierSectionView: React.FC = () => {
     return Math.max(0, Math.floor((end - start) / 86400000));
   };
   const overduePendingCount = records.filter((r) => pendingAgeDays(r) > 7).length;
+
+  // Compact analytics for the current month.
+  const analytics = useMemo(() => {
+    const now = new Date();
+    const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const sent = records.filter((r) => (r.status || 'PENDING') === 'SENT');
+    const sentThisMonth = sent.filter((r) => (r.sent_date || r.courier_date).startsWith(monthPrefix));
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const daily = Array.from({ length: daysInMonth }, (_, i) => {
+      const day = String(i + 1).padStart(2, '0');
+      return {
+        day: i + 1,
+        count: sentThisMonth.filter((r) => (r.sent_date || r.courier_date) === `${monthPrefix}-${day}`).length
+      };
+    });
+    const maxDaily = Math.max(1, ...daily.map((d) => d.count));
+    const typeCounts = ACCOUNT_TYPES.map((t) => ({
+      code: t.code,
+      count: records.filter((r) => r.account_type === t.code).length
+    }))
+      .filter((t) => t.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 4);
+    const maxType = Math.max(1, ...typeCounts.map((t) => t.count));
+    const turnarounds = sent
+      .map((r) => Math.floor((new Date(`${r.sent_date || r.courier_date}T00:00:00`).getTime() - new Date(`${r.courier_date}T00:00:00`).getTime()) / 86400000))
+      .filter((d) => d >= 0);
+    const avgDays = turnarounds.length
+      ? turnarounds.reduce((a, b) => a + b, 0) / turnarounds.length
+      : null;
+    return { daily, maxDaily, typeCounts, maxType, avgDays, sentThisMonth: sentThisMonth.length };
+  }, [records]);
   const sentCount = records.filter(
     (r) => r.status === 'SENT' && (!sentDate || (r.sent_date || r.courier_date) === sentDate)
   ).length;
@@ -1422,6 +1456,86 @@ export const CourierSectionView: React.FC = () => {
       )}
 
       {/* Search + filters */}
+      {/* Compact collapsible analytics */}
+      <div className={`rounded-2xl border overflow-hidden ${cardBg}`}>
+        <button
+          type="button"
+          onClick={() => setIsAnalyticsOpen((v) => !v)}
+          className="w-full flex items-center gap-2.5 px-4 py-2.5 cursor-pointer text-left"
+        >
+          <span className="w-7 h-7 rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400 flex items-center justify-center shrink-0">
+            <BarChart3 className="w-4 h-4" />
+          </span>
+          <span className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
+            {isBn ? 'এই মাসের অ্যানালাইসিস' : 'This Month Analytics'}
+          </span>
+          <span className={`text-[11px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            {isBn
+              ? `পাঠানো ${analytics.sentThisMonth}টি${analytics.avgDays !== null ? ` · গড়ে ${analytics.avgDays.toFixed(1)} দিনে` : ''}`
+              : `${analytics.sentThisMonth} sent${analytics.avgDays !== null ? ` · avg ${analytics.avgDays.toFixed(1)} days` : ''}`}
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 ml-auto shrink-0 transition-transform duration-300 ${isAnalyticsOpen ? 'rotate-180' : ''} ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+          />
+        </button>
+        <div
+          className="grid transition-all duration-300 ease-out"
+          style={{
+            gridTemplateRows: isAnalyticsOpen ? '1fr' : '0fr',
+            opacity: isAnalyticsOpen ? 1 : 0
+          }}
+        >
+          <div className="overflow-hidden">
+            <div className={`grid md:grid-cols-5 gap-4 px-4 pb-3.5 pt-1 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+              <div className="md:col-span-3">
+                <p className={`text-[10px] font-extrabold uppercase tracking-wide mb-2 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {isBn ? 'প্রতিদিন পাঠানো ফাইল' : 'Files sent per day'}
+                </p>
+                <div className="flex items-end gap-[3px] h-16">
+                  {analytics.daily.map((d) => (
+                    <div
+                      key={d.day}
+                      title={`${d.day}: ${d.count}`}
+                      className={`flex-1 rounded-t-sm transition-all ${d.count > 0 ? 'bg-emerald-500' : isDark ? 'bg-slate-800' : 'bg-slate-100'}`}
+                      style={{ height: `${Math.max(6, (d.count / analytics.maxDaily) * 100)}%` }}
+                    />
+                  ))}
+                </div>
+                <div className={`flex justify-between text-[9px] font-bold mt-1 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <span>1</span>
+                  <span>{Math.ceil(analytics.daily.length / 2)}</span>
+                  <span>{analytics.daily.length}</span>
+                </div>
+              </div>
+              <div className="md:col-span-2">
+                <p className={`text-[10px] font-extrabold uppercase tracking-wide mb-2 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {isBn ? 'অ্যাকাউন্ট টাইপ অনুযায়ী' : 'By account type'}
+                </p>
+                <div className="space-y-1.5">
+                  {analytics.typeCounts.length === 0 && (
+                    <p className={`text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                      {isBn ? 'এখনো কোনো তথ্য নেই' : 'No data yet'}
+                    </p>
+                  )}
+                  {analytics.typeCounts.map((t) => (
+                    <div key={t.code} className="flex items-center gap-2">
+                      <span className={`w-12 text-[10px] font-extrabold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{t.code}</span>
+                      <div className={`flex-1 h-2 rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                        <div
+                          className="h-full rounded-full bg-violet-500 transition-all"
+                          style={{ width: `${(t.count / analytics.maxType) * 100}%` }}
+                        />
+                      </div>
+                      <span className={`w-6 text-right text-[11px] font-extrabold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{t.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className={`relative z-0 rounded-2xl border p-3 md:p-4 ${cardBg}`}>
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
           <div className="relative flex-1">
