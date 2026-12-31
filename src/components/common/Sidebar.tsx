@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   LayoutDashboard,
@@ -43,6 +43,34 @@ export const Sidebar: React.FC = () => {
     triggerAfoTransferReset
   } = useApp();
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
+  const userNavRef = useRef<HTMLElement | null>(null);
+  const userItemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pill, setPill] = useState<{ top: number; height: number; left: number; width: number } | null>(null);
+  const [pillReady, setPillReady] = useState(false);
+
+  const measurePill = () => {
+    const nav = userNavRef.current;
+    const btn = userItemRefs.current[activeNavTab];
+    if (!nav || !btn) { setPill(null); return; }
+    const navRect = nav.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const bleed = isSidebarOpen ? 12 : 6;
+    const next = {
+      top: btnRect.top - navRect.top,
+      height: btnRect.height,
+      left: isSidebarOpen ? 0 : btnRect.left - navRect.left,
+      width: isSidebarOpen ? navRect.width + bleed : navRect.width - (btnRect.left - navRect.left) + bleed,
+    };
+    setPill((prev) => (prev && Math.abs(prev.top - next.top) < 0.5 && Math.abs(prev.height - next.height) < 0.5 && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.width - next.width) < 0.5 ? prev : next));
+  };
+
+  useLayoutEffect(() => { measurePill(); });
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setPillReady(true));
+    window.addEventListener('resize', measurePill);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measurePill); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
@@ -232,7 +260,30 @@ export const Sidebar: React.FC = () => {
             })}
           </nav>
         ) : (
-          <nav className="flex flex-col gap-3 w-full">
+          <nav ref={userNavRef} className="relative flex flex-col gap-3 w-full">
+            {pill && (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`}
+                style={{
+                  top: 0,
+                  height: pill.height,
+                  width: pill.width,
+                  transform: `translate(${pill.left}px, ${pill.top}px)`,
+                  transition: pillReady && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'transform 450ms cubic-bezier(0.22,1.2,0.36,1), width 300ms cubic-bezier(0.22,1,0.36,1), height 300ms ease'
+                    : 'none',
+                  willChange: 'transform',
+                }}
+              >
+                <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute right-0 w-[18px] h-[18px]" style={{ top: '-17px' }}>
+                  <path d="M18 0 A18 18 0 0 1 0 18 L18 18 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
+                </svg>
+                <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute right-0 w-[18px] h-[18px]" style={{ bottom: '-17px' }}>
+                  <path d="M0 0 L18 0 L18 18 A18 18 0 0 0 0 0 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
+                </svg>
+              </div>
+            )}
             {userNavGroups.map((group) => (
               <div key={group.section} className="flex flex-col gap-1.5 w-full">
                 {isSidebarOpen && (
@@ -252,6 +303,7 @@ export const Sidebar: React.FC = () => {
                   return (
                     <button
                       key={item.id}
+                      ref={(el) => { userItemRefs.current[item.id] = el; }}
                       id={`sidebar-nav-${item.id}`}
                       onClick={() => {
                         if (isDisabled) {
@@ -268,46 +320,24 @@ export const Sidebar: React.FC = () => {
                       }}
                       aria-disabled={isDisabled}
                       title={isDisabled ? `${item.label} (${currentLang === 'bn' ? 'বন্ধ' : 'Disabled'})` : item.label}
-                      className={`flex items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
+                      className={`relative z-10 flex items-center transition-colors duration-300 ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
                         isSidebarOpen
                           ? `gap-2.5 px-3 py-2.5 text-xs font-semibold text-left ${
                               isActive
-                                ? `relative z-10 w-[calc(100%+12px)] -mr-3 text-[#0B3B39] font-bold rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
+                                ? 'w-full text-[#0B3B39] font-bold rounded-l-full rounded-r-none'
                                 : isDashboard
                                   ? 'w-full rounded-2xl bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
                                   : 'w-full rounded-2xl text-teal-50/90 hover:text-white hover:bg-white/15'
                           }`
                           : `w-9 h-9 sm:w-10 sm:h-10 justify-center ${
                               isActive
-                                ? `relative z-10 ml-auto -mr-1.5 text-[#0B3B39] rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
+                                ? 'ml-auto text-[#0B3B39] rounded-l-full rounded-r-none'
                                 : isDashboard
                                   ? 'mx-auto rounded-full bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
                                   : 'mx-auto rounded-full text-teal-50/90 hover:text-white hover:bg-white/15'
                           }`
                       }`}
                     >
-                      {isActive && (
-                        <>
-                          {/* Concave inverse-radius notches where the pill merges into the sidebar's right edge.
-                              SVG paths (anti-aliased) overlapping the pill by 1px so no seam/artifact shows. */}
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 18 18"
-                            className="pointer-events-none absolute right-0 w-[18px] h-[18px]"
-                            style={{ top: '-17px' }}
-                          >
-                            <path d="M18 0 A18 18 0 0 1 0 18 L18 18 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
-                          </svg>
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 18 18"
-                            className="pointer-events-none absolute right-0 w-[18px] h-[18px]"
-                            style={{ bottom: '-17px' }}
-                          >
-                            <path d="M0 0 L18 0 L18 18 A18 18 0 0 0 0 0 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
-                          </svg>
-                        </>
-                      )}
                       <Icon
                         style={{ color: isActive ? '#0F766E' : '#FFFFFF' }}
                         className="w-4 h-4 shrink-0 transition-colors"
