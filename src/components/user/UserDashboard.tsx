@@ -344,9 +344,16 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean }> = ({ 
           the belly while leaning, then unfolds and waves goodbye
           with the hand in front before walking away */}
       <g className="animate-calendar-panda-arm-right">
-        <path d="M119 63 C124 71 126 79 124 87" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
-        <path d="M120 66 C123.5 72 124.5 78 123.5 84" fill="none" stroke="#3D3D3D" strokeWidth="3.4" strokeLinecap="round" opacity="0.55" />
-        <ellipse cx="124" cy="88" rx="3.4" ry="2.6" fill="#F9A8B8" opacity="0.9" />
+        {/* upper arm (shoulder to elbow); the forearm below is the
+            same original curve split at the elbow so the wrist can
+            bend and flop naturally while waving, shape unchanged */}
+        <path d="M119 63 C121.5 67 123.25 71 124.1 75" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
+        <path d="M120 66 C122 69.5 123 72.5 123.4 75.5" fill="none" stroke="#3D3D3D" strokeWidth="3.4" strokeLinecap="round" opacity="0.55" />
+        <g className="animate-calendar-panda-forearm-right">
+          <path d="M124.1 75 C125 79 125 83 124 87" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
+          <path d="M123.4 75.5 C123.9 78.5 123.8 81.5 123.5 84" fill="none" stroke="#3D3D3D" strokeWidth="3.4" strokeLinecap="round" opacity="0.55" />
+          <ellipse cx="124" cy="88" rx="3.4" ry="2.6" fill="#F9A8B8" opacity="0.9" />
+        </g>
       </g>
       {/* festive party hat + sparkles (shape unchanged) */}
       {festive && (
