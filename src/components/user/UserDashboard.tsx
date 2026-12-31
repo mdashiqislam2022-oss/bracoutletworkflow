@@ -1261,23 +1261,43 @@ export const UserDashboard: React.FC = () => {
           {/* Reference-style indigo mountain area chart */}
           <div className="relative mt-2 flex flex-1 flex-col" onMouseLeave={() => setHoverWeekday(null)}>
             <div className="relative min-h-[198px] flex-1" style={{ containerType: 'inline-size' }}>
-              {/* pale fanned banknotes above the graph, like the reference */}
-              <svg aria-hidden="true" viewBox="0 0 230 160" className="pointer-events-none absolute -top-12 right-[-14px] z-0 w-[62%] max-w-[230px]"
-                style={{ filter: 'drop-shadow(0 14px 18px rgba(0,0,0,0.13))', opacity: isDark ? 0.55 : 1 }}>
+              {/* pale fanned banknotes above the graph, exactly like the
+                  reference: three wavy paper notes fanned diagonally
+                  upward-right, each rotated and offset behind the next */}
+              <svg aria-hidden="true" viewBox="0 0 260 190" className="pointer-events-none absolute -top-16 right-[-18px] z-0 w-[68%] max-w-[250px]"
+                style={{ opacity: isDark ? 0.55 : 1 }}>
+                <defs>
+                  <linearGradient id="weekly-note-fill" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={isDark ? '#39424B' : '#FFFFFF'} />
+                    <stop offset="55%" stopColor={isDark ? '#2C343C' : '#F4F4F4'} />
+                    <stop offset="100%" stopColor={isDark ? '#232A31' : '#E9E9E9'} />
+                  </linearGradient>
+                  {/* wavy paper note shape: curved top/bottom edges so the
+                      note bends like real paper, not a flat rectangle */}
+                  <path id="weekly-note-shape" d="M10 22 C48 6 116 0 168 12 C174 34 172 60 164 84 C116 98 48 100 12 88 C5 66 5 42 10 22 Z" />
+                  <clipPath id="weekly-note-clip"><use href="#weekly-note-shape" /></clipPath>
+                </defs>
                 {[
-                  { r: -24, x: 26, y: 6 },
-                  { r: -13, x: 20, y: 22 },
-                  { r: -2, x: 14, y: 42 },
+                  { r: -34, x: 62, y: 2 },
+                  { r: -24, x: 46, y: 26 },
+                  { r: -14, x: 28, y: 54 },
                 ].map((n, i) => (
-                  <g key={i} transform={`translate(${n.x} ${n.y}) rotate(${n.r} 95 48)`}>
-                    <rect x="0" y="0" width="190" height="96" rx="10"
-                      fill={isDark ? '#2A3138' : '#F5F5F5'} stroke={isDark ? '#3A434C' : '#E2E2E2'} strokeWidth="1.5" />
-                    <rect x="9" y="9" width="172" height="78" rx="7" fill="none"
-                      stroke={isDark ? '#454F59' : '#E7E7E7'} strokeWidth="1.5" />
-                    <circle cx="95" cy="48" r="27" fill={isDark ? '#454F59' : '#DBDBDB'} opacity="0.75" />
-                    <circle cx="26" cy="48" r="10" fill={isDark ? '#454F59' : '#DEDEDE'} opacity="0.7" />
-                    <circle cx="164" cy="48" r="10" fill={isDark ? '#454F59' : '#DEDEDE'} opacity="0.7" />
-                    <circle cx="95" cy="48" r="27" fill="none" stroke={isDark ? '#59636E' : '#CFCFCF'} strokeWidth="1.5" opacity="0.8" />
+                  <g key={i} transform={`translate(${n.x} ${n.y}) rotate(${n.r} 88 50)`}
+                    style={{ filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.14))' }}>
+                    <use href="#weekly-note-shape" fill="url(#weekly-note-fill)"
+                      stroke={isDark ? '#454F59' : '#E1E1E1'} strokeWidth="1.5" />
+                    <g clipPath="url(#weekly-note-clip)">
+                      {/* soft bend shading across the paper */}
+                      <path d="M-10 30 C60 14 130 12 190 26 L190 58 C120 44 50 46 -10 62 Z"
+                        fill={isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.65)'} />
+                      <path d="M-10 78 C60 64 130 62 190 76 L190 112 L-10 112 Z"
+                        fill={isDark ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.045)'} />
+                      <circle cx="88" cy="50" r="26" fill={isDark ? '#4A545E' : '#D9D9D9'} opacity="0.8" />
+                      <circle cx="28" cy="52" r="9" fill={isDark ? '#4A545E' : '#DEDEDE'} opacity="0.75" />
+                      <circle cx="148" cy="46" r="9" fill={isDark ? '#4A545E' : '#DEDEDE'} opacity="0.75" />
+                    </g>
+                    <path d="M18 28 C52 15 112 10 158 19 C162 37 161 57 155 76 C112 88 52 89 20 80 C14 62 14 44 18 28 Z"
+                      fill="none" stroke={isDark ? '#4A545E' : '#E6E6E6'} strokeWidth="1.5" />
                   </g>
                 ))}
               </svg>
