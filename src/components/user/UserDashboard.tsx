@@ -48,7 +48,7 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const addDays = (d: Date, n: number) => { const c = new Date(d); c.setDate(c.getDate() + n); return c; };
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number }> = ({ date, isBn, curl = 0 }) => {
+const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: boolean }> = ({ date, isBn, curl = 0, torn = false }) => {
   const holiday = date.getDay() === 5 || date.getDay() === 6; // Fri / Sat
   const locale = isBn ? 'bn-BD' : 'en-GB';
   const monthYear = date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
@@ -56,7 +56,10 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number }> = ({ 
   const dayNum = new Intl.NumberFormat(isBn ? 'bn-BD' : 'en-US', { useGrouping: false }).format(date.getDate());
   const curlSize = 17 + curl * 23;
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-white via-[#FFFEFA] to-[#F1EFE6] text-[#0B3B39] shadow-[0_18px_30px_-14px_rgba(0,0,0,0.55)] ring-1 ring-black/10">
+    <div
+      className="absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-white via-[#FFFEFA] to-[#F1EFE6] text-[#0B3B39] shadow-[0_18px_30px_-14px_rgba(0,0,0,0.55)] ring-1 ring-black/10"
+      style={torn ? { clipPath: 'polygon(0 18%,4% 15.5%,8% 19%,13% 16%,18% 20%,23% 15.5%,28% 18.5%,33% 16.5%,38% 20%,43% 15.5%,48% 18%,53% 16%,58% 19.5%,63% 15.5%,68% 18.5%,73% 16%,78% 20%,83% 15.5%,88% 18%,93% 16.5%,97% 19%,100% 16%,100% 100%,0 100%)' } : undefined}
+    >
       {/* top binding strip with holes */}
       <div className={`relative flex h-[15px] items-center justify-center gap-3.5 ${holiday ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
         {[0, 1, 2].map((i) => (
@@ -64,6 +67,10 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number }> = ({ 
         ))}
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
       </div>
+      {torn && (
+        <span aria-hidden="true" className="absolute inset-x-0 top-[14px] z-10 h-[7px] bg-gradient-to-b from-[#FFFDF4] to-[#E8E2CF]"
+          style={{ clipPath: 'polygon(0 0,4% 55%,8% 10%,13% 70%,18% 15%,23% 80%,28% 25%,33% 65%,38% 10%,43% 75%,48% 30%,53% 60%,58% 5%,63% 80%,68% 25%,73% 65%,78% 10%,83% 75%,88% 30%,93% 60%,97% 15%,100% 55%,100% 100%,0 100%)' }} />
+      )}
       <div className="flex flex-col items-center px-1.5 pt-1 text-center">
         <span className={`text-[8px] font-extrabold uppercase tracking-[0.12em] ${holiday ? 'text-red-600' : 'text-[#0F766E]'}`}>{monthYear}</span>
         <span
@@ -117,7 +124,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       if (sameDay(baseRef.current, realRef.current)) return;
       if (reducedMotion) { setBaseDate(realRef.current); return; }
       setPhase('returning');
-      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 620);
+      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 560);
     }, 3000);
   };
 
@@ -136,7 +143,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       setDrag({ x: 0, y: 0 });
       setPhase('idle');
       if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
-    }, 960);
+    }, 1250);
   };
 
   // Real-time: watch for midnight, then auto tear to the new date.
@@ -216,11 +223,11 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
             filter: progress > 0 ? `drop-shadow(${-progress * 14}px ${progress * 16}px ${progress * 14}px rgba(0,0,0,0.35))` : undefined,
           }}
         >
-          <CalendarPage date={baseDate} isBn={isBn} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} />
+          <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} />
         </div>
-        {/* returning real-date page slides back on top */}
+        {/* returning real-date page fades in place inside the calendar */}
         {phase === 'returning' && (
-          <div className="animate-calendar-return absolute inset-0" style={{ transformOrigin: '18% 8%' }}>
+          <div className="animate-calendar-return absolute inset-0" style={{ transformOrigin: '50% 50%' }}>
             <CalendarPage date={realToday} isBn={isBn} />
           </div>
         )}
