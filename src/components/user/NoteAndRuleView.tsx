@@ -58,6 +58,8 @@ export const NoteAndRuleView: React.FC = () => {
   const [formColor, setFormColor] = useState<ColorKey>('teal');
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [viewNoteId, setViewNoteId] = useState<string | null>(null);
+  const [closingPreview, setClosingPreview] = useState(false);
+  const closePreview = () => { setClosingPreview(true); window.setTimeout(() => { setViewNoteId(null); setClosingPreview(false); }, 210); };
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [colorFilter, setColorFilter] = useState<ColorKey | 'all' | 'pinned'>('all');
@@ -379,34 +381,59 @@ export const NoteAndRuleView: React.FC = () => {
         )
       )}
 
-      {/* Preview modal */}
+      {/* Preview modal — same style as Courier Section view popup */}
+      <style>{`
+        @keyframes note-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes note-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes note-panel-in { 0% { opacity: 0; transform: translateY(18px) scale(0.96); } 60% { opacity: 1; transform: translateY(-2px) scale(1.005); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes note-panel-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(14px) scale(0.96); } }
+        .note-backdrop { animation: note-backdrop-in 0.22s ease-out both; }
+        .note-backdrop-closing { animation: note-backdrop-out 0.21s ease-in both; }
+        .note-panel { animation: note-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .note-panel-closing { animation: note-panel-out 0.21s ease-in both; }
+        @media (prefers-reduced-motion: reduce) { .note-backdrop, .note-backdrop-closing, .note-panel, .note-panel-closing { animation-duration: 0.01s; } }
+      `}</style>
       {viewNoteId && (() => {
         const n = myNotes.find((x) => x.id === viewNoteId);
         if (!n) return null;
         const c = COLORS[colorOf(n.id)];
+        const pinned = prefs.pinned.includes(n.id);
         return (
-          <div className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${popupBackdrop}`} onClick={() => setViewNoteId(null)}>
-            <div className={`relative overflow-hidden rounded-3xl border max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-[0_24px_60px_-24px_rgba(15,118,110,0.35)] ring-1 ring-white/60 animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
-              <div className={`h-2 bg-gradient-to-r ${c.bar}`} />
-              <div className="p-5 md:p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className={`font-extrabold text-lg leading-snug ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{n.title}</h3>
-                    <div className={`text-[11px] flex flex-wrap items-center gap-2 mt-1.5 ${muted}`}>
-                      <span className="flex items-center gap-1"><Calendar size={11} /> {formatDate(n.noteDate)}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.chip}`}>{L(c.bn, c.en)}</span>
-                      <span className="flex items-center gap-1"><Hash size={11} /> {wordCount(n.contentHtml)} {L('শব্দ', 'words')}</span>
+          <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingPreview ? 'note-backdrop-closing' : 'note-backdrop'}`}
+            onClick={(e) => { if (e.target === e.currentTarget) closePreview(); }}>
+            <div className={`w-full max-w-2xl rounded-[26px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingPreview ? 'note-panel-closing' : 'note-panel'} ${isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}>
+              <div className="relative overflow-hidden px-6 pt-6 pb-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white rounded-t-[26px]">
+                <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-white/10" />
+                <div className="absolute -right-2 top-14 w-24 h-24 rounded-full bg-white/10" />
+                <div className="relative flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 backdrop-blur-sm"><StickyNote className="w-6 h-6" /></div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100/90">{L('নোট বিস্তারিত', 'Note Details')}</p>
+                      <h2 className="text-lg sm:text-xl font-extrabold leading-tight truncate">{n.title}</h2>
+                      <p className="text-xs text-emerald-50/90 mt-0.5">{formatDate(n.noteDate)}</p>
                     </div>
                   </div>
-                  <button onClick={() => setViewNoteId(null)} className={iconBtn} aria-label={L('বন্ধ করুন', 'Close')}><X size={18} /></button>
+                  <button type="button" onClick={closePreview} aria-label={L('বন্ধ করুন', 'Close')} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center cursor-pointer shrink-0 transition-colors"><X className="w-4 h-4" /></button>
                 </div>
-                <div className={`text-sm leading-relaxed break-words mt-4 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }} />
-                <div className="mt-6 flex flex-wrap gap-2">
-                  <button onClick={() => handleCopyNote(n)} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600/10 text-teal-700 dark:text-teal-300 text-xs font-extrabold hover:bg-teal-600/20 transition"><Copy size={13} /> {L('কপি', 'Copy')}</button>
-                  <button onClick={() => toggleIn('pinned', n.id)} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600/10 text-teal-700 dark:text-teal-300 text-xs font-extrabold hover:bg-teal-600/20 transition"><Pin size={13} /> {prefs.pinned.includes(n.id) ? L('পিন খুলুন', 'Unpin') : L('পিন করুন', 'Pin')}</button>
-                  <button onClick={() => { setViewNoteId(null); handleEditNote(n); }} className="ml-auto flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-extrabold shadow hover:shadow-lg transition"><Pencil size={13} /> {L('সম্পাদনা', 'Edit')}</button>
+                <div className="relative flex items-center gap-2 mt-4 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm"><span className={`w-2 h-2 rounded-full ${c.dot}`} />{L(c.bn, c.en)}</span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold backdrop-blur-sm"><Calendar className="w-3.5 h-3.5" />{formatDate(n.noteDate)}</span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold backdrop-blur-sm"><Hash className="w-3.5 h-3.5" />{wordCount(n.contentHtml)} {L('শব্দ', 'words')}</span>
+                  {pinned && <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold shadow-sm"><Pin className="w-3.5 h-3.5" />{L('পিন করা', 'Pinned')}</span>}
                 </div>
+              </div>
+              <div className="px-5 sm:px-6 py-5">
+                <div className={`rounded-2xl border px-4 py-3.5 ${isDark ? 'border-amber-500/20 bg-amber-500/5' : 'border-amber-200/80 bg-amber-50/70'}`}>
+                  <p className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-amber-400/80' : 'text-amber-600'}`}><StickyNote className="w-3.5 h-3.5" />{L('নোট', 'Note')}</p>
+                  <div className="mt-1.5 text-sm font-medium break-words leading-relaxed" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }} />
+                </div>
+              </div>
+              <div className={`flex items-center justify-end gap-2 px-5 sm:px-6 py-4 border-t sticky bottom-0 flex-wrap ${isDark ? 'border-slate-800 bg-[#16202F]' : 'border-slate-100 bg-white'}`}>
+                <button type="button" onClick={() => handleCopyNote(n)} className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}><Copy className="w-3.5 h-3.5" />{L('কপি', 'Copy')}</button>
+                <button type="button" onClick={() => toggleIn('pinned', n.id)} className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}><Pin className="w-3.5 h-3.5" />{pinned ? L('পিন খুলুন', 'Unpin') : L('পিন করুন', 'Pin')}</button>
+                <button type="button" onClick={() => { setViewNoteId(null); handleEditNote(n); }} className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold border cursor-pointer ${isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}><Pencil className="w-3.5 h-3.5" />{L('সম্পাদনা', 'Edit')}</button>
+                <button type="button" onClick={closePreview} className="px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer">{L('বন্ধ করুন', 'Close')}</button>
               </div>
             </div>
           </div>
