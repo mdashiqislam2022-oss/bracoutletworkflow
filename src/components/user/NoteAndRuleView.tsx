@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RichTextEditor } from '../common/RichTextEditor';
@@ -246,7 +247,7 @@ export const NoteAndRuleView: React.FC = () => {
                   </div>
                   <div
                     className="text-sm mt-2 leading-relaxed break-words line-clamp-4"
-                    dangerouslySetInnerHTML={{ __html: n.contentHtml }}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }}
                   />
                 </div>
               ))}
@@ -277,7 +278,7 @@ export const NoteAndRuleView: React.FC = () => {
                 </div>
                 <div
                   className="text-sm mt-2 leading-relaxed break-words"
-                  dangerouslySetInnerHTML={{ __html: r.contentHtml }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(r.contentHtml || '') }}
                 />
               </div>
             ))}
@@ -305,7 +306,7 @@ export const NoteAndRuleView: React.FC = () => {
               </div>
               <div
                 className="text-sm leading-relaxed break-words mt-3"
-                dangerouslySetInnerHTML={{ __html: n.contentHtml }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }}
               />
             </div>
           </div>
