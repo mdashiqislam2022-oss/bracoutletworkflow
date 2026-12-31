@@ -148,7 +148,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       setDrag({ x: 0, y: 0 });
       setPhase('idle');
       if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
-    }, 2200);
+    }, 1600);
   };
 
   // Real-time: watch for midnight, then auto tear to the new date.
@@ -223,7 +223,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
           className={`absolute inset-0 [transform-style:preserve-3d] ${phase === 'tearing' ? 'animate-calendar-tear' : ''}`}
           style={{
             transform: topTransform,
-            transformOrigin: phase === 'dragging' ? '88% 94%' : '88% 94%',
+            transformOrigin: phase === 'tearing' ? '50% 50%' : '88% 94%',
             transition: phase === 'idle' ? 'transform 0.35s cubic-bezier(0.22,1,0.36,1)' : undefined,
             filter: phase === 'dragging' && progress > 0 ? `drop-shadow(${-progress * 14}px ${progress * 16}px ${progress * 14}px rgba(0,0,0,0.35))` : undefined,
           }}
