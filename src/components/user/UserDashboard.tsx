@@ -99,6 +99,7 @@ export const UserDashboard: React.FC = () => {
   
   // Weekly flow interactive weekday filter (0 = Sun, 1 = Mon, ..., 6 = Sat, null = all days)
   const [selectedWeekday, setSelectedWeekday] = useState<number | null>(null);
+  const [hoverGraphPoint, setHoverGraphPoint] = useState<number | null>(null);
 
   // Refresh animation key
   const [refreshKey, setRefreshKey] = useState(0);
@@ -652,6 +653,8 @@ export const UserDashboard: React.FC = () => {
     ? 'bg-[#0C2F2D] border-teal-800/50 text-white shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)]'
     : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39] shadow-[0_18px_40px_-28px_rgba(11,59,57,0.35)]';
 
+  const chartCardHover = 'relative transition-all duration-300 ease-out will-change-transform hover:z-10 hover:-translate-y-1.5 hover:scale-[1.02] hover:border-[#0F766E]/40 hover:shadow-[0_28px_55px_-24px_rgba(11,59,57,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100';
+
   interface PreviewProps {
     icon: LucideIcon;
     title: string;
@@ -718,7 +721,13 @@ export const UserDashboard: React.FC = () => {
   };
 
   return (
-    <div key={refreshKey} style={fontBody} className="space-y-5 pb-2">
+    <div key={refreshKey} style={fontBody} className="space-y-5 pb-2 pt-3 sm:pt-4">
+      {/* Elegant thin divider + breathing gap between header bar and hero */}
+      <div aria-hidden="true" className="flex items-center gap-3 px-1 -mb-1">
+        <span className={`h-px flex-1 bg-gradient-to-r from-transparent ${isDark ? 'via-[#2DD4BF]/35' : 'via-[#0F766E]/30'} to-transparent`} />
+        <span className={`w-1.5 h-1.5 rotate-45 rounded-[2px] ${isDark ? 'bg-[#2DD4BF]/60' : 'bg-[#0F766E]/50'}`} />
+        <span className={`h-px flex-1 bg-gradient-to-r from-transparent ${isDark ? 'via-[#2DD4BF]/35' : 'via-[#0F766E]/30'} to-transparent`} />
+      </div>
       {/* ============ 1. PREMIUM BANKING HERO ============ */}
       <section
         aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
@@ -1138,7 +1147,7 @@ export const UserDashboard: React.FC = () => {
       {/* ============ 2. CHARTS ROW ============ */}
       <section aria-label={isBn ? 'বিশ্লেষণ চার্ট' : 'Analytics charts'} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Activity area chart */}
-        <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
+        <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'কার্যক্রম প্রবাহ' : 'Operational Activity Flow'}</div>
@@ -1154,38 +1163,79 @@ export const UserDashboard: React.FC = () => {
               {outlets.length} {langText.wallets}
             </span>
           </div>
-          <div className="relative mt-3">
-            <svg role="img" className="w-full h-36 overflow-visible" viewBox="0 0 400 100" preserveAspectRatio="none"
+          <div className="relative mt-2" onMouseLeave={() => setHoverGraphPoint(null)}>
+            {/* soft glow behind the curve */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-6 h-24 rounded-full bg-[#2DD4BF]/15 blur-2xl" />
+            <svg role="img" className="relative w-full h-40 overflow-visible" viewBox="0 0 400 112" preserveAspectRatio="none"
               aria-label={isBn ? `মাসিক কার্যক্রম: ${monthlyActivity.map((m) => `${m.label} ${m.count}টি`).join(', ')}` : `Monthly activity: ${monthlyActivity.map((m) => `${m.label} ${m.count}`).join(', ')}`}>
               <defs>
                 <linearGradient id="dashArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.42" />
+                  <stop offset="55%" stopColor="#2DD4BF" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0.01" />
                 </linearGradient>
                 <linearGradient id="dashLine" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="#0B3B39" />
-                  <stop offset="100%" stopColor="#14B8A6" />
+                  <stop offset="55%" stopColor="#0F766E" />
+                  <stop offset="100%" stopColor="#2DD4BF" />
                 </linearGradient>
+                <filter id="dashLineGlow" x="-20%" y="-60%" width="140%" height="220%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#14B8A6" floodOpacity="0.45" />
+                </filter>
               </defs>
-              {[25, 50, 75].map((y) => (
-                <line key={y} x1="10" y1={y} x2="390" y2={y} stroke={isDark ? '#134E4A' : '#DCEFEA'} strokeWidth="1" strokeDasharray="3 4" />
+              {[22, 46, 70].map((y) => (
+                <line key={y} x1="10" y1={y} x2="390" y2={y} stroke={isDark ? '#134E4A' : '#DCEFEA'} strokeWidth="1" strokeDasharray="2 5" strokeLinecap="round" />
               ))}
-              <path d={`${curveDetails.pathString} L 380,96 L 20,96 Z`} fill="url(#dashArea)" />
-              <path d={curveDetails.pathString} fill="none" stroke={isDark ? '#2DD4BF' : 'url(#dashLine)'} strokeWidth="3" strokeLinecap="round" className="animate-draw-bezier" />
-              {chartPoints.map((p, i) => (
-                <circle key={p.monthKey} cx={p.x} cy={p.y} r={i === curveDetails.peakIdx ? 5 : 3.5}
-                  fill={i === curveDetails.peakIdx ? '#2DD4BF' : isDark ? '#0C2F2D' : '#FFFEFA'}
-                  stroke="#0F766E" strokeWidth="2" />
+              {chartPoints.map((pt) => (
+                <line key={`guide-${pt.monthKey}`} x1={pt.x} y1="12" x2={pt.x} y2="96" stroke={isDark ? '#134E4A' : '#E6F2EE'} strokeWidth="1" strokeDasharray="2 6" opacity="0.7" />
               ))}
+              <line x1="10" y1="96" x2="390" y2="96" stroke={isDark ? '#155E56' : '#C8E4DC'} strokeWidth="1.2" strokeLinecap="round" />
+              <path d={`${curveDetails.pathString} L 380,96 L 20,96 Z`} fill="url(#dashArea)" className="animate-graph-area" />
+              <path d={curveDetails.pathString} fill="none" stroke={isDark ? '#2DD4BF' : 'url(#dashLine)'} strokeWidth="3.5" strokeLinecap="round" filter="url(#dashLineGlow)" className="animate-draw-bezier" />
+              {hoverGraphPoint !== null && chartPoints[hoverGraphPoint] && (
+                <line x1={chartPoints[hoverGraphPoint].x} y1="10" x2={chartPoints[hoverGraphPoint].x} y2="96"
+                  stroke="#14B8A6" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.65" />
+              )}
+              {chartPoints.map((pt, i) => {
+                const isPeak = i === curveDetails.peakIdx;
+                const isHover = i === hoverGraphPoint;
+                return (
+                  <g key={pt.monthKey} className="animate-graph-dot" style={{ animationDelay: `${0.55 + i * 0.16}s`, transformBox: 'fill-box', transformOrigin: 'center' }}>
+                    {(isPeak || isHover) && (
+                      <circle cx={pt.x} cy={pt.y} r={isHover ? 13 : 11} fill="#2DD4BF" opacity="0.28" className="animate-graph-halo" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+                    )}
+                    <circle cx={pt.x} cy={pt.y} r={isHover ? 7 : isPeak ? 6 : 4.5}
+                      fill={isPeak || isHover ? '#14B8A6' : isDark ? '#0C2F2D' : '#FFFEFA'}
+                      stroke={isDark ? '#2DD4BF' : '#0F766E'} strokeWidth="2.4"
+                      className="transition-all duration-200" />
+                    <circle cx={pt.x} cy={pt.y} r={isHover ? 2.6 : 1.9} fill="#FFFFFF" />
+                    <circle cx={pt.x} cy={pt.y} r="18" fill="transparent" className="cursor-pointer"
+                      onMouseEnter={() => setHoverGraphPoint(i)} onClick={() => setHoverGraphPoint(i)}>
+                      <title>{pt.label}: {pt.count}</title>
+                    </circle>
+                  </g>
+                );
+              })}
             </svg>
-            <div style={{ right: curveDetails.peakPctRight }} className="absolute top-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-[#99F6E4] shadow-md tabular-nums" >
+            {/* Peak sanction label, anchored above the peak point */}
+            <div style={{ left: `${(curveDetails.peakX / 400) * 100}%` }}
+              className="animate-peak-badge absolute -top-1 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-[#99F6E4] shadow-md shadow-teal-900/25 tabular-nums pointer-events-none">
               <span className="absolute inset-0 rounded-full" style={{ background: 'linear-gradient(90deg,#0B3B39,#0F766E)' }} aria-hidden="true" />
               <span className="relative">{isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} {fmtMoney(peakLoanAmount)}</span>
             </div>
+            {/* Hover tooltip for the touched point */}
+            {hoverGraphPoint !== null && chartPoints[hoverGraphPoint] && (
+              <div style={{ left: `${(chartPoints[hoverGraphPoint].x / 400) * 100}%`, top: `${(chartPoints[hoverGraphPoint].y / 112) * 100}%` }}
+                className="absolute z-10 -translate-x-1/2 -translate-y-[135%] whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg shadow-teal-900/30 tabular-nums pointer-events-none"
+                role="status">
+                <span className="absolute inset-0 rounded-xl" style={{ background: 'linear-gradient(135deg,#0B3B39,#0F766E)' }} aria-hidden="true" />
+                <span className="relative">{chartPoints[hoverGraphPoint].label} · {chartPoints[hoverGraphPoint].count} {isBn ? 'টি' : 'items'}</span>
+              </div>
+            )}
           </div>
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 tabular-nums" aria-hidden="true">
             {monthlyActivity.map((m, idx) => (
-              <span key={m.monthKey} className={idx === curveDetails.peakIdx ? (isDark ? 'text-white' : 'text-[#0B3B39]') : ''}>
+              <span key={m.monthKey} className={`rounded-full px-2 py-0.5 transition-colors ${idx === curveDetails.peakIdx ? (isDark ? 'bg-[#0E3A37] text-white' : 'bg-[#E6F4F0] text-[#0B3B39]') : ''} ${idx === hoverGraphPoint ? (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]') : ''}`}>
                 {m.label} · {m.count}
               </span>
             ))}
@@ -1193,7 +1243,7 @@ export const UserDashboard: React.FC = () => {
         </div>
 
         {/* Weekly flow bars (click to filter table) */}
-        <div style={{ animationDelay: '180ms' }} className={`animate-dashboard-card lg:col-span-4 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
+        <div style={{ animationDelay: '180ms' }} className={`animate-dashboard-card lg:col-span-4 rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
           <div className="flex items-start justify-between">
             <div>
               <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'সাপ্তাহিক প্রবাহ' : 'Weekly Flow'}</div>
@@ -1245,7 +1295,7 @@ export const UserDashboard: React.FC = () => {
         </div>
 
         {/* Category donut */}
-        <div style={{ animationDelay: '240ms' }} className={`animate-dashboard-card lg:col-span-3 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
+        <div style={{ animationDelay: '240ms' }} className={`animate-dashboard-card lg:col-span-3 rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
           <div className="flex items-center justify-between">
             <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{langText.contractType}</div>
             <button onClick={() => setIsFilterModalOpen(true)} aria-label={isBn ? 'ক্যাটাগরি ফিল্টার খুলুন' : 'Open category filter'} className="text-slate-400 hover:text-slate-600 cursor-pointer p-1">
