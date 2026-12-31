@@ -109,60 +109,55 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
   );
 };
 
-/* Login panda peeking from behind the calendar: ONE connected panda
-   (head, shoulder, body and right arm in a single drawing) slides out
-   from behind the calendar every 7s, its right paw grips the right
-   edge, it smiles for ~3s and slides back behind. The paw is drawn in
-   a second layer with the identical size, position and animation so
-   it can pop in front of the calendar edge to grip it, while the arm
-   in the back layer runs from the shoulder straight into the paw —
-   head, body and arm always move together as one panda. Decorative
-   only, never blocks dragging. */
+/* Login panda peeking from behind the calendar: ONE connected,
+   smaller panda slides out, right arm bent smoothly around the
+   calendar edge, emerges with a neutral face, then smiles, stays
+   4s smiling and slides back behind. Decorative only. */
 const CalendarPandaPeek: React.FC = () => (
   <>
-    {/* whole panda behind the calendar pages */}
-    <svg aria-hidden="true" viewBox="0 0 140 96" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[1px] z-0 h-[96px] w-[140px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
-      {/* body / torso (mostly behind the calendar, right side shows) */}
-      <ellipse cx="98" cy="76" rx="31" ry="19" fill="#262626" />
-      <ellipse cx="103" cy="79" rx="18" ry="13" fill="#FFFFFF" />
-      {/* left arm tucked against the body, behind the calendar */}
-      <ellipse cx="74" cy="73" rx="9.5" ry="15" fill="#1F1F1F" transform="rotate(18 74 76)" />
-      {/* right arm: one thick stroke from the shoulder to the paw that
-          grips the calendar's right edge (x=84) */}
-      <path d="M114 67 C103 61 93 58.5 85 58" fill="none" stroke="#262626" strokeWidth="17" strokeLinecap="round" />
-      <path d="M114 67 C103 61 93 58.5 85 58" fill="none" stroke="#333333" strokeWidth="7" strokeLinecap="round" opacity="0.55" />
+    <svg aria-hidden="true" viewBox="0 0 140 96" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[6px] z-0 h-[96px] w-[140px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
+      {/* body */}
+      <ellipse cx="101" cy="78" rx="25" ry="15" fill="#262626" />
+      <ellipse cx="105" cy="80" rx="14" ry="10" fill="#FFFFFF" />
+      <ellipse cx="81" cy="75" rx="7.5" ry="12" fill="#1F1F1F" transform="rotate(16 81 75)" />
+      {/* right arm bent smoothly: shoulder -> elbow -> paw on edge */}
+      <path d="M112 68 C104 76 94 74 87 63" fill="none" stroke="#262626" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M110 65 C103 71 96 70 90 62" fill="none" stroke="#3D3D3D" strokeWidth="5" strokeLinecap="round" opacity="0.6" />
       {/* ears */}
-      <circle cx="82" cy="15" r="11.5" fill="#262626" />
-      <circle cx="84" cy="17" r="5" fill="#F9A8B8" />
-      <circle cx="128" cy="15" r="11.5" fill="#262626" />
-      <circle cx="126" cy="17" r="5" fill="#F9A8B8" />
-      {/* head sitting on the shoulders */}
-      <ellipse cx="105" cy="38" rx="33" ry="29" fill="#FFFFFF" stroke="#E7E5E0" strokeWidth="1.5" />
-      <ellipse cx="105" cy="63" rx="19" ry="6.5" fill="#0B3B39" opacity="0.08" />
-      {/* face */}
-      <ellipse cx="91" cy="37" rx="10" ry="12.5" fill="#262626" transform="rotate(-16 91 37)" />
-      <ellipse cx="119" cy="37" rx="10" ry="12.5" fill="#262626" transform="rotate(16 119 37)" />
-      <circle cx="91" cy="37" r="5.9" fill="#FFFFFF" />
-      <circle cx="119" cy="37" r="5.9" fill="#FFFFFF" />
-      <circle cx="91" cy="37.5" r="3.8" fill="#1F130E" />
-      <circle cx="119" cy="37.5" r="3.8" fill="#1F130E" />
-      <circle cx="92.4" cy="35.9" r="1.4" fill="#FFFFFF" />
-      <circle cx="120.4" cy="35.9" r="1.4" fill="#FFFFFF" />
-      <ellipse cx="81" cy="51" rx="7.5" ry="5" fill="#FDA4AF" opacity="0.9" />
-      <ellipse cx="129" cy="51" rx="7.5" ry="5" fill="#FDA4AF" opacity="0.9" />
-      <ellipse cx="105" cy="47" rx="4.4" ry="3.1" fill="#262626" />
-      <path d="M95 54 Q105 64.5 115 54 Q105 58.5 95 54 Z" fill="#7F1D2D" />
-      <ellipse cx="105" cy="58" rx="4.8" ry="2.6" fill="#F9A8B8" />
+      <circle cx="86" cy="20" r="9.5" fill="#262626" />
+      <circle cx="88" cy="22" r="4" fill="#F9A8B8" />
+      <circle cx="124" cy="20" r="9.5" fill="#262626" />
+      <circle cx="122" cy="22" r="4" fill="#F9A8B8" />
+      {/* head */}
+      <ellipse cx="105" cy="42" rx="27" ry="24" fill="#FFFFFF" stroke="#E7E5E0" strokeWidth="1.4" />
+      <ellipse cx="94" cy="41" rx="8" ry="10.5" fill="#262626" transform="rotate(-15 94 41)" />
+      <ellipse cx="116" cy="41" rx="8" ry="10.5" fill="#262626" transform="rotate(15 116 41)" />
+      <circle cx="94" cy="41" r="4.8" fill="#FFFFFF" />
+      <circle cx="116" cy="41" r="4.8" fill="#FFFFFF" />
+      <circle cx="94" cy="41.5" r="3.1" fill="#1F130E" />
+      <circle cx="116" cy="41.5" r="3.1" fill="#1F130E" />
+      <circle cx="95.2" cy="40.2" r="1.1" fill="#FFFFFF" />
+      <circle cx="117.2" cy="40.2" r="1.1" fill="#FFFFFF" />
+      <ellipse cx="105" cy="50" rx="3.7" ry="2.6" fill="#262626" />
+      {/* neutral mouth, shown while emerging */}
+      <g className="animate-calendar-panda-neutral">
+        <path d="M100 56 Q105 57.5 110 56" fill="none" stroke="#7F1D2D" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+      {/* smile + cheeks, appears after emerging */}
+      <g className="animate-calendar-panda-smile">
+        <ellipse cx="86" cy="53" rx="6" ry="4" fill="#FDA4AF" opacity="0.9" />
+        <ellipse cx="124" cy="53" rx="6" ry="4" fill="#FDA4AF" opacity="0.9" />
+        <path d="M97 55 Q105 63.5 113 55 Q105 59 97 55 Z" fill="#7F1D2D" />
+        <ellipse cx="105" cy="58.4" rx="4" ry="2.1" fill="#F9A8B8" />
+      </g>
     </svg>
-    {/* gripping paw in front of the calendar edge — same box and same
-        animation as the body, so it stays attached to the arm */}
-    <svg aria-hidden="true" viewBox="0 0 140 96" className="animate-calendar-panda-paw pointer-events-none absolute left-0 top-[1px] z-0 h-[96px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]">
-      <ellipse cx="84" cy="58" rx="11" ry="15" fill="#2E2E2E" transform="rotate(18 84 58)" />
-      <ellipse cx="81" cy="62" rx="5.5" ry="7.5" fill="#555555" transform="rotate(18 81 62)" />
-      <circle cx="74" cy="48" r="3.2" fill="#555555" />
-      <circle cx="81" cy="45" r="3.2" fill="#555555" />
-      <circle cx="88" cy="46" r="3.2" fill="#555555" />
-      <circle cx="93.5" cy="51" r="2.8" fill="#555555" />
+    {/* gripping paw in front, same animation, attached to bent arm */}
+    <svg aria-hidden="true" viewBox="0 0 140 96" className="animate-calendar-panda-paw pointer-events-none absolute left-0 top-[6px] z-0 h-[96px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]">
+      <ellipse cx="85" cy="61" rx="9" ry="12.5" fill="#2E2E2E" transform="rotate(14 85 61)" />
+      <ellipse cx="82.5" cy="64.5" rx="4.5" ry="6" fill="#555555" transform="rotate(14 82.5 64.5)" />
+      <circle cx="77" cy="52" r="2.6" fill="#555555" />
+      <circle cx="83" cy="50" r="2.6" fill="#555555" />
+      <circle cx="89" cy="51" r="2.6" fill="#555555" />
     </svg>
   </>
 );

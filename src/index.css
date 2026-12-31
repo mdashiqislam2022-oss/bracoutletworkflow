@@ -375,48 +375,55 @@ input[type='number'] {
   animation: calendar-return-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
-/* Panda peek behind the calendar, 7s loop: ONE connected panda
-   (head + shoulder + body + right arm) slides out from behind the
-   calendar, smiles for ~3s and slides back. The gripping paw layer
-   shares the exact same box, transform-origin and keyframe timing,
-   so head, body, arm and paw always move together as one panda;
-   only its z-index flips so the paw grips in front of the edge. */
+/* Panda peek, 9s loop: emerges neutral, smiles, stays 4s smiling,
+   then hides. Paw layer shares timing, z flips to grip edge. */
 @keyframes calendar-panda-body {
-  0%, 14% { transform: translate3d(-60px, 6px, 0) rotate(-4deg); }
-  28% { transform: translate3d(-16px, 0, 0) rotate(2deg); }
-  38% { transform: translate3d(3px, -2px, 0) rotate(3.5deg); }
-  46% { transform: translate3d(0, 0, 0) rotate(2deg); }
-  60% { transform: translate3d(0, -2px, 0) rotate(3deg); }
-  76% { transform: translate3d(0, 0, 0) rotate(2deg); }
-  88%, 100% { transform: translate3d(-60px, 6px, 0) rotate(-4deg); }
+  0%, 11% { transform: translate3d(-58px, 5px, 0) rotate(-3deg); }
+  22% { transform: translate3d(0, 0, 0) rotate(2deg); }
+  34% { transform: translate3d(0, -1.5px, 0) rotate(3deg); }
+  58% { transform: translate3d(0, 0, 0) rotate(2deg); }
+  70% { transform: translate3d(0, 0, 0) rotate(2deg); }
+  82%, 100% { transform: translate3d(-58px, 5px, 0) rotate(-3deg); }
 }
 .animate-calendar-panda-body {
-  animation: calendar-panda-body 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: calendar-panda-body 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   transform-origin: 62% 82%;
   will-change: transform;
 }
 @keyframes calendar-panda-paw {
-  0%, 14% { z-index: 0; transform: translate3d(-60px, 6px, 0) rotate(-4deg); }
-  28% { z-index: 0; transform: translate3d(-16px, 0, 0) rotate(2deg); }
-  34% { z-index: 40; transform: translate3d(0, -1px, 0) rotate(3deg); }
-  38% { z-index: 40; transform: translate3d(3px, -2px, 0) rotate(3.5deg); }
-  46% { z-index: 40; transform: translate3d(0, 0, 0) rotate(2deg); }
-  60% { z-index: 40; transform: translate3d(0, -2px, 0) rotate(3deg); }
-  76% { z-index: 40; transform: translate3d(0, 0, 0) rotate(2deg); }
-  79% { z-index: 0; transform: translate3d(-6px, 1px, 0) rotate(0deg); }
-  88%, 100% { z-index: 0; transform: translate3d(-60px, 6px, 0) rotate(-4deg); }
+  0%, 11% { z-index: 0; transform: translate3d(-58px, 5px, 0) rotate(-3deg); }
+  18% { z-index: 0; transform: translate3d(-14px, 1px, 0) rotate(0deg); }
+  22% { z-index: 40; transform: translate3d(0, 0, 0) rotate(2deg); }
+  34% { z-index: 40; transform: translate3d(0, -1.5px, 0) rotate(3deg); }
+  58%, 70% { z-index: 40; transform: translate3d(0, 0, 0) rotate(2deg); }
+  74% { z-index: 0; transform: translate3d(-10px, 1px, 0) rotate(0deg); }
+  82%, 100% { z-index: 0; transform: translate3d(-58px, 5px, 0) rotate(-3deg); }
 }
 .animate-calendar-panda-paw {
-  animation: calendar-panda-paw 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: calendar-panda-paw 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   transform-origin: 62% 82%;
   will-change: transform;
 }
+@keyframes calendar-panda-neutral {
+  0%, 24% { opacity: 1; }
+  28%, 72% { opacity: 0; }
+  76%, 100% { opacity: 1; }
+}
+.animate-calendar-panda-neutral { animation: calendar-panda-neutral 9s ease infinite; }
+@keyframes calendar-panda-smile {
+  0%, 24% { opacity: 0; }
+  28%, 72% { opacity: 1; }
+  76%, 100% { opacity: 0; }
+}
+.animate-calendar-panda-smile { animation: calendar-panda-smile 9s ease infinite; }
 @media (prefers-reduced-motion: reduce) {
   .animate-calendar-tear,
   .animate-calendar-stub,
   .animate-calendar-return,
   .animate-calendar-panda-paw,
-  .animate-calendar-panda-body {
+  .animate-calendar-panda-body,
+  .animate-calendar-panda-neutral,
+  .animate-calendar-panda-smile {
     animation: none !important;
   }
   .animate-calendar-panda-paw,
