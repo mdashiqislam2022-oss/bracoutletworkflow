@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { useApp } from '../../context/AppContext';
 import { playLoginSuccessSound } from '../../lib/loginSound';
+import { playPandaSound } from '../../lib/pandaSound';
 import {
   ShieldCheck,
   Building2,
@@ -342,16 +343,23 @@ const PandaPasswordToggle: React.FC<{
   useEffect(() => () => window.clearTimeout(reactionTimer.current), []);
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const fx = (e.clientX - rect.left) / rect.width;
+    const fy = (e.clientY - rect.top) / rect.height;
+    const zone: PandaZone =
+      fy > 0.8 ? (fx < 0.5 ? 'footL' : 'footR')
+      : fy < 0.55 ? 'head'
+      : fx < 0.24 ? 'armL'
+      : fx > 0.76 ? 'armR'
+      : 'belly';
+    // Cute squeak per body part (both login + hanging panda; click covers touch).
+    playPandaSound(
+      zone === 'belly' ? 'belly'
+      : zone === 'head' ? 'head'
+      : zone === 'footL' || zone === 'footR' ? 'foot'
+      : 'arm',
+    );
     if (!reduceMotion) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const fx = (e.clientX - rect.left) / rect.width;
-      const fy = (e.clientY - rect.top) / rect.height;
-      const zone: PandaZone =
-        fy > 0.8 ? (fx < 0.5 ? 'footL' : 'footR')
-        : fy < 0.55 ? 'head'
-        : fx < 0.24 ? 'armL'
-        : fx > 0.76 ? 'armR'
-        : 'belly';
       setReaction((prev) => ({ zone, n: (prev?.n ?? 0) + 1 }));
       window.clearTimeout(reactionTimer.current);
       reactionTimer.current = window.setTimeout(() => setReaction(null), zone === 'belly' ? 1800 : 700);
