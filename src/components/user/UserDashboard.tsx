@@ -110,9 +110,10 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
 };
 
 /* Login panda walking out from behind the calendar: emerges on
-   visible stepping feet with a body bob, leans against the
-   calendar's right side with its arm resting on the edge, smiles,
-   stays, then walks back behind. Decorative only. */
+   visible stepping feet with a body bob, leans its body/shoulder
+   against the calendar's right side (arms relaxed, NOT on the
+   calendar), smiles, stays leaning ~4s, straightens up, then
+   walks back behind. Decorative only. */
 const CalendarPandaPeek: React.FC = () => (
   <>
     <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] z-0 h-[108px] w-[140px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
@@ -130,11 +131,11 @@ const CalendarPandaPeek: React.FC = () => (
       {/* body */}
       <ellipse cx="105" cy="76" rx="23" ry="17" fill="#262626" />
       <ellipse cx="107" cy="79" rx="13" ry="11" fill="#FFFFFF" />
-      {/* right arm relaxed at its side */}
+      {/* both arms relaxed at its sides — neither touches the calendar;
+          the lean comes from the body/shoulder against its side */}
       <path d="M124 66 C130 74 130 82 126 88" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
-      {/* left arm bent, resting on the calendar edge */}
-      <path d="M90 66 C84 64 82 60 83 55" fill="none" stroke="#262626" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M89 63 C85 61 84 58 84.5 55" fill="none" stroke="#3D3D3D" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
+      <path d="M90 65 C85 72 86 80 92 86" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M90 67 C87 73 88 79 92 84" fill="none" stroke="#3D3D3D" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
       {/* ears */}
       <circle cx="86" cy="18" r="9.5" fill="#262626" />
       <circle cx="88" cy="20" r="4" fill="#F9A8B8" />
@@ -160,14 +161,6 @@ const CalendarPandaPeek: React.FC = () => (
         <path d="M97 53 Q105 61.5 113 53 Q105 57 97 53 Z" fill="#7F1D2D" />
         <ellipse cx="105" cy="56.4" rx="4" ry="2.1" fill="#F9A8B8" />
       </g>
-    </svg>
-    {/* resting paw in front of the calendar edge, same walk timing */}
-    <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-paw pointer-events-none absolute left-0 top-[-4px] z-0 h-[108px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]">
-      <ellipse cx="83" cy="53" rx="8" ry="11" fill="#2E2E2E" transform="rotate(10 83 53)" />
-      <ellipse cx="80.5" cy="56" rx="4" ry="5.5" fill="#555555" transform="rotate(10 80.5 56)" />
-      <circle cx="76" cy="45" r="2.4" fill="#555555" />
-      <circle cx="82" cy="43.5" r="2.4" fill="#555555" />
-      <circle cx="88" cy="44.5" r="2.4" fill="#555555" />
     </svg>
   </>
 );
