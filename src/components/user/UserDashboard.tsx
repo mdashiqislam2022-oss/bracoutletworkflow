@@ -1261,50 +1261,6 @@ export const UserDashboard: React.FC = () => {
           {/* Reference-style indigo mountain area chart */}
           <div className="relative mt-2 flex flex-1 flex-col" onMouseLeave={() => setHoverWeekday(null)}>
             <div className="relative min-h-[198px] flex-1" style={{ containerType: 'inline-size' }}>
-              {/* pale fanned banknotes above the graph, exactly like the
-                  reference: three wavy paper notes fanned diagonally
-                  upward-right, each rotated and offset behind the next */}
-              <svg aria-hidden="true" viewBox="0 0 260 190" className="pointer-events-none absolute -top-16 right-[-18px] z-0 w-[68%] max-w-[250px]"
-                style={{ opacity: isDark ? 0.55 : 1 }}>
-                <defs>
-                  <linearGradient id="weekly-note-fill" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor={isDark ? '#39424B' : '#FFFFFF'} />
-                    <stop offset="55%" stopColor={isDark ? '#2C343C' : '#F4F4F4'} />
-                    <stop offset="100%" stopColor={isDark ? '#232A31' : '#E9E9E9'} />
-                  </linearGradient>
-                  {/* wavy paper note shape: curved top/bottom edges so the
-                      note bends like real paper, not a flat rectangle */}
-                  <path id="weekly-note-shape" d="M10 22 C48 6 116 0 168 12 C174 34 172 60 164 84 C116 98 48 100 12 88 C5 66 5 42 10 22 Z" />
-                  <clipPath id="weekly-note-clip"><use href="#weekly-note-shape" /></clipPath>
-                </defs>
-                {[
-                  { r: -34, x: 62, y: 2 },
-                  { r: -24, x: 46, y: 26 },
-                  { r: -14, x: 28, y: 54 },
-                ].map((n, i) => (
-                  <g key={i} transform={`translate(${n.x} ${n.y}) rotate(${n.r} 88 50)`}
-                    style={{ filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.14))' }}>
-                    <use href="#weekly-note-shape" fill="url(#weekly-note-fill)"
-                      stroke={isDark ? '#454F59' : '#E1E1E1'} strokeWidth="1.5" />
-                    <g clipPath="url(#weekly-note-clip)">
-                      {/* soft bend shading across the paper */}
-                      <path d="M-10 30 C60 14 130 12 190 26 L190 58 C120 44 50 46 -10 62 Z"
-                        fill={isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.65)'} />
-                      <path d="M-10 78 C60 64 130 62 190 76 L190 112 L-10 112 Z"
-                        fill={isDark ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.045)'} />
-                      <circle cx="88" cy="50" r="26" fill={isDark ? '#4A545E' : '#D9D9D9'} opacity="0.8" />
-                      <circle cx="28" cy="52" r="9" fill={isDark ? '#4A545E' : '#DEDEDE'} opacity="0.75" />
-                      <circle cx="148" cy="46" r="9" fill={isDark ? '#4A545E' : '#DEDEDE'} opacity="0.75" />
-                    </g>
-                    <path d="M18 28 C52 15 112 10 158 19 C162 37 161 57 155 76 C112 88 52 89 20 80 C14 62 14 44 18 28 Z"
-                      fill="none" stroke={isDark ? '#4A545E' : '#E6E6E6'} strokeWidth="1.5" />
-                  </g>
-                ))}
-              </svg>
-              <svg viewBox="0 0 320 168" preserveAspectRatio="none" className="absolute inset-0 z-[2] block h-full w-full" role="img"
-                aria-label={isBn ? 'সাপ্তাহিক প্রবাহ গ্রাফ' : 'Weekly flow graph'}>
-                <defs>
-                  <linearGradient id="weekly-area-grad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#4338CA" stopOpacity="0.95" />
                     <stop offset="38%" stopColor="#6366F1" stopOpacity="0.82" />
                     <stop offset="72%" stopColor="#A5B4FC" stopOpacity="0.38" />
