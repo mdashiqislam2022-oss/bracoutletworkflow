@@ -507,10 +507,10 @@ export const DenominationSegregationView: React.FC = () => {
     setSelectedAccount(null);
   };
 
-  const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
+  const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark
-    ? 'bg-[#0F172A] border-slate-700 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100'
+    : 'bg-white border-[#DDE7E2] text-slate-900';
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -524,7 +524,7 @@ export const DenominationSegregationView: React.FC = () => {
             <div className={`text-xs font-bold mt-0.5 truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {isBn ? tx.bnShort : tx.short}
             </div>
-            <div className="text-sm font-extrabold mt-0.5 text-emerald-500 truncate">
+            <div className="text-sm font-extrabold mt-0.5 text-teal-600 truncate">
               ৳ {summaryByType[tx.id].amount.toLocaleString()}
             </div>
             <div className="text-[10px] text-slate-500">{summaryByType[tx.id].count} {isBn ? 'টি এন্ট্রি' : 'Entries'}</div>
@@ -554,7 +554,7 @@ export const DenominationSegregationView: React.FC = () => {
           </div>
           <div className="flex items-center justify-between mb-3">
             <h3 className={`font-bold flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-            <Banknote size={18} className="text-emerald-500" />
+            <Banknote size={18} className="text-teal-600" />
      {isBn ? 'নোটের হিসাব ক্যালকুলেটর' : 'Denomination Segregation Calculator'}
             </h3>
                            <button onClick={handleClear} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition active:scale-90">
@@ -563,7 +563,7 @@ export const DenominationSegregationView: React.FC = () => {
           </div>
 
                      {/* Transaction Type Tabs */}
-          <div className={`flex items-center gap-1 p-1 rounded-xl mb-4 ${isDark ? 'bg-[#0F172A]' : 'bg-slate-100'}`}>
+          <div className={`flex items-center gap-1 p-1 rounded-xl mb-4 ${isDark ? 'bg-[#0A2422]' : 'bg-[#E8F4F1]'}`}>
                        {TX_TYPES.map((tx) => {
               const isOutgoing = tx.id === 'CW' || tx.id === 'LD';
               return (
@@ -574,7 +574,7 @@ export const DenominationSegregationView: React.FC = () => {
                     activeType === tx.id
                       ? isOutgoing
                         ? 'bg-rose-500 text-white shadow-sm'
-                        : 'bg-emerald-500 text-white shadow-sm'
+                        : 'bg-teal-700 text-white shadow-sm'
                       : 'text-slate-400'
                   }`}
                 >
@@ -608,7 +608,7 @@ export const DenominationSegregationView: React.FC = () => {
                   disabled={!chargeIsApplicable}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
                     chargeApplied
-                      ? 'bg-emerald-500 text-white'
+                      ? 'bg-teal-700 text-white'
                       : `${inputBg} text-slate-500`
                   } ${!chargeIsApplicable ? 'opacity-40 cursor-not-allowed' : ''}`}
                 >
@@ -684,7 +684,7 @@ export const DenominationSegregationView: React.FC = () => {
               </button>
               {crossOutletId && (
                 <>
-                  <div className={`flex items-center gap-1 p-1 rounded-lg ${isDark ? 'bg-[#0F172A]' : 'bg-white'}`}>
+                  <div className={`flex items-center gap-1 p-1 rounded-lg ${isDark ? 'bg-[#0A2422]' : 'bg-white'}`}>
                     <button
                       type="button"
                       onClick={() => setCrossOutletDirection('HERE')}
@@ -726,7 +726,7 @@ export const DenominationSegregationView: React.FC = () => {
                   }
                 }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 shrink-0 ${
-                  isChangeMode ? 'bg-indigo-500 text-white border-indigo-500' : `${inputBg} text-slate-500`
+                  isChangeMode ? 'bg-[#0B3B39] text-white border-[#0B3B39]' : `${inputBg} text-slate-500`
                 }`}
               >
                   {isBn ? 'ভাংতি' : 'Change'}
@@ -737,8 +737,8 @@ export const DenominationSegregationView: React.FC = () => {
                 onClick={() => isChangeMode && setShowChangePopup((v) => !v)}
                 className={`flex items-center justify-center w-7 h-7 rounded-lg border shrink-0 transition-all duration-150 ${
                   isChangeMode
-                    ? 'text-indigo-500 border-indigo-300 hover:text-indigo-600 hover:border-indigo-500 active:scale-90'
-                    : 'text-slate-300 border-slate-200 dark:border-slate-600 cursor-not-allowed'
+                    ? 'text-teal-700 border-teal-300 hover:text-teal-800 hover:border-[#0B3B39] active:scale-90'
+                    : 'text-slate-300 border-[#DDE7E2] dark:border-[#35544F] cursor-not-allowed'
                 }`}
               >
                 <ChevronDown size={18} className={`transition-transform duration-200 ${showChangePopup ? 'rotate-180' : ''}`} />
@@ -757,7 +757,7 @@ export const DenominationSegregationView: React.FC = () => {
             {isChangeMode && showChangePopup && (
               <div className={`mt-2 rounded-xl border shadow-lg p-3 ${cardBg}`}>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-indigo-600">
+                  <span className="text-xs font-bold text-teal-800">
   {isBn ? 'গ্রাহকের কাছ থেকে প্রাপ্ত নোট' : 'Received Denomination (from Customer)'}
 </span>
                   <button onClick={() => setShowChangePopup(false)} className="text-slate-400">
@@ -779,7 +779,7 @@ export const DenominationSegregationView: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <div className="text-right text-[11px] font-bold text-indigo-600 mt-2">
+                <div className="text-right text-[11px] font-bold text-teal-800 mt-2">
                  {isBn ? 'মোট প্রাপ্ত:' : 'Total Received:'} ৳ {changeReceivedTotal.toLocaleString()}
                 </div>
               </div>
@@ -787,7 +787,7 @@ export const DenominationSegregationView: React.FC = () => {
 
             {crossOutletDropdownOpen && (
               <div className={`absolute z-30 mt-1 w-full rounded-xl border shadow-lg ${cardBg}`}>
-                <div className="p-2 border-b border-slate-700/20">
+                <div className="p-2 border-b border-[#2C4A47]/20">
                   <input
                     autoFocus
                     value={crossOutletSearch}
@@ -810,7 +810,7 @@ export const DenominationSegregationView: React.FC = () => {
                         setCrossOutletDropdownOpen(false);
                         setCrossOutletSearch('');
                       }}
-                      className="w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-emerald-500/10"
+                      className="w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-teal-600/10"
                     >
                       {o.name} {o.code ? `(${o.code})` : ''}
                     </button>
@@ -849,7 +849,7 @@ export const DenominationSegregationView: React.FC = () => {
             </div>
 
             {/* Divider Line */}
-            <div className={`w-px ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
+            <div className={`w-px ${isDark ? 'bg-[#26524C]' : 'bg-[#DCEFEA]'}`} />
 
             {/* Right Column: 50, 100, 200, 500, 1000 */}
             <div className="flex-1 space-y-2">
@@ -889,7 +889,7 @@ export const DenominationSegregationView: React.FC = () => {
                            <button
                 type="button"
                 onClick={() => setShowReturnPopup((v) => !v)}
-                className="ml-auto flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-400 hover:text-emerald-500 hover:border-emerald-500 active:scale-90 transition-all duration-150 shrink-0"
+                className="ml-auto flex items-center justify-center w-7 h-7 rounded-lg border border-[#DDE7E2] dark:border-[#35544F] text-slate-400 hover:text-teal-600 hover:border-teal-600 active:scale-90 transition-all duration-150 shrink-0"
                 title={isBn ? 'ফেরত টাকার নোটভিত্তিক হিসাব' : 'Break down return amount by denomination'}
               >
                 <ChevronDown size={18} className={`transition-transform duration-200 ${showReturnPopup ? 'rotate-180' : ''}`} />
@@ -939,11 +939,11 @@ export const DenominationSegregationView: React.FC = () => {
               onClick={handleCopyAmount}
               disabled={actualAmount <= 0}
               className={`flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 ${inputBg} ${
-                actualAmount <= 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-emerald-500 text-slate-500'
+                actualAmount <= 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-teal-600 text-slate-500'
               }`}
             >
               {copiedFeedback ? (
-                <span className="flex items-center gap-1 text-emerald-500 font-bold">
+                <span className="flex items-center gap-1 text-teal-600 font-bold">
                   <Check size={13} /> {isBn ? 'কপি হয়েছে' : 'Copied'}
                 </span>
               ) : (
@@ -964,17 +964,17 @@ export const DenominationSegregationView: React.FC = () => {
   {totalPieces} {isBn ? 'টি নোট' : 'notes'}
 </div>
             </div>
-                        <div className="relative rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
+                        <div className="relative rounded-xl border border-teal-600/40 bg-teal-600/10 p-3">
               <span className={`absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold ${
-                activeType === 'CW' || activeType === 'LD' ? 'bg-red-500/15 text-red-600' : 'bg-emerald-500/20 text-emerald-700'
+                activeType === 'CW' || activeType === 'LD' ? 'bg-red-500/15 text-red-600' : 'bg-teal-600/20 text-teal-800'
               }`}>
                 {activeType}
               </span>
-             <div className="text-[11px] text-emerald-600 font-semibold">
+             <div className="text-[11px] text-teal-700 font-semibold">
   {isBn ? 'প্রকৃত পরিমাণ' : 'ACTUAL AMT'}
 </div>
-              <div className="text-lg font-extrabold text-emerald-600">৳ {actualAmount.toLocaleString()}</div>
-             <div className="text-[10px] text-emerald-600">
+              <div className="text-lg font-extrabold text-teal-700">৳ {actualAmount.toLocaleString()}</div>
+             <div className="text-[10px] text-teal-700">
   {isBn ? 'নিট পোস্টকৃত পরিমাণ' : 'Net posted amount'}
 </div>
             </div>
@@ -999,7 +999,7 @@ export const DenominationSegregationView: React.FC = () => {
                 ? changeReceivedTotal <= 0 || changeReceivedTotal !== totalReceivedAmount
                 : !selectedAccount || totalReceivedAmount <= 0
             }
-            className="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
                        {isBn ? 'সংরক্ষণ ও লেনদেন রেকর্ড করুন' : 'Save & Record Transaction'}
           </button>
@@ -1020,12 +1020,12 @@ export const DenominationSegregationView: React.FC = () => {
         <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
           <div className="flex items-center justify-between mb-3">
             <h3 className={`font-bold flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-             <Users size={18} className="text-emerald-500" />
+             <Users size={18} className="text-teal-600" />
 {isBn ? 'অ্যাকাউন্ট ও গ্রাহক অনুসন্ধান' : 'Account & Customer Search'}
             </h3>
             <button
               onClick={() => setShowAddCustomer((v) => !v)}
-              className="text-xs font-semibold text-emerald-500 flex items-center gap-1"
+              className="text-xs font-semibold text-teal-600 flex items-center gap-1"
             >
               <Plus size={13} /> {isBn ? 'নতুন গ্রাহক যোগ করুন' : 'Add New Customer'}
             </button>
@@ -1084,8 +1084,8 @@ export const DenominationSegregationView: React.FC = () => {
                   onClick={() => setNewCustCategory('SAVINGS')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition ${
                     newCustCategory === 'SAVINGS'
-                      ? 'bg-emerald-500 border-emerald-500 text-white'
-                      : 'bg-transparent border-emerald-500 text-emerald-500'
+                      ? 'bg-teal-700 border-teal-600 text-white'
+                      : 'bg-transparent border-teal-600 text-teal-600'
                   }`}
                 >
                                    {isBn ? 'সেভিংস' : 'Savings'}
@@ -1094,8 +1094,8 @@ export const DenominationSegregationView: React.FC = () => {
                   onClick={() => setNewCustCategory('CURRENT')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition ${
                     newCustCategory === 'CURRENT'
-                      ? 'bg-blue-500 border-blue-500 text-white'
-                      : 'bg-transparent border-blue-500 text-blue-500'
+                      ? 'bg-[#0B3B39] border-[#0B3B39] text-white'
+                      : 'bg-transparent border-[#0B3B39] text-teal-700'
                   }`}
                 >
                                     {isBn ? 'কারেন্ট' : 'Current'}
@@ -1103,7 +1103,7 @@ export const DenominationSegregationView: React.FC = () => {
               </div>
               <button
                 onClick={handleAddCustomer}
-                className="w-full py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"
+                className="w-full py-1.5 rounded-lg bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold"
               >
                                 {isBn ? 'গ্রাহক সংরক্ষণ করুন' : 'Save Customer'}
               </button>
@@ -1135,7 +1135,7 @@ export const DenominationSegregationView: React.FC = () => {
                 key={tab.id}
                 onClick={() => setSearchTab(tab.id as any)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                  searchTab === tab.id ? 'bg-emerald-500 text-white' : `${inputBg} text-slate-500`
+                  searchTab === tab.id ? 'bg-teal-700 text-white' : `${inputBg} text-slate-500`
                 }`}
               >
                 {tab.label}
@@ -1153,7 +1153,7 @@ export const DenominationSegregationView: React.FC = () => {
               <div
                 key={`${acc.source}-${acc.id}`}
                 onClick={() => setSelectedAccount(acc)}
-                className={`rounded-xl border p-2.5 flex items-center justify-between cursor-pointer hover:border-emerald-500 transition ${inputBg}`}
+                className={`rounded-xl border p-2.5 flex items-center justify-between cursor-pointer hover:border-teal-600 transition ${inputBg}`}
               >
                                 <div>
                   <div className="text-sm font-bold">
@@ -1167,7 +1167,7 @@ export const DenominationSegregationView: React.FC = () => {
                     {acc.mobileNumber}
                   </div>
                 </div>
-                <span className="text-xs font-bold text-emerald-500 flex items-center gap-1">
+                <span className="text-xs font-bold text-teal-600 flex items-center gap-1">
                   <Check size={13} /> {isBn ? 'নির্বাচন করুন' : 'Select'}
                 </span>
               </div>

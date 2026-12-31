@@ -185,7 +185,7 @@ export const Header: React.FC = () => {
       isStickyNavOnly
         ? 'flex flex-col gap-3 pb-3 pt-1.5 -mt-1 select-none transition-all'
         : `sticky top-0 z-40 flex flex-col gap-3 pb-3 pt-1.5 -mt-1 select-none backdrop-blur-md transition-all ${
-            isDark ? 'bg-[#131B2A]/80 border-b border-slate-800/50' : 'bg-[#F7F9FB]/80 border-b border-slate-200/50'
+            isDark ? 'bg-[#0A2422]/80 border-b border-[#0F766E]/25' : 'bg-[#FBFAF7]/80 border-b border-[#0F766E]/10'
           }`
     }`}>
       {/* Top Row: Permanent Brand (Left) & Utilities + Profile (Right) */}
@@ -197,16 +197,16 @@ export const Header: React.FC = () => {
             className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
             title="Outlet Workflow"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-black text-[#D4F63D] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(11,59,57,0.28)] group-hover:scale-105 transition-transform shrink-0">
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className={`text-sm sm:text-base font-extrabold tracking-tight leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <span className={`text-sm sm:text-base font-extrabold tracking-tight leading-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                 Outlet Workflow
               </span>
-                           <span className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                           <span className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`}>
                 {authMode === 'ADMIN'
                   ? (isBn ? 'কন্ট্রোল সেন্টার' : 'Control Center')
                   : `${currentUser?.outletName || (isBn ? 'মাঠ পর্যায়ের কার্যক্রম' : 'Field Operations')}${currentUser?.outletCode ? ` · ${currentUser.outletCode}` : ''}`}
@@ -227,10 +227,10 @@ export const Header: React.FC = () => {
             title={currentLang === 'bn' ? 'ড্যাশবোর্ড ও লাইভ ডাটা রিফ্রেশ করুন' : 'Refresh Dashboard & Live Metrics'}
             className={`w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer relative overflow-hidden transition-all duration-300 transform active:scale-90 select-none ${
               isRefreshing
-                ? 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-500/40 shadow-sm'
+                ? 'bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E] ring-2 ring-[#2DD4BF]/40 shadow-sm'
                 : isDark
-                ? 'bg-slate-800 hover:bg-slate-700 text-emerald-400 border-slate-700 shadow-sm hover:shadow-emerald-500/10'
-                : 'bg-white hover:bg-slate-50 text-emerald-600 border-slate-200/80 shadow-2xs hover:shadow-xs'
+                ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-[#2DD4BF] border-[#0F766E]/40 shadow-sm hover:shadow-[#0F766E]/20'
+                : 'bg-white hover:bg-[#0F766E]/5 text-[#0F766E] border-[#0F766E]/20 shadow-2xs hover:shadow-xs'
             }`}
           >
             <RefreshCw className={`w-4 h-4 transition-all duration-500 ${isRefreshing ? 'animate-spin text-white' : ''}`} />
@@ -245,8 +245,8 @@ export const Header: React.FC = () => {
             title={isDark ? (currentLang === 'bn' ? 'লাইট মোড অন করুন' : 'Switch to Light Theme') : (currentLang === 'bn' ? 'ডার্ক মোড অন করুন' : 'Switch to Dark Theme')}
             className={`w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer relative overflow-hidden transition-all duration-300 transform active:scale-90 select-none ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 text-amber-400 border-slate-700 shadow-sm hover:shadow-amber-500/10'
-                : 'bg-white hover:bg-slate-50 text-indigo-600 border-slate-200/80 shadow-2xs hover:shadow-xs'
+                ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-amber-400 border-[#0F766E]/40 shadow-sm hover:shadow-[#0F766E]/20'
+                : 'bg-white hover:bg-[#0F766E]/5 text-[#0F766E] border-[#0F766E]/20 shadow-2xs hover:shadow-xs'
             }`}
           >
             {/* Morphing Sun/Moon icon with smooth rotation & scale animation */}
@@ -257,7 +257,7 @@ export const Header: React.FC = () => {
                 }`}
               />
               <Moon
-                className={`w-4 h-4 text-slate-700 absolute transition-all duration-300 ease-out transform ${
+                className={`w-4 h-4 text-[#0F766E] absolute transition-all duration-300 ease-out transform ${
                   isDark ? '-rotate-90 scale-0 opacity-0 pointer-events-none' : 'rotate-0 scale-100 opacity-100'
                 }`}
               />
@@ -270,11 +270,11 @@ export const Header: React.FC = () => {
             title={currentLang === 'en' ? 'Switch to বাংলা' : 'Switch to English'}
             className={`px-3 h-9 rounded-full border flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 shadow-sm'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80 shadow-2xs'
+                ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-slate-200 border-[#0F766E]/40 shadow-sm'
+                : 'bg-white hover:bg-[#0F766E]/5 text-[#0B3B39] border-[#0F766E]/20 shadow-2xs'
             }`}
           >
-            <Globe className="w-3.5 h-3.5 text-emerald-500" />
+            <Globe className={`w-3.5 h-3.5 ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
             <span>{currentLang === 'en' ? 'বাংলা' : 'EN'}</span>
           </button>
 
@@ -283,15 +283,15 @@ export const Header: React.FC = () => {
             onClick={() => setIsNotificationModalOpen(true)}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs transition-all cursor-pointer relative ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-                : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200/80'
-            } ${totalNotificationCount > 0 ? (courierAlertCount > 0 ? 'ring-2 ring-red-500/40' : 'ring-2 ring-emerald-500/30') : ''}`}
+                ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-slate-300 border-[#0F766E]/40'
+                : 'bg-white hover:bg-[#0F766E]/5 text-[#40514E] border-[#0F766E]/20'
+            } ${totalNotificationCount > 0 ? (courierAlertCount > 0 ? 'ring-2 ring-red-500/40' : 'ring-2 ring-[#2DD4BF]/40') : ''}`}
             title={totalNotificationCount > 0 ? (isBn ? `${totalNotificationCount}টি নোটিফিকেশন` : `${totalNotificationCount} Notifications`) : (isBn ? 'নোটিফিকেশন' : 'Notifications')}
             aria-label={totalNotificationCount > 0 ? (isBn ? `${totalNotificationCount}টি নোটিফিকেশন` : `${totalNotificationCount} Notifications`) : (isBn ? 'নোটিফিকেশন' : 'Notifications')}
           >
-            <Bell className={`w-4 h-4 ${totalNotificationCount > 0 ? `animate-bell-shake ${courierAlertCount > 0 ? 'text-red-500' : 'text-emerald-500'}` : ''}`} />
+            <Bell className={`w-4 h-4 ${totalNotificationCount > 0 ? `animate-bell-shake ${courierAlertCount > 0 ? 'text-red-500' : (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]')}` : ''}`} />
             {totalNotificationCount > 0 && (
-              <span className={`min-w-4 h-4 px-1 rounded-full text-white text-[9px] font-extrabold flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-white dark:ring-slate-900 shadow animate-pulse ${courierAlertCount > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
+              <span className={`min-w-4 h-4 px-1 rounded-full text-white text-[9px] font-extrabold flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-white dark:ring-slate-900 shadow animate-pulse ${courierAlertCount > 0 ? 'bg-red-500' : 'bg-[#0F766E]'}`}>
                 {totalNotificationCount}
               </span>
             )}
@@ -302,15 +302,15 @@ export const Header: React.FC = () => {
             onClick={() => setIsMailModalOpen(true)}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs transition-all cursor-pointer relative ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-                : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200/80'
-            } ${unreadMailCount > 0 ? 'ring-2 ring-emerald-500/30' : ''}`}
+                ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-slate-300 border-[#0F766E]/40'
+                : 'bg-white hover:bg-[#0F766E]/5 text-[#40514E] border-[#0F766E]/20'
+            } ${unreadMailCount > 0 ? 'ring-2 ring-[#2DD4BF]/40' : ''}`}
             title={unreadMailCount > 0 ? (isBn ? `${unreadMailCount}টি অপঠিত মেইল` : `${unreadMailCount} Unread Mails`) : (isBn ? 'মেসেজ / মেইল' : 'Messages / Mail')}
             aria-label={unreadMailCount > 0 ? (isBn ? `${unreadMailCount}টি অপঠিত মেইল` : `${unreadMailCount} Unread Mails`) : (isBn ? 'মেসেজ / মেইল' : 'Messages / Mail')}
           >
-            <Mail className={`w-4 h-4 ${unreadMailCount > 0 ? 'animate-mail-pulse text-emerald-500' : ''}`} />
+            <Mail className={`w-4 h-4 ${unreadMailCount > 0 ? `animate-mail-pulse ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}` : ''}`} />
             {unreadMailCount > 0 && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-2 right-2 ring-1.5 ring-white dark:ring-slate-900 shadow-2xs animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#14B8A6] absolute top-2 right-2 ring-1.5 ring-white dark:ring-slate-900 shadow-2xs animate-pulse" />
             )}
           </button>
 
@@ -320,13 +320,13 @@ export const Header: React.FC = () => {
               onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
               className={`flex items-center gap-3 pl-3 pr-2 py-1 rounded-full border cursor-pointer transition-all ${
                 isDark
-                  ? 'bg-slate-800/90 hover:bg-slate-800 border-slate-700 text-white'
-                  : 'bg-white hover:bg-slate-50 border-slate-200/80 text-slate-900 shadow-2xs'
+                  ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 border-[#0F766E]/40 text-white'
+                  : 'bg-white hover:bg-[#0F766E]/5 border-[#0F766E]/20 text-[#0B3B39] shadow-2xs'
               }`}
             >
               {/* Officer Details on Left of Avatar */}
               <div className="text-right hidden sm:block max-w-[170px]">
-                <div className={`text-xs font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <div className={`text-xs font-bold truncate ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                   {displayName}
                 </div>
                 <div className={`text-[10px] font-medium truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -340,13 +340,13 @@ export const Header: React.FC = () => {
                   src={avatarUrl}
                   alt={displayName}
                   referrerPolicy="no-referrer"
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-500/40 shadow-xs"
+                  className="w-8 h-8 rounded-full object-cover ring-2 ring-[#0F766E]/40 shadow-xs"
                 />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute bottom-0 right-0 ring-2 ring-white"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#14B8A6] absolute bottom-0 right-0 ring-2 ring-white"></span>
               </div>
 
               <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                isProfileMenuOpen ? 'rotate-180 text-emerald-500' : (isDark ? 'text-slate-400' : 'text-slate-400')
+                isProfileMenuOpen ? `rotate-180 ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}` : (isDark ? 'text-slate-400' : 'text-[#647E7B]')
               }`} />
             </div>
 
@@ -354,14 +354,14 @@ export const Header: React.FC = () => {
             {isProfileMenuOpen && (
               <div className={`absolute right-0 top-12 mt-1 w-56 rounded-2xl p-2 shadow-xl border z-50 animate-in fade-in zoom-in-95 duration-150 ${
                 isDark
-                  ? 'bg-[#1E293B] border-slate-700 text-white'
-                  : 'bg-white border-slate-100 text-slate-800'
+                  ? 'bg-[#0C2E2B] border-[#0F766E]/40 text-white'
+                  : 'bg-[#FBFAF7] border-[#0F766E]/15 text-[#0B3B39]'
               }`}>
                 {/* Mobile Profile Details */}
-                <div className={`p-2.5 border-b mb-1 block sm:hidden ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+                <div className={`p-2.5 border-b mb-1 block sm:hidden ${isDark ? 'border-[#0F766E]/30' : 'border-[#0F766E]/10'}`}>
                   <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{displayName}</div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{displayDesignation}</div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 truncate">{displayOutlet}</div>
+                  <div className={`text-[10px] truncate ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`}>{displayOutlet}</div>
                 </div>
 
                 {/* Action 1: Edit Profile */}
@@ -369,11 +369,11 @@ export const Header: React.FC = () => {
                   onClick={handleEditProfileClick}
                   className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-colors cursor-pointer ${
                     isDark
-                      ? 'hover:bg-slate-800 text-slate-200 hover:text-white'
-                      : 'hover:bg-slate-100 text-slate-700 hover:text-slate-900'
+                      ? 'hover:bg-[#0F766E]/20 text-slate-200 hover:text-white'
+                      : 'hover:bg-[#0F766E]/10 text-[#40514E] hover:text-[#0B3B39]'
                   }`}
                 >
-                  <UserCircle className="w-4 h-4 text-emerald-500" />
+                  <UserCircle className={`w-4 h-4 ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
                   <span>{langText.editProfile}</span>
                 </button>
 
@@ -385,15 +385,15 @@ export const Header: React.FC = () => {
                   }}
                   className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-colors cursor-pointer ${
                     isDark
-                      ? 'hover:bg-slate-800 text-slate-200 hover:text-white'
-                      : 'hover:bg-slate-100 text-slate-700 hover:text-slate-900'
+                      ? 'hover:bg-[#0F766E]/20 text-slate-200 hover:text-white'
+                      : 'hover:bg-[#0F766E]/10 text-[#40514E] hover:text-[#0B3B39]'
                   }`}
                 >
-                  <Settings className="w-4 h-4 text-sky-500" />
+                  <Settings className={`w-4 h-4 ${isDark ? 'text-[#2DD4BF]/80' : 'text-[#647E7B]'}`} />
                   <span>{langText.preferences}</span>
                 </button>
 
-                <div className={`my-1 border-t ${isDark ? 'border-slate-700' : 'border-slate-100'}`} />
+                <div className={`my-1 border-t ${isDark ? 'border-[#0F766E]/30' : 'border-[#0F766E]/10'}`} />
 
                 {/* Action 3: Logout */}
                 <button
@@ -412,7 +412,7 @@ export const Header: React.FC = () => {
 
       {/* Bottom Row: Navigation Tabs (One step below the Top Bar) */}
       <div className={`flex items-center justify-between gap-2 overflow-x-auto scrollbar-none py-1 border-t ${
-        isDark ? 'border-slate-800/80' : 'border-slate-200/60'
+        isDark ? 'border-[#0F766E]/25' : 'border-[#0F766E]/10'
       }`}>
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
           {pills.map((pill) => {
@@ -429,15 +429,19 @@ export const Header: React.FC = () => {
                 }}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                   isActive
-                    ? isDark
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'bg-[#18181B] text-white shadow-sm'
+                    ? authMode === 'ADMIN'
+                      ? isDark
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'bg-[#18181B] text-white shadow-sm'
+                      : isDark
+                        ? 'bg-gradient-to-r from-[#0F766E] to-[#115E59] text-white shadow-[0_6px_16px_rgba(15,118,110,0.35)] ring-1 ring-[#2DD4BF]/30'
+                        : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-[0_6px_16px_rgba(11,59,57,0.28)]'
                     : isDark
-                      ? 'bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
-                      : 'bg-white/80 hover:bg-white text-slate-600 hover:text-slate-900 border border-slate-200/60'
+                      ? 'bg-[#0F766E]/10 hover:bg-[#0F766E]/20 text-slate-300 border border-[#0F766E]/30'
+                      : 'bg-white/80 hover:bg-[#0F766E]/5 text-[#40514E] hover:text-[#0B3B39] border border-[#0F766E]/15'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? (isDark ? 'text-slate-900' : 'text-white') : (isDark ? 'text-slate-400' : 'text-slate-400')}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? (authMode === 'ADMIN' ? (isDark ? 'text-slate-900' : 'text-white') : 'text-[#2DD4BF]') : (isDark ? 'text-[#2DD4BF]/70' : 'text-[#0F766E]')}`} />
                 <span>{pill.label}</span>
               </button>
             );
@@ -449,11 +453,11 @@ export const Header: React.FC = () => {
               onClick={() => openAddEntryModal('CHOICE')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all shrink-0 cursor-pointer ${
                 isDark
-                  ? 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700 hover:text-white'
-                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80 shadow-2xs hover:text-slate-900'
+                  ? 'bg-[#2DD4BF]/10 hover:bg-[#2DD4BF]/15 text-[#2DD4BF] border-[#2DD4BF]/30 hover:text-[#2DD4BF]'
+                  : 'bg-[#0F766E]/10 hover:bg-[#0F766E]/15 text-[#0B3B39] border-[#0F766E]/25 shadow-2xs hover:text-[#0B3B39]'
               }`}
             >
-              <Plus className="w-3.5 h-3.5 text-emerald-500" />
+              <Plus className={`w-3.5 h-3.5 ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
               <span>{langText.addEntry}</span>
             </button>
           )}

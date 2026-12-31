@@ -472,18 +472,18 @@ if (statusFilter !== 'ALL') {
       <div
         className={`sticky top-0 z-30 pt-1 pb-3 space-y-3.5 no-print transition-all backdrop-blur-md border-b ${
           isDark
-            ? 'bg-[#131B2A]/98 border-slate-800/80 shadow-xs'
-            : 'bg-[#F7F9FB]/98 border-slate-200/80 shadow-2xs'
+            ? 'bg-[#0B2422]/98 border-slate-800/80 shadow-xs'
+            : 'bg-[#F4FAF8]/98 border-slate-200/80 shadow-2xs'
         }`}
       >
         {/* 1. Header & Quick Actions */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
-              <Landmark className="w-3.5 h-3.5 text-amber-500" />
+              <Landmark className="w-3.5 h-3.5 text-teal-500" />
               <span>{isBn ? 'আউটলেট পোর্টাল' : 'Outlet Portal'}</span>
               <span>→</span>
-              <span className={isDark ? 'text-amber-400 font-semibold' : 'text-amber-600 font-semibold'}>
+              <span className={isDark ? 'text-teal-400 font-semibold' : 'text-teal-600 font-semibold'}>
                {isBn ? 'সকল অ্যাকাউন্ট' : 'All Accounts'}
               </span>
             </div>
@@ -491,7 +491,7 @@ if (statusFilter !== 'ALL') {
               isDark ? 'text-white' : 'text-slate-900'
             }`}>
              <span>{isBn ? 'সকল অ্যাকাউন্ট ডিরেক্টরি' : 'All Accounts Directory'}</span>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30">
                 {currentUser?.outletName || 'Motijheel SME Outlet'}
               </span>
             </h1>
@@ -509,7 +509,7 @@ if (statusFilter !== 'ALL') {
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold shadow-2xs transition-colors cursor-pointer ${
                 isDark
                   ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                  : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                  : 'bg-white hover:bg-[#F4FAF8] border-slate-200 text-slate-700'
               }`}
             >
               <Download className="w-3.5 h-3.5 text-slate-400" />
@@ -523,7 +523,7 @@ if (statusFilter !== 'ALL') {
                 setEditingRecord(null);
                 setShowAccountTypePopup(true);
               }}
-              className="flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md transition-all cursor-pointer transform hover:scale-[1.02] active:scale-[0.98]"
+              className="flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md transition-all cursor-pointer transform hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>{isBn ? 'অ্যাকাউন্ট যোগ করুন' : 'Add Account'}</span>
@@ -550,15 +550,15 @@ if (statusFilter !== 'ALL') {
 }}
             className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
   accountFilter === 'LOAN' && statusFilter === 'ALL'
-    ? 'ring-2 ring-amber-500 shadow-md'
-    : 'hover:border-amber-500/50'
+    ? 'ring-2 ring-teal-500 shadow-md'
+    : 'hover:border-teal-500/50'
 } ${isDark ? 'bg-slate-800/80 border-slate-700/80' : 'bg-white border-slate-200/80 shadow-2xs'}`}
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {isBn ? 'সর্বমোট লোন' : 'Total Loans'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-500" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-teal-500/15 flex items-center justify-center text-teal-500" aria-hidden="true">
                 <Landmark className="w-3.5 h-3.5" />
               </div>
             </div>
@@ -570,7 +570,7 @@ if (statusFilter !== 'ALL') {
                 {isBn ? 'টি ফাইল' : 'files'}
               </span>
             </div>
-            <div className="mt-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 font-mono truncate">
+            <div className="mt-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 font-mono truncate">
               ৳{totalSanctionedAmount.toLocaleString()}{isBn ? '' : ' BDT'}
             </div>
           </div>
@@ -592,27 +592,27 @@ onKeyDown={(e) => {
 }}
             className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
               statusFilter === 'ACTIVE'
-                ? 'ring-2 ring-emerald-500 shadow-md'
-                : 'hover:border-emerald-500/50'
+                ? 'ring-2 ring-teal-500 shadow-md'
+                : 'hover:border-teal-500/50'
             } ${isDark ? 'bg-slate-800/80 border-slate-700/80' : 'bg-white border-slate-200/80 shadow-2xs'}`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
                 {isBn ? 'চালু লোন' : 'Active Loans'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-500" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-teal-500/15 flex items-center justify-center text-teal-500" aria-hidden="true">
                 <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
+              <span className="text-xl sm:text-2xl font-black text-teal-600 dark:text-teal-400">
                 {activeLoans.length}
               </span>
               <span className="text-[10px] text-slate-400 font-medium">
                 {isBn ? 'চলমান' : 'running'}
               </span>
             </div>
-            <div className="mt-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono truncate">
+            <div className="mt-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 font-mono truncate">
               {isBn ? 'মাসিক কিস্তি' : 'Monthly EMI'}: ৳{totalMonthlyEmiExpected.toLocaleString()}
             </div>
           </div>
@@ -634,20 +634,20 @@ onKeyDown={(e) => {
 }}
             className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
               statusFilter === 'CLOSED'
-                ? 'ring-2 ring-indigo-500 shadow-md'
-                : 'hover:border-indigo-500/50'
+                ? 'ring-2 ring-slate-500 shadow-md'
+                : 'hover:border-slate-500/50'
             } ${isDark ? 'bg-slate-800/80 border-slate-700/80' : 'bg-white border-slate-200/80 shadow-2xs'}`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 {isBn ? 'পরিশোধ সম্পন্ন' : 'Closed / Settled'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-500" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-slate-500/15 flex items-center justify-center text-slate-500" aria-hidden="true">
                 <TrendingUp className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400">
+              <span className="text-xl sm:text-2xl font-black text-slate-600 dark:text-slate-400">
                 {closedLoans.length}
               </span>
               <span className="text-[10px] text-slate-400 font-medium">
@@ -717,8 +717,8 @@ onKeyDown={(e) => {
             }}
             className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
               accountFilter === 'OUTLET'
-                ? 'ring-2 ring-cyan-500 shadow-md'
-                : 'hover:border-cyan-500/50'
+                ? 'ring-2 ring-teal-500 shadow-md'
+                : 'hover:border-teal-500/50'
             } ${
               isDark
                 ? 'bg-slate-800/80 border-slate-700/80'
@@ -726,12 +726,12 @@ onKeyDown={(e) => {
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
                 {isBn ? 'আউটলেট অ্যাকাউন্ট' : 'Outlet Accounts'}
               </span>
 
               <div
-                className="w-7 h-7 rounded-xl bg-cyan-500/15 flex items-center justify-center text-cyan-500"
+                className="w-7 h-7 rounded-xl bg-teal-500/15 flex items-center justify-center text-teal-500"
                 aria-hidden="true"
               >
                 <Landmark className="w-3.5 h-3.5" />
@@ -739,7 +739,7 @@ onKeyDown={(e) => {
             </div>
 
             <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-cyan-600 dark:text-cyan-400">
+              <span className="text-xl sm:text-2xl font-black text-teal-600 dark:text-teal-400">
                 {outletAccounts.length}
               </span>
 
@@ -826,8 +826,8 @@ onKeyDown={(e) => {
              placeholder={isBn ? 'অ্যাকাউন্ট, নাম, মোবাইল, নম্বর বা ক্যাটাগরি খুঁজুন...' : 'Search account, customer, phone, number or category...'}
               className={`w-full text-xs font-semibold pl-9 pr-8 py-2 rounded-xl border transition-colors focus:outline-none ${
                 isDark
-                  ? 'bg-slate-900/80 border-slate-700 focus:border-amber-500 text-white placeholder-slate-500'
-                  : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white text-slate-800 placeholder-slate-400'
+                  ? 'bg-[#0B2422]/80 border-slate-700 focus:border-teal-500 text-white placeholder-slate-500'
+                  : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white text-slate-800 placeholder-slate-400'
               }`}
             />
             {searchQuery && (
@@ -856,9 +856,9 @@ onKeyDown={(e) => {
     }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   statusFilter === filterKey
-                    ? 'bg-amber-500 text-slate-950 shadow-xs'
+                    ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-xs'
                     : isDark
-                    ? 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-700/60'
+                    ? 'bg-[#0B2422]/60 text-slate-400 hover:text-white border border-slate-700/60'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 border border-slate-200'
                 }`}
               >
@@ -894,8 +894,8 @@ onKeyDown={(e) => {
               <tr
                 className={`border-b text-[11px] font-black uppercase tracking-wider ${
                   isDark
-                    ? 'bg-slate-900/70 border-slate-700/80 text-slate-400'
-                    : 'bg-slate-50 border-slate-200 text-slate-500'
+                    ? 'bg-[#0B2422]/70 border-slate-700/80 text-slate-400'
+                    : 'bg-[#F4FAF8] border-slate-200 text-slate-500'
                 }`}
               >
                 <th scope="col" className="py-3.5 px-4">
@@ -956,7 +956,7 @@ onKeyDown={(e) => {
                         setEditingRecord(null);
                         setIsAddModalOpen(true);
                       }}
-                      className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors cursor-pointer"
+                      className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {isBn ? 'লোন অ্যাকাউন্ট যোগ করুন' : 'Add Loan Account'}
@@ -980,7 +980,7 @@ onKeyDown={(e) => {
                       className={`transition-colors ${
                         isDark
                           ? 'hover:bg-slate-800/70'
-                          : 'hover:bg-slate-50'
+                          : 'hover:bg-[#F4FAF8]'
                       }`}
                     >
                       {/* # */}
@@ -1025,13 +1025,13 @@ onKeyDown={(e) => {
                         {/* Account Type */}
                         {account.source === 'LOAN' ? (
                           <div className="mt-1">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 text-[10px] font-bold">
                               {isBn ? 'এসএমই লোন অ্যাকাউন্ট' : 'SME Loan Account'}
                             </span>
                           </div>
                         ) : account.sourceTable === 'manual_outlet_account' ? (
                           <div className="mt-1">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 text-[10px] font-bold">
                               {isBn ? 'রিটেইল অ্যাকাউন্ট' : 'Retail Account'}
                             </span>
                           </div>
@@ -1053,12 +1053,12 @@ onKeyDown={(e) => {
                             }
                             aria-label={isBn ? `অ্যাকাউন্ট নম্বর ${account.accountNumber} কপি করুন` : `Copy account number ${account.accountNumber}`}
                             title={isBn ? 'অ্যাকাউন্ট নম্বর কপি করুন' : 'Copy Account No'}
-                            className="text-slate-400 hover:text-amber-500 cursor-pointer ml-0.5"
+                            className="text-slate-400 hover:text-teal-500 cursor-pointer ml-0.5"
                           >
                             {copiedId ===
                             `acc-${account.source}-${account.id}` ? (
                               <Check
-                                className="w-3 h-3 text-emerald-500"
+                                className="w-3 h-3 text-teal-500"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -1076,14 +1076,14 @@ onKeyDown={(e) => {
                         <span
                           className={`inline-flex px-2.5 py-1 rounded-lg text-[10px] font-black border ${
                             account.source === 'LOAN'
-                              ? 'bg-amber-500/10 text-amber-600 border-amber-500/30'
+                              ? 'bg-teal-500/10 text-teal-600 border-teal-500/30'
                               : account.source === 'CHEQUE'
-                              ? 'bg-blue-500/10 text-blue-600 border-blue-500/30'
+                              ? 'bg-teal-500/10 text-teal-600 border-teal-500/30'
                               : account.source === 'CARD'
-                              ? 'bg-purple-500/10 text-purple-600 border-purple-500/30'
+                              ? 'bg-teal-500/10 text-teal-600 border-teal-500/30'
                               : account.isOutsideOutlet
                               ? 'bg-rose-500/10 text-rose-600 border-rose-500/30'
-                              : 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'
+                              : 'bg-teal-500/10 text-teal-600 border-teal-500/30'
                           }`}
                         >
                         {bnCategory(account.category)}
@@ -1091,12 +1091,12 @@ onKeyDown={(e) => {
 
                         <div className="mt-1.5">
                           {account.source === 'LOAN' ? (
-  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-black">
+  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 text-[10px] font-black">
     <Landmark size={11} />
     {isBn ? 'এসএমই লোন' : 'SME Loan'}
   </span>
 ) : account.sourceTable === 'manual_outlet_account' ? (
-  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">
+  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 text-[10px] font-black">
     <Landmark size={11} />
     {isBn ? 'রিটেইল অ্যাকাউন্ট' : 'Retail Account'}
   </span>
@@ -1114,9 +1114,9 @@ onKeyDown={(e) => {
                         <span
                           className={`inline-flex px-2.5 py-1 rounded-lg text-[10px] font-black border ${
                             isActive
-                              ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'
+                              ? 'bg-teal-500/10 text-teal-600 border-teal-500/30'
                               : isClosed
-                              ? 'bg-indigo-500/10 text-indigo-600 border-indigo-500/30'
+                              ? 'bg-slate-500/10 text-slate-600 border-slate-500/30'
                               : isOverdue
                               ? 'bg-rose-500/10 text-rose-600 border-rose-500/30'
                               : 'bg-slate-500/10 text-slate-500 border-slate-500/30'
@@ -1149,8 +1149,8 @@ onKeyDown={(e) => {
                             aria-label={isBn ? 'অ্যাকাউন্টের বিস্তারিত দেখুন' : 'View Account Details'}
                             className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all cursor-pointer ${
                               isDark
-                                ? 'bg-sky-500/10 hover:bg-sky-500/20 border-sky-500/30 text-sky-400'
-                                : 'bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-600'
+                                ? 'bg-teal-500/10 hover:bg-teal-500/20 border-teal-500/30 text-teal-400'
+                                : 'bg-teal-50 hover:bg-teal-100 border-teal-200 text-teal-600'
                             }`}
                           >
                             <Eye size={16} />
@@ -1166,8 +1166,8 @@ onKeyDown={(e) => {
                             aria-label={isBn ? 'অ্যাকাউন্ট এডিট করুন' : 'Edit Account'}
                             className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all cursor-pointer ${
                               isDark
-                                ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-400'
-                                : 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-600'
+                                ? 'bg-teal-500/10 hover:bg-teal-500/20 border-teal-500/30 text-teal-400'
+                                : 'bg-teal-50 hover:bg-teal-100 border-teal-200 text-teal-600'
                             }`}
                           >
                             <Edit3 size={16} />
@@ -1185,19 +1185,19 @@ onKeyDown={(e) => {
       </div>
             {/* Account Edit Confirmation Popup */}
       {accountPendingEdit && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#03201E]/70 backdrop-blur-sm p-4">
           <div
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="account-edit-confirm-title"
             className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl ${
               isDark
-                ? 'bg-slate-900 border-slate-700 text-white'
+                ? 'bg-[#0B2422] border-slate-700 text-white'
                 : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 flex items-center justify-center text-amber-500">
+              <div className="w-12 h-12 rounded-2xl bg-teal-500/15 flex items-center justify-center text-teal-500">
                 <Edit3 size={22} />
               </div>
 
@@ -1221,7 +1221,7 @@ onKeyDown={(e) => {
                 : 'Are you sure you want to edit this account?'}
             </p>
 
-            <p className="text-sm font-bold text-amber-600 dark:text-amber-400 mb-6 break-words">
+            <p className="text-sm font-bold text-teal-600 dark:text-teal-400 mb-6 break-words">
               {accountPendingEdit.accountTitle}
             </p>
 
@@ -1260,7 +1260,7 @@ onKeyDown={(e) => {
             });
           }
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white text-xs font-black transition-colors"
               >
                 <Edit3 size={15} />
                 {isBn ? 'হ্যাঁ, এডিট করুন' : 'Yes, Edit'}
@@ -1318,12 +1318,12 @@ onKeyDown={(e) => {
       />
             {/* Outlet Account Details Popup */}
       {selectedOutletAccount && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#03201E]/65 backdrop-blur-sm p-4">
 
           <div
             className={`w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl ${
               isDark
-                ? 'bg-slate-900 text-white'
+                ? 'bg-[#0B2422] text-white'
                 : 'bg-white text-slate-900'
             }`}
           >
@@ -1485,7 +1485,7 @@ onKeyDown={(e) => {
                 <div
                   key={index}
                   className={`flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4 p-3 rounded-xl ${
-                    isDark ? 'bg-slate-800/70' : 'bg-slate-50'
+                    isDark ? 'bg-slate-800/70' : 'bg-[#F4FAF8]'
                   }`}
                 >
                   <span className="text-xs font-semibold text-slate-500">
@@ -1504,7 +1504,7 @@ onKeyDown={(e) => {
                   className={`p-4 rounded-xl border ${
                     isDark
                       ? 'bg-slate-800/70 border-slate-700'
-                      : 'bg-slate-50 border-slate-200'
+                      : 'bg-[#F4FAF8] border-slate-200'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3 mb-3">
@@ -1540,7 +1540,7 @@ onKeyDown={(e) => {
               {/* Cheque & Card Details */}
               <div className="pt-4 border-t border-slate-500/20">
                 <h3 className="text-base font-black mb-4 flex items-center gap-2">
-                  <Layers size={18} className="text-sky-500" />
+                  <Layers size={18} className="text-teal-500" />
                   {isBn
                     ? 'চেক, কার্ড ও ডেলিভারি তথ্য'
                     : 'Cheque, Card & Delivery Details'}
@@ -1551,7 +1551,7 @@ onKeyDown={(e) => {
                     className={`p-4 rounded-xl text-center text-xs ${
                       isDark
                         ? 'bg-slate-800 text-slate-400'
-                        : 'bg-slate-50 text-slate-500'
+                        : 'bg-[#F4FAF8] text-slate-500'
                     }`}
                   >
                     {isBn
@@ -1566,15 +1566,15 @@ onKeyDown={(e) => {
                         className={`p-4 rounded-2xl border ${
                           isDark
                             ? 'bg-slate-800/70 border-slate-700'
-                            : 'bg-slate-50 border-slate-200'
+                            : 'bg-[#F4FAF8] border-slate-200'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <span
                             className={`px-3 py-1 rounded-lg text-xs font-black ${
                               entry.type === 'CHEQUE'
-                                ? 'bg-blue-500/10 text-blue-500'
-                                : 'bg-purple-500/10 text-purple-500'
+                                ? 'bg-teal-500/10 text-teal-500'
+                                : 'bg-teal-500/10 text-teal-500'
                             }`}
                           >
                             {entry.type === 'CHEQUE'
@@ -1582,7 +1582,7 @@ onKeyDown={(e) => {
                               : (isBn ? 'ডেবিট কার্ড' : 'Debit Card')}
                           </span>
 
-                          <span className="text-[11px] font-bold text-emerald-500">
+                          <span className="text-[11px] font-bold text-teal-500">
                             {bnStatus(entry.status)}
                           </span>
                         </div>
@@ -1669,7 +1669,7 @@ onKeyDown={(e) => {
               <button
                 type="button"
                 onClick={() => setSelectedOutletAccount(null)}
-                className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-black transition-colors"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white text-sm font-black transition-colors"
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
@@ -1681,11 +1681,11 @@ onKeyDown={(e) => {
 
       {/* 5. Loan Add/Edit Modal */}
             {showAccountTypePopup && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#03201E]/60 backdrop-blur-sm p-4">
 
           <div className={`w-full max-w-lg rounded-3xl shadow-2xl p-6 sm:p-8 ${
             isDark
-              ? 'bg-slate-900 text-white'
+              ? 'bg-[#0B2422] text-white'
               : 'bg-white text-slate-900'
           }`}>
 
@@ -1721,14 +1721,14 @@ onKeyDown={(e) => {
                   setEditingRecord(null);
                   setIsAddModalOpen(true);
                 }}
-                className={`text-left p-5 rounded-2xl border-2 transition-all hover:border-amber-500 hover:shadow-lg ${
+                className={`text-left p-5 rounded-2xl border-2 transition-all hover:border-teal-500 hover:shadow-lg ${
                   isDark
                     ? 'bg-slate-800 border-slate-700'
-                    : 'bg-amber-50/50 border-slate-200'
+                    : 'bg-teal-50/50 border-slate-200'
                 }`}
               >
-                <div className="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center mb-4">
-                  <Landmark size={25} className="text-amber-500" />
+                <div className="w-12 h-12 rounded-xl bg-teal-500/15 flex items-center justify-center mb-4">
+                  <Landmark size={25} className="text-teal-500" />
                 </div>
 
                 <h3 className="font-black text-sm mb-2">
@@ -1749,14 +1749,14 @@ onKeyDown={(e) => {
   setShowAccountTypePopup(false);
   setIsOutletModalOpen(true);
 }}
-                className={`text-left p-5 rounded-2xl border-2 transition-all hover:border-emerald-500 hover:shadow-lg ${
+                className={`text-left p-5 rounded-2xl border-2 transition-all hover:border-teal-500 hover:shadow-lg ${
                   isDark
                     ? 'bg-slate-800 border-slate-700'
-                    : 'bg-emerald-50/50 border-slate-200'
+                    : 'bg-teal-50/50 border-slate-200'
                 }`}
               >
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-4">
-                  <Layers size={25} className="text-emerald-500" />
+                <div className="w-12 h-12 rounded-xl bg-teal-500/15 flex items-center justify-center mb-4">
+                  <Layers size={25} className="text-teal-500" />
                 </div>
 
                 <h3 className="font-black text-sm mb-2">
@@ -1809,9 +1809,9 @@ onKeyDown={(e) => {
 
       {/* 6. Delete Confirmation Modal */}
       {deletingRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className={`w-full max-w-md p-6 rounded-3xl border shadow-2xl ${
-            isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            isDark ? 'bg-[#0B2422] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
           }`}>
             <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500 mb-4">
               <Trash2 className="w-6 h-6" />

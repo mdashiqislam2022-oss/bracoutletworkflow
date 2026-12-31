@@ -516,7 +516,7 @@ export const UserDashboard: React.FC = () => {
     <div key={refreshKey} className="space-y-6">
       {/* 1. Sticky Sub-Header Bar (Breadcrumbs, Title & Controls) - Matches image.png */}
       <div className={`sticky top-[106px] sm:top-[112px] z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-4 py-3 -mt-2 mb-4 border-b transition-all backdrop-blur-md ${
-        isDark ? 'bg-[#131B2A]/80 border-slate-800/60' : 'bg-[#F7F9FB]/80 border-slate-200/50'
+        isDark ? 'bg-[#062B29]/80 border-teal-800/50' : 'bg-[#F4FAF8]/80 border-[#0B3B39]/10'
       }`}>
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
@@ -528,7 +528,7 @@ export const UserDashboard: React.FC = () => {
               {langText.dashboard}
             </span>
           </div>
-          <h1 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <h1 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
             {langText.financeOverview}
           </h1>
         </div>
@@ -540,10 +540,10 @@ export const UserDashboard: React.FC = () => {
             {isSearchOpen ? (
               <div
                 className={`flex items-center rounded-full px-3 py-1.5 border shadow-2xs transition-all ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-800'
+                  isDark ? 'bg-[#0E3A37] border-teal-800/60 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0E4A45]'
                 }`}
               >
-                <Search className="w-3.5 h-3.5 text-emerald-500 mr-2 shrink-0" />
+                <Search className="w-3.5 h-3.5 text-teal-500 mr-2 shrink-0" />
                 <input
                   type="text"
                   autoFocus
@@ -576,10 +576,10 @@ export const UserDashboard: React.FC = () => {
                 onClick={() => setIsSearchOpen(true)}
                 className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs cursor-pointer transition-all ${
                   searchTerm
-                    ? 'bg-emerald-500 text-white border-emerald-500'
+                    ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E]'
                     : isDark
-                    ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
+                    ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-300'
+                    : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-600'
                 }`}
                 title={isBn ? 'ইউজার ডাটা খুঁজুন (নাম, মোবাইল, একাউন্ট নং)' : 'Search all records'}
               >
@@ -591,10 +591,10 @@ export const UserDashboard: React.FC = () => {
             {isSearchOpen && query && (
               <div
                 className={`absolute right-0 top-12 z-50 w-80 sm:w-96 rounded-2xl border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${
-                  isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
+                  isDark ? 'bg-[#062B29] border-teal-800/60 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
                 }`}
               >
-                <div className="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 text-xs font-bold">
+                <div className="p-3 border-b border-[#0B3B39]/10 dark:border-teal-800/50 flex items-center justify-between bg-[#F4FAF8] dark:bg-[#0E3A37]/60 text-xs font-bold">
                   <span>
                     {isBn ? 'অনুসন্ধান ফলাফল' : 'Search Results'} ({searchResults.total})
                   </span>
@@ -603,7 +603,7 @@ export const UserDashboard: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 p-1 text-xs">
+                <div className="max-h-72 overflow-y-auto divide-y divide-[#0B3B39]/5 dark:divide-teal-800/40 p-1 text-xs">
                   {searchResults.total === 0 ? (
                     <div className="p-6 text-center text-slate-400 text-xs">
                       {isBn ? 'কোন তথ্য পাওয়া যায়নি।' : 'No matching records found across user data.'}
@@ -618,18 +618,18 @@ export const UserDashboard: React.FC = () => {
                             setActiveNavTab('cheque_cards');
                             setIsSearchOpen(false);
                           }}
-                          className="p-2.5 hover:bg-emerald-500/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
+                          className="p-2.5 hover:bg-teal-500/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold truncate text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <BookOpen className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
+                              <BookOpen className="w-3.5 h-3.5 text-teal-500 shrink-0" />
                               <span className="truncate">{c.accountTitle}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
                               {isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {c.accountNumber} • {c.leafCount} {isBn ? 'পাতা' : 'Leaves'}
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300 shrink-0">
                             {bnStatus(c.status)}
                           </span>
                         </div>
@@ -643,18 +643,18 @@ export const UserDashboard: React.FC = () => {
                             setActiveNavTab('cheque_cards');
                             setIsSearchOpen(false);
                           }}
-                          className="p-2.5 hover:bg-indigo-500/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
+                          className="p-2.5 hover:bg-teal-400/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold truncate text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <CreditCard className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
+                              <CreditCard className="w-3.5 h-3.5 text-teal-500 shrink-0" />
                               <span className="truncate">{d.cardName}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
                               {isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {d.accountNumber} • {d.cardType || (isBn ? 'রেগুলার ডেবিট' : 'Regular Debit')}
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4] shrink-0">
                             {bnStatus(d.status)}
                           </span>
                         </div>
@@ -668,18 +668,18 @@ export const UserDashboard: React.FC = () => {
                             setActiveNavTab('loan_accounts');
                             setIsSearchOpen(false);
                           }}
-                          className="p-2.5 hover:bg-amber-500/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
+                          className="p-2.5 hover:bg-teal-700/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold truncate text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <Banknote className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
+                              <Banknote className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                               <span className="truncate">{l.accountTitle}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
                               {isBn ? 'লোন:' : 'Loan:'} {l.loanAccountNumber} • ৳{l.loanAmount.toLocaleString()}
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#0B3B39]/10 dark:bg-teal-400/15 text-[#0E4A45] dark:text-teal-200 shrink-0">
                             {bnStatus(l.loanStatus)}
                           </span>
                         </div>
@@ -693,18 +693,18 @@ export const UserDashboard: React.FC = () => {
                             setActiveSlip(s);
                             setIsSearchOpen(false);
                           }}
-                          className="p-2.5 hover:bg-sky-500/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
+                          className="p-2.5 hover:bg-[#5E9C94]/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold truncate text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <FileText className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
+                              <FileText className="w-3.5 h-3.5 text-[#5E9C94] shrink-0" />
                               <span className="truncate">{s.customerName}</span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
                               {isBn ? 'ট্র্যাক:' : 'Track:'} {s.trackingNo} • {bnCategory(s.serviceCategory)}
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2] shrink-0">
                             {isBn ? 'স্লিপ দেখুন' : 'View Slip'}
                           </span>
                         </div>
@@ -722,16 +722,16 @@ export const UserDashboard: React.FC = () => {
             onClick={() => setIsFilterModalOpen(true)}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs cursor-pointer transition-all relative ${
               hasActiveCustomFilters
-                ? 'bg-emerald-500 text-white border-emerald-500 ring-2 ring-emerald-500/30'
+                ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E] ring-2 ring-[#2DD4BF]/40'
                 : isDark
-                ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
+                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-300'
+                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-600'
             }`}
             title={isBn ? 'আউটলেট ফিল্টার ও স্কোপ সেটিংস' : 'Filter records & station scope'}
           >
             <SlidersHorizontal className="w-4 h-4" />
             {hasActiveCustomFilters && (
-              <span className="w-2 h-2 rounded-full bg-white dark:bg-slate-900 absolute top-1.5 right-1.5 shadow-xs" />
+              <span className="w-2 h-2 rounded-full bg-[#99F6E4] dark:bg-[#0B3B39] absolute top-1.5 right-1.5 shadow-xs" />
             )}
           </button>
 
@@ -741,12 +741,12 @@ export const UserDashboard: React.FC = () => {
             onClick={handleManualRefresh}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs cursor-pointer transition-all ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
+                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-300'
+                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-600'
             }`}
             title={isBn ? 'ড্যাশবোর্ড রিফ্রেশ করুন' : 'Refresh Dashboard'}
           >
-            <RotateCcw className={`w-4 h-4 text-emerald-500 transition-transform ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RotateCcw className={`w-4 h-4 text-teal-500 transition-transform ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
 
           {/* Date range quick selector */}
@@ -759,10 +759,10 @@ export const UserDashboard: React.FC = () => {
             }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
               dateRange !== 'ALL'
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30'
                 : isDark
-                ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-200'
+                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-700'
             }`}
             title={isBn ? 'সময়কাল বদলাতে ক্লিক করুন' : 'Click to cycle timeframe'}
           >
@@ -785,11 +785,11 @@ export const UserDashboard: React.FC = () => {
             onClick={() => openAddEntryModal('CHOICE')}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white'
-                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white'
+                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
             }`}
           >
-            <Plus className="w-3.5 h-3.5 text-emerald-500" />
+            <Plus className="w-3.5 h-3.5 text-teal-500" />
             <span>{langText.addEntry}</span>
           </button>
 
@@ -806,8 +806,8 @@ export const UserDashboard: React.FC = () => {
             }}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
               isDark
-                ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white'
-                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white'
+                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
             }`}
           >
             <span>{langText.createReport}</span>
@@ -823,36 +823,36 @@ export const UserDashboard: React.FC = () => {
           style={{ animationDelay: '0ms' }}
           role="region"
           aria-label={isBn ? 'সক্রিয় এএফও আউটলেট হাব' : 'Active AFO Station and Outlet Hub'}
-          className={`lg:col-span-3 rounded-[24px] p-5 flex flex-col justify-between min-h-[380px] shadow-xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 group animate-dashboard-card ${
+          className={`lg:col-span-3 rounded-[24px] p-5 flex flex-col justify-between min-h-[380px] shadow-xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
             isDark 
-              ? 'bg-slate-800/80 border-slate-700 text-white' 
-              : 'bg-[#E8EDF2] border-slate-200/60 text-slate-900'
+              ? 'bg-[#0C2F2D]/90 border-teal-800/60 text-white' 
+              : 'bg-[#E8F4F1] border-[#0B3B39]/10 text-[#0B3B39]'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
+            <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#0E4A45]'}`}>
               {langText.activeStation}
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" title={isBn ? 'লাইভ স্টেশন' : 'Live Station'} />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2DD4BF] animate-pulse" aria-hidden="true" title={isBn ? 'লাইভ স্টেশন' : 'Live Station'} />
             <span className="sr-only">{isBn ? 'স্টেশনের অবস্থা: লাইভ অনলাইন' : 'Station Status: Live Online'}</span>
           </div>
 
           <div className="my-auto space-y-4 text-center">
             {/* Live Records Badge */}
             <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-2xs ${
-              isDark ? 'bg-slate-900/90 text-[#D4F63D]' : 'bg-[#18181B] text-white'
+              isDark ? 'bg-[#0B3B39]/90 text-[#2DD4BF]' : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white'
             }`}>
               <span>{grandTotal} {isBn ? 'সর্বমোট রেকর্ড' : 'Live Records'}</span>
             </div>
 
             <div className="space-y-1">
-              <h3 className={`text-base font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h3 className={`text-base font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                 {currentUser.outletName}
               </h3>
               <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 AFO: {currentUser.fullName} ({currentUser.employeeId})
               </p>
-              <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold pt-1">
+              <div className="text-[11px] text-teal-600 dark:text-teal-400 font-semibold pt-1">
                 {currentUser.outletLocation}
               </div>
             </div>
@@ -869,7 +869,7 @@ export const UserDashboard: React.FC = () => {
                 <path
                   d="M 0,20 Q 30,0 60,20 T 120,20"
                   fill="none"
-                  stroke={isDark ? '#D4F63D' : '#18181B'}
+                  stroke={isDark ? '#2DD4BF' : '#0F766E'}
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   className="animate-draw-sine"
@@ -878,8 +878,8 @@ export const UserDashboard: React.FC = () => {
                   cx="60"
                   cy="20"
                   r="5"
-                  fill="#D4F63D"
-                  stroke="#18181B"
+                  fill="#2DD4BF"
+                  stroke="#0B3B39"
                   strokeWidth="2"
                   className="animate-graph-dot"
                 />
@@ -893,12 +893,12 @@ export const UserDashboard: React.FC = () => {
             aria-label={isBn ? `প্রোফাইল ও আউটলেট তথ্য দেখুন - ${currentUser.fullName}, ${currentUser.outletName}` : `View AFO Profile & Station details for ${currentUser.fullName}, ${currentUser.outletName}`}
             className={`w-full py-3 rounded-full text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer ${
               isDark 
-                ? 'bg-white hover:bg-slate-100 text-slate-900' 
-                : 'bg-[#18181B] hover:bg-black text-white'
+                ? 'bg-[#99F6E4] hover:bg-[#5EEAD4] text-[#0B3B39]' 
+                : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white'
             }`}
           >
             <span>{isBn ? 'প্রোফাইল ও আউটলেট তথ্য' : 'AFO Profile & Station'}</span>
-            <div className={`w-5 h-5 rounded-full flex items-center justify-center ${isDark ? 'bg-slate-900 text-white' : 'bg-white/20 text-white'}`} aria-hidden="true">
+            <div className={`w-5 h-5 rounded-full flex items-center justify-center ${isDark ? 'bg-[#0B3B39] text-white' : 'bg-[#FFFEFA]/20 text-white'}`} aria-hidden="true">
               <ArrowUpRight className="w-3.5 h-3.5" />
             </div>
           </button>
@@ -915,8 +915,8 @@ export const UserDashboard: React.FC = () => {
               style={{ animationDelay: '60ms' }}
               role="region"
               aria-label={isBn ? 'ইনটেক ও রেজিস্ট্রি ভলিউম, সাপ্তাহিক প্রবাহ গ্রাফ' : 'Intake and Operations weekly volume chart and day-by-day filter'}
-              className={`md:col-span-5 rounded-[24px] p-5 flex flex-col justify-between shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 group animate-dashboard-card ${
-                isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+              className={`md:col-span-5 rounded-[24px] p-5 flex flex-col justify-between shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
+                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -931,16 +931,16 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               <div className="flex items-baseline gap-3 my-3">
-                <span className={`text-4xl sm:text-5xl font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={isBn ? `সাপ্তাহিক মোট ${displayedWeeklyCount}টি কার্যক্রম` : `${displayedWeeklyCount} total weekly operations items`}>
+                <span className={`text-4xl sm:text-5xl font-black tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`} aria-label={isBn ? `সাপ্তাহিক মোট ${displayedWeeklyCount}টি কার্যক্রম` : `${displayedWeeklyCount} total weekly operations items`}>
                   {displayedWeeklyCount}
                 </span>
-                <div className="px-2.5 py-1 rounded-full bg-[#D4F63D] text-slate-900 text-[11px] font-black tracking-tight shadow-xs" aria-label={isBn ? `${displayedWeeklyInStock}টি ইন-স্টক আইটেম` : `${displayedWeeklyInStock} in-stock items`}>
+                <div className="px-2.5 py-1 rounded-full bg-[#CCFBF1] text-[#0B3B39] text-[11px] font-black tracking-tight shadow-xs" aria-label={isBn ? `${displayedWeeklyInStock}টি ইন-স্টক আইটেম` : `${displayedWeeklyInStock} in-stock items`}>
                   {displayedWeeklyInStock} {isBn ? 'ইন-স্টক' : 'In-Stock'}
                 </div>
               </div>
 
               {/* Day Markers Timeline with Interactive Click Filtering */}
-              <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="space-y-1.5 pt-2 border-t border-[#0B3B39]/10 dark:border-teal-800/50">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-400" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার বাটন' : 'Day of week filter buttons'}>
                   {weekdaysList.map((day) => {
                     const isSelected = selectedWeekday === day.idx;
@@ -959,8 +959,8 @@ export const UserDashboard: React.FC = () => {
                         aria-label={isBn ? `${day.bnName}বার: ${count}টি আইটেম। ${isSelected ? 'ফিল্টার সক্রিয়। মুছতে ক্লিক করুন।' : 'এই দিন অনুযায়ী টেবিল ফিল্টার করতে ক্লিক করুন।'}` : `${day.name} (${day.bnName}): ${count} items. ${isSelected ? 'Filter active. Click to clear.' : 'Click to filter table by this day.'}`}
                         className={`transition-all duration-150 cursor-pointer select-none rounded-lg px-1.5 py-0.5 ${
                           isSelected
-                            ? 'bg-[#D4F63D] text-slate-900 font-black shadow-xs scale-105'
-                            : 'hover:text-slate-900 dark:hover:text-white'
+                            ? 'bg-[#CCFBF1] text-[#0B3B39] font-black shadow-xs scale-105'
+                            : 'hover:text-[#0B3B39] dark:hover:text-white'
                         }`}
                         title={isBn ? `${day.bnName}বার: ${count}টি রেকর্ড (ফিল্টার করতে ক্লিক করুন)` : `${day.name}: ${count} records (Click to filter)`}
                       >
@@ -971,7 +971,7 @@ export const UserDashboard: React.FC = () => {
                 </div>
 
                 {selectedWeekday !== null && (
-                  <div className="flex items-center justify-between text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold pt-0.5" role="status">
+                  <div className="flex items-center justify-between text-[10px] text-teal-600 dark:text-teal-400 font-semibold pt-0.5" role="status">
                     <span>
                       {isBn ? `${weekdaysList[selectedWeekday].bnName}বারের ফিল্টার সক্রিয়` : `Filtered by ${weekdaysList[selectedWeekday].name}`} ({displayedWeeklyCount} {isBn ? 'টি আইটেম' : 'items'})
                     </span>
@@ -992,8 +992,8 @@ export const UserDashboard: React.FC = () => {
               style={{ animationDelay: '120ms' }}
               role="region"
               aria-label={isBn ? 'মোট লোন স্যাংশন পোর্টফোলিও এবং ইএমআই বিবরণী' : 'Total Loan Sanction Portfolio and Monthly EMI recovery summary'}
-              className={`md:col-span-7 rounded-[24px] p-5 shadow-2xs border flex flex-col sm:flex-row items-center gap-4 transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 group animate-dashboard-card ${
-                isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+              className={`md:col-span-7 rounded-[24px] p-5 shadow-2xs border flex flex-col sm:flex-row items-center gap-4 transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
+                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
               }`}
             >
               
@@ -1002,7 +1002,7 @@ export const UserDashboard: React.FC = () => {
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
                   {isBn ? 'মোট লোন স্যাংশন পোর্টফোলিও' : 'Total Loan Portfolio'}
                 </span>
-                <div className={`text-2xl sm:text-3xl font-black ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={isBn ? `মোট অনুমোদিত লোন পোর্টফোলিও: ৳${totalLoanSanctioned.toLocaleString()}` : `Total loan portfolio sanctioned: ${totalLoanSanctioned.toLocaleString()} BDT`}>
+                <div className={`text-2xl sm:text-3xl font-black ${isDark ? 'text-white' : 'text-[#0B3B39]'}`} aria-label={isBn ? `মোট অনুমোদিত লোন পোর্টফোলিও: ৳${totalLoanSanctioned.toLocaleString()}` : `Total loan portfolio sanctioned: ${totalLoanSanctioned.toLocaleString()} BDT`}>
                   ৳{totalLoanSanctioned.toLocaleString()}
                 </div>
                 
@@ -1018,10 +1018,10 @@ export const UserDashboard: React.FC = () => {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-label={isBn ? `ইনভেন্টরি বণ্টন: ${deliveredRatio}% গ্রাহককে ডেলিভারি, ${inStockRatio}% শাখার ভল্টে ইন-স্টক` : `Inventory distribution: ${deliveredRatio}% Delivered to customer, ${inStockRatio}% In-Stock in branch vault`}
-                    className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex"
+                    className="w-full h-2 rounded-full bg-[#DCEFEA] dark:bg-[#134E4A] overflow-hidden flex"
                   >
-                    <div style={{ width: `${deliveredRatio}%` }} className="bg-slate-900 dark:bg-white transition-all duration-500"></div>
-                    <div style={{ width: `${inStockRatio}%` }} className="bg-[#D4F63D] transition-all duration-500"></div>
+                    <div style={{ width: `${deliveredRatio}%` }} className="bg-gradient-to-r from-[#0B3B39] to-[#0F766E] dark:from-[#0F766E] dark:to-[#14B8A6] transition-all duration-500"></div>
+                    <div style={{ width: `${inStockRatio}%` }} className="bg-[#2DD4BF] transition-all duration-500"></div>
                   </div>
                 </div>
               </div>
@@ -1038,39 +1038,39 @@ export const UserDashboard: React.FC = () => {
                   }
                 }}
                 aria-label={isBn ? `লোন অ্যাকাউন্টের বিস্তারিত দেখুন: মাসিক EMI ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length}টি চালু লোন, ${closedLoans.length}টি পরিশোধিত, ${overdueLoans.length}টি ওভারডিউ` : `View Loan Account Details: Monthly EMI stream ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length} active loans, ${closedLoans.length} settled loans, ${overdueLoans.length} overdue`}
-                className="w-full sm:w-1/2 bg-[#BCE6CD] text-slate-900 rounded-[20px] p-4 flex flex-col justify-between min-h-[135px] shadow-sm hover:scale-[1.025] hover:shadow-md transition-all duration-300 cursor-pointer group"
+                className="w-full sm:w-1/2 bg-gradient-to-br from-[#D8F3EE] to-[#BFE9E0] text-[#0B3B39] rounded-[20px] p-4 flex flex-col justify-between min-h-[135px] shadow-sm hover:scale-[1.025] hover:shadow-md transition-all duration-300 cursor-pointer group"
                 title={isBn ? 'লোন অ্যাকাউন্টের বিস্তারিত দেখুন' : 'View Loan Account Details'}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-700 flex items-center gap-1">
-                    <Banknote className="w-3 h-3 text-slate-800" aria-hidden="true" />
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#0E4A45] flex items-center gap-1">
+                    <Banknote className="w-3 h-3 text-[#0E4A45]" aria-hidden="true" />
                     <span>{isBn ? 'লোন ও EMI আদায়' : 'LOAN & EMI RECOVERY'}</span>
                   </span>
-                  <div className="px-1.5 py-0.5 rounded bg-slate-900/10 flex items-center justify-center font-black text-[8px] tracking-wider text-slate-900">
+                  <div className="px-1.5 py-0.5 rounded bg-[#0B3B39]/10 flex items-center justify-center font-black text-[8px] tracking-wider text-[#0B3B39]">
                     {isBn ? 'SME লোন' : 'SME LOAN'}
                   </div>
                 </div>
 
                 <div className="flex items-end justify-between pt-2">
                   <div>
-                    <span className="text-[10px] text-slate-600 block font-semibold">
+                    <span className="text-[10px] text-[#38665F] block font-semibold">
                       {isBn ? 'মাসিক EMI প্রবাহ' : 'Monthly EMI Stream'}
                     </span>
-                    <span className="text-sm sm:text-base font-black text-slate-900 block">
+                    <span className="text-sm sm:text-base font-black text-[#0B3B39] block">
                       ৳{totalMonthlyEmi.toLocaleString()}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[9px] text-slate-600 block font-semibold">{isBn ? 'চালু অ্যাকাউন্ট' : 'Live Accounts'}</span>
-                    <span className="font-mono text-xs font-black text-slate-900">
+                    <span className="text-[9px] text-[#38665F] block font-semibold">{isBn ? 'চালু অ্যাকাউন্ট' : 'Live Accounts'}</span>
+                    <span className="font-mono text-xs font-black text-[#0B3B39]">
                       {activeLoans.length} {isBn ? 'চালু' : 'Active'} / {closedLoans.length} {isBn ? 'পরিশোধিত' : 'Settled'}
                     </span>
                   </div>
                 </div>
 
-                <div className="text-[9px] text-slate-600 pt-1 border-t border-slate-900/10 flex items-center justify-between">
+                <div className="text-[9px] text-[#38665F] pt-1 border-t border-[#0B3B39]/10 flex items-center justify-between">
                   <span>{isBn ? 'ওভারডিউ:' : 'Overdue:'} {overdueLoans.length} {isBn ? 'টি অ্যাকাউন্ট' : 'Accounts'}</span>
-                  <span className="font-bold text-slate-900 group-hover:underline flex items-center gap-0.5">
+                  <span className="font-bold text-[#0B3B39] group-hover:underline flex items-center gap-0.5">
                     {isBn ? 'বিস্তারিত' : 'Details'} <ChevronRight className="w-2.5 h-2.5" aria-hidden="true" />
                   </span>
                 </div>
@@ -1088,8 +1088,8 @@ export const UserDashboard: React.FC = () => {
               style={{ animationDelay: '180ms' }}
               role="region"
               aria-label={isBn ? 'মাসিক কার্যক্রম ও সাবমিশন গ্রাফ' : 'Operational Activity and Loan Sanction Flow Graph'}
-              className={`md:col-span-7 rounded-[24px] p-5 shadow-2xs border flex flex-col justify-between min-h-[220px] transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 group animate-dashboard-card ${
-                isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+              className={`md:col-span-7 rounded-[24px] p-5 shadow-2xs border flex flex-col justify-between min-h-[220px] transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
+                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -1098,10 +1098,10 @@ export const UserDashboard: React.FC = () => {
                     {isBn ? 'কার্যক্রম ও সাবমিশন গ্রাফ' : 'Operational Activity Flow'}
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className={`text-2xl font-black ${isDark ? 'text-white' : 'text-slate-900'}`} aria-label={isBn ? `মোট ${grandTotal}টি আইটেম ও ফাইল` : `${grandTotal} total items and files`}>
+                    <span className={`text-2xl font-black ${isDark ? 'text-white' : 'text-[#0B3B39]'}`} aria-label={isBn ? `মোট ${grandTotal}টি আইটেম ও ফাইল` : `${grandTotal} total items and files`}>
                       {grandTotal} {isBn ? 'মোট ফাইল ও আইটেম' : 'Total Items'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[10px] font-bold" aria-label={isBn ? `${activeLoans.length}টি চালু লোন ফাইল` : `${activeLoans.length} active loan files`}>
+                    <span className="px-2 py-0.5 rounded-full bg-[#D8F3EE] dark:bg-teal-400/15 text-[#0F766E] dark:text-teal-300 text-[10px] font-bold" aria-label={isBn ? `${activeLoans.length}টি চালু লোন ফাইল` : `${activeLoans.length} active loan files`}>
                       {activeLoans.length} {isBn ? 'টি চালু লোন' : 'Active Loans'}
                     </span>
                   </div>
@@ -1110,12 +1110,12 @@ export const UserDashboard: React.FC = () => {
                 {/* Wallets / Assets Tags */}
                 <div className="flex items-center gap-2">
                   <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                    isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
+                    isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'
                   }`} aria-label={isBn ? `${outlets.length}টি সক্রিয় আউটলেট` : `${outlets.length} active station outlets`}>
                     {outlets.length} {langText.wallets}
                   </span>
                   <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                    isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
+                    isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'
                   }`} aria-label={isBn ? `ইনভেন্টরিতে মোট ${totalCheques + totalCards}টি কার্ড ও চেক` : `${totalCheques + totalCards} total cards and cheques in inventory`}>
                     {totalCheques + totalCards} {isBn ? 'চেক/কার্ড' : 'Cards/Cheques'}
                   </span>
@@ -1136,19 +1136,19 @@ export const UserDashboard: React.FC = () => {
                   <path
                     d={curveDetails.pathString}
                     fill="none"
-                    stroke={isDark ? '#D4F63D' : '#18181B'}
+                    stroke={isDark ? '#2DD4BF' : '#0F766E'}
                     strokeWidth="3.5"
                     strokeLinecap="round"
                     className="animate-draw-bezier"
                   />
                   
-                  {/* Vertical yellow dashed guideline positioned at dynamic peak */}
+                  {/* Vertical teal dashed guideline positioned at dynamic peak */}
                   <line
                     x1={curveDetails.peakX}
                     y1={curveDetails.peakY}
                     x2={curveDetails.peakX}
                     y2="95"
-                    stroke="#D4F63D"
+                    stroke="#14B8A6"
                     strokeWidth="2"
                     strokeDasharray="4 3"
                     className="animate-graph-guide"
@@ -1157,8 +1157,8 @@ export const UserDashboard: React.FC = () => {
                     cx={curveDetails.peakX}
                     cy={curveDetails.peakY}
                     r="5"
-                    fill="#D4F63D"
-                    stroke="#18181B"
+                    fill="#2DD4BF"
+                    stroke="#0B3B39"
                     strokeWidth="2"
                     className="animate-graph-dot"
                   />
@@ -1168,7 +1168,7 @@ export const UserDashboard: React.FC = () => {
                 <div 
                   style={{ right: curveDetails.peakPctRight }}
                   aria-label={isBn ? `সর্বোচ্চ অনুমোদনের পরিমাণ: ৳${peakLoanAmount.toLocaleString()}` : `Peak Sanction amount: ৳${peakLoanAmount.toLocaleString()}`}
-                  className="absolute top-1 px-2.5 py-0.5 bg-[#18181B] text-[#D4F63D] text-[10px] font-black rounded-full shadow-md animate-peak-badge"
+                  className="absolute top-1 px-2.5 py-0.5 bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-[#99F6E4] text-[10px] font-black rounded-full shadow-md animate-peak-badge"
                 >
                   {isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} ৳{peakLoanAmount.toLocaleString()}
                 </div>
@@ -1181,7 +1181,7 @@ export const UserDashboard: React.FC = () => {
                   return (
                     <span 
                       key={m.monthKey} 
-                      className={isPeak ? (isDark ? 'text-white font-black' : 'text-slate-900 font-black') : ''}
+                      className={isPeak ? (isDark ? 'text-white font-black' : 'text-[#0B3B39] font-black') : ''}
                     >
                       {m.label}
                     </span>
@@ -1195,8 +1195,8 @@ export const UserDashboard: React.FC = () => {
               style={{ animationDelay: '240ms' }}
               role="region"
               aria-label={isBn ? 'চুক্তি ও ক্যাটাগরি বণ্টন ডোনাট চার্ট' : 'Contract Type and Service Category Distribution Donut Chart'}
-              className={`md:col-span-5 rounded-[24px] p-5 shadow-2xs border flex flex-col justify-between min-h-[220px] transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 group animate-dashboard-card ${
-                isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+              className={`md:col-span-5 rounded-[24px] p-5 shadow-2xs border flex flex-col justify-between min-h-[220px] transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
+                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -1223,7 +1223,7 @@ export const UserDashboard: React.FC = () => {
                     viewBox="0 0 36 36"
                   >
                     <title>{isBn ? 'ক্যাটাগরি বণ্টন চার্ট' : 'Category Breakdown Donut Chart'}</title>
-                    <circle cx="18" cy="18" r="14" fill="none" stroke={isDark ? '#334155' : '#E2E8F0'} strokeWidth="4" />
+                    <circle cx="18" cy="18" r="14" fill="none" stroke={isDark ? '#134E4A' : '#DCEFEA'} strokeWidth="4" />
                     {/* Cheque Segment */}
                     {chequePct > 0 && (
                       <circle
@@ -1231,7 +1231,7 @@ export const UserDashboard: React.FC = () => {
                         cy="18"
                         r="14"
                         fill="none"
-                        stroke={isDark ? '#FFFFFF' : '#18181B'}
+                        stroke={isDark ? '#14B8A6' : '#0F766E'}
                         strokeWidth="4"
                         strokeDasharray={`${chequePct}, 100`}
                         strokeLinecap="round"
@@ -1245,7 +1245,7 @@ export const UserDashboard: React.FC = () => {
                         cy="18"
                         r="14"
                         fill="none"
-                        stroke="#D4F63D"
+                        stroke="#2DD4BF"
                         strokeWidth="4"
                         strokeDasharray={`${cardPct}, 100`}
                         strokeDashoffset={`-${chequePct}`}
@@ -1260,7 +1260,7 @@ export const UserDashboard: React.FC = () => {
                         cy="18"
                         r="14"
                         fill="none"
-                        stroke="#94A3B8"
+                        stroke="#5E9C94"
                         strokeWidth="4"
                         strokeDasharray={`${loanPct}, 100`}
                         strokeDashoffset={`-${chequePct + cardPct}`}
@@ -1270,7 +1270,7 @@ export const UserDashboard: React.FC = () => {
                     )}
                   </svg>
                   <div className="absolute text-center animate-graph-dot" aria-hidden="true">
-                    <span className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={`text-base font-black ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                       {chequePct}%
                     </span>
                   </div>
@@ -1278,29 +1278,29 @@ export const UserDashboard: React.FC = () => {
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-900 dark:bg-white" aria-hidden="true"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] dark:bg-[#14B8A6]" aria-hidden="true"></span>
                     <span className="font-semibold">{isBn ? 'চেক বই' : 'Cheques'} ({chequePct}%)</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#D4F63D]" aria-hidden="true"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
                     <span className="font-semibold">{isBn ? 'ডেবিট কার্ড' : 'Cards'} ({cardPct}%)</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400" aria-hidden="true"></span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5E9C94]" aria-hidden="true"></span>
                     <span className="font-semibold">{isBn ? 'লোন ফাইল' : 'Loans'} ({loanPct}%)</span>
                   </div>
                 </div>
               </div>
 
               {/* 3-Column Metrics Footer */}
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#0B3B39]/10 dark:border-teal-800/50 text-center">
                 <button
                   type="button"
                   onClick={() => setActiveNavTab('cheque_cards')}
                   aria-label={isBn ? `রেজিস্ট্রিতে ${totalCheques}টি চেক বই। দেখতে ক্লিক করুন।` : `${totalCheques} Cheque Books in registry. Click to view.`}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
                 >
-                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                     {totalCheques}
                   </span>
                   <span className="text-[9px] text-slate-400 uppercase font-bold">
@@ -1313,7 +1313,7 @@ export const UserDashboard: React.FC = () => {
                   aria-label={isBn ? `রেজিস্ট্রিতে ${totalCards}টি ডেবিট কার্ড। দেখতে ক্লিক করুন।` : `${totalCards} Debit Cards in registry. Click to view.`}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
                 >
-                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                     {totalCards}
                   </span>
                   <span className="text-[9px] text-slate-400 uppercase font-bold">
@@ -1326,7 +1326,7 @@ export const UserDashboard: React.FC = () => {
                   aria-label={isBn ? `${totalLoans}টি লোন অ্যাকাউন্ট ফাইল। দেখতে ক্লিক করুন।` : `${totalLoans} Loan Account files. Click to view.`}
                   className="cursor-pointer hover:opacity-80 transition-opacity"
                 >
-                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
                     {totalLoans}
                   </span>
                   <span className="text-[9px] text-slate-400 uppercase font-bold">
@@ -1350,13 +1350,13 @@ export const UserDashboard: React.FC = () => {
           style={{ animationDelay: '300ms' }}
           role="region"
           aria-label={isBn ? 'চেক বই ইনভেন্টরি ও ডেলিভারি হাব' : 'Cheque Books Inventory and Delivery Hub'}
-          className={`rounded-[24px] p-5 shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 animate-dashboard-card ${
-            isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+          className={`rounded-[24px] p-5 shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 animate-dashboard-card ${
+            isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
           }`}
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400" aria-hidden="true">
+              <div className="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400" aria-hidden="true">
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
@@ -1368,7 +1368,7 @@ export const UserDashboard: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" aria-label={isBn ? `মোট ${totalCheques}টি চেক বই` : `${totalCheques} total cheque books`}>
+            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-teal-500/15 text-teal-700 dark:text-teal-300" aria-label={isBn ? `মোট ${totalCheques}টি চেক বই` : `${totalCheques} total cheque books`}>
               {totalCheques} {isBn ? 'বই' : 'Books'}
             </span>
           </div>
@@ -1376,8 +1376,8 @@ export const UserDashboard: React.FC = () => {
           {/* Inner Stats Matrix Bar */}
           <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl border text-center transition-colors ${
             isDark 
-              ? 'bg-slate-900/85 border-slate-800 shadow-inner' 
-              : 'bg-slate-50 border-slate-200/70 shadow-2xs'
+              ? 'bg-[#062B29]/85 border-teal-800/50 shadow-inner' 
+              : 'bg-[#F4FAF8] border-[#0B3B39]/10 shadow-2xs'
           }`}>
             <div aria-label={isBn ? `ইন-স্টক: ${chequesInStock}টি চেক বই` : `In stock: ${chequesInStock} cheque books`} className="space-y-0.5">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
@@ -1386,18 +1386,18 @@ export const UserDashboard: React.FC = () => {
                 {isBn ? 'ইন-স্টক' : 'In Stock'}
               </span>
               <span className={`text-lg sm:text-xl font-black block tracking-tight ${
-                isDark ? 'text-white' : 'text-slate-900'
+                isDark ? 'text-white' : 'text-[#0B3B39]'
               }`}>
                 {chequesInStock}
               </span>
             </div>
-            <div aria-label={isBn ? `ডেলিভার্ড: ${chequesDelivered}টি চেক বই` : `Delivered: ${chequesDelivered} cheque books`} className="space-y-0.5 border-x border-slate-200/50 dark:border-slate-800">
+            <div aria-label={isBn ? `ডেলিভার্ড: ${chequesDelivered}টি চেক বই` : `Delivered: ${chequesDelivered} cheque books`} className="space-y-0.5 border-x border-[#0B3B39]/10 dark:border-teal-800/50">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
                 {isBn ? 'ডেলিভার্ড' : 'Delivered'}
               </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-emerald-600 dark:text-emerald-400">
+              <span className="text-lg sm:text-xl font-black block tracking-tight text-teal-600 dark:text-teal-400">
                 {chequesDelivered}
               </span>
             </div>
@@ -1407,20 +1407,20 @@ export const UserDashboard: React.FC = () => {
               }`}>
                 {isBn ? 'মোট পাতা' : 'Total Leaves'}
               </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-indigo-600 dark:text-indigo-400">
+              <span className="text-lg sm:text-xl font-black block tracking-tight text-[#0D9488] dark:text-[#5EEAD4]">
                 {totalChequeLeaves}
               </span>
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#0B3B39]/10 dark:border-teal-800/50">
             <span className="text-[11px] text-slate-400">
               {isBn ? 'গ্রাহক ডেলিভারি ও রসিদ তৈরি' : 'Customer delivery & receipt generation'}
             </span>
             <button
               onClick={() => setActiveNavTab('cheque_cards')}
               aria-label={isBn ? 'চেক রেজিস্ট্রি ভিউ খুলুন' : 'Open Cheque Books Registry module'}
-              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
             >
               <span>{isBn ? 'চেক রেজিস্ট্রি খুলুন' : 'Open Cheque Registry'}</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1433,13 +1433,13 @@ export const UserDashboard: React.FC = () => {
           style={{ animationDelay: '360ms' }}
           role="region"
           aria-label={isBn ? 'ডেবিট কার্ড স্টক ও অ্যাক্টিভেশন হাব' : 'Debit Cards Inventory and Stock Hub'}
-          className={`rounded-[24px] p-5 shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-slate-900/50 animate-dashboard-card ${
-            isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+          className={`rounded-[24px] p-5 shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 animate-dashboard-card ${
+            isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
           }`}
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400" aria-hidden="true">
+              <div className="w-9 h-9 rounded-2xl bg-[#2DD4BF]/15 border border-teal-400/40 flex items-center justify-center text-[#0D9488] dark:text-[#5EEAD4]" aria-hidden="true">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div>
@@ -1451,7 +1451,7 @@ export const UserDashboard: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" aria-label={isBn ? `মোট ${totalCards}টি ডেবিট কার্ড` : `${totalCards} total debit cards`}>
+            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4]" aria-label={isBn ? `মোট ${totalCards}টি ডেবিট কার্ড` : `${totalCards} total debit cards`}>
               {totalCards} {isBn ? 'টি কার্ড' : 'Cards'}
             </span>
           </div>
@@ -1459,8 +1459,8 @@ export const UserDashboard: React.FC = () => {
           {/* Inner Stats Matrix Bar */}
           <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl border text-center transition-colors ${
             isDark 
-              ? 'bg-slate-900/85 border-slate-800 shadow-inner' 
-              : 'bg-slate-50 border-slate-200/70 shadow-2xs'
+              ? 'bg-[#062B29]/85 border-teal-800/50 shadow-inner' 
+              : 'bg-[#F4FAF8] border-[#0B3B39]/10 shadow-2xs'
           }`}>
             <div aria-label={isBn ? `ইন-স্টক: ${cardsInStock}টি ডেবিট কার্ড` : `In stock: ${cardsInStock} debit cards`} className="space-y-0.5">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
@@ -1469,18 +1469,18 @@ export const UserDashboard: React.FC = () => {
                 {isBn ? 'ইন-স্টক' : 'In Stock'}
               </span>
               <span className={`text-lg sm:text-xl font-black block tracking-tight ${
-                isDark ? 'text-white' : 'text-slate-900'
+                isDark ? 'text-white' : 'text-[#0B3B39]'
               }`}>
                 {cardsInStock}
               </span>
             </div>
-            <div aria-label={isBn ? `ডেলিভার্ড: ${cardsDelivered}টি ডেবিট কার্ড` : `Delivered: ${cardsDelivered} debit cards`} className="space-y-0.5 border-x border-slate-200/50 dark:border-slate-800">
+            <div aria-label={isBn ? `ডেলিভার্ড: ${cardsDelivered}টি ডেবিট কার্ড` : `Delivered: ${cardsDelivered} debit cards`} className="space-y-0.5 border-x border-[#0B3B39]/10 dark:border-teal-800/50">
               <span className={`text-[10px] font-bold block uppercase tracking-wider ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
                 {isBn ? 'ডেলিভার্ড' : 'Delivered'}
               </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-emerald-600 dark:text-emerald-400">
+              <span className="text-lg sm:text-xl font-black block tracking-tight text-teal-600 dark:text-teal-400">
                 {cardsDelivered}
               </span>
             </div>
@@ -1490,20 +1490,20 @@ export const UserDashboard: React.FC = () => {
               }`}>
                 {isBn ? 'ডুয়েল কারেন্সি' : 'Dual Currency'}
               </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-indigo-600 dark:text-indigo-400">
+              <span className="text-lg sm:text-xl font-black block tracking-tight text-[#0D9488] dark:text-[#5EEAD4]">
                 {dualCurrencyCards}
               </span>
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#0B3B39]/10 dark:border-teal-800/50">
             <span className="text-[11px] text-slate-400">
               {isBn ? 'কার্ড হ্যান্ডওভার ও সিগনেচার স্লিপ' : 'Card handover & slip printing'}
             </span>
             <button
               onClick={() => setActiveNavTab('cheque_cards')}
               aria-label={isBn ? 'কার্ড রেজিস্ট্রি ভিউ খুলুন' : 'Open Debit Cards Registry module'}
-              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] dark:text-[#5EEAD4] hover:underline cursor-pointer"
             >
               <span>{isBn ? 'কার্ড রেজিস্ট্রি খুলুন' : 'Open Cards Registry'}</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1519,12 +1519,12 @@ export const UserDashboard: React.FC = () => {
         role="region"
         aria-label={isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations and Unified Records'}
         className={`rounded-[24px] p-6 shadow-2xs border transition-colors animate-dashboard-card ${
-          isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+          isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
         }`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
-            <h3 className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h3 className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
               {isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations & Unified Records'}
             </h3>
             <p className="text-xs text-slate-400">
@@ -1543,11 +1543,11 @@ export const UserDashboard: React.FC = () => {
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'ALL'
                   ? isDark
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'bg-[#18181B] text-white shadow-sm'
+                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
+                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
                   : isDark
-                  ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
+                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
               }`}
             >
               {isBn ? 'সকল' : 'All'} ({unifiedRows.length})
@@ -1560,11 +1560,11 @@ export const UserDashboard: React.FC = () => {
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'CHEQUE'
                   ? isDark
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'bg-[#18181B] text-white shadow-sm'
+                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
+                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
                   : isDark
-                  ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
+                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
               }`}
             >
               {isBn ? 'চেক বই' : 'Cheques'} ({totalCheques})
@@ -1577,11 +1577,11 @@ export const UserDashboard: React.FC = () => {
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'CARD'
                   ? isDark
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'bg-[#18181B] text-white shadow-sm'
+                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
+                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
                   : isDark
-                  ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
+                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
               }`}
             >
               {isBn ? 'কার্ড' : 'Cards'} ({totalCards})
@@ -1594,11 +1594,11 @@ export const UserDashboard: React.FC = () => {
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'LOAN'
                   ? isDark
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'bg-[#18181B] text-white shadow-sm'
+                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
+                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
                   : isDark
-                  ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
+                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
               }`}
             >
               {isBn ? 'লোন ফাইল' : 'Loans'} ({totalLoans})
@@ -1611,11 +1611,11 @@ export const UserDashboard: React.FC = () => {
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activeTableTab === 'SUBMISSION'
                   ? isDark
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'bg-[#18181B] text-white shadow-sm'
+                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
+                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
                   : isDark
-                  ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
+                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
               }`}
             >
               {isBn ? 'সাবমিশন' : 'Submissions'} ({totalSubmissions})
@@ -1639,7 +1639,7 @@ export const UserDashboard: React.FC = () => {
                   setDateRange('ALL');
                   setSearchTerm('');
                 }}
-                className="text-xs font-bold text-emerald-600 dark:text-emerald-400 underline cursor-pointer"
+                className="text-xs font-bold text-teal-600 dark:text-teal-400 underline cursor-pointer"
               >
                 {isBn ? 'সকল ফিল্টার রিসেট করুন' : 'Clear all filters'}
               </button>
@@ -1650,7 +1650,7 @@ export const UserDashboard: React.FC = () => {
             <table className="w-full text-left text-xs" aria-label={isBn ? 'অপারেশনাল রেকর্ডস টেবিল' : 'Operational records summary table'}>
               <thead>
                 <tr className={`border-b text-slate-400 font-bold uppercase tracking-wider text-[10px] ${
-                  isDark ? 'border-slate-800' : 'border-slate-100'
+                  isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10'
                 }`}>
                   <th scope="col" className="pb-3">{isBn ? 'ক্যাটাগরি' : 'Type'}</th>
                   <th scope="col" className="pb-3">{isBn ? 'গ্রাহক / অ্যাকাউন্ট টাইটেল' : 'Customer / Account Title'}</th>
@@ -1661,27 +1661,27 @@ export const UserDashboard: React.FC = () => {
                   <th scope="col" className="pb-3 text-right">{isBn ? 'অ্যাকশন' : 'Action'}</th>
                 </tr>
               </thead>
-              <tbody className={`divide-y ${isDark ? 'divide-slate-800' : 'divide-slate-100'}`}>
+              <tbody className={`divide-y ${isDark ? 'divide-teal-800/40' : 'divide-[#0B3B39]/5'}`}>
                 {filteredTableRows.slice(0, 15).map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-500/5 transition-colors">
+                  <tr key={row.id} className="hover:bg-teal-700/5 transition-colors">
                     <td className="py-3">
                       <span 
                         aria-label={isBn ? `ক্যাটাগরি: ${bnType(row.type)}` : `Category: ${row.type}`}
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
                         row.type === 'CHEQUE'
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
                           : row.type === 'CARD'
-                          ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                          ? 'bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4]'
                           : row.type === 'LOAN'
-                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                          : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                          ? 'bg-[#0B3B39]/10 dark:bg-teal-400/15 text-[#0B3B39] dark:text-teal-200'
+                          : 'bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2]'
                       }`}>
                         {row.type === 'CHEQUE' ? <BookOpen className="w-3 h-3" aria-hidden="true" /> : row.type === 'CARD' ? <CreditCard className="w-3 h-3" aria-hidden="true" /> : row.type === 'LOAN' ? <Banknote className="w-3 h-3" aria-hidden="true" /> : <FileText className="w-3 h-3" aria-hidden="true" />}
                         <span>{bnType(row.type)}</span>
                       </span>
                     </td>
                     <td className="py-3 font-semibold">
-                      <span className="text-slate-900 dark:text-white block">{row.title}</span>
+                      <span className="text-[#0B3B39] dark:text-white block">{row.title}</span>
                       <span className="text-[10px] text-slate-400 font-normal">{row.subTitle}</span>
                     </td>
                     <td className="py-3 font-mono font-bold text-slate-700 dark:text-slate-300">
@@ -1696,12 +1696,12 @@ export const UserDashboard: React.FC = () => {
                         aria-label={isBn ? `স্ট্যাটাস: ${row.statusText}` : `Status: ${row.statusText}`}
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                         row.statusType === 'DELIVERED'
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
                           : row.statusType === 'ACTIVE'
-                          ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                          ? 'bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2]'
                           : row.statusType === 'OVERDUE'
-                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                          ? 'bg-red-500/10 text-red-700 dark:text-red-300'
+                          : 'bg-[#E7E5E0] dark:bg-[#0E3A37] text-slate-700 dark:text-slate-300'
                       }`}>
                         {row.statusText}
                       </span>
@@ -1716,8 +1716,8 @@ export const UserDashboard: React.FC = () => {
                           aria-label={isBn ? `${row.title}-এর রসিদ দেখুন` : `View receipt for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
-                              ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' 
-                              : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-800'
+                              ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white' 
+                              : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
                           }`}
                         >
                           {langText.viewReceipt}
@@ -1728,8 +1728,8 @@ export const UserDashboard: React.FC = () => {
                           aria-label={isBn ? `${row.title}-এর লোন অ্যাকাউন্টের বিস্তারিত দেখুন` : `View loan account details for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
-                              ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' 
-                              : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-800'
+                              ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white' 
+                              : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
                           }`}
                         >
                           {isBn ? 'লোন বিস্তারিত' : 'View Loan'}
@@ -1740,8 +1740,8 @@ export const UserDashboard: React.FC = () => {
                           aria-label={isBn ? `${row.title}-এর রেজিস্ট্রি এন্ট্রি দেখুন` : `View registry entry for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
-                              ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white' 
-                              : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-800'
+                              ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white' 
+                              : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
                           }`}
                         >
                           {isBn ? 'রেজিস্ট্রি দেখুন' : 'View Item'}
@@ -1758,15 +1758,15 @@ export const UserDashboard: React.FC = () => {
 
       {/* Filter & Station Scope Modal */}
       {isFilterModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/70 backdrop-blur-xs animate-in fade-in duration-150">
           <div
             className={`w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden transition-all ${
-              isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
+              isDark ? 'bg-[#062B29] border-teal-800/60 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
             }`}
           >
-            <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="p-6 border-b border-[#0B3B39]/10 dark:border-teal-800/50 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
+                <div className="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-500">
                   <SlidersHorizontal className="w-4 h-4" />
                 </div>
                 <div>
@@ -1781,7 +1781,7 @@ export const UserDashboard: React.FC = () => {
               <button
                 onClick={() => setIsFilterModalOpen(false)}
                 aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#EEF7F2] dark:hover:bg-[#134E4A] text-slate-400 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1806,10 +1806,10 @@ export const UserDashboard: React.FC = () => {
                       onClick={() => setActiveTableTab(cat.id as any)}
                       className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
                         activeTableTab === cat.id
-                          ? 'bg-emerald-500 text-white border-emerald-500 shadow-xs'
+                          ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E] shadow-xs'
                           : isDark
-                          ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-750'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#0E3A37] text-slate-300 border-teal-800/60 hover:bg-[#134E4A]'
+                          : 'bg-[#F4FAF8] text-slate-700 border-[#0B3B39]/10 hover:bg-[#EEF7F2]'
                       }`}
                     >
                       <span>{cat.label}</span>
@@ -1836,10 +1836,10 @@ export const UserDashboard: React.FC = () => {
                       onClick={() => setSelectedStatusFilter(st.id as any)}
                       className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
                         selectedStatusFilter === st.id
-                          ? 'bg-emerald-500 text-white border-emerald-500 shadow-xs'
+                          ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E] shadow-xs'
                           : isDark
-                          ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-750'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#0E3A37] text-slate-300 border-teal-800/60 hover:bg-[#134E4A]'
+                          : 'bg-[#F4FAF8] text-slate-700 border-[#0B3B39]/10 hover:bg-[#EEF7F2]'
                       }`}
                     >
                       <span>{st.label}</span>
@@ -1866,10 +1866,10 @@ export const UserDashboard: React.FC = () => {
                       onClick={() => setDateRange(tf.id as any)}
                       className={`px-2.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
                         dateRange === tf.id
-                          ? 'bg-emerald-500 text-white border-emerald-500 shadow-xs'
+                          ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E] shadow-xs'
                           : isDark
-                          ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-750'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#0E3A37] text-slate-300 border-teal-800/60 hover:bg-[#134E4A]'
+                          : 'bg-[#F4FAF8] text-slate-700 border-[#0B3B39]/10 hover:bg-[#EEF7F2]'
                       }`}
                     >
                       <span>{tf.label}</span>
@@ -1880,9 +1880,9 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               {/* Live matching count */}
-              <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'} flex items-center justify-between text-xs`}>
+              <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#0E3A37]/60 border-teal-800/60' : 'bg-[#F4FAF8] border-[#0B3B39]/10'} flex items-center justify-between text-xs`}>
                 <span className="text-slate-400">{isBn ? 'ফিল্টার মিলছে:' : 'Matching records:'}</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">{isBn ? `${unifiedRows.length}টির মধ্যে ${filteredTableRows.length}টি` : `${filteredTableRows.length} of ${unifiedRows.length}`}</span>
+                <span className="font-bold text-teal-600 dark:text-teal-400">{isBn ? `${unifiedRows.length}টির মধ্যে ${filteredTableRows.length}টি` : `${filteredTableRows.length} of ${unifiedRows.length}`}</span>
               </div>
 
               {/* Actions */}
@@ -1902,7 +1902,7 @@ export const UserDashboard: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setIsFilterModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs shadow-sm cursor-pointer hover:opacity-90"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white font-bold text-xs shadow-sm cursor-pointer hover:opacity-90"
                 >
                   {isBn ? 'প্রয়োগ করুন' : 'Apply Filter'}
                 </button>

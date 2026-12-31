@@ -191,7 +191,7 @@ export const OutletAccountModal: React.FC<Props> = ({
   const inputClass = `w-full px-3 py-2.5 rounded-xl border outline-none text-sm ${
     isDark
       ? 'bg-slate-800 border-slate-700 text-white'
-      : 'bg-slate-50 border-slate-200 text-slate-900'
+      : 'bg-[#F4FAF8] border-slate-200 text-slate-900'
   }`;
 
   const labelClass = 'block text-xs font-bold mb-1.5';
@@ -237,17 +237,17 @@ export const OutletAccountModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#03201E]/65 backdrop-blur-sm p-3 sm:p-5">
 
       <div className={`w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl shadow-2xl overflow-hidden ${
-        isDark ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+        isDark ? 'bg-[#0B2422] text-white' : 'bg-white text-slate-900'
       }`}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 sm:px-7 py-5 border-b border-slate-500/15">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-emerald-500/15">
-              <Landmark className="text-emerald-500" size={22} />
+            <div className="p-3 rounded-xl bg-teal-500/15">
+              <Landmark className="text-teal-500" size={22} />
             </div>
 
             <div>
@@ -317,20 +317,20 @@ export const OutletAccountModal: React.FC<Props> = ({
                 aria-haspopup="listbox"
                 className={`w-full min-h-[42px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-sm transition-all ${
                   isSchemeDropdownOpen
-                    ? 'border-emerald-500 ring-2 ring-emerald-500/15'
+                    ? 'border-teal-500 ring-2 ring-teal-500/15'
                     : isDark
                       ? 'border-slate-700'
                       : 'border-slate-200'
                 } ${
                   isDark
                     ? 'bg-slate-800 text-white'
-                    : 'bg-slate-50 text-slate-900'
+                    : 'bg-[#F4FAF8] text-slate-900'
                 }`}
               >
                 <span className="flex-1 min-w-0 truncate">
                   {form.accountType ? (
                     <>
-                      <span className="font-black text-emerald-500">
+                      <span className="font-black text-teal-500">
                         {form.accountType}
                       </span>
                       <span className="mx-1.5 text-slate-400">—</span>
@@ -400,17 +400,17 @@ export const OutletAccountModal: React.FC<Props> = ({
                           }}
                           className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-colors ${
                             selected
-                              ? 'bg-emerald-500/15'
+                              ? 'bg-teal-500/15'
                               : isDark
                                 ? 'hover:bg-slate-700'
-                                : 'hover:bg-emerald-50'
+                                : 'hover:bg-teal-50'
                           }`}
                         >
                           <span
                             className={`shrink-0 min-w-[55px] px-2 py-1.5 rounded-lg text-center text-[10px] font-black ${
                               selected
-                                ? 'bg-emerald-500 text-white'
-                                : 'bg-emerald-500/10 text-emerald-600'
+                                ? 'bg-[#0F766E] text-white'
+                                : 'bg-teal-500/10 text-teal-600'
                             }`}
                           >
                             {code}
@@ -423,7 +423,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                           {selected && (
                             <Check
                               size={16}
-                              className="shrink-0 text-emerald-500"
+                              className="shrink-0 text-teal-500"
                             />
                           )}
                         </button>
@@ -473,7 +473,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                 onChange={e =>
                   update('sameAddress', e.target.checked)
                 }
-                className="w-4 h-4 accent-emerald-500"
+                className="w-4 h-4 accent-teal-500"
               />
 
               <span className="text-sm font-semibold">
@@ -547,7 +547,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                 </p>
               </div>
 
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 text-[10px] font-black">
+              <span className="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 text-[10px] font-black">
                 {isBn ? 'ঐচ্ছিক' : 'Optional'}
               </span>
             </div>
@@ -562,10 +562,10 @@ export const OutletAccountModal: React.FC<Props> = ({
 
             <label
               htmlFor="outlet-signature-upload"
-              className={`flex flex-col items-center justify-center gap-3 min-h-[150px] p-5 rounded-2xl border-2 border-dashed cursor-pointer transition-all hover:border-emerald-500 ${
+              className={`flex flex-col items-center justify-center gap-3 min-h-[150px] p-5 rounded-2xl border-2 border-dashed cursor-pointer transition-all hover:border-teal-500 ${
                 isDark
                   ? 'bg-slate-800/50 border-slate-700'
-                  : 'bg-slate-50 border-slate-300'
+                  : 'bg-[#F4FAF8] border-slate-300'
               }`}
             >
 
@@ -581,7 +581,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                     />
                   </div>
 
-                  <span className="text-xs font-bold text-emerald-500">
+                  <span className="text-xs font-bold text-teal-500">
                     {isBn
                       ? 'স্বাক্ষর পরিবর্তন করতে ক্লিক করুন'
                       : 'Click to change signature'}
@@ -589,7 +589,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                 </>
               ) : (
                 <>
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-teal-500/10 flex items-center justify-center">
                     <svg
                       width="24"
                       height="24"
@@ -597,7 +597,7 @@ export const OutletAccountModal: React.FC<Props> = ({
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
-                      className="text-emerald-500"
+                      className="text-teal-500"
                     >
                       <path d="M12 16V4" />
                       <path d="m7 9 5-5 5 5" />
@@ -652,7 +652,7 @@ export const OutletAccountModal: React.FC<Props> = ({
           <button
             type="submit"
             form="outlet-account-form"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-bold hover:bg-emerald-600"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F766E] text-white text-sm font-bold hover:bg-[#0F766E]"
           >
                         <Save size={16} />
             {initialData

@@ -135,7 +135,7 @@ export const UserProfileView: React.FC = () => {
 
       {/* Profile Header Card */}
       <div className={`rounded-[28px] p-6 sm:p-8 shadow-xs border relative overflow-hidden transition-colors ${
-        isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+        isDark ? 'bg-[#173B37] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'
       }`}>
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10">
           {/* Avatar with device change button */}
@@ -145,34 +145,34 @@ export const UserProfileView: React.FC = () => {
               alt={formData.fullName}
               referrerPolicy="no-referrer"
               className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-4 shadow-xs ${
-                isDark ? 'ring-slate-700' : 'ring-slate-100'
+                isDark ? 'ring-[#2C4A47]' : 'ring-[#E8F4F1]'
               }`}
             />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className={`absolute bottom-0 right-0 p-2.5 rounded-full shadow-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
-                isDark ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-[#18181B] text-white hover:bg-black'
+                isDark ? 'bg-[#26524C] text-white hover:bg-[#2F6159]' : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white hover:from-[#062B29] hover:to-[#0B3B39]'
               }`}
               title={isBn ? 'ডিভাইস থেকে ছবি আপলোড করুন' : 'Upload photo from device'}
             >
-              <Camera className="w-4 h-4 text-emerald-400" />
+              <Camera className="w-4 h-4 text-teal-300" />
             </button>
           </div>
 
           <div className="text-center sm:text-left flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                isDark ? 'bg-slate-800 text-slate-200' : 'bg-[#18181B] text-white'
+                isDark ? 'bg-[#1C3A37] text-slate-200' : 'bg-[#0B3B39] text-white'
               }`}>
                 {currentUser.employeeId}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#D4F63D] text-[#18181B] flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#DCEFEA] text-[#0B3B39] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E]"></span>
                 {isBn ? 'সক্রিয় দায়িত্বে' : 'ACTIVE ON-DUTY'}
               </span>
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${
-                isDark ? 'border-slate-700 text-slate-300 bg-slate-800/40' : 'border-slate-200 text-slate-600 bg-slate-50'
+                isDark ? 'border-[#2C4A47] text-slate-300 bg-[#1C3A37]/40' : 'border-[#DDE7E2] text-slate-600 bg-[#F4FAF8]'
               }`}>
                 BRAC Bank AFO
               </span>
@@ -194,7 +194,7 @@ export const UserProfileView: React.FC = () => {
             </div>
 
             {/* Direct Social Badges / Click-to-Contact */}
-            <div className="mt-4 pt-3.5 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <div className="mt-4 pt-3.5 border-t border-dashed border-[#DDE7E2] dark:border-[#1E3A37] flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
                 {isBn ? 'সামাজিক যোগাযোগ:' : 'Social Contacts:'}
               </span>
@@ -205,10 +205,10 @@ export const UserProfileView: React.FC = () => {
                   href={whatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/30 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-600/10 text-teal-700 dark:text-teal-300 hover:bg-teal-600/20 border border-teal-600/30 transition-colors"
                   title={isBn ? 'WhatsApp-এ চ্যাট করুন' : 'Chat on WhatsApp'}
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500 fill-emerald-500/20" />
+                  <MessageCircle className="w-3.5 h-3.5 text-teal-600 fill-teal-600/20" />
                   <span>WhatsApp ({formData.whatsapp})</span>
                   <ExternalLink className="w-3 h-3 opacity-60" />
                 </a>
@@ -222,10 +222,10 @@ export const UserProfileView: React.FC = () => {
                   href={facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/30 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#0B3B39]/10 text-teal-800 dark:text-teal-300 hover:bg-[#0B3B39]/20 border border-[#0B3B39]/30 transition-colors"
                   title={isBn ? 'Facebook প্রোফাইল দেখুন' : 'View Facebook Profile'}
                 >
-                  <Facebook className="w-3.5 h-3.5 text-blue-500 fill-blue-500/20" />
+                  <Facebook className="w-3.5 h-3.5 text-teal-700 fill-teal-800/20" />
                   <span>Facebook</span>
                   <ExternalLink className="w-3 h-3 opacity-60" />
                 </a>
@@ -237,10 +237,10 @@ export const UserProfileView: React.FC = () => {
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:bg-pink-500/20 border border-pink-500/30 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-600 dark:text-teal-300 hover:bg-teal-500/20 border border-teal-500/30 transition-colors"
                   title={isBn ? 'Instagram প্রোফাইল দেখুন' : 'View Instagram Profile'}
                 >
-                  <Instagram className="w-3.5 h-3.5 text-pink-500" />
+                  <Instagram className="w-3.5 h-3.5 text-teal-500" />
                   <span>Instagram</span>
                   <ExternalLink className="w-3 h-3 opacity-60" />
                 </a>
@@ -250,10 +250,10 @@ export const UserProfileView: React.FC = () => {
                 type="button"
                 onClick={() => setShowAvatarPicker(!showAvatarPicker)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 cursor-pointer ml-auto ${
-                  isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  isDark ? 'bg-[#1C3A37] hover:bg-[#26524C] text-slate-300 border-[#2C4A47]' : 'bg-[#F4FAF8] hover:bg-[#E8F4F1] text-slate-700 border-[#DDE7E2]'
                 }`}
               >
-                <Upload className="w-3.5 h-3.5 text-emerald-500" />
+                <Upload className="w-3.5 h-3.5 text-teal-600" />
                 <span>{isBn ? 'ছবি আপলোড / পরিবর্তন করুন' : 'Upload / Change Photo'}</span>
               </button>
             </div>
@@ -263,7 +263,7 @@ export const UserProfileView: React.FC = () => {
         {/* Direct Device Image Upload Modal / Drawer */}
         {showAvatarPicker && (
           <div className={`mt-6 pt-6 border-t relative z-10 p-5 rounded-2xl ${
-            isDark ? 'border-slate-800 bg-slate-900/90' : 'border-slate-100 bg-[#F8FAFC]'
+            isDark ? 'border-[#1E3A37] bg-[#0A2422]/90' : 'border-[#E3EFEA] bg-[#F4FAF8]'
           }`}>
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -294,13 +294,13 @@ export const UserProfileView: React.FC = () => {
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
                 isDragging
-                  ? 'border-emerald-500 bg-emerald-500/10'
+                  ? 'border-teal-600 bg-teal-600/10'
                   : isDark
-                    ? 'border-slate-700 hover:border-slate-500 bg-slate-800/40 hover:bg-slate-800/70'
-                    : 'border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50/80'
+                    ? 'border-[#2C4A47] hover:border-[#3D6B64] bg-[#1C3A37]/40 hover:bg-[#1C3A37]/70'
+                    : 'border-[#C9DAD3] hover:border-[#A9C4BB] bg-white hover:bg-[#F4FAF8]/80'
               }`}
             >
-              <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 mx-auto flex items-center justify-center mb-2.5">
+              <div className="w-12 h-12 rounded-full bg-teal-600/10 text-teal-600 mx-auto flex items-center justify-center mb-2.5">
                 <Upload className="w-6 h-6" />
               </div>
               <p className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -311,7 +311,7 @@ export const UserProfileView: React.FC = () => {
               </p>
               <button
                 type="button"
-                className="mt-3 px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-white shadow-sm inline-flex items-center gap-1.5 pointer-events-none"
+                className="mt-3 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-700 text-white shadow-sm inline-flex items-center gap-1.5 pointer-events-none"
               >
                 <ImageIcon className="w-3.5 h-3.5" />
                 <span>{isBn ? 'ডিভাইস থেকে নির্বাচন করুন' : 'Select From Device'}</span>
@@ -319,21 +319,21 @@ export const UserProfileView: React.FC = () => {
             </div>
 
             {/* Direct URL Fallback Option */}
-            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+            <div className="mt-4 pt-3 border-t border-[#DDE7E2] dark:border-[#1E3A37] flex gap-2">
               <input
                 type="url"
                 value={customAvatarInput}
                 onChange={(e) => setCustomAvatarInput(e.target.value)}
                 placeholder={isBn ? 'অথবা সরাসরি ছবির URL বসান (https://...)' : 'Or paste direct image URL (https://...)'}
                 className={`flex-1 px-3.5 py-2 rounded-xl border text-xs focus:outline-none ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white placeholder-slate-500' : 'bg-white border-[#DDE7E2] text-slate-900 placeholder-slate-400'
                 }`}
               />
               <button
                 type="button"
                 onClick={handleCustomAvatarSubmit}
                 className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${
-                  isDark ? 'bg-white text-slate-900 hover:bg-slate-100' : 'bg-[#18181B] text-white hover:bg-black'
+                  isDark ? 'bg-white text-slate-900 hover:bg-[#E8F4F1]' : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white hover:from-[#062B29] hover:to-[#0B3B39]'
                 }`}
               >
                 {isBn ? 'URL প্রয়োগ করুন' : 'Apply URL'}
@@ -345,7 +345,7 @@ export const UserProfileView: React.FC = () => {
 
       {/* Profile Details Form */}
       <form onSubmit={handleSave} className={`rounded-[28px] p-6 sm:p-8 shadow-xs border space-y-6 transition-colors ${
-        isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+        isDark ? 'bg-[#173B37] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'
       }`}>
         {/* Official Details */}
         <div>
@@ -363,7 +363,7 @@ export const UserProfileView: React.FC = () => {
                   {isBn ? 'পূর্ণ নাম (NID অনুযায়ী) *' : 'Full Name (As per NID) *'}
                 </label>
                 {!unlockedFields.fullName && (
-                  <button type="button" onClick={() => unlockField('fullName')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('fullName')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
               <input
@@ -373,7 +373,7 @@ export const UserProfileView: React.FC = () => {
                 value={formData.fullName}
                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${!unlockedFields.fullName ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900'
                 }`}
               />
             </div>
@@ -387,7 +387,7 @@ export const UserProfileView: React.FC = () => {
                 disabled
                 value={currentUser.email}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs cursor-not-allowed ${
-                  isDark ? 'bg-slate-900/60 border-slate-800 text-slate-500' : 'bg-slate-100 border-slate-200/60 text-slate-400'
+                  isDark ? 'bg-[#0A2422]/60 border-[#1E3A37] text-slate-500' : 'bg-[#E8F4F1] border-[#DDE7E2]/60 text-slate-400'
                 }`}
               />
             </div>
@@ -398,7 +398,7 @@ export const UserProfileView: React.FC = () => {
                   {isBn ? 'মোবাইল ফোন নম্বর *' : 'Mobile Phone Number *'}
                 </label>
                 {!unlockedFields.phone && (
-                  <button type="button" onClick={() => unlockField('phone')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('phone')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                             <input
@@ -408,7 +408,7 @@ export const UserProfileView: React.FC = () => {
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono focus:outline-none ${!unlockedFields.phone ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900'
                 }`}
               />
             </div>
@@ -419,7 +419,7 @@ export const UserProfileView: React.FC = () => {
                   {isBn ? 'জরুরি যোগাযোগ' : 'Emergency Contact'}
                 </label>
                 {!unlockedFields.emergencyContact && (
-                  <button type="button" onClick={() => unlockField('emergencyContact')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('emergencyContact')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
               <input
@@ -429,7 +429,7 @@ export const UserProfileView: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
                 placeholder={isBn ? '+880 18XX-XXXXXX (সম্পর্ক)' : '+880 18XX-XXXXXX (Relation)'}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${!unlockedFields.emergencyContact ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900 placeholder-slate-400'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white placeholder-slate-500' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900 placeholder-slate-400'
                 }`}
               />
             </div>
@@ -440,7 +440,7 @@ export const UserProfileView: React.FC = () => {
                   {isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}
                 </label>
                 {!unlockedFields.bloodGroup && (
-                  <button type="button" onClick={() => unlockField('bloodGroup')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('bloodGroup')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                             <select
@@ -448,7 +448,7 @@ export const UserProfileView: React.FC = () => {
                 value={formData.bloodGroup}
                 onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold focus:outline-none ${!unlockedFields.bloodGroup ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900'
                 }`}
               >
                 <option value="A+">{isBn ? 'এ পজিটিভ (A+)' : 'A Positive (A+)'}</option>
@@ -468,7 +468,7 @@ export const UserProfileView: React.FC = () => {
                   {isBn ? 'আউটলেটে চাকরির বছর' : 'Years of Service at Outlet'}
                 </label>
                 {!unlockedFields.yearsOfService && (
-                  <button type="button" onClick={() => unlockField('yearsOfService')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('yearsOfService')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                             <input
@@ -478,7 +478,7 @@ export const UserProfileView: React.FC = () => {
                 value={formData.yearsOfService}
                 onChange={(e) => setFormData({ ...formData, yearsOfService: parseFloat(e.target.value) || 0 })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono focus:outline-none ${!unlockedFields.yearsOfService ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900'
                 }`}
               />
             </div>
@@ -486,12 +486,12 @@ export const UserProfileView: React.FC = () => {
         </div>
 
         {/* Social Contacts Section (Facebook, Instagram, WhatsApp) */}
-        <div className={`border-t pt-6 ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+        <div className={`border-t pt-6 ${isDark ? 'border-[#1E3A37]' : 'border-[#E3EFEA]'}`}>
           <div className="flex items-center justify-between mb-1">
             <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
               {isBn ? 'সামাজিক ও তাৎক্ষণিক যোগাযোগের মাধ্যম' : 'Social & Instant Communication Channels'}
             </h3>
-            <span className="text-[10px] font-semibold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-semibold text-teal-600 bg-teal-600/10 px-2 py-0.5 rounded-full">
               {isBn ? 'অ্যাডমিনের কাছে দৃশ্যমান' : 'Visible to Admin'}
             </span>
           </div>
@@ -504,11 +504,11 @@ export const UserProfileView: React.FC = () => {
             <div>
                            <div className="flex items-center justify-between mb-1">
                 <label className={`text-[11px] font-semibold flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
+                  <MessageCircle className="w-3.5 h-3.5 text-teal-600" />
                   <span>{isBn ? 'WhatsApp নম্বর' : 'WhatsApp Number'}</span>
                 </label>
                 {!unlockedFields.whatsapp && (
-                  <button type="button" onClick={() => unlockField('whatsapp')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('whatsapp')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                             <input
@@ -518,7 +518,7 @@ export const UserProfileView: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                 placeholder="+880 17XXXXXXXX"
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono focus:outline-none ${!unlockedFields.whatsapp ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900 placeholder-slate-400'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white placeholder-slate-500' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900 placeholder-slate-400'
                 }`}
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
@@ -530,11 +530,11 @@ export const UserProfileView: React.FC = () => {
             <div>
                             <div className="flex items-center justify-between mb-1">
                 <label className={`text-[11px] font-semibold flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  <Facebook className="w-3.5 h-3.5 text-blue-500" />
+                  <Facebook className="w-3.5 h-3.5 text-teal-700" />
                   <span>{isBn ? 'Facebook প্রোফাইল / হ্যান্ডেল' : 'Facebook Profile / Handle'}</span>
                 </label>
                 {!unlockedFields.facebook && (
-                  <button type="button" onClick={() => unlockField('facebook')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('facebook')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                             <input
@@ -544,7 +544,7 @@ export const UserProfileView: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, facebook: e.target.value })}
                 placeholder={isBn ? 'https://facebook.com/username অথবা @username' : 'https://facebook.com/username or @username'}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${!unlockedFields.facebook ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900 placeholder-slate-400'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white placeholder-slate-500' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900 placeholder-slate-400'
                 }`}
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
@@ -556,11 +556,11 @@ export const UserProfileView: React.FC = () => {
             <div>
                             <div className="flex items-center justify-between mb-1">
                 <label className={`text-[11px] font-semibold flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  <Instagram className="w-3.5 h-3.5 text-pink-500" />
+                  <Instagram className="w-3.5 h-3.5 text-teal-500" />
                   <span>{isBn ? 'Instagram প্রোফাইল / হ্যান্ডেল' : 'Instagram Profile / Handle'}</span>
                 </label>
                 {!unlockedFields.instagram && (
-                  <button type="button" onClick={() => unlockField('instagram')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('instagram')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                             <input
@@ -570,7 +570,7 @@ export const UserProfileView: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
                 placeholder={isBn ? 'username অথবা https://instagram.com/...' : 'username or https://instagram.com/...'}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${!unlockedFields.instagram ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900 placeholder-slate-400'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white placeholder-slate-500' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900 placeholder-slate-400'
                 }`}
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
@@ -581,7 +581,7 @@ export const UserProfileView: React.FC = () => {
         </div>
 
         {/* Banking Designation & Station */}
-        <div className={`border-t pt-6 ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+        <div className={`border-t pt-6 ${isDark ? 'border-[#1E3A37]' : 'border-[#E3EFEA]'}`}>
           <h3 className={`text-sm font-bold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
             {isBn ? 'ব্যাংকিং পদবি ও পদায়ন' : 'Banking Designation & Placement'}
           </h3>
@@ -599,7 +599,7 @@ export const UserProfileView: React.FC = () => {
                 value={formData.designation}
                 onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900'
                 }`}
               />
             </div>
@@ -609,7 +609,7 @@ export const UserProfileView: React.FC = () => {
                 {isBn ? 'নির্ধারিত সুপারভাইজার / ব্যবস্থাপক (স্থির)' : 'Assigned Supervisor / Manager (Fixed)'}
               </label>
               <div className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
-                isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-700'
+                isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'
               }`}>
                 <strong>{myOutlet?.managerName || isBn ? 'নির্ধারিত নয়' : 'Not Set'}</strong>
               </div>
@@ -620,7 +620,7 @@ export const UserProfileView: React.FC = () => {
                 {isBn ? 'ব্যবস্থাপকের যোগাযোগ নম্বর (স্থির)' : 'Manager Contact Number (Fixed)'}
               </label>
               <div className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
-                isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-700'
+                isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'
               }`}>
                 <strong>{myOutlet?.contactNumber || isBn ? 'নির্ধারিত নয়' : 'Not Set'}</strong>
               </div>
@@ -631,7 +631,7 @@ export const UserProfileView: React.FC = () => {
                 {isBn ? 'কার্যক্রমের সময় (স্থির)' : 'Operating Hours (Fixed)'}
               </label>
               <div className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
-                isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-700'
+                isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'
               }`}>
                 <strong>{myOutlet?.operatingHours || isBn ? 'নির্ধারিত নয়' : 'Not Set'}</strong>
               </div>
@@ -642,7 +642,7 @@ export const UserProfileView: React.FC = () => {
                 {isBn ? 'প্রতিষ্ঠার বছর (স্থির)' : 'Established Year (Fixed)'}
               </label>
               <div className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
-                isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-700'
+                isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'
               }`}>
                 <strong>{myOutlet?.establishedYear || isBn ? 'নির্ধারিত নয়' : 'Not Set'}</strong>
               </div>
@@ -653,7 +653,7 @@ export const UserProfileView: React.FC = () => {
                 {isBn ? 'আউটলেটের প্রকৃত ঠিকানা (স্থির)' : 'Outlet Physical Address (Fixed)'}
               </label>
               <div className={`p-3.5 rounded-xl border text-xs flex items-start gap-2 ${
-                isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-700'
+                isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'
               }`}>
                 <Building2 className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
                 <div>
@@ -667,7 +667,7 @@ export const UserProfileView: React.FC = () => {
                 {isBn ? 'নির্ধারিত জেলা (স্থির)' : 'Assigned District (Fixed)'}
               </label>
               <div className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
-                isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-700'
+                isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'
               }`}>
                 <strong>{myOutlet?.district || isBn ? 'নির্ধারিত নয়' : 'Not Set'}</strong>
               </div>
@@ -679,7 +679,7 @@ export const UserProfileView: React.FC = () => {
                   {isBn ? 'সংক্ষিপ্ত পরিচিতি ও দায়িত্ব' : 'Bio & Responsibilities'}
                 </label>
                 {!unlockedFields.bio && (
-                  <button type="button" onClick={() => unlockField('bio')} className="text-[10px] font-semibold text-emerald-500 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
+                  <button type="button" onClick={() => unlockField('bio')} className="text-[10px] font-semibold text-teal-600 hover:underline">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
                 )}
               </div>
                            <textarea
@@ -688,7 +688,7 @@ export const UserProfileView: React.FC = () => {
                 value={formData.bio}
                 onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none ${!unlockedFields.bio ? 'opacity-60 cursor-not-allowed' : ''} ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-[#F4F6F8] border-slate-200/60 text-slate-900'
+                  isDark ? 'bg-[#1C3A37] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-900'
                 }`}
               />
             </div>
@@ -700,10 +700,10 @@ export const UserProfileView: React.FC = () => {
           <button
             type="submit"
             className={`px-6 py-2.5 rounded-full font-bold text-xs shadow-sm flex items-center gap-2 cursor-pointer transition-colors ${
-              isDark ? 'bg-white hover:bg-slate-100 text-slate-900' : 'bg-[#18181B] hover:bg-black text-white'
+              isDark ? 'bg-white hover:bg-[#E8F4F1] text-slate-900' : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#062B29] hover:to-[#0B3B39] text-white'
             }`}
           >
-            <Save className="w-4 h-4 text-emerald-500" />
+            <Save className="w-4 h-4 text-teal-600" />
             <span>{currentLang === 'bn' ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save Profile Changes'}</span>
           </button>
         </div>

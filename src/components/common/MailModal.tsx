@@ -94,32 +94,32 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#062B29]/70 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         className={`w-full max-w-lg rounded-[28px] shadow-2xl border flex flex-col max-h-[82vh] overflow-hidden transition-colors ${
-          isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+          isDark ? 'bg-[#0B2422] border-[#12312E] text-white' : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Simple Header */}
         <div className={`p-4 sm:p-5 border-b flex items-center justify-between gap-3 ${
-          isDark ? 'border-slate-800 bg-slate-900/60' : 'border-slate-100 bg-[#F8FAFC]'
+          isDark ? 'border-[#12312E] bg-[#0B2422]/60' : 'border-[#E8F4F1] bg-[#F4FAF8]'
         }`}>
           <div className="flex items-center gap-2.5">
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-              isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
+              isDark ? 'bg-teal-500/20 text-teal-400' : 'bg-teal-100 text-teal-700'
             }`}>
               <Mail className="w-4 h-4" />
             </div>
             <div>
-              <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-[#0B2422]'}`}>
                 {isBn ? 'মেইল ও মেসেজ' : 'Mail & Messages'}
               </h3>
-              <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              <p className={`text-[11px] ${isDark ? 'text-[#7FA8A2]' : 'text-[#5B7A76]'}`}>
                 {isBn ? 'অ্যাডমিন ও প্রধান কার্যালয় থেকে অফিসিয়াল যোগাযোগ' : 'Official communications from Admin & Headquarters'}
               </p>
             </div>
@@ -130,7 +130,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               <button
                 onClick={() => setIsComposing((prev) => !prev)}
                 className={`text-[11px] font-semibold hover:underline px-2 py-1 cursor-pointer ${
-                  isDark ? 'text-emerald-400' : 'text-emerald-600'
+                  isDark ? 'text-teal-400' : 'text-teal-600'
                 }`}
               >
                 {isComposing ? (isBn ? 'বাতিল করুন' : 'Cancel') : (isBn ? 'অ্যাডমিনকে মেসেজ করুন' : 'Message Admin')}
@@ -140,7 +140,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               <button
                 onClick={markAllMailAsRead}
                 className={`text-[11px] font-semibold hover:underline px-2 py-1 cursor-pointer ${
-                  isDark ? 'text-emerald-400' : 'text-emerald-600'
+                  isDark ? 'text-teal-400' : 'text-teal-600'
                 }`}
               >
                 {isBn ? 'সব পড়া হয়েছে হিসেবে চিহ্নিত করুন' : 'Mark all read'}
@@ -150,7 +150,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               onClick={onClose}
               aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-slate-800 text-slate-400 hover:text-white' : 'hover:bg-slate-100 text-slate-500 hover:text-slate-900'
+                isDark ? 'hover:bg-[#12312E] text-[#7FA8A2] hover:text-white' : 'hover:bg-[#E8F4F1] text-[#5B7A76] hover:text-[#0B2422]'
               }`}
             >
               <X className="w-4 h-4" />
@@ -161,7 +161,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
         {/* Compose message to Admin (AFO users only) */}
         {authMode === 'USER' && isComposing && (
           <div className={`p-4 border-b space-y-2.5 ${
-            isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-[#F8FAFC]'
+            isDark ? 'border-[#12312E] bg-[#0B2422]/40' : 'border-[#E8F4F1] bg-[#F4FAF8]'
           }`}>
             <input
               type="text"
@@ -170,8 +170,8 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               placeholder={isBn ? 'বিষয়' : 'Subject'}
               className={`w-full px-3 py-2 rounded-xl text-xs border outline-none ${
                 isDark
-                  ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-500'
-                  : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                  ? 'bg-[#12312E] border-[#24443F] text-white placeholder:text-[#5B7A76]'
+                  : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422] placeholder:text-[#7FA8A2]'
               }`}
             />
             <textarea
@@ -181,13 +181,13 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
               rows={3}
               className={`w-full px-3 py-2 rounded-xl text-xs border outline-none resize-none ${
                 isDark
-                  ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-500'
-                  : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                  ? 'bg-[#12312E] border-[#24443F] text-white placeholder:text-[#5B7A76]'
+                  : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422] placeholder:text-[#7FA8A2]'
               }`}
             />
             <button
               onClick={handleSendToAdmin}
-              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition-colors cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               {isBn ? 'অ্যাডমিনের কাছে পাঠান' : 'Send to Admin'}
@@ -207,46 +207,46 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
                   className={`p-4 rounded-2xl border transition-all cursor-pointer ${
                     !mail.isRead
                       ? isDark
-                        ? 'bg-slate-800/90 border-emerald-500/50 shadow-xs'
-                        : 'bg-emerald-50/60 border-emerald-300/90 shadow-xs'
+                        ? 'bg-[#12312E]/90 border-teal-500/50 shadow-xs'
+                        : 'bg-teal-50/60 border-teal-300/90 shadow-xs'
                       : isDark
-                      ? 'bg-slate-800/40 border-slate-800 hover:border-slate-700'
-                      : 'bg-[#F8FAFC] border-slate-200/90 hover:border-slate-300'
+                      ? 'bg-[#12312E]/40 border-[#12312E] hover:border-[#24443F]'
+                      : 'bg-[#F4FAF8] border-[#DCEFEA]/90 hover:border-[#BFE0D8]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2">
                       {!mail.isRead && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 shadow-2xs" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0 shadow-2xs" />
                       )}
-                      <span className={`font-bold text-xs ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                      <span className={`font-bold text-xs ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
                         {mail.senderName}
                       </span>
                     </div>
                   </div>
 
                   <h4 className={`text-xs sm:text-sm font-bold mb-1.5 ${
-                    isDark ? 'text-white' : 'text-slate-900'
+                    isDark ? 'text-white' : 'text-[#0B2422]'
                   }`}>
                     {mail.subject}
                   </h4>
 
                   <p className={`text-xs leading-relaxed whitespace-pre-wrap ${
-                    isDark ? 'text-slate-200 font-normal' : 'text-slate-800 font-normal'
+                    isDark ? 'text-[#DCEFEA] font-normal' : 'text-[#12312E] font-normal'
                   } ${!isExpanded ? 'line-clamp-2' : ''}`}>
                     {mail.content}
                   </p>
 
                   {/* Sent Date & Time at bottom right */}
                   <div className={`mt-3 pt-2 border-t border-dashed flex items-center justify-between text-[11px] ${
-                    isDark ? 'border-slate-700/70 text-slate-400' : 'border-slate-200 text-slate-500'
+                    isDark ? 'border-[#24443F]/70 text-[#7FA8A2]' : 'border-[#DCEFEA] text-[#5B7A76]'
                   }`}>
                     <span className="italic">
                       {isExpanded ? (isBn ? 'সংকুচিত করতে ক্লিক করুন' : 'Click to collapse') : (isBn ? 'পুরো বার্তা পড়তে ক্লিক করুন' : 'Click to read full message')}
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="flex items-center gap-1 font-medium">
-                        <Clock className={`w-3.5 h-3.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
+                        <Clock className={`w-3.5 h-3.5 ${isDark ? 'text-[#7FA8A2]' : 'text-[#5B7A76]'}`} />
                         <span>{isBn ? 'পাঠানো হয়েছে:' : 'Sent:'} {formatDate(mail.timestamp)}</span>
                       </span>
                       <button
@@ -254,8 +254,8 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
                           e.stopPropagation();
                           deleteMailMessage(mail.id);
                         }}
-                        className={`hover:text-rose-500 transition-colors p-1 cursor-pointer ${
-                          isDark ? 'text-slate-400' : 'text-slate-500'
+                        className={`hover:text-red-500 transition-colors p-1 cursor-pointer ${
+                          isDark ? 'text-[#7FA8A2]' : 'text-[#5B7A76]'
                         }`}
                         title={isBn ? 'বার্তা মুছে ফেলুন' : 'Delete message'}
                       >
@@ -274,12 +274,12 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
           ) : (
             <div className="text-center py-12">
               <div className={`w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2.5 ${
-                isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'
+                isDark ? 'bg-[#12312E] text-[#7FA8A2]' : 'bg-[#E8F4F1] text-[#5B7A76]'
               }`}>
                 <Mail className="w-5 h-5" />
               </div>
-              <p className={`font-bold text-xs ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'কোনো বার্তা নেই' : 'No Messages'}</p>
-              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{isBn ? 'আপনার মেইল ইনবক্স খালি।' : 'Your mail inbox is empty.'}</p>
+              <p className={`font-bold text-xs ${isDark ? 'text-[#BFE0D8]' : 'text-[#24443F]'}`}>{isBn ? 'কোনো বার্তা নেই' : 'No Messages'}</p>
+              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-[#7FA8A2]' : 'text-[#5B7A76]'}`}>{isBn ? 'আপনার মেইল ইনবক্স খালি।' : 'Your mail inbox is empty.'}</p>
             </div>
           )}
         </div>

@@ -69,10 +69,10 @@ export const SupportingView: React.FC = () => {
     const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
   const monthNames = isBn ? bnMonthNamesList : monthNamesList;
-  const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
+  const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark
-    ? 'bg-[#0F172A] border-slate-700 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100'
+    : 'bg-white border-[#DDE7E2] text-slate-900';
 
   const [activeTab, setActiveTab] = useState<'entry' | 'history'>('entry');
   const [fundingSource, setFundingSource] = useState<SupportingFundingSource>('CASH');
@@ -217,7 +217,7 @@ export const SupportingView: React.FC = () => {
       <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
         <div className="flex items-center justify-between mb-1">
           <h2 className={`font-bold text-lg flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                       <HandCoins className="text-emerald-500" size={20} />
+                       <HandCoins className="text-teal-600" size={20} />
             {isBn ? 'সাপোর্টিং' : 'Supporting'}
           </h2>
                    <button
@@ -227,7 +227,7 @@ export const SupportingView: React.FC = () => {
               setHistoryStatusFilter('ALL');
             }}
             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold ${
-              activeTab === 'history' ? 'bg-emerald-500 text-white border-emerald-500' : inputBg
+              activeTab === 'history' ? 'bg-teal-700 text-white border-teal-600' : inputBg
             }`}
           >
             <History size={14} />
@@ -241,23 +241,23 @@ export const SupportingView: React.FC = () => {
           <div className="animate-tab-fade">
                        {/* Summary Boxes */}
             <div className="grid grid-cols-3 gap-3 mb-6 max-w-3xl">
-              <div className="rounded-xl border p-3 border-blue-500/40 bg-blue-500/10">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
+              <div className="rounded-xl border p-3 border-[#0B3B39]/40 bg-[#0B3B39]/10">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
                                     <Wallet size={13} /> {isBn ? 'মোট সাপোর্টিং পরিমাণ' : 'Total Supported Amount'}
                 </div>
-                <div className="text-lg font-extrabold mt-1 text-blue-600">
+                <div className="text-lg font-extrabold mt-1 text-teal-800">
                   ৳ {totalSupportingStats.amount.toLocaleString()}
                 </div>
-                <div className="text-[10px] text-blue-600/70 font-semibold mt-0.5">{totalSupportingStats.count} {isBn ? 'টি এন্ট্রি' : 'entries'}</div>
+                <div className="text-[10px] text-teal-800/70 font-semibold mt-0.5">{totalSupportingStats.count} {isBn ? 'টি এন্ট্রি' : 'entries'}</div>
               </div>
-              <div className="rounded-xl border p-3 border-emerald-500/40 bg-emerald-500/10">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+              <div className="rounded-xl border p-3 border-teal-600/40 bg-teal-600/10">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-700">
                                     <CheckCircle2 size={13} /> {isBn ? 'আদায়কৃত পরিমাণ' : 'Recovered Amount'}
                 </div>
-                <div className="text-lg font-extrabold mt-1 text-emerald-600">
+                <div className="text-lg font-extrabold mt-1 text-teal-700">
                   ৳ {recoveredStats.amount.toLocaleString()}
                 </div>
-                <div className="text-[10px] text-emerald-600/70 font-semibold mt-0.5">{recoveredStats.count} {isBn ? 'টি এন্ট্রি' : 'entries'}</div>
+                <div className="text-[10px] text-teal-700/70 font-semibold mt-0.5">{recoveredStats.count} {isBn ? 'টি এন্ট্রি' : 'entries'}</div>
               </div>
                             <button
                 type="button"
@@ -285,7 +285,7 @@ export const SupportingView: React.FC = () => {
                   type="button"
                   onClick={() => setFundingSource('CASH')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 ${
-                    fundingSource === 'CASH' ? 'bg-blue-500 text-white border-blue-500' : `${inputBg}`
+                    fundingSource === 'CASH' ? 'bg-[#0B3B39] text-white border-[#0B3B39]' : `${inputBg}`
                   }`}
                 >
                                     <Wallet size={13} /> {isBn ? 'নগদ' : 'Cash'}
@@ -294,7 +294,7 @@ export const SupportingView: React.FC = () => {
                   type="button"
                   onClick={() => setFundingSource('BALANCE')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 ${
-                    fundingSource === 'BALANCE' ? 'bg-purple-500 text-white border-purple-500' : `${inputBg}`
+                    fundingSource === 'BALANCE' ? 'bg-teal-600 text-white border-teal-600' : `${inputBg}`
                   }`}
                 >
                   <Landmark size={13} /> {isBn ? 'ব্যালেন্স' : 'Balance'}
@@ -310,7 +310,7 @@ export const SupportingView: React.FC = () => {
                 <div key={fundingSource} className="animate-tab-fade">
                 {fundingSource === 'CASH' ? (
                   <>
-                    <div className="text-xs font-bold flex items-center gap-1.5 text-blue-600 mb-1">
+                    <div className="text-xs font-bold flex items-center gap-1.5 text-teal-800 mb-1">
                       {isBn ? 'নোটের হিসাব' : 'Money Segregation'}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
@@ -348,7 +348,7 @@ export const SupportingView: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <div className="text-xs font-bold flex items-center gap-1.5 text-purple-600 mb-1">
+                    <div className="text-xs font-bold flex items-center gap-1.5 text-teal-600 mb-1">
                       {isBn ? 'ব্যালেন্সের পরিমাণ' : 'Balance Amount'}
                     </div>
                     <input
@@ -367,13 +367,13 @@ export const SupportingView: React.FC = () => {
                                    <span className="text-slate-500">
                     {isBn ? 'সাপোর্টিং-এর পরিমাণ' : 'Supporting Amount'}
                   </span>
-                  <span className="text-emerald-600">৳ {supportingAmount.toLocaleString()}</span>
+                  <span className="text-teal-700">৳ {supportingAmount.toLocaleString()}</span>
                 </div>
 
                 <button
                   onClick={handleSaveSupporting}
                   disabled={!canSaveSupporting}
-                  className="w-full py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full py-1.5 rounded-lg bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {isBn ? 'সাপোর্টিং সংরক্ষণ করুন' : 'Save Supporting'}
                 </button>
@@ -382,7 +382,7 @@ export const SupportingView: React.FC = () => {
               {/* Right: Details Form */}
               <div className={`rounded-xl border p-3 space-y-2 ${inputBg}`}>
                 <div className="flex items-center justify-between mb-1">
-                  <div className="text-xs font-bold flex items-center gap-1.5 text-emerald-600">
+                  <div className="text-xs font-bold flex items-center gap-1.5 text-teal-700">
                     {isBn ? 'সাপোর্টিং-এর বিবরণ' : 'Supporting Details'}
                   </div>
 
@@ -393,7 +393,7 @@ export const SupportingView: React.FC = () => {
                       onClick={() => setEntryDatePickerOpen((v) => !v)}
                       className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold ${inputBg}`}
                     >
-                      <Calendar size={11} className="text-emerald-500" />
+                      <Calendar size={11} className="text-teal-600" />
                       {supportingDate
                         ? new Date(supportingDate + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                         : (isBn ? 'তারিখ নির্বাচন করুন' : 'Select Date')}
@@ -414,7 +414,7 @@ export const SupportingView: React.FC = () => {
                               return { year: y, month: m };
                             })
                           }
-                          className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500"
+                          className="p-1 rounded-lg hover:bg-teal-600/10 text-slate-500"
                         >
                           <ChevronLeft size={16} />
                         </button>
@@ -424,7 +424,7 @@ export const SupportingView: React.FC = () => {
                               type="button"
                               onClick={() => { setEntryMonthDropdownOpen((v) => !v); setEntryYearDropdownOpen(false); }}
                               className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer flex items-center gap-1 ${
-                                isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                                isDark ? 'bg-[#0A2422] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-900'
                               }`}
                             >
                               {monthNames[entryCalendarMonth.month]}
@@ -433,7 +433,7 @@ export const SupportingView: React.FC = () => {
                             {entryMonthDropdownOpen && (
                               <div
                                 className={`absolute left-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border shadow-xl w-32 ${
-                                  isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                                  isDark ? 'bg-[#173B37] border-[#2C4A47]' : 'bg-white border-[#DDE7E2]'
                                 }`}
                               >
                                 {monthNames.map((mName, idx) => (
@@ -446,10 +446,10 @@ export const SupportingView: React.FC = () => {
                                     }}
                                     className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer ${
                                       idx === entryCalendarMonth.month
-                                        ? 'bg-emerald-600 text-white'
+                                        ? 'bg-teal-800 text-white'
                                         : isDark
-                                        ? 'text-slate-200 hover:bg-slate-800'
-                                        : 'text-slate-800 hover:bg-slate-100'
+                                        ? 'text-slate-200 hover:bg-[#1C3A37]'
+                                        : 'text-slate-800 hover:bg-[#E8F4F1]'
                                     }`}
                                   >
                                     {mName}
@@ -464,7 +464,7 @@ export const SupportingView: React.FC = () => {
                               type="button"
                               onClick={() => { setEntryYearDropdownOpen((v) => !v); setEntryMonthDropdownOpen(false); }}
                               className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer font-mono flex items-center gap-1 ${
-                                isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                                isDark ? 'bg-[#0A2422] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-900'
                               }`}
                             >
                               {entryCalendarMonth.year}
@@ -473,7 +473,7 @@ export const SupportingView: React.FC = () => {
                             {entryYearDropdownOpen && (
                               <div
                                 className={`absolute left-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border shadow-xl w-20 ${
-                                  isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                                  isDark ? 'bg-[#173B37] border-[#2C4A47]' : 'bg-white border-[#DDE7E2]'
                                 }`}
                               >
                                 {yearOptionsList.map((y) => (
@@ -486,10 +486,10 @@ export const SupportingView: React.FC = () => {
                                     }}
                                     className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer font-mono ${
                                       y === entryCalendarMonth.year
-                                        ? 'bg-emerald-600 text-white'
+                                        ? 'bg-teal-800 text-white'
                                         : isDark
-                                        ? 'text-slate-200 hover:bg-slate-800'
-                                        : 'text-slate-800 hover:bg-slate-100'
+                                        ? 'text-slate-200 hover:bg-[#1C3A37]'
+                                        : 'text-slate-800 hover:bg-[#E8F4F1]'
                                     }`}
                                   >
                                     {y}
@@ -507,7 +507,7 @@ export const SupportingView: React.FC = () => {
                               return { year: y, month: m };
                             })
                           }
-                          className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500"
+                          className="p-1 rounded-lg hover:bg-teal-600/10 text-slate-500"
                         >
                           <ChevronRight size={16} />
                         </button>
@@ -544,12 +544,12 @@ export const SupportingView: React.FC = () => {
                               }}
                               className={`h-8 rounded-lg text-xs font-semibold transition ${
                                 isSelected
-                                  ? 'bg-emerald-500 text-white'
+                                  ? 'bg-teal-700 text-white'
                                   : isToday
-                                  ? 'border border-emerald-500 text-emerald-500'
+                                  ? 'border border-teal-600 text-teal-600'
                                   : isWeekend
                                   ? 'text-rose-500 hover:bg-rose-500/10'
-                                  : 'hover:bg-emerald-500/10'
+                                  : 'hover:bg-teal-600/10'
                               }`}
                             >
                               {day}
@@ -558,7 +558,7 @@ export const SupportingView: React.FC = () => {
                         })}
                       </div>
 
-                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-700/20">
+                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#2C4A47]/20">
                                                <span className="text-[10px] text-slate-500 font-medium">
                           {isBn ? 'নির্বাচিত তারিখ' : 'Selected Date'}
                         </span>
@@ -569,7 +569,7 @@ export const SupportingView: React.FC = () => {
                             setSupportingDate(todayStr());
                             setEntryDatePickerOpen(false);
                           }}
-                          className="text-xs font-semibold text-emerald-500 flex items-center gap-1"
+                          className="text-xs font-semibold text-teal-600 flex items-center gap-1"
                         >
                           <Sparkles size={11} /> {isBn ? 'আজ' : 'Today'}
                         </button>
@@ -674,7 +674,7 @@ export const SupportingView: React.FC = () => {
                   onClick={() => setHistoryDatePickerOpen((v) => !v)}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${inputBg}`}
                 >
-                  <Calendar size={12} className="text-emerald-500" />
+                  <Calendar size={12} className="text-teal-600" />
                   {historyDateFilter
                     ? new Date(historyDateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                     : (isBn ? 'সকল তারিখ' : 'All Dates')}
@@ -695,7 +695,7 @@ export const SupportingView: React.FC = () => {
                           return { year: y, month: m };
                         })
                       }
-                      className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500"
+                      className="p-1 rounded-lg hover:bg-teal-600/10 text-slate-500"
                     >
                       <ChevronLeft size={16} />
                     </button>
@@ -705,7 +705,7 @@ export const SupportingView: React.FC = () => {
                           type="button"
                           onClick={() => { setHistoryMonthDropdownOpen((v) => !v); setHistoryYearDropdownOpen(false); }}
                           className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer flex items-center gap-1 ${
-                            isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                            isDark ? 'bg-[#0A2422] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-900'
                           }`}
                         >
                           {monthNames[historyCalendarMonth.month]}
@@ -714,7 +714,7 @@ export const SupportingView: React.FC = () => {
                         {historyMonthDropdownOpen && (
                           <div
                             className={`absolute left-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border shadow-xl w-32 ${
-                              isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                              isDark ? 'bg-[#173B37] border-[#2C4A47]' : 'bg-white border-[#DDE7E2]'
                             }`}
                           >
                             {monthNames.map((mName, idx) => (
@@ -727,10 +727,10 @@ export const SupportingView: React.FC = () => {
                                 }}
                                 className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer ${
                                   idx === historyCalendarMonth.month
-                                    ? 'bg-emerald-600 text-white'
+                                    ? 'bg-teal-800 text-white'
                                     : isDark
-                                    ? 'text-slate-200 hover:bg-slate-800'
-                                    : 'text-slate-800 hover:bg-slate-100'
+                                    ? 'text-slate-200 hover:bg-[#1C3A37]'
+                                    : 'text-slate-800 hover:bg-[#E8F4F1]'
                                 }`}
                               >
                                 {mName}
@@ -745,7 +745,7 @@ export const SupportingView: React.FC = () => {
                           type="button"
                           onClick={() => { setHistoryYearDropdownOpen((v) => !v); setHistoryMonthDropdownOpen(false); }}
                           className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer font-mono flex items-center gap-1 ${
-                            isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                            isDark ? 'bg-[#0A2422] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-900'
                           }`}
                         >
                           {historyCalendarMonth.year}
@@ -754,7 +754,7 @@ export const SupportingView: React.FC = () => {
                         {historyYearDropdownOpen && (
                           <div
                             className={`absolute left-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border shadow-xl w-20 ${
-                              isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                              isDark ? 'bg-[#173B37] border-[#2C4A47]' : 'bg-white border-[#DDE7E2]'
                             }`}
                           >
                             {yearOptionsList.map((y) => (
@@ -767,10 +767,10 @@ export const SupportingView: React.FC = () => {
                                 }}
                                 className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer font-mono ${
                                   y === historyCalendarMonth.year
-                                    ? 'bg-emerald-600 text-white'
+                                    ? 'bg-teal-800 text-white'
                                     : isDark
-                                    ? 'text-slate-200 hover:bg-slate-800'
-                                    : 'text-slate-800 hover:bg-slate-100'
+                                    ? 'text-slate-200 hover:bg-[#1C3A37]'
+                                    : 'text-slate-800 hover:bg-[#E8F4F1]'
                                 }`}
                               >
                                 {y}
@@ -788,7 +788,7 @@ export const SupportingView: React.FC = () => {
                           return { year: y, month: m };
                         })
                       }
-                      className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500"
+                      className="p-1 rounded-lg hover:bg-teal-600/10 text-slate-500"
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -828,12 +828,12 @@ export const SupportingView: React.FC = () => {
                           }}
                           className={`h-8 rounded-lg text-xs font-semibold transition ${
                             isSelected
-                              ? 'bg-emerald-500 text-white'
+                              ? 'bg-teal-700 text-white'
                               : isToday
-                              ? 'border border-emerald-500 text-emerald-500'
+                              ? 'border border-teal-600 text-teal-600'
                               : isWeekend
                               ? 'text-rose-500 hover:bg-rose-500/10'
-                              : 'hover:bg-emerald-500/10'
+                              : 'hover:bg-teal-600/10'
                           }`}
                         >
                           {day}
@@ -842,7 +842,7 @@ export const SupportingView: React.FC = () => {
                     })}
                   </div>
 
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-700/20">
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#2C4A47]/20">
                     <button
                       onClick={() => {
                         setHistoryDateFilter('');
@@ -859,7 +859,7 @@ export const SupportingView: React.FC = () => {
                         setHistoryDateFilter(todayStr());
                         setHistoryDatePickerOpen(false);
                       }}
-                      className="text-xs font-semibold text-emerald-500"
+                      className="text-xs font-semibold text-teal-600"
                     >
                       {isBn ? 'আজ' : 'Today'}
                     </button>
@@ -885,8 +885,8 @@ export const SupportingView: React.FC = () => {
                       <span
                         className={`ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold align-middle ${
                           r.fundingSource === 'CASH'
-                            ? 'bg-blue-500/10 text-blue-600'
-                            : 'bg-purple-500/10 text-purple-600'
+                            ? 'bg-[#0B3B39]/10 text-teal-800'
+                            : 'bg-teal-600/10 text-teal-600'
                         }`}
                       >
                         {isBn ? (r.fundingSource === 'CASH' ? 'নগদ' : 'ব্যালেন্স') : r.fundingSource}
@@ -894,7 +894,7 @@ export const SupportingView: React.FC = () => {
                       <span
                         className={`ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9px] font-bold align-middle ${
                           r.status === 'RECOVERED'
-                            ? 'bg-emerald-500/10 text-emerald-600'
+                            ? 'bg-teal-600/10 text-teal-700'
                             : 'bg-amber-500/10 text-amber-600'
                         }`}
                       >
@@ -916,12 +916,12 @@ export const SupportingView: React.FC = () => {
                             setRecoverFundingSource('CASH');
                             setRecoverDenoms(emptyDenoms());
                           }}
-                          className="flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500 text-white text-[10px] font-bold"
+                          className="flex items-center gap-1 px-2 py-1 rounded-md bg-teal-700 text-white text-[10px] font-bold"
                         >
                            <CheckCircle2 size={11} /> {isBn ? 'আদায় হয়েছে' : 'Recovered'}
                         </button>
                       ) : (
-                        <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-semibold">
+                        <div className="flex items-center gap-1 text-[10px] text-teal-700 font-semibold">
                           <Clock3 size={11} /> {r.recoveredAt ? new Date(r.recoveredAt).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB') : ''}
                         </div>
                       )}
@@ -957,7 +957,7 @@ export const SupportingView: React.FC = () => {
                 type="button"
                 onClick={() => setRecoverFundingSource('CASH')}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 ${
-                  recoverFundingSource === 'CASH' ? 'bg-blue-500 text-white border-blue-500' : `${inputBg}`
+                  recoverFundingSource === 'CASH' ? 'bg-[#0B3B39] text-white border-[#0B3B39]' : `${inputBg}`
                 }`}
               >
                                <Wallet size={13} /> {isBn ? 'নগদ' : 'Cash'}
@@ -966,7 +966,7 @@ export const SupportingView: React.FC = () => {
                 type="button"
                 onClick={() => setRecoverFundingSource('BALANCE')}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 ${
-                  recoverFundingSource === 'BALANCE' ? 'bg-purple-500 text-white border-purple-500' : `${inputBg}`
+                  recoverFundingSource === 'BALANCE' ? 'bg-teal-600 text-white border-teal-600' : `${inputBg}`
                 }`}
               >
                                <Landmark size={13} /> {isBn ? 'ব্যালেন্স' : 'Balance'}
@@ -976,7 +976,7 @@ export const SupportingView: React.FC = () => {
             <div key={recoverFundingSource} className="animate-tab-fade">
               {recoverFundingSource === 'CASH' ? (
                 <div className={`rounded-xl border p-3 space-y-2 mb-3 ${inputBg}`}>
-                  <div className="text-xs font-bold flex items-center gap-1.5 text-blue-600 mb-1">
+                  <div className="text-xs font-bold flex items-center gap-1.5 text-teal-800 mb-1">
                                        {isBn ? 'নোটের হিসাব' : 'Money Segregation'}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -1015,13 +1015,13 @@ export const SupportingView: React.FC = () => {
                                        <span className="text-slate-500">
                       {isBn ? 'আদায়কৃত পরিমাণ' : 'Recovered Amount'}
                     </span>
-                    <span className="text-emerald-600">৳ {recoverSegregatedTotal.toLocaleString()}</span>
+                    <span className="text-teal-700">৳ {recoverSegregatedTotal.toLocaleString()}</span>
                   </div>
                   <div className={`flex items-center justify-between rounded-lg border px-3 py-2 text-[11px] font-bold mt-2 ${cardBg}`}>
                                        <span className="text-slate-500">
                       {isBn ? 'মোট সাপোর্টিং পরিমাণ' : 'Total Supporting Amount'}
                     </span>
-                    <span className="text-blue-600">
+                    <span className="text-teal-800">
                       ৳ {(mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0).toLocaleString()}
                     </span>
                   </div>
@@ -1032,7 +1032,7 @@ export const SupportingView: React.FC = () => {
                     <span
                       className={
                         (mySupportingRecords.find((r) => r.id === recoverConfirmId)?.amount || 0) - recoverSegregatedTotal === 0
-                          ? 'text-emerald-600'
+                          ? 'text-teal-700'
                           : 'text-rose-500'
                       }
                     >
@@ -1075,7 +1075,7 @@ export const SupportingView: React.FC = () => {
                   }
                   setRecoverConfirmId(null);
                 }}
-                className="flex-1 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
               >
                                 {isBn ? 'হ্যাঁ' : 'Yes'}
               </button>

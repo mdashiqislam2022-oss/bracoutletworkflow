@@ -159,32 +159,32 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
         }
       `}</style>
       <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#062B29]/70 backdrop-blur-xs animate-in fade-in duration-150"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
       >
         <div
           className={`w-full max-w-lg rounded-[28px] shadow-2xl border flex flex-col max-h-[82vh] overflow-hidden transition-colors ${
-            isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            isDark ? 'bg-[#0B2422] border-[#12312E] text-white' : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422]'
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className={`p-4 sm:p-5 border-b flex items-center justify-between gap-3 ${
-            isDark ? 'border-slate-800 bg-slate-900/60' : 'border-slate-100 bg-[#F8FAFC]'
+            isDark ? 'border-[#12312E] bg-[#0B2422]/60' : 'border-[#E8F4F1] bg-[#F4FAF8]'
           }`}>
             <div className="flex items-center gap-2.5">
               <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
+                isDark ? 'bg-teal-500/20 text-teal-400' : 'bg-teal-100 text-teal-700'
               }`}>
                 <Bell className="w-4 h-4" />
               </div>
               <div>
-                <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-[#0B2422]'}`}>
                   {isBn ? 'নোটিফিকেশন ও নির্দেশনা' : 'Notifications & Directives'}
                 </h3>
-                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <p className={`text-[11px] ${isDark ? 'text-[#7FA8A2]' : 'text-[#5B7A76]'}`}>
                   {isBn ? 'কেন্দ্রীয় অ্যাডমিনের অফিসিয়াল নোট ও সতর্কতা' : 'Official notes and alerts from Central Admin'}
                 </p>
               </div>
@@ -197,7 +197,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     <button
                       onClick={markAllNotificationsAsRead}
                       className={`font-semibold hover:underline cursor-pointer ${
-                        isDark ? 'text-emerald-400' : 'text-emerald-600'
+                        isDark ? 'text-teal-400' : 'text-teal-600'
                       }`}
                     >
                       {isBn ? 'সব পড়া হয়েছে হিসেবে চিহ্নিত করুন' : 'Mark all read'}
@@ -206,7 +206,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   <button
                     onClick={clearNotifications}
                     className={`hover:underline font-semibold cursor-pointer ${
-                      isDark ? 'text-slate-400 hover:text-rose-400' : 'text-slate-500 hover:text-rose-600'
+                      isDark ? 'text-[#7FA8A2] hover:text-red-400' : 'text-[#5B7A76] hover:text-red-600'
                     }`}
                   >
                     {isBn ? 'ক্লিয়ার করুন' : 'Clear'}
@@ -217,7 +217,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 onClick={onClose}
                 aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  isDark ? 'hover:bg-slate-800 text-slate-400 hover:text-white' : 'hover:bg-slate-100 text-slate-500 hover:text-slate-900'
+                  isDark ? 'hover:bg-[#12312E] text-[#7FA8A2] hover:text-white' : 'hover:bg-[#E8F4F1] text-[#5B7A76] hover:text-[#0B2422]'
                 }`}
               >
                 <X className="w-4 h-4" />
@@ -252,7 +252,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${alert.level === 'OVERDUE' ? 'bg-red-500 text-white' : 'bg-amber-500 text-white'}`}>
                       <Truck className="w-4 h-4" />
                     </span>
-                    <h4 className={`text-xs sm:text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <h4 className={`text-xs sm:text-sm font-bold ${isDark ? 'text-white' : 'text-[#0B2422]'}`}>
                       {alert.level === 'OVERDUE'
                         ? isBn
                           ? 'কুরিয়ার ফাইল ৭ দিনের বেশি পেন্ডিং!'
@@ -268,7 +268,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   </div>
                   <span className="flex items-center gap-1.5 shrink-0">
                     {isRead && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase bg-slate-500/15 text-slate-500 border border-slate-500/30">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase bg-[#5B7A76]/15 text-[#5B7A76] border border-[#5B7A76]/30">
                         {isBn ? 'পড়া হয়েছে' : 'Read'}
                       </span>
                     )}
@@ -277,7 +277,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     </span>
                   </span>
                 </div>
-                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-[#BFE0D8]' : 'text-[#24443F]'}`}>
                   <span className="font-bold">{alert.accountTitle}</span>
                       {alert.isUrgent && (
                         <span className="px-1.5 py-px rounded-full bg-red-600 text-white text-[9px] font-extrabold uppercase tracking-wide">
@@ -293,7 +293,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     ? `ইনপুট তারিখ: ${alert.courierDate} — ফাইলটি ${alert.ageDays} দিন ধরে পেন্ডিং, এখনো কুরিয়ার করা হয়নি।`
                     : `Input date: ${alert.courierDate} — pending for ${alert.ageDays} days, not couriered yet.`}
                 </p>
-                <div className={`mt-3 pt-2 border-t flex items-center justify-between text-[11px] ${isDark ? 'border-slate-700/70' : 'border-slate-200'}`}>
+                <div className={`mt-3 pt-2 border-t flex items-center justify-between text-[11px] ${isDark ? 'border-[#24443F]/70' : 'border-[#DCEFEA]'}`}>
                   <span className={`font-bold flex items-center gap-1 group-hover:underline ${alert.level === 'OVERDUE' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
                     <TriangleAlert className="w-3.5 h-3.5" />
                     {isBn ? 'পেন্ডিং ফাইলটি দেখতে চাপ দিন' : 'Click to view the pending file'}
@@ -308,7 +308,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                           saveCourierAlertState(currentUser?.id, alert, 'read');
                           setCourierAlertStates(loadCourierAlertStates(currentUser?.id));
                         }}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-slate-600 text-slate-200 hover:bg-slate-700' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-[#3F5F5B] text-[#DCEFEA] hover:bg-[#24443F]' : 'border-[#BFE0D8] bg-[#FFFEFA] text-[#24443F] hover:bg-[#F4FAF8]'}`}
                       >
                         {isBn ? 'পড়া হয়েছে' : 'Mark as read'}
                       </button>
@@ -319,7 +319,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                         e.stopPropagation();
                         handleClearCourierAlert(alert);
                       }}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-red-500/40 text-red-400 hover:bg-red-500/10' : 'border-red-200 bg-white text-red-600 hover:bg-red-50'}`}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer ${isDark ? 'border-red-500/40 text-red-400 hover:bg-red-500/10' : 'border-red-200 bg-[#FFFEFA] text-red-600 hover:bg-red-50'}`}
                     >
                       {isBn ? 'ক্লিয়ার করুন' : 'Clear'}
                     </button>
@@ -336,45 +336,45 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   className={`p-4 rounded-2xl border transition-all cursor-pointer group hover:scale-[1.01] ${
                     !notif.isRead
                       ? isDark
-                        ? 'bg-slate-800/90 border-emerald-500/50 shadow-xs'
-                        : 'bg-emerald-50/70 border-emerald-300/90 shadow-xs'
+                        ? 'bg-[#12312E]/90 border-teal-500/50 shadow-xs'
+                        : 'bg-teal-50/70 border-teal-300/90 shadow-xs'
                       : isDark
-                      ? 'bg-slate-800/40 border-slate-800 hover:border-slate-700'
-                      : 'bg-[#F8FAFC] border-slate-200/90 hover:border-slate-300'
+                      ? 'bg-[#12312E]/40 border-[#12312E] hover:border-[#24443F]'
+                      : 'bg-[#F4FAF8] border-[#DCEFEA]/90 hover:border-[#BFE0D8]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
                       {!notif.isRead ? (
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 shadow-2xs animate-pulse" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0 shadow-2xs animate-pulse" />
                       ) : (
-                        <span className="w-2 h-2 rounded-full bg-slate-400/50 shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[#7FA8A2]/50 shrink-0" />
                       )}
                       <h4 className={`text-xs sm:text-sm font-bold ${
-                        isDark ? 'text-white' : 'text-slate-900'
+                        isDark ? 'text-white' : 'text-[#0B2422]'
                       }`}>
                         {notif.title}
                       </h4>
                     </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0 bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30">
                       {priorityLabel(notif.priority)}
                     </span>
                   </div>
 
                   <p className={`text-xs leading-relaxed line-clamp-2 ${
-                    isDark ? 'text-slate-300' : 'text-slate-700'
+                    isDark ? 'text-[#BFE0D8]' : 'text-[#24443F]'
                   }`}>
                     {notif.message}
                   </p>
 
                   <div className={`mt-3 pt-2 border-t flex items-center justify-between text-[11px] ${
-                    isDark ? 'border-slate-700/70' : 'border-slate-200'
+                    isDark ? 'border-[#24443F]/70' : 'border-[#DCEFEA]'
                   }`}>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 group-hover:underline">
+                    <span className="font-bold text-teal-600 dark:text-teal-400 flex items-center gap-1 group-hover:underline">
                       <span>{isBn ? 'পুরো বার্তা পড়তে ক্লিক করুন' : 'Click to read full message'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </span>
-                    <span className="flex items-center gap-1 font-medium text-slate-400 dark:text-slate-500 text-[10px]">
+                    <span className="flex items-center gap-1 font-medium text-[#7FA8A2] dark:text-[#5B7A76] text-[10px]">
                       <Clock className="w-3 h-3" />
                       <span>{formatDate(notif.timestamp)}</span>
                     </span>
@@ -384,12 +384,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
             ) : courierAlerts.filter((a) => courierAlertStates[courierAlertKey(a)] !== 'cleared').length === 0 ? (
               <div className="text-center py-12">
                 <div className={`w-10 h-10 rounded-full mx-auto flex items-center justify-center mb-2.5 ${
-                  isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'
+                  isDark ? 'bg-[#12312E] text-[#7FA8A2]' : 'bg-[#E8F4F1] text-[#5B7A76]'
                 }`}>
                   <Bell className="w-5 h-5" />
                 </div>
-                <p className={`font-bold text-xs ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'কোনো নোটিফিকেশন নেই' : 'No Notifications'}</p>
-                <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{isBn ? 'আপনার কোনো পেন্ডিং নোটিফিকেশন নির্দেশনা নেই।' : 'You have no pending notification directives.'}</p>
+                <p className={`font-bold text-xs ${isDark ? 'text-[#BFE0D8]' : 'text-[#24443F]'}`}>{isBn ? 'কোনো নোটিফিকেশন নেই' : 'No Notifications'}</p>
+                <p className={`text-[11px] mt-0.5 ${isDark ? 'text-[#7FA8A2]' : 'text-[#5B7A76]'}`}>{isBn ? 'আপনার কোনো পেন্ডিং নোটিফিকেশন নির্দেশনা নেই।' : 'You have no pending notification directives.'}</p>
               </div>
             ) : null}
           </div>
@@ -401,33 +401,33 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
       {/* ======================================================== */}
       {selectedNotifForReading && (
         <div 
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-[#062B29]/80 backdrop-blur-xs animate-in fade-in duration-150"
           onClick={() => setSelectedNotifForReading(null)}
         >
           <div
             className={`w-full max-w-xl rounded-[28px] shadow-2xl border flex flex-col overflow-hidden max-h-[90vh] ${
-              isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
+              isDark ? 'bg-[#0B2422] border-[#24443F] text-white' : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422]'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar with Badge & Close */}
             <div className={`p-5 border-b flex items-center justify-between gap-3 ${
-              isDark ? 'bg-slate-950/90 border-slate-800' : 'bg-[#F8FAFC] border-slate-100'
+              isDark ? 'bg-[#062B29]/90 border-[#12312E]' : 'bg-[#F4FAF8] border-[#E8F4F1]'
             }`}>
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center font-bold shrink-0">
                   <Bell className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-emerald-500">
+                    <span className="text-xs font-black uppercase tracking-wider text-teal-500">
                       {isBn ? 'অফিসিয়াল অ্যাডমিন নির্দেশনা' : 'Official Admin Directive'}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-teal-500/20 text-teal-400 border border-teal-500/30">
                       {isBn ? `${priorityLabel(selectedNotifForReading.priority || 'HIGH')} অগ্রাধিকার` : `${selectedNotifForReading.priority || 'HIGH'} PRIORITY`}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400">{isBn ? 'BRAC ব্যাংক অপারেশনস নোটিফিকেশন ডিসপ্যাচ' : 'BRAC Bank Operations Notification Dispatch'}</p>
+                  <p className="text-[11px] text-[#7FA8A2]">{isBn ? 'BRAC ব্যাংক অপারেশনস নোটিফিকেশন ডিসপ্যাচ' : 'BRAC Bank Operations Notification Dispatch'}</p>
                 </div>
               </div>
 
@@ -436,8 +436,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
                 className={`w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer ${
                   isDark
-                    ? 'bg-slate-800 text-slate-300 hover:text-white border-slate-700'
-                    : 'bg-white text-slate-500 hover:text-slate-800 border-slate-200'
+                    ? 'bg-[#12312E] text-[#BFE0D8] hover:text-white border-[#24443F]'
+                    : 'bg-[#FFFEFA] text-[#5B7A76] hover:text-[#12312E] border-[#DCEFEA]'
                 }`}
               >
                 <X className="w-4 h-4" />
@@ -448,37 +448,37 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
             <div className="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
               {/* Sending Time & Metadata Card */}
               <div className={`p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
-                isDark ? 'bg-slate-950/70 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200/80 text-slate-700'
+                isDark ? 'bg-[#062B29]/70 border-[#12312E] text-[#BFE0D8]' : 'bg-[#F4FAF8] border-[#DCEFEA]/80 text-[#24443F]'
               }`}>
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <Calendar className="w-4 h-4 text-teal-500 shrink-0" />
                   <span className="font-semibold text-xs">
                     {isBn ? 'পাঠানোর তারিখ:' : 'Dispatched On:'}
                   </span>
-                  <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono font-bold text-xs text-teal-600 dark:text-teal-400">
                     {formatDate(selectedNotifForReading.timestamp)}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <ShieldAlert className="w-3.5 h-3.5 text-emerald-500" />
+                <div className="flex items-center gap-1.5 text-[11px] text-[#7FA8A2]">
+                  <ShieldAlert className="w-3.5 h-3.5 text-teal-500" />
                   <span>{isBn ? 'প্রেরক: কেন্দ্রীয় প্রশাসন' : 'Sender: Central Administration'}</span>
                 </div>
               </div>
 
               {/* Subject Title */}
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7FA8A2] block">
                   {isBn ? 'নির্দেশনার বিষয়' : 'Directive Subject'}
                 </span>
-                <h3 className={`text-base sm:text-lg font-bold leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <h3 className={`text-base sm:text-lg font-bold leading-snug ${isDark ? 'text-white' : 'text-[#0B2422]'}`}>
                   {selectedNotifForReading.title}
                 </h3>
               </div>
 
               {/* Full Message Body */}
               <div className={`p-4 sm:p-5 rounded-2xl border leading-relaxed whitespace-pre-wrap text-xs sm:text-sm font-normal ${
-                isDark ? 'bg-slate-950/90 border-slate-800 text-slate-200' : 'bg-[#F8FAFC] border-slate-200 text-slate-800'
+                isDark ? 'bg-[#062B29]/90 border-[#12312E] text-[#DCEFEA]' : 'bg-[#F4FAF8] border-[#DCEFEA] text-[#12312E]'
               }`}>
                 {selectedNotifForReading.message}
               </div>
@@ -486,7 +486,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               {/* Related Action if linked */}
               {selectedNotifForReading.linkTab && selectedNotifForReading.linkTab !== 'dashboard' && (
                 <div className={`p-3 rounded-xl border flex items-center justify-between ${
-                  isDark ? 'bg-emerald-950/30 border-emerald-800/40 text-emerald-300' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  isDark ? 'bg-teal-950/30 border-teal-800/40 text-teal-300' : 'bg-teal-50 border-teal-200 text-teal-800'
                 }`}>
                   <span className="font-semibold text-xs">{isBn ? 'এই নোটিফিকেশনটি একটি কার্যক্রম মডিউলের সাথে সম্পর্কিত:' : 'This notification references an action module:'}</span>
                   <button
@@ -497,7 +497,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                         onClose();
                       }
                     }}
-                    className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
                   >
                     <span>{isBn ? 'মডিউল খুলুন' : 'Open Module'}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -508,10 +508,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
 
             {/* Bottom Action Footer */}
             <div className={`p-4 sm:p-5 border-t flex items-center justify-between gap-3 ${
-              isDark ? 'bg-slate-950/90 border-slate-800' : 'bg-[#F8FAFC] border-slate-100'
+              isDark ? 'bg-[#062B29]/90 border-[#12312E]' : 'bg-[#F4FAF8] border-[#E8F4F1]'
             }`}>
-              <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+              <span className="text-[11px] text-[#7FA8A2] flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-teal-500" />
                 <span>{isBn ? 'পড়ার পর দেখা হয়েছে হিসেবে চিহ্নিত হবে' : 'Marked as viewed upon reading'}</span>
               </span>
 
@@ -521,8 +521,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   onClick={() => setSelectedNotifForReading(null)}
                   className={`px-4 py-2 rounded-full font-bold text-xs border cursor-pointer ${
                     isDark
-                      ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-                      : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                      ? 'bg-[#12312E] hover:bg-[#24443F] text-[#BFE0D8] border-[#24443F]'
+                      : 'bg-[#FFFEFA] hover:bg-[#E8F4F1] text-[#24443F] border-[#BFE0D8]'
                   }`}
                 >
                   {isBn ? 'রিডার বন্ধ করুন' : 'Close Reader'}
@@ -532,7 +532,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   type="button"
                   id="notification-read-complete-btn"
                   onClick={handleCompleteReadAndGoToDashboard}
-                  className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  className="px-5 py-2 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>{isBn ? 'পড়া সম্পন্ন, ড্যাশবোর্ডে যান' : 'Read Complete & Go to Dashboard'}</span>

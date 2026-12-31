@@ -186,20 +186,20 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#03201E]/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className={`w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl border shadow-2xl transition-all ${
           isDark
-            ? 'bg-slate-900 border-slate-700/80 text-white'
+            ? 'bg-[#0B2422] border-slate-700/80 text-white'
             : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
         {/* Modal Header */}
         <div className={`sticky top-0 z-10 px-6 py-5 border-b flex items-center justify-between backdrop-blur-md ${
-          isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-white/90 border-slate-100'
+          isDark ? 'bg-[#0B2422]/90 border-slate-800' : 'bg-white/90 border-slate-100'
         }`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+            <div className="w-10 h-10 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-500">
               <Landmark className="w-5 h-5" />
             </div>
             <div>
@@ -247,8 +247,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.accountTitle
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
               </div>
@@ -272,8 +272,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.customerName
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
               </div>
@@ -302,8 +302,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.mobileNumber
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
               </div>
@@ -329,8 +329,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.loanAccountNumber
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
               </div>
@@ -347,7 +347,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                 4) {isBn ? 'লোনের পরিমাণ (টাকা)' : 'Loan Amount (BDT)'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-amber-500">৳</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-teal-500">৳</span>
                 <input
                   type="text"
                   required
@@ -359,8 +359,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.loanAmount
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
               </div>
@@ -382,13 +382,13 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCalculateEmi}
-                  className="text-[10px] font-bold text-amber-500 hover:text-amber-400 underline cursor-pointer"
+                  className="text-[10px] font-bold text-teal-500 hover:text-teal-400 underline cursor-pointer"
                 >
                   {isBn ? 'অটো হিসাব করুন' : 'Auto Calculate'}
                 </button>
               </div>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-amber-500">৳</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-teal-500">৳</span>
                 <input
                   type="text"
                   required
@@ -399,8 +399,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.monthlyInstallment
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
               </div>
@@ -447,8 +447,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                     errors.interestRate
                       ? 'border-rose-500 ring-1 ring-rose-500'
                       : isDark
-                      ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                      : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                      ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                      : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                   }`}
                 />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
@@ -470,8 +470,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                 }}
                 className={`w-full text-xs font-semibold px-3 py-2.5 rounded-xl border transition-colors focus:outline-none ${
                   isDark
-                    ? 'bg-slate-800 border-slate-700 text-white focus:border-amber-500'
-                    : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-amber-500 focus:bg-white'
+                    ? 'bg-slate-800 border-slate-700 text-white focus:border-teal-500'
+                    : 'bg-[#F4FAF8] border-slate-200 text-slate-800 focus:border-teal-500 focus:bg-white'
                 }`}
               >
                 <option value={1}>{isBn ? '১ বছর (১২ মাস)' : '1 Year (12 Mos)'}</option>
@@ -497,8 +497,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                 onChange={(e) => setLoanStatus(e.target.value as LoanStatus)}
                 className={`w-full text-xs font-semibold px-3 py-2.5 rounded-xl border transition-colors focus:outline-none ${
                   isDark
-                    ? 'bg-slate-800 border-slate-700 text-white focus:border-amber-500'
-                    : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-amber-500 focus:bg-white'
+                    ? 'bg-slate-800 border-slate-700 text-white focus:border-teal-500'
+                    : 'bg-[#F4FAF8] border-slate-200 text-slate-800 focus:border-teal-500 focus:bg-white'
                 }`}
               >
                 <option value="ACTIVE">{isBn ? 'চালু আছে' : 'ACTIVE (Ongoing)'}</option>
@@ -519,8 +519,8 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
                 onChange={(e) => setNotes(e.target.value)}
                 className={`w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border transition-colors focus:outline-none ${
                   isDark
-                    ? 'bg-slate-800/80 border-slate-700 focus:border-amber-500'
-                    : 'bg-slate-50 border-slate-200 focus:border-amber-500 focus:bg-white'
+                    ? 'bg-slate-800/80 border-slate-700 focus:border-teal-500'
+                    : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:bg-white'
                 }`}
               />
             </div>
@@ -541,7 +541,7 @@ export const LoanAccountModal: React.FC<LoanAccountModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md transition-all cursor-pointer flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{initialData ? (isBn ? 'আপডেট সংরক্ষণ করুন' : 'Save Changes') : (isBn ? 'লোন তথ্য যোগ করুন' : 'Add Loan Record')}</span>

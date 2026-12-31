@@ -3,9 +3,9 @@ import { Bold, Italic, Strikethrough, Highlighter, Palette } from 'lucide-react'
 import { useApp } from '../../context/AppContext';
 
 const COLOR_PALETTE = [
-  '#000000', '#374151', '#6B7280', '#EF4444', '#F97316',
-  '#F59E0B', '#EAB308', '#22C55E', '#10B981', '#06B6D4',
-  '#3B82F6', '#6366F1', '#8B5CF6', '#EC4899', '#FFFFFF'
+  '#0B3B39', '#0F766E', '#0D9488', '#14B8A6', '#2DD4BF',
+  '#5EEAD4', '#134E4A', '#262626', '#4B4B4B', '#5B7A76',
+  '#B42318', '#B45309', '#E8F4F1', '#FFFEFA', '#FFFFFF'
 ];
 
 interface RichTextEditorProps {
@@ -28,7 +28,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   const editorRef = useRef<HTMLDivElement>(null);
   const [showColorPalette, setShowColorPalette] = useState(false);
-  const [activeColor, setActiveColor] = useState('#000000');
+  const [activeColor, setActiveColor] = useState('#0B3B39');
   const savedRange = useRef<Range | null>(null);
 
   useEffect(() => {
@@ -67,17 +67,17 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   const inputBg = isDark
-    ? 'bg-[#0F172A] border-slate-700 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#062B29] border-[#24443F] text-[#E8F4F1]'
+    : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422]';
 
   const toolbarBtn = `p-1.5 rounded-lg text-xs font-bold transition ${
-    isDark ? 'hover:bg-slate-700 text-slate-300' : 'hover:bg-slate-200 text-slate-600'
+    isDark ? 'hover:bg-[#24443F] text-[#BFE0D8]' : 'hover:bg-[#DCEFEA] text-[#3F5F5B]'
   }`;
 
   return (
     <div className={`rounded-xl border ${inputBg}`}>
       {/* Toolbar */}
-      <div className={`flex items-center gap-1 px-2 py-1.5 border-b ${isDark ? 'border-slate-700' : 'border-slate-200'} relative`}>
+      <div className={`flex items-center gap-1 px-2 py-1.5 border-b ${isDark ? 'border-[#24443F]' : 'border-[#DCEFEA]'} relative`}>
         <button
           type="button"
           onMouseDown={(e) => { e.preventDefault(); saveSelection(); }}
@@ -108,14 +108,14 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <button
           type="button"
           onMouseDown={(e) => { e.preventDefault(); saveSelection(); }}
-          onClick={() => applyCommand('hiliteColor', '#FEF08A')}
+          onClick={() => applyCommand('hiliteColor', '#99F6E4')}
           className={toolbarBtn}
                   title={isBn ? 'লেখা হাইলাইট করুন' : 'Highlight'}
         >
           <Highlighter size={14} />
         </button>
 
-        <div className="w-px h-4 bg-slate-400/30 mx-1" />
+        <div className="w-px h-4 bg-[#7FA8A2]/30 mx-1" />
 
         {/* Color Picker */}
         <button
@@ -125,9 +125,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           className="flex items-center gap-1 p-1 rounded-lg"
                    title={isBn ? 'লেখার রং পরিবর্তন করুন' : 'Text Color'}
         >
-          <Palette size={13} className={isDark ? 'text-slate-300' : 'text-slate-600'} />
+          <Palette size={13} className={isDark ? 'text-[#BFE0D8]' : 'text-[#3F5F5B]'} />
           <span
-            className="w-4 h-4 rounded border border-slate-400"
+            className="w-4 h-4 rounded border border-[#7FA8A2]"
             style={{ backgroundColor: activeColor }}
           />
         </button>
@@ -144,7 +144,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   applyCommand('foreColor', color);
                   setShowColorPalette(false);
                 }}
-                className="w-6 h-6 rounded-full border border-slate-400"
+                className="w-6 h-6 rounded-full border border-[#7FA8A2]"
                 title={isBn ? `রং নির্বাচন করুন: ${color}` : `Select color ${color}`}
                 aria-label={isBn ? `রং নির্বাচন করুন: ${color}` : `Select color ${color}`}
                 style={{ backgroundColor: color }}
@@ -169,7 +169,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       <style>{`
         .rich-text-editable:empty:before {
           content: attr(data-placeholder);
-          color: #94a3b8;
+          color: #7FA8A2;
           pointer-events: none;
         }
       `}</style>

@@ -182,8 +182,8 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   return (
     <div className="relative" ref={containerRef}>
       {displayLabel && (
-        <label className="block text-xs font-bold mb-1.5 text-slate-800 dark:text-slate-200">
-          {displayLabel} {required && <span className="text-rose-500">*</span>}
+        <label className="block text-xs font-bold mb-1.5 text-[#12312E] dark:text-[#DCEFEA]">
+          {displayLabel} {required && <span className="text-red-500">*</span>}
         </label>
       )}
 
@@ -193,27 +193,27 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer select-none ${
           error
-            ? 'border-rose-500 ring-2 ring-rose-500/20'
+            ? 'border-red-500 ring-2 ring-red-500/20'
             : isOpen
-            ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+            ? 'border-teal-500 ring-2 ring-teal-500/20'
             : isDark
-            ? 'bg-slate-900 border-slate-700 hover:border-slate-600 text-white'
-            : 'bg-white border-slate-300 hover:border-slate-400 text-slate-900 shadow-2xs'
+            ? 'bg-[#0B2422] border-[#24443F] hover:border-[#3F5F5B] text-white'
+            : 'bg-[#FFFEFA] border-[#BFE0D8] hover:border-[#7FA8A2] text-[#0B2422] shadow-2xs'
         }`}
       >
         <div className="flex items-center gap-2.5">
           <div
             className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-              isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+              isDark ? 'bg-teal-500/15 text-teal-400' : 'bg-teal-50 text-teal-600'
             }`}
           >
             <CalendarIcon className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900 dark:text-white">
+            <div className="text-xs font-bold text-[#0B2422] dark:text-white">
               {formatDisplayDate(value)}
             </div>
-            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+            <div className="text-[10px] font-mono text-[#5B7A76] dark:text-[#7FA8A2]">
               {value || 'YYYY-MM-DD'}
             </div>
           </div>
@@ -221,11 +221,11 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
 
         <div className="flex items-center gap-1.5">
           {value === todayStr && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
                            {isBn ? 'আজ' : 'Today'}
             </span>
           )}
-          <span className="text-xs text-slate-400">▼</span>
+          <span className="text-xs text-[#7FA8A2]">▼</span>
         </div>
       </button>
 
@@ -234,12 +234,12 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         <div
           className={`absolute left-0 top-full mt-1.5 z-50 w-[252px] rounded-2xl border shadow-2xl p-2.5 animate-in fade-in zoom-in-95 duration-150 ${
             isDark
-              ? 'bg-[#1E293B] border-slate-700 text-white'
-              : 'bg-white border-slate-200 text-slate-900 shadow-xl'
+              ? 'bg-[#0B2422] border-[#24443F] text-white'
+              : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422] shadow-xl'
           }`}
         >
                     {/* Header: Prev/Next + Clickable Month & Year labels */}
-          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800 gap-1">
+          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-[#E8F4F1] dark:border-[#12312E] gap-1">
             <button
               type="button"
               onClick={() => {
@@ -248,7 +248,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
               }}
                            title={isBn ? 'পূর্ববর্তী' : 'Previous'}
               className={`p-1 rounded-md transition-colors cursor-pointer shrink-0 ${
-                isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                isDark ? 'hover:bg-[#12312E] text-[#BFE0D8]' : 'hover:bg-[#E8F4F1] text-[#24443F]'
               }`}
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -260,7 +260,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                   type="button"
                   onClick={() => setPickerView(pickerView === 'MONTH' ? 'DATE' : 'MONTH')}
                   className={`text-[11px] font-extrabold py-0.5 px-2 rounded transition-colors cursor-pointer ${
-                    isDark ? 'bg-slate-900 hover:bg-slate-800 text-white' : 'bg-slate-50 hover:bg-slate-100 text-slate-900'
+                    isDark ? 'bg-[#0B2422] hover:bg-[#12312E] text-white' : 'bg-[#F4FAF8] hover:bg-[#E8F4F1] text-[#0B2422]'
                   }`}
                 >
                   {monthShortNames[month]}
@@ -270,7 +270,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                 type="button"
                 onClick={() => setPickerView(pickerView === 'YEAR' ? 'DATE' : 'YEAR')}
                 className={`text-[11px] font-extrabold py-0.5 px-2 rounded transition-colors cursor-pointer font-mono ${
-                  isDark ? 'bg-slate-900 hover:bg-slate-800 text-white' : 'bg-slate-50 hover:bg-slate-100 text-slate-900'
+                  isDark ? 'bg-[#0B2422] hover:bg-[#12312E] text-white' : 'bg-[#F4FAF8] hover:bg-[#E8F4F1] text-[#0B2422]'
                 }`}
               >
                 {year}
@@ -285,7 +285,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
               }}
                            title={isBn ? 'পরবর্তী' : 'Next'}
               className={`p-1 rounded-md transition-colors cursor-pointer shrink-0 ${
-                isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                isDark ? 'hover:bg-[#12312E] text-[#BFE0D8]' : 'hover:bg-[#E8F4F1] text-[#24443F]'
               }`}
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -305,10 +305,10 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                   }}
                   className={`py-1.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                     y === year
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-teal-600 text-white'
                       : isDark
-                      ? 'text-slate-200 hover:bg-slate-800'
-                      : 'text-slate-800 hover:bg-slate-100'
+                      ? 'text-[#DCEFEA] hover:bg-[#12312E]'
+                      : 'text-[#12312E] hover:bg-[#E8F4F1]'
                   }`}
                 >
                   {y}
@@ -330,10 +330,10 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                   }}
                   className={`py-2 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                     idx === month
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-teal-600 text-white'
                       : isDark
-                      ? 'text-slate-200 hover:bg-slate-800'
-                      : 'text-slate-800 hover:bg-slate-100'
+                      ? 'text-[#DCEFEA] hover:bg-[#12312E]'
+                      : 'text-[#12312E] hover:bg-[#E8F4F1]'
                   }`}
                 >
                   {monthShortNames[idx]}
@@ -354,7 +354,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                   <div
                     key={d}
                     className={`text-[9px] font-bold ${
-                      i === 5 || i === 6 ? 'text-rose-500' : 'text-slate-400 dark:text-slate-500'
+                      i === 5 || i === 6 ? 'text-red-500' : 'text-[#7FA8A2] dark:text-[#5B7A76]'
                     }`}
                   >
                     {d}
@@ -381,14 +381,14 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                       onClick={() => handleSelectDay(day)}
                       className={`h-6 w-6 rounded-md text-[11px] font-semibold flex items-center justify-center transition-all cursor-pointer ${
                         selected
-                          ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                          ? 'bg-teal-600 text-white font-bold shadow-xs'
                           : current
-                          ? 'bg-emerald-50 text-emerald-800 font-bold dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-400 dark:border-emerald-700'
+                          ? 'bg-teal-50 text-teal-800 font-bold dark:bg-teal-950/60 dark:text-teal-300 border border-teal-400 dark:border-teal-700'
                           : isWeekend
-                          ? 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                          ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
                           : isDark
-                          ? 'text-slate-200 hover:bg-slate-800 hover:text-white'
-                          : 'text-slate-800 hover:bg-slate-100 hover:text-slate-900'
+                          ? 'text-[#DCEFEA] hover:bg-[#12312E] hover:text-white'
+                          : 'text-[#12312E] hover:bg-[#E8F4F1] hover:text-[#0B2422]'
                       }`}
                     >
                       {day}
@@ -401,15 +401,15 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
 
                     {/* Footer Quick Action: Real-Time "Today" Button */}
           {pickerView === 'DATE' && (
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+          <div className="mt-2 pt-2 border-t border-[#E8F4F1] dark:border-[#12312E] flex items-center justify-between">
+            <span className="text-[10px] text-[#5B7A76] dark:text-[#7FA8A2] font-medium">
                            {isBn ? 'বর্তমান তারিখ' : 'Real-time Date'}
             </span>
 
             <button
               type="button"
               onClick={handleSelectToday}
-              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-xs flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-teal-600 hover:bg-teal-500 text-white transition-all shadow-xs flex items-center gap-1 cursor-pointer"
             >
               <Sparkles className="w-2.5 h-2.5" />
                                                      <span>
@@ -429,7 +429,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         </div>
       )}
 
-      {error && <p className="text-[11px] text-rose-500 mt-1 font-medium">{error}</p>}
+      {error && <p className="text-[11px] text-red-500 mt-1 font-medium">{error}</p>}
     </div>
   );
 };

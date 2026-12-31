@@ -52,26 +52,26 @@ export const Sidebar: React.FC = () => {
     {
       section: currentLang === 'bn' ? 'প্রধান' : 'MAIN',
       items: [
-        { id: 'dashboard', color: '#6366f1', icon: LayoutDashboard, label: langText.dashboard, isDashboard: true }
+        { id: 'dashboard', color: '#0F766E', icon: LayoutDashboard, label: langText.dashboard, isDashboard: true }
       ]
     },
         {
       section: currentLang === 'bn' ? 'কার্যক্রম' : 'OPERATIONS',
       items: [
-               { id: 'cheque_cards', color: '#0ea5e9', icon: CreditCard, label: langText.chequeCardRegistry },
-        { id: 'loan_accounts', color: '#8b5cf6', icon: Landmark, label: langText.loanAccounts },
-        { id: 'denomination_segregation', color: '#f59e0b', icon: Calculator, label: langText.denominationSegregation },
-        { id: 'cash_transfer', color: '#ec4899', icon: ArrowRightLeft, label: langText.cashTransfer },
-        { id: 'supporting', color: '#10b981', icon: HandCoins, label: langText.supporting },
-        { id: 'courier_section', color: '#14b8a6', icon: Truck, label: currentLang === 'bn' ? 'কুরিয়ার সেকশন' : 'Courier Section' },
-        { id: 'note_rule', color: '#eab308', icon: StickyNote, label: langText.noteRule }
+               { id: 'cheque_cards', color: '#0E7490', icon: CreditCard, label: langText.chequeCardRegistry },
+        { id: 'loan_accounts', color: '#14B8A6', icon: Landmark, label: langText.loanAccounts },
+        { id: 'denomination_segregation', color: '#0D9488', icon: Calculator, label: langText.denominationSegregation },
+        { id: 'cash_transfer', color: '#2A9D8F', icon: ArrowRightLeft, label: langText.cashTransfer },
+        { id: 'supporting', color: '#059669', icon: HandCoins, label: langText.supporting },
+        { id: 'courier_section', color: '#0CA6A0', icon: Truck, label: currentLang === 'bn' ? 'কুরিয়ার সেকশন' : 'Courier Section' },
+        { id: 'note_rule', color: '#6B9E78', icon: StickyNote, label: langText.noteRule }
       ]
     },
     {
       section: currentLang === 'bn' ? 'অ্যাকাউন্ট' : 'ACCOUNT',
       items: [
-        { id: 'profile', color: '#3b82f6', icon: UserCircle, label: langText.profile },
-        { id: 'settings', color: '#64748b', icon: Settings, label: langText.preferences }
+        { id: 'profile', color: '#147D8F', icon: UserCircle, label: langText.profile },
+        { id: 'settings', color: '#647E7B', icon: Settings, label: langText.preferences }
       ]
     }
   ];
@@ -109,8 +109,8 @@ export const Sidebar: React.FC = () => {
             ? 'bg-gradient-to-b from-[#0c1426] via-[#09101f] to-[#070b16] text-white border-emerald-500/25 shadow-[0_15px_40px_rgba(0,0,0,0.65)] ring-1 ring-emerald-500/10'
             : 'bg-white/95 text-slate-900 border-slate-200/90 shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur-md'
           : isDark
-            ? 'bg-[#182338]/95 text-white border-slate-700/70 shadow-[0_10px_30px_rgba(0,0,0,0.35)]'
-            : 'bg-white/95 text-slate-900 border-slate-200/90 shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur-md'
+            ? 'bg-[#0A2A28]/95 text-white border-[#0F766E]/35 shadow-[0_10px_30px_rgba(0,0,0,0.35)]'
+            : 'bg-[#FBFAF7]/95 text-[#0B3B39] border-[#0F766E]/15 shadow-[0_10px_30px_rgba(11,59,57,0.06)] backdrop-blur-md'
       }`}
     >
       {/* Top Section: Header Badge + Toggle Button + Navigation Items */}
@@ -129,7 +129,7 @@ export const Sidebar: React.FC = () => {
                   {currentLang === 'bn' ? 'HQ অ্যাডমিন' : 'HQ ADMIN'}
                 </span>
               ) : (
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-[#2DD4BF]/70' : 'text-[#0F766E]'}`}>
                   {currentLang === 'bn' ? 'ব্যবহারকারী মেনু' : 'User Menu'}
                 </span>
               )}
@@ -145,14 +145,14 @@ export const Sidebar: React.FC = () => {
                   ? 'bg-slate-800/80 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 hover:border-emerald-400 shadow-sm'
                   : 'bg-slate-100 hover:bg-slate-200 text-emerald-700 border border-emerald-300/60 shadow-2xs'
                 : isDark
-                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
-                  : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 shadow-2xs'
+                  ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-[#2DD4BF] border border-[#0F766E]/40'
+                  : 'bg-white hover:bg-[#0F766E]/5 text-[#0F766E] border border-[#0F766E]/20 shadow-2xs'
             }`}
           >
             {isSidebarOpen ? (
-              <PanelLeftClose className={`w-4 h-4 transition-transform duration-300 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
+              <PanelLeftClose className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]')}`} />
             ) : (
-              <PanelLeftOpen className={`w-4 h-4 transition-transform duration-300 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
+              <PanelLeftOpen className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]')}`} />
             )}
           </button>
         </div>
@@ -235,7 +235,7 @@ export const Sidebar: React.FC = () => {
               <div key={group.section} className="flex flex-col gap-1.5 w-full">
                 {isSidebarOpen && (
                   <span className={`px-3 text-[9px] font-bold uppercase tracking-widest ${
-                    isDark ? 'text-slate-500' : 'text-slate-400'
+                    isDark ? 'text-[#2DD4BF]/50' : 'text-[#0F766E]/60'
                   }`}>
                     {group.section}
                   </span>
@@ -262,33 +262,33 @@ export const Sidebar: React.FC = () => {
                           ? `w-full gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-semibold text-left ${
                               isActive
                                 ? isDark
-                                  ? 'bg-white text-slate-900 shadow-md font-bold'
-                                  : 'bg-[#18181B] text-white shadow-md font-bold'
+                                  ? 'bg-gradient-to-r from-[#0F766E] to-[#115E59] text-white shadow-[0_6px_16px_rgba(15,118,110,0.35)] ring-1 ring-[#2DD4BF]/30 font-bold'
+                                  : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-[0_6px_16px_rgba(11,59,57,0.28)] font-bold'
                                 : isDashboard
                                   ? isDark
-                                    ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 font-bold shadow-xs'
-                                    : 'bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100 font-bold shadow-2xs'
+                                    ? 'bg-[#2DD4BF]/10 text-[#2DD4BF] border border-[#2DD4BF]/25 hover:bg-[#2DD4BF]/15 font-bold shadow-xs'
+                                    : 'bg-[#0F766E]/10 text-[#0B3B39] border border-[#0F766E]/25 hover:bg-[#0F766E]/15 font-bold shadow-2xs'
                                   : isDark
-                                    ? 'text-slate-400 hover:text-white hover:bg-slate-800/80'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                                    ? 'text-slate-400 hover:text-white hover:bg-[#0F766E]/20'
+                                    : 'text-[#40514E] hover:text-[#0B3B39] hover:bg-[#0F766E]/10'
                           }`
                           : `w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full justify-center ${
                               isActive
                                 ? isDark
-                                  ? 'bg-white text-slate-900 shadow-md'
-                                  : 'bg-[#18181B] text-white shadow-md'
+                                  ? 'bg-gradient-to-br from-[#0F766E] to-[#115E59] text-white shadow-[0_6px_16px_rgba(15,118,110,0.35)] ring-1 ring-[#2DD4BF]/30'
+                                  : 'bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white shadow-[0_6px_16px_rgba(11,59,57,0.28)]'
                                 : isDashboard
                                   ? isDark
-                                    ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 hover:bg-indigo-500/30 shadow-xs'
-                                    : 'bg-indigo-100 text-indigo-700 border border-indigo-300 hover:bg-indigo-200 shadow-2xs'
+                                    ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/30 hover:bg-[#2DD4BF]/20 shadow-xs'
+                                    : 'bg-[#0F766E]/10 text-[#0F766E] border border-[#0F766E]/25 hover:bg-[#0F766E]/15 shadow-2xs'
                                   : isDark
-                                    ? 'text-slate-400 hover:text-white hover:bg-slate-800'
-                                    : 'text-slate-400 hover:text-slate-800 hover:bg-slate-200/60'
+                                    ? 'text-slate-400 hover:text-white hover:bg-[#0F766E]/20'
+                                    : 'text-[#647E7B] hover:text-[#0B3B39] hover:bg-[#0F766E]/10'
                           }`
                       }`}
                     >
                       <Icon
-                        style={{ color: (item as any).color }}
+                        style={{ color: isActive ? '#2DD4BF' : (item as any).color }}
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
@@ -305,7 +305,9 @@ export const Sidebar: React.FC = () => {
 
       {/* Bottom Section */}
       <div className={`flex flex-col w-full gap-1 pt-2 border-t mt-auto ${
-        isDark ? 'border-slate-800/80' : 'border-slate-200'
+        isAdmin
+          ? isDark ? 'border-slate-800/80' : 'border-slate-200'
+          : isDark ? 'border-[#0F766E]/30' : 'border-[#0F766E]/15'
       }`}>
         {/* Support Button (Strictly OMITTED for Admin, Present for User) */}
         {!isAdmin ? (
@@ -317,23 +319,23 @@ export const Sidebar: React.FC = () => {
               isSidebarOpen
                 ? `w-full gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-left ${
                     isDark
-                      ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 shadow-2xs'
-                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 shadow-2xs'
+                      ? 'bg-[#2DD4BF]/10 text-[#2DD4BF] hover:bg-[#2DD4BF]/15 border border-[#2DD4BF]/25 shadow-2xs'
+                      : 'bg-[#0F766E]/10 text-[#0B3B39] hover:bg-[#0F766E]/15 border border-[#0F766E]/20 shadow-2xs'
                   }`
                 : `w-8 h-8 mx-auto rounded-xl justify-center ${
                     isDark
-                      ? 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30'
-                      : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-300 shadow-2xs'
+                      ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] hover:bg-[#2DD4BF]/20 border border-[#2DD4BF]/30'
+                      : 'bg-[#0F766E]/10 text-[#0F766E] hover:bg-[#0F766E]/15 border border-[#0F766E]/25 shadow-2xs'
                   }`
             }`}
           >
-            <Headphones className="w-3.5 h-3.5 shrink-0 text-emerald-500 group-hover:scale-110 transition-transform" />
+            <Headphones className={`w-3.5 h-3.5 shrink-0 group-hover:scale-110 transition-transform ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
             {isSidebarOpen && (
               <div className="flex items-center justify-between w-full min-w-0">
                 <span className="truncate whitespace-nowrap">
                   {currentLang === 'bn' ? 'সাপোর্ট' : 'Support'}
                 </span>
-                <span className="text-[8px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                <span className={`text-[8px] font-medium px-1.5 py-0.2 rounded ${isDark ? 'bg-[#2DD4BF]/15 text-[#2DD4BF]' : 'bg-[#0F766E]/10 text-[#0F766E]'}`}>
                   {currentLang === 'bn' ? 'সাহায্য' : 'Help'}
                 </span>
               </div>
@@ -361,23 +363,23 @@ export const Sidebar: React.FC = () => {
           <div className={`flex items-center mt-1 ${
             isSidebarOpen
               ? `gap-2 px-2.5 py-2 rounded-xl ${
-                  isDark ? 'bg-slate-800/60 border border-slate-700/60' : 'bg-slate-100 border border-slate-200'
+                  isDark ? 'bg-[#0F766E]/15 border border-[#0F766E]/30' : 'bg-[#0F766E]/5 border border-[#0F766E]/15'
                 }`
               : 'justify-center py-1'
           }`}>
             <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${
               isDark
-                ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
-                : 'bg-indigo-100 text-indigo-700 border border-indigo-300'
+                ? 'bg-gradient-to-br from-[#0F766E] to-[#14B8A6] text-white border border-[#2DD4BF]/40'
+                : 'bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white border border-[#0F766E]/40'
             }`}>
               {(currentUser.fullName || '?').trim().charAt(0).toUpperCase()}
             </div>
             {isSidebarOpen && (
               <div className="flex flex-col min-w-0 leading-tight">
-                <span className={`text-[11px] font-bold truncate ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
+                <span className={`text-[11px] font-bold truncate ${isDark ? 'text-slate-100' : 'text-[#0B3B39]'}`}>
                   {currentUser.fullName}
                 </span>
-                <span className={`text-[9px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <span className={`text-[9px] truncate ${isDark ? 'text-[#2DD4BF]/70' : 'text-[#0F766E]'}`}>
                   {currentUser.outletName}
                 </span>
               </div>

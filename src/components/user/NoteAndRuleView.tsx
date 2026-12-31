@@ -18,10 +18,10 @@ export const NoteAndRuleView: React.FC = () => {
     const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
 
-  const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
+  const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark
-    ? 'bg-[#0F172A] border-slate-700 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100'
+    : 'bg-white border-[#DDE7E2] text-slate-900';
 
   const [activeTab, setActiveTab] = useState<'NOTE' | 'RULES'>('NOTE');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -98,18 +98,18 @@ export const NoteAndRuleView: React.FC = () => {
         {/* Header with Tab Switcher */}
         <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
           <h2 className={`font-bold text-lg flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-            {activeTab === 'NOTE' ? <StickyNote size={20} className="text-emerald-500" /> : <ShieldCheck size={20} className="text-emerald-500" />}
+            {activeTab === 'NOTE' ? <StickyNote size={20} className="text-teal-600" /> : <ShieldCheck size={20} className="text-teal-600" />}
                        {activeTab === 'NOTE'
               ? (isBn ? 'আমার নোটসমূহ' : 'My Notes')
               : (isBn ? 'আউটলেটের নিয়মাবলি' : 'Outlet Rules')}
           </h2>
 
-          <div className={`flex items-center gap-1 p-1 rounded-xl ${isDark ? 'bg-[#0F172A]' : 'bg-slate-100'}`}>
+          <div className={`flex items-center gap-1 p-1 rounded-xl ${isDark ? 'bg-[#0A2422]' : 'bg-[#E8F4F1]'}`}>
             <button
               onClick={() => setActiveTab('NOTE')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === 'NOTE'
-                  ? `${isDark ? 'bg-[#1A2333] text-slate-100' : 'bg-white text-slate-900'} shadow-sm`
+                  ? `${isDark ? 'bg-[#122E2B] text-slate-100' : 'bg-white text-slate-900'} shadow-sm`
                   : 'text-slate-400'
               }`}
             >
@@ -119,7 +119,7 @@ export const NoteAndRuleView: React.FC = () => {
               onClick={() => setActiveTab('RULES')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === 'RULES'
-                  ? `${isDark ? 'bg-[#1A2333] text-slate-100' : 'bg-white text-slate-900'} shadow-sm`
+                  ? `${isDark ? 'bg-[#122E2B] text-slate-100' : 'bg-white text-slate-900'} shadow-sm`
                   : 'text-slate-400'
               }`}
             >
@@ -134,7 +134,7 @@ export const NoteAndRuleView: React.FC = () => {
             {!showAddForm && (
               <button
                 onClick={() => setShowAddForm(true)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold mb-4"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold mb-4"
               >
                                <Plus size={14} />
                 {isBn ? 'নতুন নোট যোগ করুন' : 'Add Note'}
@@ -190,7 +190,7 @@ export const NoteAndRuleView: React.FC = () => {
                                <button
                   onClick={handleSaveNote}
                   disabled={!title.trim() || !contentHtml.trim()}
-                  className="w-full py-2 rounded-xl bg-emerald-500 text-white text-sm font-bold disabled:opacity-40"
+                  className="w-full py-2 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-sm font-bold disabled:opacity-40"
                 >
                                     {editingNoteId
                     ? (isBn ? 'নোট আপডেট করুন' : 'Update Note')
@@ -223,14 +223,14 @@ export const NoteAndRuleView: React.FC = () => {
                                        <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={(e) => { e.stopPropagation(); handleCopyNote(n); }}
-                        className="text-slate-400 hover:text-emerald-500"
+                        className="text-slate-400 hover:text-teal-600"
                                               title={isBn ? 'নোট কপি করুন' : 'Copy note'}
                       >
                         <Copy size={14} />
                       </button>
                       <button
                         onClick={(e) => { e.stopPropagation(); handleEditNote(n); }}
-                        className="text-slate-400 hover:text-blue-500"
+                        className="text-slate-400 hover:text-teal-700"
                                                title={isBn ? 'নোট সম্পাদনা করুন' : 'Edit note'}
                       >
                         <Pencil size={14} />
@@ -268,7 +268,7 @@ export const NoteAndRuleView: React.FC = () => {
               <div key={r.id} className={`rounded-xl border p-3 ${inputBg}`}>
                 <div className="flex items-center justify-between flex-wrap gap-1">
                   <div className="text-sm font-bold">{r.title}</div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-600/10 text-teal-700">
                     {r.sector}
                   </span>
                 </div>

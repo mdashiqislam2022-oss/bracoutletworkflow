@@ -21,10 +21,10 @@ export const UserSettingsView: React.FC = () => {
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header Banner */}
       <div className={`rounded-[24px] p-6 shadow-xs border transition-colors ${
-        isDark ? 'bg-[#1E293B] border-slate-800 text-white' : 'bg-white border-slate-100 text-slate-900'
+        isDark ? 'bg-[#173B37] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'
       }`}>
         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-          isDark ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-[#F4F6F8] text-slate-700 border border-slate-200'
+          isDark ? 'bg-[#1C3A37] text-slate-200 border border-[#2C4A47]' : 'bg-[#F4FAF8] text-slate-700 border border-[#DDE7E2]'
         }`}>
           {isBn ? 'ইউজার পছন্দসমূহ' : 'User Preferences'}
         </span>
@@ -38,9 +38,9 @@ export const UserSettingsView: React.FC = () => {
 
       {/* Security Scope Notice */}
       <div className={`p-4 rounded-2xl border flex items-start gap-3 transition-colors ${
-        isDark ? 'bg-slate-900/60 border-slate-800 text-slate-300' : 'bg-[#F8FAFC] border-slate-200/80 text-slate-600'
+        isDark ? 'bg-[#0A2422]/60 border-[#1E3A37] text-slate-300' : 'bg-[#F4FAF8] border-[#DDE7E2]/80 text-slate-600'
       }`}>
-        <ShieldAlert className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+        <ShieldAlert className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
         <div className="text-xs leading-relaxed">
           <strong className={`font-bold block mb-0.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
             {isBn ? 'ইউজার অপারেশনাল স্কোপ:' : 'Restricted User Scope:'}
@@ -54,14 +54,14 @@ export const UserSettingsView: React.FC = () => {
       {/* Preference Controls Card */}
       <div className={`rounded-[28px] p-6 sm:p-8 shadow-xs border space-y-6 divide-y transition-colors ${
         isDark 
-          ? 'bg-[#1E293B] border-slate-800 divide-slate-800 text-white' 
-          : 'bg-white border-slate-100 divide-slate-100 text-slate-900'
+          ? 'bg-[#173B37] border-[#1E3A37] divide-[#1E3A37] text-white' 
+          : 'bg-white border-[#E3EFEA] divide-[#E3EFEA] text-slate-900'
       }`}>
         {/* 1. Theme Selection (Light vs Dark Mode) */}
         <div className="pt-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              isDark ? 'bg-slate-800 text-amber-400' : 'bg-[#F4F6F8] text-indigo-600'
+              isDark ? 'bg-[#1C3A37] text-teal-300' : 'bg-[#F4FAF8] text-teal-800'
             }`}>
               {isDark ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
             </div>
@@ -78,14 +78,14 @@ export const UserSettingsView: React.FC = () => {
           </div>
 
           <div className={`flex items-center p-1 rounded-full border ${
-            isDark ? 'bg-slate-900 border-slate-700' : 'bg-[#F4F6F8] border-slate-200/80'
+            isDark ? 'bg-[#0A2422] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/80'
           }`}>
             <button
               type="button"
               onClick={() => updateUserPreferences({ theme: 'light' })}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 !isDark
-                  ? 'bg-[#18181B] text-white shadow-xs'
+                  ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -97,7 +97,7 @@ export const UserSettingsView: React.FC = () => {
               onClick={() => updateUserPreferences({ theme: 'dark' })}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 isDark
-                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  ? 'bg-[#2DD4BF] text-[#0B3B39] shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -111,7 +111,7 @@ export const UserSettingsView: React.FC = () => {
         <div className="pt-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              isDark ? 'bg-slate-800 text-emerald-400' : 'bg-[#F4F6F8] text-slate-700'
+              isDark ? 'bg-[#1C3A37] text-teal-300' : 'bg-[#F4FAF8] text-slate-700'
             }`}>
               <Globe className="w-5 h-5" />
             </div>
@@ -131,8 +131,8 @@ export const UserSettingsView: React.FC = () => {
             onChange={(e) => updateUserPreferences({ language: e.target.value as 'en' | 'bn' })}
             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer focus:outline-none ${
               isDark 
-                ? 'bg-slate-800 border-slate-700 text-white' 
-                : 'bg-[#F4F6F8] border-slate-200 text-slate-800'
+                ? 'bg-[#1C3A37] border-[#2C4A47] text-white' 
+                : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-800'
             }`}
           >
             <option value="en">{isBn ? 'English (অফিসিয়াল)' : 'English (Official)'}</option>
@@ -145,7 +145,7 @@ export const UserSettingsView: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                isDark ? 'bg-slate-800 text-slate-300' : 'bg-[#F4F6F8] text-slate-700'
+                isDark ? 'bg-[#1C3A37] text-slate-300' : 'bg-[#F4FAF8] text-slate-700'
               }`}>
                 <Smartphone className="w-5 h-5" />
               </div>
@@ -165,14 +165,14 @@ export const UserSettingsView: React.FC = () => {
               aria-label={isBn ? 'গ্রাহক এসএমএস নোটিফিকেশন' : 'SMS Handover Alerts'}
               checked={userPreferences.smsAlerts}
               onChange={(e) => updateUserPreferences({ smsAlerts: e.target.checked })}
-              className="w-5 h-5 rounded text-emerald-500 accent-emerald-500 cursor-pointer"
+              className="w-5 h-5 rounded text-teal-600 accent-teal-700 cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                isDark ? 'bg-slate-800 text-slate-300' : 'bg-[#F4F6F8] text-slate-700'
+                isDark ? 'bg-[#1C3A37] text-slate-300' : 'bg-[#F4FAF8] text-slate-700'
               }`}>
                 <Bell className="w-5 h-5" />
               </div>
@@ -192,14 +192,14 @@ export const UserSettingsView: React.FC = () => {
               aria-label={isBn ? 'দৈনিক বিকাল ৫:০০ কাট-অফ রিমাইন্ডার' : 'Daily Summary Reminder'}
               checked={userPreferences.emailNotifications}
               onChange={(e) => updateUserPreferences({ emailNotifications: e.target.checked })}
-              className="w-5 h-5 rounded text-emerald-500 accent-emerald-500 cursor-pointer"
+              className="w-5 h-5 rounded text-teal-600 accent-teal-700 cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                isDark ? 'bg-slate-800 text-slate-300' : 'bg-[#F4F6F8] text-slate-700'
+                isDark ? 'bg-[#1C3A37] text-slate-300' : 'bg-[#F4FAF8] text-slate-700'
               }`}>
                 <Volume2 className="w-5 h-5" />
               </div>
@@ -219,7 +219,7 @@ export const UserSettingsView: React.FC = () => {
               aria-label={isBn ? 'সাউন্ড ইফেক্ট ও অডিও' : 'Interactive Sound FX'}
               checked={userPreferences.soundEffects}
               onChange={(e) => updateUserPreferences({ soundEffects: e.target.checked })}
-              className="w-5 h-5 rounded text-emerald-500 accent-emerald-500 cursor-pointer"
+              className="w-5 h-5 rounded text-teal-600 accent-teal-700 cursor-pointer"
             />
           </div>
         </div>

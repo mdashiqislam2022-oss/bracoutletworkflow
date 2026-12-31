@@ -22,28 +22,28 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   const displayName = currentUser?.fullName || currentAdmin?.fullName || (isBn ? 'ব্যবহারকারী' : 'User');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#062B29]/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className={`w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden transition-all transform scale-100 ${
           isDark
-            ? 'bg-slate-900 border-slate-700/80 text-white'
-            : 'bg-white border-slate-200 text-slate-900'
+            ? 'bg-[#0B2422] border-[#24443F]/80 text-white'
+            : 'bg-[#FFFEFA] border-[#DCEFEA] text-[#0B2422]'
         }`}
       >
         {/* Top Accent Warning Header */}
         <div
           className={`p-6 border-b flex items-start gap-4 ${
-            isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-rose-50/50 border-rose-100'
+            isDark ? 'bg-[#0B2422]/90 border-[#12312E]' : 'bg-teal-50/50 border-teal-100'
           }`}
         >
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500 shrink-0 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-500 shrink-0 shadow-xs">
             <LogOut className="w-6 h-6" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">
+            <h3 className="text-base sm:text-lg font-black tracking-tight text-[#0B2422] dark:text-white">
               {isBn ? 'লগআউট নিশ্চিতকরণ' : 'Confirm Logout'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs text-[#5B7A76] dark:text-[#7FA8A2] mt-1 leading-relaxed">
               {isBn
                 ? `আপনি কি নিশ্চিতভাবে আউটলেট পোর্টাল (${displayName}) থেকে লগআউট করতে চান?`
                 : `Are you sure you want to sign out of the portal (${displayName})?`}
@@ -53,7 +53,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
             onClick={onClose}
             aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              isDark ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-200 text-slate-500'
+              isDark ? 'hover:bg-[#12312E] text-[#7FA8A2]' : 'hover:bg-[#DCEFEA] text-[#5B7A76]'
             }`}
           >
             <X className="w-4 h-4" />
@@ -65,11 +65,11 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
           <div
             className={`p-3.5 rounded-2xl border flex items-center gap-3 text-xs ${
               isDark
-                ? 'bg-slate-800/50 border-slate-700/70 text-slate-300'
-                : 'bg-slate-50 border-slate-200 text-slate-600'
+                ? 'bg-[#12312E]/50 border-[#24443F]/70 text-[#BFE0D8]'
+                : 'bg-[#F4FAF8] border-[#DCEFEA] text-[#3F5F5B]'
             }`}
           >
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
               {isBn
                 ? 'লগআউট করার পর পুনরায় প্রবেশ করতে আপনাকে মোবাইল বা ইউজার আইডি দিয়ে সাইন-ইন করতে হবে।'
@@ -83,8 +83,8 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
               onClick={onClose}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isDark
-                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#12312E] hover:bg-[#24443F] text-[#DCEFEA]'
+                  : 'bg-[#E8F4F1] hover:bg-[#DCEFEA] text-[#24443F]'
               }`}
             >
               {isBn ? 'বাতিল করুন' : 'Cancel'}
@@ -94,7 +94,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
                 onClose();
                 onConfirm();
               }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-md transition-all cursor-pointer active:scale-95"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B42318] hover:bg-[#912018] text-white text-xs font-black shadow-md transition-all cursor-pointer active:scale-95"
             >
               <LogOut className="w-4 h-4" />
               <span>{isBn ? 'হ্যাঁ, লগআউট করুন' : 'Yes, Sign Out'}</span>

@@ -44,10 +44,10 @@ export const TransferView: React.FC = () => {
    const { currentUser, userPreferences, cashTransfers, addCashTransfer, showToast, outlets, segregationRecords, updateSegregationNote, updateCashTransferNote } = useApp();
     const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
-  const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
+  const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark
-    ? 'bg-[#0F172A] border-slate-700 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100'
+    : 'bg-white border-[#DDE7E2] text-slate-900';
 
     const [transferType, setTransferType] = useState<CashTransferType>('RTGS');
       const [activeTab, setActiveTab] = useState<'transfer' | 'history'>('transfer');
@@ -291,14 +291,14 @@ export const TransferView: React.FC = () => {
       <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
                 <div className="flex items-center justify-between mb-1">
           <h2 className={`font-bold text-lg flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                        <ArrowRightLeft className="text-emerald-500" size={20} />
+                        <ArrowRightLeft className="text-teal-600" size={20} />
             {isBn ? 'ট্রান্সফার ও বিশ্লেষণ' : 'Transfer & Analysis'}
           </h2>
           <button
             type="button"
             onClick={() => setActiveTab((prev) => (prev === 'transfer' ? 'history' : 'transfer'))}
             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold ${
-              activeTab === 'history' ? 'bg-emerald-500 text-white border-emerald-500' : inputBg
+              activeTab === 'history' ? 'bg-teal-700 text-white border-teal-600' : inputBg
             }`}
           >
             <History size={14} />
@@ -314,30 +314,30 @@ export const TransferView: React.FC = () => {
 
                {/* 3 Summary Boxes */}
         <div className="grid grid-cols-3 gap-3 mb-6 max-w-2xl">
-          <div className="rounded-xl border p-3 border-blue-500/40 bg-blue-500/10">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
+          <div className="rounded-xl border p-3 border-[#0B3B39]/40 bg-[#0B3B39]/10">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
                            <Landmark size={13} /> {isBn ? 'RTGS ট্রান্সফার' : 'RTGS Transfer'}
             </div>
-            <div className="text-lg font-extrabold mt-1 text-blue-600">৳ {rtgsTotal.toLocaleString()}</div>
+            <div className="text-lg font-extrabold mt-1 text-teal-800">৳ {rtgsTotal.toLocaleString()}</div>
           </div>
-          <div className="rounded-xl border p-3 border-purple-500/40 bg-purple-500/10">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-600">
+          <div className="rounded-xl border p-3 border-teal-600/40 bg-teal-600/10">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-600">
                             <Wallet size={13} /> {isBn ? 'মুভ মানি ট্রান্সফার' : 'Move Money Transfer'}
             </div>
-            <div className="text-lg font-extrabold mt-1 text-purple-600">৳ {moveMoneyTotal.toLocaleString()}</div>
+            <div className="text-lg font-extrabold mt-1 text-teal-600">৳ {moveMoneyTotal.toLocaleString()}</div>
           </div>
-          <div className="rounded-xl border p-3 border-teal-500/40 bg-teal-500/10">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-600">
+          <div className="rounded-xl border p-3 border-teal-400/50 bg-teal-400/10">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-500">
                            <Send size={13} /> {isBn ? 'আউটলেটে ট্রান্সফারকৃত টাকা' : 'Transferred Amount to Outlet'}
             </div>
-            <div className="text-lg font-extrabold mt-1 text-teal-600">৳ {transferToOutletTotal.toLocaleString()}</div>
+            <div className="text-lg font-extrabold mt-1 text-teal-500">৳ {transferToOutletTotal.toLocaleString()}</div>
           </div>
         </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Left: Transfer form */}
           <div className={`rounded-xl border p-3 space-y-2 ${inputBg}`}>
-            <div className="text-xs font-bold flex items-center gap-1.5 text-emerald-600">
+            <div className="text-xs font-bold flex items-center gap-1.5 text-teal-700">
                            <Send size={14} /> {isBn ? 'ট্রান্সফারের ধরন' : 'Transfer Option'}
             </div>
 
@@ -346,7 +346,7 @@ export const TransferView: React.FC = () => {
                 onClick={() => setTransferType('RTGS')}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-bold border ${
                   transferType === 'RTGS'
-                    ? 'bg-blue-500 text-white border-blue-500'
+                    ? 'bg-[#0B3B39] text-white border-[#0B3B39]'
                     : `${inputBg}`
                 }`}
               >
@@ -356,7 +356,7 @@ export const TransferView: React.FC = () => {
                 onClick={() => setTransferType('MOVE_MONEY')}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-bold border ${
                   transferType === 'MOVE_MONEY'
-                    ? 'bg-purple-500 text-white border-purple-500'
+                    ? 'bg-teal-600 text-white border-teal-600'
                     : `${inputBg}`
                 }`}
               >
@@ -385,7 +385,7 @@ export const TransferView: React.FC = () => {
                       type="button"
                       onClick={() => setRtgsChargeEnabled(true)}
                       className={`px-3 py-1 rounded-md text-[11px] font-bold border ${
-                        rtgsChargeEnabled ? 'bg-emerald-500 text-white border-emerald-500' : `${inputBg}`
+                        rtgsChargeEnabled ? 'bg-teal-700 text-white border-teal-600' : `${inputBg}`
                       }`}
                     >
                                            {isBn ? 'হ্যাঁ' : 'Yes'}
@@ -444,7 +444,7 @@ export const TransferView: React.FC = () => {
                 </button>
                 {outletDropdownOpen && (
                   <div className={`absolute z-30 mt-1 w-full rounded-xl border shadow-lg ${cardBg}`}>
-                    <div className="p-2 border-b border-slate-700/20">
+                    <div className="p-2 border-b border-[#2C4A47]/20">
                       <input
                         autoFocus
                         value={outletSearchTerm}
@@ -468,8 +468,8 @@ export const TransferView: React.FC = () => {
                             setOutletDropdownOpen(false);
                             setOutletSearchTerm('');
                           }}
-                          className={`w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-emerald-500/10 ${
-                            destinationOutletId === o.id ? 'text-emerald-500' : ''
+                          className={`w-full text-left px-3 py-1.5 text-xs font-semibold hover:bg-teal-600/10 ${
+                            destinationOutletId === o.id ? 'text-teal-600' : ''
                           }`}
                         >
                           {o.name} {o.code ? `(${o.code})` : ''}
@@ -484,7 +484,7 @@ export const TransferView: React.FC = () => {
                         <button
               onClick={handleSaveTransfer}
               disabled={!canSaveTransfer}
-              className="w-full py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-1.5 rounded-lg bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
             >
                            {isBn ? 'ট্রান্সফার সংরক্ষণ করুন' : 'Save Transfer'}
             </button>
@@ -492,7 +492,7 @@ export const TransferView: React.FC = () => {
 
                             {/* Right: Segregation panel (enabled for RTGS & Transfer to Outlet, disabled for Move Money) */}
          <div className={`rounded-xl border p-3 space-y-2 transition-all ${inputBg} ${transferType === 'MOVE_MONEY' ? 'opacity-40 grayscale pointer-events-none' : ''}`}>
-              <div className="text-xs font-bold flex items-center gap-1.5 text-blue-600 mb-1">
+              <div className="text-xs font-bold flex items-center gap-1.5 text-teal-800 mb-1">
                                 {isBn ? 'নোটের হিসাব' : 'Segregation'}
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -529,7 +529,7 @@ export const TransferView: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 text-[11px] font-bold pt-1 border-t border-slate-700/30">
+              <div className="flex items-center justify-end gap-2 text-[11px] font-bold pt-1 border-t border-[#2C4A47]/30">
                 <button
                   type="button"
                   onClick={() => {
@@ -540,10 +540,10 @@ export const TransferView: React.FC = () => {
                                     title={isBn ? 'সঠিক পরিমাণ কপি করুন' : 'Copy exact amount'}
                   className={`p-1 rounded-md border transition-colors ${
                     copiedTotal
-                      ? 'border-emerald-500 text-emerald-500'
+                      ? 'border-teal-600 text-teal-600'
                       : isDark
-                      ? 'border-slate-700 text-slate-400 hover:text-slate-200'
-                      : 'border-slate-200 text-slate-500 hover:text-slate-800'
+                      ? 'border-[#2C4A47] text-slate-400 hover:text-slate-200'
+                      : 'border-[#DDE7E2] text-slate-500 hover:text-slate-800'
                   }`}
                                >
                   {copiedTotal ? <Check size={12} /> : <Copy size={12} />}
@@ -576,7 +576,7 @@ export const TransferView: React.FC = () => {
                         key={tp}
                         type="button"
                         onClick={() => { setHistoryTypeFilter(tp); setHistoryTypeDropdownOpen(false); }}
-                        className={`w-full text-left px-3 py-2 text-xs font-semibold hover:bg-emerald-500/10 ${historyTypeFilter === tp ? 'text-emerald-500' : ''}`}
+                        className={`w-full text-left px-3 py-2 text-xs font-semibold hover:bg-teal-600/10 ${historyTypeFilter === tp ? 'text-teal-600' : ''}`}
                       >
                                                 {tp === 'ALL'
                           ? (isBn ? 'সকল ধরন' : 'All Types')
@@ -592,7 +592,7 @@ export const TransferView: React.FC = () => {
                   onClick={() => setDatePickerOpen((v) => !v)}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${inputBg}`}
                 >
-                  <Calendar size={12} className="text-emerald-500" />
+                  <Calendar size={12} className="text-teal-600" />
                   {dateFilter
                     ? new Date(dateFilter + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                                         : (isBn ? 'সকল তারিখ' : 'All Dates')}
@@ -613,7 +613,7 @@ export const TransferView: React.FC = () => {
                           return { year: y, month: m };
                         })
                       }
-                      className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500"
+                      className="p-1 rounded-lg hover:bg-teal-600/10 text-slate-500"
                     >
                       <ChevronLeft size={16} />
                     </button>
@@ -623,7 +623,7 @@ export const TransferView: React.FC = () => {
                           type="button"
                           onClick={() => { setMonthDropdownOpen((v) => !v); setYearDropdownOpen(false); }}
                           className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer flex items-center gap-1 ${
-                            isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                            isDark ? 'bg-[#0A2422] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-900'
                           }`}
                         >
                           {monthNamesList[calendarMonth.month]}
@@ -632,7 +632,7 @@ export const TransferView: React.FC = () => {
                         {monthDropdownOpen && (
                           <div
                             className={`absolute left-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border shadow-xl w-32 ${
-                              isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                              isDark ? 'bg-[#173B37] border-[#2C4A47]' : 'bg-white border-[#DDE7E2]'
                             }`}
                           >
                             {monthNamesList.map((mName, idx) => (
@@ -645,10 +645,10 @@ export const TransferView: React.FC = () => {
                                 }}
                                 className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer ${
                                   idx === calendarMonth.month
-                                    ? 'bg-emerald-600 text-white'
+                                    ? 'bg-teal-800 text-white'
                                     : isDark
-                                    ? 'text-slate-200 hover:bg-slate-800'
-                                    : 'text-slate-800 hover:bg-slate-100'
+                                    ? 'text-slate-200 hover:bg-[#1C3A37]'
+                                    : 'text-slate-800 hover:bg-[#E8F4F1]'
                                 }`}
                               >
                                 {mName}
@@ -663,7 +663,7 @@ export const TransferView: React.FC = () => {
                           type="button"
                           onClick={() => { setYearDropdownOpen((v) => !v); setMonthDropdownOpen(false); }}
                           className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer font-mono flex items-center gap-1 ${
-                            isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                            isDark ? 'bg-[#0A2422] border-[#2C4A47] text-white' : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-900'
                           }`}
                         >
                           {calendarMonth.year}
@@ -672,7 +672,7 @@ export const TransferView: React.FC = () => {
                         {yearDropdownOpen && (
                           <div
                             className={`absolute left-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border shadow-xl w-20 ${
-                              isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                              isDark ? 'bg-[#173B37] border-[#2C4A47]' : 'bg-white border-[#DDE7E2]'
                             }`}
                           >
                             {yearOptionsList.map((y) => (
@@ -685,10 +685,10 @@ export const TransferView: React.FC = () => {
                                 }}
                                 className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer font-mono ${
                                   y === calendarMonth.year
-                                    ? 'bg-emerald-600 text-white'
+                                    ? 'bg-teal-800 text-white'
                                     : isDark
-                                    ? 'text-slate-200 hover:bg-slate-800'
-                                    : 'text-slate-800 hover:bg-slate-100'
+                                    ? 'text-slate-200 hover:bg-[#1C3A37]'
+                                    : 'text-slate-800 hover:bg-[#E8F4F1]'
                                 }`}
                               >
                                 {y}
@@ -706,7 +706,7 @@ export const TransferView: React.FC = () => {
                           return { year: y, month: m };
                         })
                       }
-                      className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500"
+                      className="p-1 rounded-lg hover:bg-teal-600/10 text-slate-500"
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -746,12 +746,12 @@ export const TransferView: React.FC = () => {
                           }}
                           className={`h-8 rounded-lg text-xs font-semibold transition ${
                             isSelected
-                              ? 'bg-emerald-500 text-white'
+                              ? 'bg-teal-700 text-white'
                               : isToday
-                              ? 'border border-emerald-500 text-emerald-500'
+                              ? 'border border-teal-600 text-teal-600'
                               : isWeekend
                               ? 'text-rose-500 hover:bg-rose-500/10'
-                              : 'hover:bg-emerald-500/10'
+                              : 'hover:bg-teal-600/10'
                           }`}
                         >
                           {day}
@@ -760,7 +760,7 @@ export const TransferView: React.FC = () => {
                     })}
                   </div>
 
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-700/20">
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#2C4A47]/20">
                     <button
                       onClick={() => {
                         setDateFilter('');
@@ -777,7 +777,7 @@ export const TransferView: React.FC = () => {
                         setDateFilter(t.toLocaleDateString('en-CA'));
                         setDatePickerOpen(false);
                       }}
-                      className="text-xs font-semibold text-emerald-500"
+                      className="text-xs font-semibold text-teal-600"
                     >
                                             {isBn ? 'আজ' : 'Today'}
                     </button>
@@ -827,7 +827,7 @@ export const TransferView: React.FC = () => {
                           setNoteEditRowId(noteEditRowId === h.id ? null : h.id);
                           setNoteInputText('');
                         }}
-                        className="text-slate-400 hover:text-emerald-500"
+                        className="text-slate-400 hover:text-teal-600"
                         title={isBn ? 'নোট যোগ করুন' : 'Add Note'}
                         aria-label={isBn ? 'নোট যোগ করুন' : 'Add Note'}
                       >
@@ -880,7 +880,7 @@ export const TransferView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleSubmitRowNote(targetRow)}
-                    className="flex-1 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"
+                    className="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold"
                   >
                                         {isBn ? 'জমা দিন' : 'Submit'}
                   </button>

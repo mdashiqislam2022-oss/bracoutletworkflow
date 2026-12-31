@@ -715,7 +715,7 @@ export const ChequeCardRegistryView: React.FC = () => {
            <div
         onClick={(e) => e.stopPropagation()}
         className={`absolute right-0 top-full mt-2 z-50 w-[260px] rounded-2xl border p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150 ${
-          isDark ? 'bg-[#182234] border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
+          isDark ? 'bg-[#0F3330] border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
         {/* Month & Year Selection */}
@@ -723,7 +723,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           <button
             type="button"
             onClick={() => setViewDate(new Date(year, month - 1, 1))}
-            className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500 cursor-pointer"
+            className="p-1 rounded-lg hover:bg-teal-500/10 text-slate-500 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -737,7 +737,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   setCalendarYearDropdownOpen(false);
                 }}
                 className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer flex items-center gap-1 ${
-                  isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                  isDark ? 'bg-[#0B2422] border-slate-700 text-white' : 'bg-[#F4FAF8] border-slate-200 text-slate-900'
                 }`}
               >
                 {monthNames[month]}
@@ -746,7 +746,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               {calendarMonthDropdownOpen && (
                 <div
                   className={`absolute left-0 top-full mt-1 z-50 max-h-40 overflow-y-auto rounded-lg border shadow-xl w-28 ${
-                    isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                    isDark ? 'bg-[#14403C] border-slate-700' : 'bg-white border-slate-200'
                   }`}
                 >
                   {monthNames.map((mName, idx) => (
@@ -759,7 +759,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       }}
                       className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer ${
                         idx === month
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-[#0F766E] text-white'
                           : isDark
                           ? 'text-slate-200 hover:bg-slate-800'
                           : 'text-slate-800 hover:bg-slate-100'
@@ -780,7 +780,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   setCalendarMonthDropdownOpen(false);
                 }}
                 className={`text-xs font-bold py-1 px-2 rounded-md border cursor-pointer font-mono flex items-center gap-1 ${
-                  isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                  isDark ? 'bg-[#0B2422] border-slate-700 text-white' : 'bg-[#F4FAF8] border-slate-200 text-slate-900'
                 }`}
               >
                 {year}
@@ -789,7 +789,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               {calendarYearDropdownOpen && (
                 <div
                   className={`absolute left-0 top-full mt-1 z-50 max-h-40 overflow-y-auto rounded-lg border shadow-xl w-16 ${
-                    isDark ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+                    isDark ? 'bg-[#14403C] border-slate-700' : 'bg-white border-slate-200'
                   }`}
                 >
                   {yearOptions.map((y) => (
@@ -802,7 +802,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       }}
                       className={`w-full text-left text-xs font-semibold px-3 py-1.5 cursor-pointer font-mono ${
                         y === year
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-[#0F766E] text-white'
                           : isDark
                           ? 'text-slate-200 hover:bg-slate-800'
                           : 'text-slate-800 hover:bg-slate-100'
@@ -819,7 +819,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           <button
             type="button"
             onClick={() => setViewDate(new Date(year, month + 1, 1))}
-            className="p-1 rounded-lg hover:bg-emerald-500/10 text-slate-500 cursor-pointer"
+            className="p-1 rounded-lg hover:bg-teal-500/10 text-slate-500 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -863,14 +863,14 @@ export const ChequeCardRegistryView: React.FC = () => {
                 }}
                 className={`h-7 w-7 rounded-lg text-[11px] font-semibold flex items-center justify-center transition-all cursor-pointer ${
                   selected
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-[#0F766E] text-white'
                     : current
-                    ? 'border border-emerald-500 text-emerald-500'
+                    ? 'border border-teal-500 text-teal-500'
                     : isWeekend
                     ? 'text-rose-500 hover:bg-rose-500/10'
                     : isDark
-                    ? 'text-slate-200 hover:bg-emerald-500/10'
-                    : 'text-slate-800 hover:bg-emerald-500/10'
+                    ? 'text-slate-200 hover:bg-teal-500/10'
+                    : 'text-slate-800 hover:bg-teal-500/10'
                 }`}
               >
                 {day}
@@ -888,7 +888,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               setViewDate(new Date());
               onClose();
             }}
-            className="text-[11px] font-semibold text-emerald-500 cursor-pointer"
+            className="text-[11px] font-semibold text-teal-500 cursor-pointer"
           >
             {isBn ? 'আজ' : 'Today'}
           </button>
@@ -910,15 +910,15 @@ export const ChequeCardRegistryView: React.FC = () => {
       <div
         className={`sticky top-0 z-30 pt-1 pb-3 space-y-3.5 no-print transition-all backdrop-blur-md border-b ${
           isDark
-            ? 'bg-[#131B2A]/98 border-slate-800/80 shadow-xs'
-            : 'bg-[#F7F9FB]/98 border-slate-200/80 shadow-2xs'
+            ? 'bg-[#0B2422]/98 border-slate-800/80 shadow-xs'
+            : 'bg-[#F4FAF8]/98 border-slate-200/80 shadow-2xs'
         }`}
       >
         {/* Top Banner & Action Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
                 {isBn ? 'স্টেশন সম্পদ ভল্ট' : 'Station Asset Vault'}
               </span>
               <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -944,10 +944,10 @@ export const ChequeCardRegistryView: React.FC = () => {
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${
                 isDark
                   ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                  : 'bg-white hover:bg-slate-50 border-slate-200/90 text-slate-700'
+                  : 'bg-white hover:bg-[#F4FAF8] border-slate-200/90 text-slate-700'
               }`}
             >
-              <MessageSquareText className="w-3.5 h-3.5 text-emerald-500" />
+              <MessageSquareText className="w-3.5 h-3.5 text-teal-500" />
               <span>{isBn ? 'SMS তৈরি করুন' : 'SMS Generate'}</span>
             </button>
 
@@ -961,10 +961,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                   className={`flex items-center gap-1.5 px-3.5 py-2 rounded-l-2xl text-xs font-bold border-y border-l transition-all cursor-pointer ${
                     isDark
                       ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                      : 'bg-white hover:bg-slate-50 border-slate-200/90 text-slate-700'
+                      : 'bg-white hover:bg-[#F4FAF8] border-slate-200/90 text-slate-700'
                   }`}
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-500" />
+                  <Download className="w-3.5 h-3.5 text-teal-500" />
                   <span>{isBn ? 'CSV এক্সপোর্ট' : 'Export CSV'}</span>
                 </button>
                 <button
@@ -975,7 +975,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   className={`px-2 py-2 rounded-r-2xl text-xs font-bold border transition-all cursor-pointer ${
                     isDark
                       ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                      : 'bg-white hover:bg-slate-50 border-slate-200/90 text-slate-600'
+                      : 'bg-white hover:bg-[#F4FAF8] border-slate-200/90 text-slate-600'
                   }`}
                 >
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isExportDropdownOpen ? 'rotate-180' : ''}`} />
@@ -986,7 +986,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               {isExportDropdownOpen && (
                 <div
                   className={`absolute left-0 sm:right-0 sm:left-auto top-full mt-2 w-72 rounded-2xl border shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 ${
-                    isDark ? 'bg-[#182234] border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
+                    isDark ? 'bg-[#0F3330] border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
                   }`}
                 >
                   <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
@@ -1002,10 +1002,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <button
                       type="button"
                       onClick={exportAllMasterCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-left cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <Layers className="w-3.5 h-3.5 text-emerald-500" />
+                        <Layers className="w-3.5 h-3.5 text-teal-500" />
                         <div>
                           <p className="font-bold">{isBn ? 'সম্পূর্ণ মাস্টার রেজিস্ট্রি' : 'Master Registry (All)'}</p>
                           <p className="text-[10px] text-slate-400">{chequeCardEntries.length} {isBn ? 'টি রেকর্ড' : 'total recorded items'}</p>
@@ -1017,10 +1017,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <button
                       type="button"
                       onClick={exportToCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-left cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <Filter className="w-3.5 h-3.5 text-blue-500" />
+                        <Filter className="w-3.5 h-3.5 text-teal-500" />
                         <div>
                           <p className="font-bold">{isBn ? 'বর্তমান ফিল্টার্ড ভিউ' : 'Current Filtered View'}</p>
                           <p className="text-[10px] text-slate-400">{filteredEntries.length} {isBn ? 'টি ফিল্টার্ড রেকর্ড' : 'matched items'}</p>
@@ -1047,10 +1047,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <button
                       type="button"
                       onClick={exportDeliveredDetailsCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-left cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-500" />
                         <div>
                           <p className="font-bold">{isBn ? 'বিতরণকৃত আইটেমস' : 'Delivered Items'}</p>
                           <p className="text-[10px] text-slate-400">{totalDelivered} {isBn ? 'টি ডেলিভার্ড রেকর্ড' : 'dispatched to customers'}</p>
@@ -1068,7 +1068,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               id="generate-pending-csv-btn"
               onClick={exportPendingDetailsCSV}
               title={isBn ? 'সকল অবিতরণকৃত পেন্ডিং চেক বই ও ডেবিট কার্ডের বিস্তারিত রিপোর্ট ডাউনলোড করুন' : 'Download full CSV report of all uncollected pending cheque books and debit cards with date & customer details'}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition-all cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-all cursor-pointer shadow-xs"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>{isBn ? `পেন্ডিং ডিটেইলস CSV (${totalPending})` : `Pending Details CSV (${totalPending})`}</span>
@@ -1078,7 +1078,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <button
               id="open-cheque-entry-modal-btn"
               onClick={() => openAddEntryModal('CHEQUE')}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md transition-all cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>{isBn ? '+ চেক এন্ট্রি' : '+ Cheque Entry'}</span>
@@ -1087,7 +1087,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <button
               id="open-card-entry-modal-btn"
               onClick={() => openAddEntryModal('CARD')}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md transition-all cursor-pointer"
             >
               <CreditCard className="w-3.5 h-3.5" />
               <span>{isBn ? '+ কার্ড এন্ট্রি' : '+ Card Entry'}</span>
@@ -1107,9 +1107,9 @@ export const ChequeCardRegistryView: React.FC = () => {
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('CHEQUE'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
               activeFilter === 'CHEQUE' || activeFilter === 'PENDING_CHEQUE' || activeFilter === 'DELIVERED_CHEQUE'
-                ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
-                ? 'bg-[#182234] border-slate-800/80 hover:border-slate-700'
+                ? 'bg-[#0F3330] border-slate-800/80 hover:border-slate-700'
                 : 'bg-white border-slate-200/70 hover:border-slate-300 shadow-xs'
             }`}
           >
@@ -1117,12 +1117,12 @@ export const ChequeCardRegistryView: React.FC = () => {
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 {isBn ? 'চেক বই' : 'Cheque Books'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center" aria-hidden="true">
                 <BookOpen className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
-              <div className="text-xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
+              <div className="text-xl font-black tracking-tight text-teal-600 dark:text-teal-400">
                 {totalCheques}
               </div>
               <div className="flex items-center gap-1">
@@ -1135,8 +1135,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                   }}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'PENDING_CHEQUE'
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   {isBn ? 'পেন্ডিং:' : 'P:'} {pendingCheques}
@@ -1150,8 +1150,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                   }}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'DELIVERED_CHEQUE'
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                      ? 'bg-[#0F766E] text-white'
+                      : 'bg-teal-500/15 text-teal-800 dark:text-teal-300'
                   }`}
                 >
                   {isBn ? 'ডেলিভার্ড:' : 'D:'} {deliveredCheques}
@@ -1173,9 +1173,9 @@ export const ChequeCardRegistryView: React.FC = () => {
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('CARD'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
               activeFilter === 'CARD' || activeFilter === 'PENDING_CARD' || activeFilter === 'DELIVERED_CARD'
-                ? 'border-blue-500 ring-2 ring-blue-500/20'
+                ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
-                ? 'bg-[#182234] border-slate-800/80 hover:border-slate-700'
+                ? 'bg-[#0F3330] border-slate-800/80 hover:border-slate-700'
                 : 'bg-white border-slate-200/70 hover:border-slate-300 shadow-xs'
             }`}
           >
@@ -1183,12 +1183,12 @@ export const ChequeCardRegistryView: React.FC = () => {
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 {isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center" aria-hidden="true">
                 <CreditCard className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="flex items-baseline justify-between mt-1.5">
-              <div className="text-xl font-black tracking-tight text-blue-600 dark:text-blue-400">
+              <div className="text-xl font-black tracking-tight text-teal-600 dark:text-teal-400">
                 {totalCards}
               </div>
               <div className="flex items-center gap-1">
@@ -1201,8 +1201,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                   }}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'PENDING_CARD'
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   {isBn ? 'পেন্ডিং:' : 'P:'} {pendingCards}
@@ -1216,8 +1216,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                   }}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'DELIVERED_CARD'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-500/15 text-blue-800 dark:text-blue-300'
+                      ? 'bg-[#0F766E] text-white'
+                      : 'bg-teal-500/15 text-teal-800 dark:text-teal-300'
                   }`}
                 >
                   {isBn ? 'ডেলিভার্ড:' : 'D:'} {deliveredCards}
@@ -1240,9 +1240,9 @@ export const ChequeCardRegistryView: React.FC = () => {
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('INTAKE_DATE'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
               activeFilter === 'INTAKE_DATE'
-                ? 'border-amber-500 ring-2 ring-amber-500/20'
+                ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
-                ? 'bg-[#182234] border-slate-800/80 hover:border-slate-700'
+                ? 'bg-[#0F3330] border-slate-800/80 hover:border-slate-700'
                 : 'bg-white border-slate-200/70 hover:border-slate-300 shadow-xs'
             }`}
           >
@@ -1259,7 +1259,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   setIsIntakePickerOpen(!isIntakePickerOpen);
                   setIsDeliveredPickerOpen(false);
                 }}
-                className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-teal-500/15 text-teal-800 dark:text-teal-300 hover:bg-teal-500/25 border border-teal-500/30 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Calendar className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>{intakeFilterDate === todayStr ? (isBn ? 'আজ' : 'Today') : intakeFilterDate.slice(5)}</span>
@@ -1267,13 +1267,13 @@ export const ChequeCardRegistryView: React.FC = () => {
             </div>
 
             <div className="flex items-baseline justify-between mt-1.5">
-              <div className="text-xl font-black tracking-tight text-amber-600 dark:text-amber-400">
+              <div className="text-xl font-black tracking-tight text-teal-600 dark:text-teal-400">
                 {intakeCountOnDate}
               </div>
               <div className="flex items-center gap-1 text-[9px] font-bold text-slate-500 dark:text-slate-400">
-                <span className="text-emerald-600 dark:text-emerald-400">{intakeChequesOnDate} {isBn ? 'চেক' : 'Chq'}</span>
+                <span className="text-teal-600 dark:text-teal-400">{intakeChequesOnDate} {isBn ? 'চেক' : 'Chq'}</span>
                 <span>•</span>
-                <span className="text-blue-600 dark:text-blue-400">{intakeCardsOnDate} {isBn ? 'কার্ড' : 'Crd'}</span>
+                <span className="text-teal-600 dark:text-teal-400">{intakeCardsOnDate} {isBn ? 'কার্ড' : 'Crd'}</span>
               </div>
             </div>
 
@@ -1306,9 +1306,9 @@ export const ChequeCardRegistryView: React.FC = () => {
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('DELIVERED_ALL'); }}
             className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
               activeFilter === 'DELIVERED_ALL' || activeFilter === 'DELIVERED_DATE'
-                ? 'border-purple-500 ring-2 ring-purple-500/20'
+                ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
-                ? 'bg-[#182234] border-slate-800/80 hover:border-slate-700'
+                ? 'bg-[#0F3330] border-slate-800/80 hover:border-slate-700'
                 : 'bg-white border-slate-200/70 hover:border-slate-300 shadow-xs'
             }`}
           >
@@ -1325,7 +1325,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   setIsDeliveredPickerOpen(!isDeliveredPickerOpen);
                   setIsIntakePickerOpen(false);
                 }}
-                className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-purple-500/15 text-purple-800 dark:text-purple-300 hover:bg-purple-500/25 border border-purple-500/30 flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono font-bold bg-teal-500/15 text-teal-800 dark:text-teal-300 hover:bg-teal-500/25 border border-teal-500/30 flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <CalendarCheck className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>{deliveredFilterDate === todayStr ? (isBn ? 'আজ' : 'Today') : deliveredFilterDate.slice(5)}</span>
@@ -1333,11 +1333,11 @@ export const ChequeCardRegistryView: React.FC = () => {
             </div>
 
             <div className="flex items-baseline justify-between mt-1.5">
-              <div className="text-xl font-black tracking-tight text-purple-600 dark:text-purple-400">
+              <div className="text-xl font-black tracking-tight text-teal-600 dark:text-teal-400">
                 {activeFilter === 'DELIVERED_DATE' ? deliveredCountOnDate : totalDelivered}
               </div>
 
-              <span className="text-[9px] font-extrabold text-purple-700 dark:text-purple-300 bg-purple-500/10 px-1.5 py-0.5 rounded">
+              <span className="text-[9px] font-extrabold text-teal-700 dark:text-teal-300 bg-teal-500/10 px-1.5 py-0.5 rounded">
                 {totalPending} {isBn ? 'টি ভল্টে আছে' : 'In Vault'}
               </span>
             </div>
@@ -1346,20 +1346,20 @@ export const ChequeCardRegistryView: React.FC = () => {
               {isBn ? 'গ্রাহকের কাছে হস্তান্তর করা হয়েছে' : 'Handed over to client'}
             </div>
                         {activeFilter === 'DELIVERED_DATE' && (
-              <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-purple-500/20">
-                <div className="rounded-lg bg-emerald-500/10 px-2 py-1.5">
-                  <p className="text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-teal-500/20">
+                <div className="rounded-lg bg-teal-500/10 px-2 py-1.5">
+                  <p className="text-[9px] font-bold text-teal-700 dark:text-teal-300">
                     {isBn ? 'চেক বই' : 'Cheque Books'}
                   </p>
-                  <p className="text-sm font-black text-emerald-700 dark:text-emerald-300">
+                  <p className="text-sm font-black text-teal-700 dark:text-teal-300">
                     {deliveredChequesOnDate}
                   </p>
                 </div>
-                <div className="rounded-lg bg-blue-500/10 px-2 py-1.5">
-                  <p className="text-[9px] font-bold text-blue-700 dark:text-blue-300">
+                <div className="rounded-lg bg-teal-500/10 px-2 py-1.5">
+                  <p className="text-[9px] font-bold text-teal-700 dark:text-teal-300">
                     {isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
                   </p>
-                  <p className="text-sm font-black text-blue-700 dark:text-blue-300">
+                  <p className="text-sm font-black text-teal-700 dark:text-teal-300">
                     {deliveredCardsOnDate}
                   </p>
                 </div>
@@ -1397,7 +1397,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   ? 'bg-rose-950/20 border-rose-800/80 hover:border-rose-700'
                   : 'bg-rose-50/70 border-rose-200 hover:border-rose-300 shadow-xs'
                 : isDark
-                ? 'bg-[#182234] border-slate-800/80 hover:border-slate-700'
+                ? 'bg-[#0F3330] border-slate-800/80 hover:border-slate-700'
                 : 'bg-white border-slate-200/70 hover:border-slate-300 shadow-xs'
             }`}
           >
@@ -1463,7 +1463,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   title={isBn ? 'ধ্বংস হিসেবে চিহ্নিত সকল আইটেম দেখুন' : 'View all items marked as Destroyed'}
                   className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer ${
                     activeFilter === 'DESTROYED'
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
@@ -1494,7 +1494,7 @@ export const ChequeCardRegistryView: React.FC = () => {
         {/* Filter Tabs & Search Bar */}
         <div
           className={`p-3 rounded-3xl border flex flex-col md:flex-row items-center justify-between gap-3 ${
-            isDark ? 'bg-[#182234] border-slate-800 shadow-sm' : 'bg-white border-slate-200/90 shadow-2xs'
+            isDark ? 'bg-[#0F3330] border-slate-800 shadow-sm' : 'bg-white border-slate-200/90 shadow-2xs'
           }`}
         >
           {/* Filter Pills */}
@@ -1528,8 +1528,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
                   activeFilter === tab.id
                     ? isDark
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'bg-[#18181B] text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#0F766E] to-[#14B8A6] text-white shadow-sm'
+                      : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-sm'
                     : tab.alert
                     ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25'
                     : isDark
@@ -1554,8 +1554,8 @@ export const ChequeCardRegistryView: React.FC = () => {
               placeholder={isBn ? 'নাম, অ্যাকাউন্ট, মোবাইল, CCH দিয়ে খুঁজুন...' : 'Search by Name, Account, Mobile, CCH...'}
               className={`w-full pl-9 pr-3.5 py-2 rounded-2xl border text-xs font-semibold focus:outline-none focus:ring-2 transition-all ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 focus:border-emerald-500 focus:ring-emerald-500/20 text-white placeholder-slate-500'
-                  : 'bg-slate-50 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 text-slate-900 placeholder-slate-400'
+                  ? 'bg-[#0B2422] border-slate-700 focus:border-teal-500 focus:ring-teal-500/20 text-white placeholder-slate-500'
+                  : 'bg-[#F4FAF8] border-slate-200 focus:border-teal-500 focus:ring-teal-500/20 text-slate-900 placeholder-slate-400'
               }`}
             />
           </div>
@@ -1627,7 +1627,7 @@ export const ChequeCardRegistryView: React.FC = () => {
         role="region"
         aria-label={isBn ? 'চেক বই ও ডেবিট কার্ড রেজিস্ট্রি রেকর্ডের টেবিল' : 'Cheque book and debit card registry records table'}
         className={`rounded-3xl border overflow-hidden no-print shadow-xs ${
-          isDark ? 'bg-[#182234] border-slate-800' : 'bg-white border-slate-200/80'
+          isDark ? 'bg-[#0F3330] border-slate-800' : 'bg-white border-slate-200/80'
         }`}
       >
         {filteredEntries.length === 0 ? (
@@ -1642,7 +1642,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <button
               onClick={() => openAddEntryModal()}
               aria-label={isBn ? 'নতুন এন্ট্রি রেকর্ড করুন' : 'Record new entry modal'}
-              className="mt-4 px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer inline-flex items-center gap-1.5"
+              className="mt-4 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md cursor-pointer inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isBn ? 'নতুন এন্ট্রি রেকর্ড করুন' : 'Record New Entry'}</span>
@@ -1654,7 +1654,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               <thead className="sticky top-0 z-20 shadow-xs">
                 <tr
                   className={`border-b text-[11px] font-black uppercase tracking-wider ${
-                    isDark ? 'border-slate-700 bg-[#1E293B] text-slate-200' : 'border-slate-200 bg-[#F1F5F9] text-slate-800'
+                    isDark ? 'border-slate-700 bg-[#14403C] text-slate-200' : 'border-slate-200 bg-[#E8F4F1] text-slate-800'
                   }`}
                 >
                   <th scope="col" className="py-3.5 px-4 sticky top-0 bg-inherit z-20">{isBn ? 'সম্পদের ধরন' : 'Asset Type'}</th>
@@ -1692,11 +1692,11 @@ export const ChequeCardRegistryView: React.FC = () => {
                             : 'border-l-4 border-l-rose-600 bg-rose-50/70 hover:bg-rose-100/70'
                           : isDestroyed
                           ? isDark
-                            ? 'bg-slate-900/40 hover:bg-slate-900/60 opacity-85'
-                            : 'bg-slate-50/80 hover:bg-slate-100/80 opacity-90'
+                            ? 'bg-[#0B2422]/40 hover:bg-[#0B2422]/60 opacity-85'
+                            : 'bg-[#F4FAF8]/80 hover:bg-slate-100/80 opacity-90'
                           : isDark
                           ? 'hover:bg-slate-800/40'
-                          : 'hover:bg-slate-50/90'
+                          : 'hover:bg-[#F4FAF8]/90'
                       }`}
                     >
                       {/* Asset Type */}
@@ -1705,8 +1705,8 @@ export const ChequeCardRegistryView: React.FC = () => {
                           <div
                             className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 font-bold ${
                               isCheque
-                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                                : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                                ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20'
+                                : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20'
                             }`}
                             aria-hidden="true"
                           >
@@ -1742,7 +1742,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                                                 <div className="flex items-start gap-1.5 mt-1 flex-wrap">
                           {crossRef && isCheque && crossRef.hasCard && crossRef.cardEntry && (
                             <div className="flex flex-col items-start gap-1">
-                              <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300">
+                              <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300">
                                 {crossRef.cardEntry.cardName}
                               </span>
                               <button
@@ -1755,13 +1755,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                                       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                   });
                                 }}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 hover:bg-blue-500/20 cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30 hover:bg-teal-500/20 cursor-pointer"
                               >
                                                                <Link2 className="w-2.5 h-2.5" />
                                 {isBn ? '+ ডেবিট কার্ড আছে' : '+ Has Debit Card'}
                                 {crossRef.cardEntry.status === 'DELIVERED_TO_CUSTOMER' && (
                                   <CheckCircle2
-                                    className="w-4 h-4 text-blue-600 dark:text-blue-400"
+                                    className="w-4 h-4 text-teal-600 dark:text-teal-400"
                                     strokeWidth={2.5}
                                     aria-label={isBn ? 'ডেলিভার্ড' : 'Delivered'}
                                     title={isBn ? 'ডেবিট কার্ড ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে' : 'Debit card already delivered'}
@@ -1773,7 +1773,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                           {crossRef && !isCheque && crossRef.hasCheque && crossRef.chequeEntry && (
                             <div className="flex flex-col items-start gap-1">
-                              <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                              <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300">
                                 {crossRef.chequeEntry.accountTitle}
                               </span>
                               <button
@@ -1786,13 +1786,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                                       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                   });
                                 }}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/30 hover:bg-teal-500/20 cursor-pointer"
                               >
                                                                <Link2 className="w-2.5 h-2.5" />
                                 {isBn ? '+ চেক বই আছে' : '+ Has Cheque Book'}
                                 {crossRef.chequeEntry.status === 'DELIVERED_TO_CUSTOMER' && (
                                   <CheckCircle2
-                                    className="w-4 h-4 text-blue-600 dark:text-blue-400"
+                                    className="w-4 h-4 text-teal-600 dark:text-teal-400"
                                     strokeWidth={2.5}
                                     aria-label={isBn ? 'ডেলিভার্ড' : 'Delivered'}
                                     title={isBn ? 'চেক বই ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে' : 'Cheque book already delivered'}
@@ -1815,7 +1815,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
                           >
                             {copiedId === item.id + '-acc' ? (
-                              <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
+                              <Check className="w-3 h-3 text-teal-500" aria-hidden="true" />
                             ) : (
                               <Copy className="w-3 h-3" aria-hidden="true" />
                             )}
@@ -1826,7 +1826,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       {/* Mobile */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-300">
-                          <Phone className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                          <Phone className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" aria-hidden="true" />
                           <span>{item.mobileNumber}</span>
                         </div>
                       </td>
@@ -1838,11 +1838,11 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                               {isBn ? 'গ্রহণের তারিখ' : 'Received Date'}
                             </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-800 dark:text-blue-300 font-mono text-[11px] font-extrabold shadow-sm">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/30 text-teal-800 dark:text-teal-300 font-mono text-[11px] font-extrabold shadow-sm">
                               <Calendar className="w-3 h-3" />
                               {item.receivedDate}
                               {item.receivedDate === todayStr && (
-                                <span className="text-[9px] font-black text-amber-600 dark:text-amber-400">{isBn ? 'আজ' : 'TODAY'}</span>
+                                <span className="text-[9px] font-black text-teal-600 dark:text-teal-400">{isBn ? 'আজ' : 'TODAY'}</span>
                               )}
                             </span>
                           </div>
@@ -1868,7 +1868,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       <td className="py-3.5 px-4">
                         {isCheque ? (
                           <div className="space-y-0.5">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/20">
                               <Layers className="w-2.5 h-2.5" aria-hidden="true" />
                               {(item as ChequeBookRecord).leafCount} {isBn ? 'পাতা' : 'LVS'}
                             </span>
@@ -1878,7 +1878,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           </div>
                         ) : (
                           <div>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/20">
                               {(item as DebitCardRecord).cardType || (isBn ? 'VISA কন্টাক্টলেস ডেবিট' : 'VISA Contactless Debit')}
                             </span>
                           </div>
@@ -1892,12 +1892,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
                                 isDelivered
-                                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
+                                  ? 'bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/30'
                                   : isDestroyed
                                   ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                                   : isValidityCrossed
                                   ? 'bg-rose-500 text-white shadow-2xs'
-                                  : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+                                  : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                               }`}
                             >
                               {isDelivered ? (
@@ -1927,7 +1927,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 {isBn ? 'ডেলিভারির তারিখ' : 'Delivered Date'}
                               </span>
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-mono text-[11px] font-extrabold shadow-sm">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/30 text-teal-800 dark:text-teal-300 font-mono text-[11px] font-extrabold shadow-sm">
                                 <CalendarCheck className="w-3 h-3" />
                                 {item.deliveryDate || item.receivedDate}
                               </span>
@@ -1962,7 +1962,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               }}
                               aria-label={isBn ? `${titleOrName}-কে গ্রাহকের কাছে ডেলিভার্ড হিসেবে চিহ্নিত করুন` : `Mark ${titleOrName} as delivered to customer`}
                               title={isBn ? 'গ্রাহকের কাছে ডেলিভার্ড হিসেবে চিহ্নিত করুন' : 'Mark as Delivered to Customer'}
-                              className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white text-[11px] font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1"
                             >
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                               <span>{isBn ? 'ডেলিভারি দিন' : 'Deliver'}</span>
@@ -1976,7 +1976,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               onClick={() => setRevertToPendingPromptEntry(item)}
                               aria-label={isBn ? `${titleOrName}-এর ডেলিভার্ড স্ট্যাটাস আবার ভল্টে পেন্ডিং অবস্থায় ফেরান` : `Revert ${titleOrName} delivered status back to pending in vault`}
                               title={isBn ? 'ডেলিভার্ড স্ট্যাটাস আবার ভল্টে পেন্ডিং অবস্থায় ফেরান' : 'Revert Delivered status back to Pending in Vault'}
-                              className="p-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center"
+                              className="p-1.5 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center"
                             >
                               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -2019,7 +2019,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               onClick={() => handleWhatsAppMessage(item)}
                               aria-label={isBn ? `${titleOrName}-কে WhatsApp বার্তা পাঠান` : `Send WhatsApp message to ${titleOrName}`}
                               title={isBn ? 'WhatsApp-এ পেন্ডিং নোটিশ পাঠান' : 'Send pending notice on WhatsApp'}
-                              className="p-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-xl border border-teal-500/40 bg-teal-500/10 text-teal-600 hover:bg-teal-500/20 transition-colors cursor-pointer"
                             >
                               <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -2033,7 +2033,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 onClick={() => handleReminderMessage(item, 'WHATSAPP')}
                                 aria-label={isBn ? `${titleOrName}-কে WhatsApp-এ ${daysInVault} দিনের রিমাইন্ডার পাঠান` : `Send ${daysInVault} day reminder on WhatsApp to ${titleOrName}`}
                                 title={isBn ? `${daysInVault} দিন পেন্ডিং — WhatsApp রিমাইন্ডার পাঠান` : `${daysInVault} days pending - send WhatsApp reminder`}
-                                className="px-2 py-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
+                                className="px-2 py-1.5 rounded-xl border border-teal-500/50 bg-teal-500/15 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{isBn ? 'রিমাইন্ডার' : 'Remind'}</span>
@@ -2043,7 +2043,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 onClick={() => handleReminderMessage(item, 'SMS')}
                                 aria-label={isBn ? `${titleOrName}-কে SMS-এ ${daysInVault} দিনের রিমাইন্ডার পাঠান` : `Send ${daysInVault} day reminder by SMS to ${titleOrName}`}
                                 title={isBn ? `${daysInVault} দিন পেন্ডিং — SMS রিমাইন্ডার পাঠান` : `${daysInVault} days pending - send SMS reminder`}
-                                className="p-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-xl border border-teal-500/50 bg-teal-500/15 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 transition-colors cursor-pointer"
                               >
                                 <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -2103,11 +2103,11 @@ export const ChequeCardRegistryView: React.FC = () => {
 
       {/* Delete Confirmation Popup Modal */}
       {deletingEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
           <div
             className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 transition-all animate-in zoom-in-95 duration-150 ${
               isDark
-                ? 'bg-[#182234] border-rose-900/50 text-white'
+                ? 'bg-[#0F3330] border-rose-900/50 text-white'
                 : 'bg-white border-rose-100 text-slate-900'
             }`}
           >
@@ -2172,16 +2172,16 @@ export const ChequeCardRegistryView: React.FC = () => {
       )}
             {/* Revert to Pending Confirmation Prompt Modal */}
       {revertToPendingPromptEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
           <div
             className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 transition-all ${
               isDark
-                ? 'bg-[#182234] border-slate-700 text-white'
+                ? 'bg-[#0F3330] border-slate-700 text-white'
                 : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-9 h-9 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
@@ -2203,7 +2203,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   isDark
                     ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    : 'border-slate-200 text-slate-600 hover:bg-[#F4FAF8]'
                 }`}
               >
                 {isBn ? 'না' : 'No'}
@@ -2214,7 +2214,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                   handleRevertToPending(revertToPendingPromptEntry);
                   setRevertToPendingPromptEntry(null);
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-white shadow-md cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>{isBn ? 'হ্যাঁ, ফেরান' : 'Yes, Revert'}</span>
@@ -2226,16 +2226,16 @@ export const ChequeCardRegistryView: React.FC = () => {
 
       {/* Quick Delivery Date Confirmation Prompt Modal */}
       {deliveryDatePromptId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
           <div
             className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 transition-all ${
               isDark
-                ? 'bg-[#182234] border-slate-700 text-white'
+                ? 'bg-[#0F3330] border-slate-700 text-white'
                 : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
                 <CalendarCheck className="w-5 h-5" />
               </div>
               <div>
@@ -2261,12 +2261,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all cursor-pointer ${
                     isDark
-                      ? 'bg-slate-900 border-slate-700 focus:border-emerald-500 text-white hover:bg-slate-800'
-                      : 'bg-white border-slate-300 focus:border-emerald-500 text-slate-900 shadow-2xs hover:bg-slate-50'
+                      ? 'bg-[#0B2422] border-slate-700 focus:border-teal-500 text-white hover:bg-slate-800'
+                      : 'bg-white border-slate-300 focus:border-teal-500 text-slate-900 shadow-2xs hover:bg-[#F4FAF8]'
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+                    <Calendar className="w-3.5 h-3.5 text-teal-500" aria-hidden="true" />
                     <span className="font-mono">
                       {customDeliveryDate
                         ? new Date(customDeliveryDate + 'T00:00:00').toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -2309,9 +2309,9 @@ export const ChequeCardRegistryView: React.FC = () => {
                         )
                       }
                       placeholder={isBn ? '16 সংখ্যার কার্ড নম্বর লিখুন' : 'Enter 16 digit card number'}
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-teal-500 ${
                         isDark
-                          ? 'bg-slate-900 border-slate-700 text-white'
+                          ? 'bg-[#0B2422] border-slate-700 text-white'
                           : 'bg-white border-slate-300 text-slate-900'
                       }`}
                     />
@@ -2340,9 +2340,9 @@ export const ChequeCardRegistryView: React.FC = () => {
                         )
                       }
                        placeholder={isBn ? '3 সংখ্যার CCV লিখুন (ঐচ্ছিক)' : 'Enter 3 digit CCV (optional)'}
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-emerald-500 ${
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tracking-wider outline-none focus:ring-2 focus:ring-teal-500 ${
                         isDark
-                          ? 'bg-slate-900 border-slate-700 text-white'
+                          ? 'bg-[#0B2422] border-slate-700 text-white'
                           : 'bg-white border-slate-300 text-slate-900'
                       }`}
                     />
@@ -2366,7 +2366,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleConfirmDelivery(deliveryDatePromptId)}
-                className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{isBn ? 'ডেলিভার্ড হিসেবে চিহ্নিত করুন' : 'Mark Delivered'}</span>
@@ -2376,11 +2376,11 @@ export const ChequeCardRegistryView: React.FC = () => {
         </div>
       )}
             {isSmsPopupOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className={`w-full max-w-lg rounded-2xl border shadow-xl p-4 ${isDark ? 'bg-[#182234] border-slate-700' : 'bg-white border-slate-200'}`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#03201E]/40 p-4">
+          <div className={`w-full max-w-lg rounded-2xl border shadow-xl p-4 ${isDark ? 'bg-[#0F3330] border-slate-700' : 'bg-white border-slate-200'}`}>
             <div className="flex items-center justify-between mb-3">
               <h3 className={`text-sm font-bold flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                <MessageSquareText className="w-4 h-4 text-emerald-500" />
+                <MessageSquareText className="w-4 h-4 text-teal-500" />
                 {isBn ? 'পেন্ডিং SMS রিপোর্ট' : 'Pending SMS Report'}
               </h3>
               <button onClick={() => setIsSmsPopupOpen(false)} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="text-slate-400 hover:text-slate-600">
@@ -2392,12 +2392,12 @@ export const ChequeCardRegistryView: React.FC = () => {
               value={smsText}
               rows={14}
               className={`w-full rounded-lg border px-3 py-2 text-xs font-mono mb-3 ${
-                isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'
+                isDark ? 'bg-[#0B2422] border-slate-700 text-slate-200' : 'bg-[#F4FAF8] border-slate-200 text-slate-800'
               }`}
             />
             <button
               onClick={handleCopySms}
-              className="w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              className="w-full py-2 rounded-lg bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white text-xs font-bold flex items-center justify-center gap-1.5"
             >
               {smsCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {smsCopied ? (isBn ? 'কপি হয়েছে!' : 'Copied!') : (isBn ? 'কপি করুন' : 'Copy Text')}
@@ -2419,17 +2419,17 @@ export const ChequeCardRegistryView: React.FC = () => {
 
       {/* Slip / Detail Modal */}
       {selectedEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
           <div
             className={`w-full max-w-lg rounded-3xl border shadow-2xl p-6 transition-all ${
               isDark
-                ? 'bg-[#182234] border-slate-700 text-white'
+                ? 'bg-[#0F3330] border-slate-700 text-white'
                 : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center justify-between border-b pb-4 mb-4 border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+                <div className="w-9 h-9 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
                   {selectedEntry.type === 'CHEQUE' ? <BookOpen className="w-5 h-5" /> : <CreditCard className="w-5 h-5" />}
                 </div>
                 <div>
@@ -2448,7 +2448,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-[#F4FAF8] dark:bg-[#0B2422] border border-slate-200 dark:border-slate-800">
                 <div>
                   <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'নাম / অ্যাকাউন্ট টাইটেল:' : 'Name / Account Title:'}</span>
                   <span className="font-extrabold text-slate-900 dark:text-white text-xs">
@@ -2461,7 +2461,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'মোবাইল নম্বর (BD):' : 'Mobile Number (BD):'}</span>
-                  <span className="font-extrabold text-emerald-700 dark:text-emerald-400 text-xs">{selectedEntry.mobileNumber}</span>
+                  <span className="font-extrabold text-teal-700 dark:text-teal-400 text-xs">{selectedEntry.mobileNumber}</span>
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isBn ? 'গ্রহণের তারিখ:' : 'Received Date:'}</span>
@@ -2471,10 +2471,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                   <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{isBn ? 'ভল্ট ও স্ট্যাটাস ট্র্যাকিং:' : 'Vault & Status Tracking:'}</span>
                   <span className={`px-2 py-0.5 rounded-md font-mono font-black text-xs ${
                     selectedEntry.status === 'DELIVERED_TO_CUSTOMER'
-                      ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
+                      ? 'bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/30'
                       : selectedEntry.status === 'DESTROYED_EXPIRED'
                       ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+                      : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                   }`}>
                     {selectedEntry.status === 'DELIVERED_TO_CUSTOMER'
                       ? (isBn ? `ডেলিভার্ড: ${selectedEntry.deliveryDate || selectedEntry.receivedDate}` : `DELIVERED: ${selectedEntry.deliveryDate || selectedEntry.receivedDate}`)
@@ -2486,10 +2486,10 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
 
               {selectedEntry.type === 'CHEQUE' && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+                <div className="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-800 dark:text-teal-300">
                   <div className="flex justify-between items-center mb-1">
                     <span className="font-bold">{isBn ? 'চেক বইয়ের বিবরণ:' : 'Cheque Book Details:'}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px]">
+                    <span className="px-2 py-0.5 rounded-full bg-[#0F766E] text-white font-bold text-[10px]">
                       {(selectedEntry as ChequeBookRecord).leafCount} {isBn ? 'পাতা (LVS)' : 'Leaves (LVS)'}
                     </span>
                   </div>
@@ -2504,16 +2504,16 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                            {selectedEntry.type === 'CARD' && (
                 <div className="space-y-2">
-                  <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300">
+                  <div className="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-800 dark:text-teal-300">
                     <div className="flex justify-between items-center">
                       <span className="font-bold">{isBn ? 'কার্ড প্রোডাক্ট:' : 'Card Product:'}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#0F766E] text-white font-bold text-[10px]">
                         {(selectedEntry as DebitCardRecord).cardType || (isBn ? 'VISA ডেবিট' : 'VISA Debit')}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <div className="p-3.5 rounded-2xl bg-[#F4FAF8] dark:bg-[#0B2422] border border-slate-200 dark:border-slate-800">
                     <p className="text-[10px] font-bold uppercase text-slate-500">
                       {isBn ? 'ডেবিট কার্ড নম্বর' : 'Debit Card Number'}
                     </p>
@@ -2551,7 +2551,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 </div>
               )}
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5 font-medium">
+              <div className="p-3.5 rounded-2xl bg-[#F4FAF8] dark:bg-[#0B2422] border border-slate-200 dark:border-slate-800 space-y-1.5 font-medium">
                 <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">{isBn ? 'স্টেশন আউটলেট:' : 'Station Outlet:'}</span>
                   <span className="font-bold text-slate-900 dark:text-white">{selectedEntry.outletName}</span>
@@ -2580,16 +2580,16 @@ export const ChequeCardRegistryView: React.FC = () => {
                 className={`px-4 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 cursor-pointer shadow-xs transition-all ${
                   isDark
                     ? 'border-slate-600 text-white bg-slate-800 hover:bg-slate-700'
-                    : 'border-slate-300 text-slate-800 bg-slate-50 hover:bg-slate-100'
+                    : 'border-slate-300 text-slate-800 bg-[#F4FAF8] hover:bg-slate-100'
                 }`}
               >
-                <Printer className="w-4 h-4 text-emerald-600" />
+                <Printer className="w-4 h-4 text-teal-600" />
                 <span>{isBn ? 'স্লিপ প্রিন্ট করুন' : 'Print Slip'}</span>
               </button>
 
               <button
                 onClick={() => setSelectedEntry(null)}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#18181B] text-white dark:bg-white dark:text-slate-900 shadow-md cursor-pointer"
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md cursor-pointer"
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
