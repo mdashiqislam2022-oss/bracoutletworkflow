@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { useApp } from '../../context/AppContext';
+import { playLoginSuccessSound } from '../../lib/loginSound';
 import {
   ShieldCheck,
   Building2,
@@ -1020,6 +1021,7 @@ export const AuthPage: React.FC = () => {
       if (resolved?.kind === 'admin') {
         const adminRes = await loginAdminByPin(cleanId, cleanPass);
         if (adminRes.success) {
+          playLoginSuccessSound();
           persistRemembered(cleanId, cleanPass, rememberMe);
           setIsLoggingIn(false);
           return;
@@ -1031,6 +1033,7 @@ export const AuthPage: React.FC = () => {
       setIsLoggingIn(false);
 
       if (res.success) {
+        playLoginSuccessSound();
         persistRemembered(cleanId, cleanPass, rememberMe);
         return;
       }
