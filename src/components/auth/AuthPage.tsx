@@ -349,11 +349,12 @@ const PandaPasswordToggle: React.FC<{
         : 'belly';
       setReaction((prev) => ({ zone, n: (prev?.n ?? 0) + 1 }));
       window.clearTimeout(reactionTimer.current);
-      reactionTimer.current = window.setTimeout(() => setReaction(null), 700);
+      reactionTimer.current = window.setTimeout(() => setReaction(null), zone === 'belly' ? 1800 : 700);
     }
     onToggle();
   };
   const zoneIs = (...zones: PandaZone[]) => reaction !== null && zones.includes(reaction.zone);
+  const angry = zoneIs('belly'); // center-belly click: cute-angry for ~1.8s
   // Tiny parity factor so repeat clicks on the same spot retrigger the keyframes.
   const amp = 1 + ((reaction?.n ?? 0) % 2) * 0.03;
 
@@ -403,8 +404,10 @@ const PandaPasswordToggle: React.FC<{
           ? { x: -2, y: 0.5, r: 3.5 }
           : { x: look.x * 2.5, y: look.y * 1.6, r: look.x * 4 };
 
-  const pupil = grin
-    ? { x: 0, y: -0.5 }
+  const pupil = angry
+    ? { x: look.x * 3.4, y: look.y * 2 - 0.5 }
+    : grin
+      ? { x: 0, y: -0.5 }
     : mode === 'username'
       ? { x: -3, y: -2.2 }
       : shown
@@ -470,12 +473,12 @@ const PandaPasswordToggle: React.FC<{
             <motion.g
               animate={
                 zoneIs('belly')
-                  ? { scaleX: [1, 1.1 * amp, 0.95, 1], scaleY: [1, 0.88, 1.06, 1] }
+                  ? { scaleX: [1, 1.05, 1.04, 1], scaleY: [1, 1.03, 1.02, 1], rotate: [0, -2, 2, -1.5, 1, 0] }
                   : zoneIs('footL', 'footR')
                     ? { rotate: [0, reaction?.zone === 'footL' ? 3 : -3, -2, 0] }
                     : { scaleX: 1, scaleY: 1, rotate: 0 }
               }
-              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              transition={{ duration: angry ? 1.8 : 0.65, ease: 'easeInOut' }}
               style={{ transformOrigin: '60px 122px' }}
             >
               <ellipse cx="60" cy="97" rx="35" ry="30" fill="#2E2E2E" />
@@ -484,8 +487,8 @@ const PandaPasswordToggle: React.FC<{
 
             {/* head (wiggles when clicked) */}
             <motion.g
-              animate={zoneIs('head') ? { rotate: [0, -9 * amp, 8, -5, 0], y: [0, -3, 0, -1.5, 0] } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              animate={angry ? { rotate: [0, -4, 4, -3, 3, -1.5, 0], y: [0, 1, 0.5, 1, 0] } : zoneIs('head') ? { rotate: [0, -9 * amp, 8, -5, 0], y: [0, -3, 0, -1.5, 0] } : { rotate: 0, y: 0 }}
+              transition={{ duration: angry ? 1.8 : 0.65, ease: 'easeInOut' }}
               style={{ transformOrigin: '60px 66px' }}
             >
             <g
@@ -521,13 +524,15 @@ const PandaPasswordToggle: React.FC<{
               {/* eyes + pupils (happy blink/squint when head clicked) */}
               <motion.g
                 animate={
-                  zoneIs('head', 'belly')
-                    ? { scaleY: [1, 0.12, 1, 0.12, 1] }
+                  angry
+                    ? { scaleY: 0.5 }
+                    : zoneIs('head')
+                      ? { scaleY: [1, 0.12, 1, 0.12, 1] }
                     : grin
                       ? { scaleY: 0.32 }
                       : { scaleY: 1 }
                 }
-                transition={{ duration: grin && !zoneIs('head', 'belly') ? 0.35 : 0.65, ease: 'easeInOut' }}
+                transition={{ duration: angry ? 0.3 : grin && !zoneIs('head') ? 0.35 : 0.65, ease: 'easeInOut' }}
                 style={{ transformOrigin: '60px 50px' }}
               >
               <g
@@ -546,9 +551,30 @@ const PandaPasswordToggle: React.FC<{
                 <circle cx="75.6" cy="52.4" r="0.9" fill="#FFFFFF" opacity="0.85" />
               </g>
               </motion.g>
+              {/* furrowed angry eyebrows */}
+              <motion.g
+                stroke="#262626" strokeWidth="4" strokeLinecap="round" fill="none"
+                animate={{ opacity: angry ? 1 : 0, y: angry ? [0, 1.5, 0.5, 1.5, 0] : 0 }}
+                transition={{ duration: angry ? 1.8 : 0.25, ease: 'easeInOut' }}
+              >
+                <path d="M33 37 L51 45" />
+                <path d="M87 37 L69 45" />
+              </motion.g>
+              {/* anger vein mark popping by the head */}
+              <motion.g
+                stroke="#EF4444" strokeWidth="3.4" strokeLinecap="round"
+                animate={angry ? { opacity: [0, 1, 1, 1, 0], scale: [0.4, 1.25, 1, 1.15, 0.8], rotate: [0, -8, 6, -4, 0] } : { opacity: 0, scale: 0.4 }}
+                transition={{ duration: angry ? 1.8 : 0.25, ease: 'easeInOut' }}
+                style={{ transformOrigin: '96px 30px' }}
+              >
+                <path d="M96 20 Q98 26 96 31" fill="none" />
+                <path d="M96 40 Q94 34 96 29" fill="none" />
+                <path d="M86 30 Q92 28 97 30" fill="none" />
+                <path d="M106 30 Q100 32 95 30" fill="none" />
+              </motion.g>
               {/* cheeks */}
-              <ellipse cx="33" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={grin ? 1 : shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
-              <ellipse cx="87" cy="64" rx="8" ry="5" fill="#FDA4AF" opacity={grin ? 1 : shown || zoneIs('belly', 'head') ? 0.9 : 0.55} style={{ transition: 'opacity 0.4s' }} />
+              <motion.ellipse cx="33" cy="64" animate={{ rx: angry ? 10 : 8, ry: angry ? 6.5 : 5, fill: angry ? "#F87171" : "#FDA4AF", opacity: grin || angry ? 1 : shown || zoneIs('head') ? 0.9 : 0.55 }} transition={{ duration: 0.35 }} />
+              <motion.ellipse cx="87" cy="64" animate={{ rx: angry ? 10 : 8, ry: angry ? 6.5 : 5, fill: angry ? "#F87171" : "#FDA4AF", opacity: grin || angry ? 1 : shown || zoneIs('head') ? 0.9 : 0.55 }} transition={{ duration: 0.35 }} />
               {/* nose + mouth */}
               <ellipse cx="60" cy="61" rx="5" ry="3.6" fill="#262626" />
               <motion.path
@@ -558,8 +584,8 @@ const PandaPasswordToggle: React.FC<{
                 strokeLinecap="round"
                 animate={{
                   opacity: grin ? 0 : 1,
-                  d: zoneIs('belly')
-                    ? 'M49 65 Q60 79 71 65'
+                  d: angry
+                    ? 'M52 72.5 Q60 65.5 68 72.5'
                     : shown
                       ? 'M51 66 Q59 74 70 65'
                       : mode === 'username'
@@ -575,7 +601,7 @@ const PandaPasswordToggle: React.FC<{
                 rx="4"
                 ry="2.6"
                 fill="#FB7185"
-                animate={{ opacity: !grin && (shown || zoneIs('belly')) ? 1 : 0, scale: shown || zoneIs('belly') ? 1 : 0.4 }}
+                animate={{ opacity: !grin && !angry && shown ? 1 : 0, scale: shown && !angry ? 1 : 0.4 }}
                 transition={armTransition}
                 style={{ transformOrigin: '63px 68px' }}
               />
@@ -599,7 +625,7 @@ const PandaPasswordToggle: React.FC<{
                 zoneIs('armL')
                   ? { rotate: [0, -34 * amp, 16, -24, 0] }
                   : zoneIs('belly')
-                    ? { rotate: [0, -20, 12, -14, 0] }
+                    ? { rotate: [0, -3, 3, 0] }
                     : { rotate: 0 }
               }
               transition={{ duration: 0.65, ease: 'easeInOut' }}
@@ -610,13 +636,13 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: coveringEyes ? 'M35 84 Q28 63 43 51' : 'M35 82 Q20 93 24 108' }}
+                animate={{ d: coveringEyes ? 'M35 84 Q28 63 43 51' : angry ? 'M35 82 Q46 97 63 93' : 'M35 82 Q20 93 24 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: coveringEyes ? 43 : 24, cy: coveringEyes ? 50 : 109 }}
+                animate={{ cx: coveringEyes ? 43 : angry ? 64 : 24, cy: coveringEyes ? 50 : angry ? 93 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
@@ -625,7 +651,7 @@ const PandaPasswordToggle: React.FC<{
                 zoneIs('armR')
                   ? { rotate: [0, 34 * amp, -16, 24, 0] }
                   : zoneIs('belly')
-                    ? { rotate: [0, 20, -12, 14, 0] }
+                    ? { rotate: [0, 3, -3, 0] }
                     : { rotate: 0 }
               }
               transition={{ duration: 0.65, ease: 'easeInOut' }}
@@ -636,13 +662,13 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: coveringEyes ? 'M85 84 Q92 63 77 51' : 'M85 82 Q100 93 96 108' }}
+                animate={{ d: coveringEyes ? 'M85 84 Q92 63 77 51' : angry ? 'M85 82 Q74 100 57 97' : 'M85 82 Q100 93 96 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: coveringEyes ? 77 : 96, cy: coveringEyes ? 50 : 109 }}
+                animate={{ cx: coveringEyes ? 77 : angry ? 56 : 96, cy: coveringEyes ? 50 : angry ? 97 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
