@@ -375,7 +375,8 @@ input[type='number'] {
   animation: calendar-return-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
-/* Panda walk-out, 11s loop: hidden behind the calendar, walks out
+/* Panda walk-out, one-shot 11s animation (mounted by a JS timer
+   at a random 30s-60s interval, not a fixed loop): hidden behind the calendar, walks out
    on stepping feet with a body bob, then steps IN FRONT of the
    calendar's right corner (z-index lifts as it settles) and leans
    its body/shoulder against it — the corner tucked behind the
@@ -411,7 +412,7 @@ input[type='number'] {
   92%, 100% { transform: translate3d(-64px, 0, 0) rotate(0deg); z-index: 0; }
 }
 .animate-calendar-panda-body {
-  animation: calendar-panda-body 11s linear infinite;
+  animation: calendar-panda-body 11s linear 1 forwards;
   transform-origin: 74% 97%;
   will-change: transform;
 }
@@ -460,8 +461,8 @@ input[type='number'] {
   transform-origin: 50% 0%;
   will-change: transform;
 }
-.animate-calendar-panda-leg-left { animation: calendar-panda-leg-left 11s linear infinite; }
-.animate-calendar-panda-leg-right { animation: calendar-panda-leg-right 11s linear infinite; }
+.animate-calendar-panda-leg-left { animation: calendar-panda-leg-left 11s linear 1 forwards; }
+.animate-calendar-panda-leg-right { animation: calendar-panda-leg-right 11s linear 1 forwards; }
 /* arms: gentle swing at the sides while walking, then rotate
    around the shoulders to fold/cross over the belly once the
    lean settles (31%→36%), hold crossed through the lean, and
@@ -499,11 +500,11 @@ input[type='number'] {
 }
 .animate-calendar-panda-arm-left {
   transform-origin: 91px 63px;
-  animation: calendar-panda-arm-left 11s linear infinite;
+  animation: calendar-panda-arm-left 11s linear 1 forwards;
 }
 .animate-calendar-panda-arm-right {
   transform-origin: 119px 63px;
-  animation: calendar-panda-arm-right 11s linear infinite;
+  animation: calendar-panda-arm-right 11s linear 1 forwards;
 }
 /* neutral while walking/settling, smile through the lean,
    back to neutral as it straightens and walks away */
@@ -512,13 +513,13 @@ input[type='number'] {
   37%, 68% { opacity: 0; }
   71%, 100% { opacity: 1; }
 }
-.animate-calendar-panda-neutral { animation: calendar-panda-neutral 11s ease infinite; }
+.animate-calendar-panda-neutral { animation: calendar-panda-neutral 11s ease 1 forwards; }
 @keyframes calendar-panda-smile {
   0%, 34% { opacity: 0; }
   37%, 68% { opacity: 1; }
   71%, 100% { opacity: 0; }
 }
-.animate-calendar-panda-smile { animation: calendar-panda-smile 11s ease infinite; }
+.animate-calendar-panda-smile { animation: calendar-panda-smile 11s ease 1 forwards; }
 @media (prefers-reduced-motion: reduce) {
   .animate-calendar-tear,
   .animate-calendar-stub,

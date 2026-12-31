@@ -115,9 +115,42 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    (the corner tucked behind the panda, arms NOT on the calendar),
    folds both arms across its belly, smiles, stays leaning ~4s,
    unfolds its arms back to its sides as it straightens up, then
-   walks back behind. Decorative only. */
-const CalendarPandaPeek: React.FC = () => (
-  <>
+   walks back behind. Decorative only.
+   Timing: instead of a fixed CSS loop, a JS timer mounts the
+   one-shot 11s animation at a random interval — the panda first
+   appears 30s–1min after the dashboard loads, and each later
+   appearance comes a fresh random 30s–1min after the previous
+   one finishes (sometimes ~30s, sometimes up to a minute). */
+const PANDA_ANIMATION_MS = 11000;
+const CalendarPandaPeek: React.FC = () => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let showTimer = 0;
+    let hideTimer = 0;
+    let cancelled = false;
+    const scheduleNext = () => {
+      const delay = 30000 + Math.random() * 30000; // random 30s–60s
+      showTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setVisible(true);
+        hideTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setVisible(false);
+          scheduleNext();
+        }, PANDA_ANIMATION_MS);
+      }, delay);
+    };
+    scheduleNext();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
+
+  if (!visible) return null;
+  return (
     <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
       <defs>
         <radialGradient id="calendar-panda-contact" cx="50%" cy="50%" r="50%">
@@ -181,8 +214,8 @@ const CalendarPandaPeek: React.FC = () => (
         <ellipse cx="105" cy="56.4" rx="4" ry="2.1" fill="#F9A8B8" />
       </g>
     </svg>
-  </>
-);
+  );
+};
 
 const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isBn, reducedMotion }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
