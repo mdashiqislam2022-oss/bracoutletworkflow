@@ -236,6 +236,17 @@ export const UserDashboard: React.FC = () => {
   const chequePct = Math.round((totalCheques / registryItemSum) * 100);
   const cardPct = Math.round((totalCards / registryItemSum) * 100);
   const loanPct = Math.max(0, 100 - chequePct - cardPct);
+  const largestCategoryPct = Math.max(chequePct, cardPct, loanPct);
+  const largestCategoryLabel = largestCategoryPct === chequePct
+    ? (isBn ? 'চেক বই' : 'Cheques')
+    : largestCategoryPct === cardPct
+      ? (isBn ? 'ডেবিট কার্ড' : 'Cards')
+      : (isBn ? 'লোন ফাইল' : 'Loans');
+  // End point of the green arc (starts at top, goes clockwise) — used so
+  // the arc gradient fades out exactly at its rounded end, like the reference.
+  const donutArcEndAngle = (largestCategoryPct / 100) * Math.PI * 2 - Math.PI / 2;
+  const donutArcEndX = 100 + 78 * Math.cos(donutArcEndAngle);
+  const donutArcEndY = 100 + 78 * Math.sin(donutArcEndAngle);
 
   // Delivered ratio
   const totalDelivered = chequesDelivered + cardsDelivered + closedLoans.length;
@@ -1342,97 +1353,111 @@ export const UserDashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Category donut */}
-        <div style={{ animationDelay: '240ms' }} className={`animate-dashboard-card lg:col-span-3 rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
+        {/* Category donut — exact reference style: clean white card, one
+            thick neumorphic ring, bright green arc from the top clockwise
+            for the largest category, huge bold % in the centre. */}
+        <div style={{
+            animationDelay: '240ms',
+            background: isDark ? '#101820' : '#FFFFFF',
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F1F1',
+            boxShadow: isDark ? '0 20px 45px rgba(0,0,0,0.45)' : '0 20px 45px rgba(0,0,0,0.07)',
+            fontFamily: "'Manrope', 'Hind Siliguri', -apple-system, 'Segoe UI', sans-serif",
+          }}
+          className={`animate-dashboard-card lg:col-span-3 rounded-[28px] border p-5 sm:p-6 ${chartCardHover} ${isDark ? 'text-white' : 'text-[#111111]'}`}>
           <div className="flex items-center justify-between">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{langText.contractType}</div>
-            <button onClick={() => setIsFilterModalOpen(true)} aria-label={isBn ? 'ক্যাটাগরি ফিল্টার খুলুন' : 'Open category filter'} className="text-slate-400 hover:text-slate-600 cursor-pointer p-1">
+            <div className={`text-[17px] font-extrabold tracking-[-0.02em] ${isDark ? 'text-white' : 'text-[#111111]'}`}>{langText.contractType}</div>
+            <button onClick={() => setIsFilterModalOpen(true)} aria-label={isBn ? 'ক্যাটাগরি ফিল্টার খুলুন' : 'Open category filter'} className="text-slate-300 hover:text-slate-500 cursor-pointer p-1">
               <MoreVertical className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-2 flex flex-col items-center">
-            <div className="relative h-44 w-44 shrink-0">
-              {/* soft glass halo behind the ring */}
-              <div aria-hidden="true" className="absolute inset-3 rounded-full"
-                style={{ background: isDark ? 'radial-gradient(circle, rgba(45,212,191,0.14) 0%, rgba(45,212,191,0) 70%)' : 'radial-gradient(circle, rgba(45,212,191,0.20) 0%, rgba(45,212,191,0) 70%)' }} />
-              <svg role="img" className="relative h-44 w-44 -rotate-90" viewBox="0 0 120 120"
+          <div className="mt-3 flex flex-col items-center">
+            <div className="relative h-[212px] w-[212px] shrink-0">
+              <svg role="img" className="relative h-[212px] w-[212px]" viewBox="0 0 200 200"
                 aria-label={isBn ? `চেক বই ${chequePct}%, ডেবিট কার্ড ${cardPct}%, লোন ${loanPct}%` : `Cheques ${chequePct}%, Cards ${cardPct}%, Loans ${loanPct}%`}>
                 <defs>
-                  <linearGradient id="cat-cheque" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#2DD4BF" /><stop offset="55%" stopColor="#10B981" /><stop offset="100%" stopColor="#0F766E" />
-                  </linearGradient>
-                  <linearGradient id="cat-card" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#6EE7B7" /><stop offset="55%" stopColor="#2DD4BF" /><stop offset="100%" stopColor="#0891B2" />
-                  </linearGradient>
-                  <linearGradient id="cat-loan" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#A7D8CE" /><stop offset="100%" stopColor="#5E9C94" />
+                  {/* bright green arc gradient, fading at the arc's end */}
+                  <linearGradient id="cat-arc" gradientUnits="userSpaceOnUse" x1="100" y1="22" x2={donutArcEndX} y2={donutArcEndY}>
+                    <stop offset="0%" stopColor="#2BEA8B" />
+                    <stop offset="45%" stopColor="#12DC76" />
+                    <stop offset="82%" stopColor="#00C95C" />
+                    <stop offset="100%" stopColor="#A9EFC4" />
                   </linearGradient>
                   <linearGradient id="cat-track" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor={isDark ? '#16403C' : '#FFFFFF'} />
-                    <stop offset="55%" stopColor={isDark ? '#0E332F' : '#E7EFEA'} />
-                    <stop offset="100%" stopColor={isDark ? '#0A2724' : '#DCE8E1'} />
+                    <stop offset="0%" stopColor={isDark ? '#232B33' : '#EDEDED'} />
+                    <stop offset="45%" stopColor={isDark ? '#1A2129' : '#F7F7F7'} />
+                    <stop offset="100%" stopColor={isDark ? '#141A21' : '#FFFFFF'} />
                   </linearGradient>
-                  <filter id="cat-inner-shadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#0B3B39" floodOpacity={isDark ? '0.55' : '0.22'} />
+                  {/* neumorphic inset shadow for the track (soft, like the image) */}
+                  <filter id="cat-track-inset" x="-30%" y="-30%" width="160%" height="160%">
+                    <feOffset dx="-3" dy="5" />
+                    <feGaussianBlur stdDeviation="6" result="offset-blur" />
+                    <feComposite operator="out" in="SourceGraphic" in2="offset-blur" result="inverse" />
+                    <feFlood floodColor="#000000" floodOpacity={isDark ? '0.55' : '0.20'} result="color" />
+                    <feComposite operator="in" in="color" in2="inverse" result="shadow" />
+                    <feComposite operator="over" in="shadow" in2="SourceGraphic" />
+                  </filter>
+                  <filter id="cat-arc-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="0" dy="5" stdDeviation="7" floodColor="#00C95C" floodOpacity="0.35" />
                   </filter>
                 </defs>
-                {/* glass track with soft inner shadow */}
-                <circle cx="60" cy="60" r="47" fill="none" stroke="url(#cat-track)" strokeWidth="17" filter="url(#cat-inner-shadow)" />
-                <circle cx="60" cy="60" r="55.5" fill="none" stroke={isDark ? 'rgba(45,212,191,0.10)' : 'rgba(11,59,57,0.05)'} strokeWidth="1" />
-                <circle cx="60" cy="60" r="38.5" fill="none" stroke={isDark ? 'rgba(45,212,191,0.10)' : 'rgba(11,59,57,0.05)'} strokeWidth="1" />
-                {/* small dots around the track */}
+                {/* light grey/white glass track with soft inner shadow */}
+                <circle cx="100" cy="100" r="78" fill="none" stroke="url(#cat-track)" strokeWidth="34" filter="url(#cat-track-inset)" />
+                {/* small grey dots around inside the track (under the arc) */}
                 {Array.from({ length: 12 }).map((_, i) => {
-                  const a = (i / 12) * Math.PI * 2;
-                  return <circle key={i} cx={60 + 47 * Math.cos(a)} cy={60 + 47 * Math.sin(a)} r="1.15"
-                    fill={isDark ? 'rgba(204,251,241,0.35)' : 'rgba(11,59,57,0.22)'} aria-hidden="true" />;
+                  const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                  return <circle key={i} cx={100 + 78 * Math.cos(a)} cy={100 + 78 * Math.sin(a)} r="1.7"
+                    fill={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.20)'} aria-hidden="true" />;
                 })}
-                {chequePct > 0 && <circle cx="60" cy="60" r="47" pathLength={100} fill="none" stroke="url(#cat-cheque)" strokeWidth="17"
-                  strokeDasharray={`${Math.max(chequePct - 1.4, 0.5)}, 100`} strokeLinecap="round"
-                  className="animate-donut-segment transition-all duration-700"
-                  style={{ filter: 'drop-shadow(0 4px 10px rgba(16,185,129,0.45))' }} />}
-                {cardPct > 0 && <circle cx="60" cy="60" r="47" pathLength={100} fill="none" stroke="url(#cat-card)" strokeWidth="17"
-                  strokeDasharray={`${Math.max(cardPct - 1.4, 0.5)}, 100`} strokeDashoffset={`-${chequePct}`} strokeLinecap="round"
-                  className="animate-donut-segment transition-all duration-700"
-                  style={{ animationDelay: '0.45s', filter: 'drop-shadow(0 4px 10px rgba(45,212,191,0.45))' }} />}
-                {loanPct > 0 && <circle cx="60" cy="60" r="47" pathLength={100} fill="none" stroke="url(#cat-loan)" strokeWidth="17"
-                  strokeDasharray={`${Math.max(loanPct - 1.4, 0.5)}, 100`} strokeDashoffset={`-${chequePct + cardPct}`} strokeLinecap="round"
-                  className="animate-donut-segment transition-all duration-700"
-                  style={{ animationDelay: '0.6s', filter: 'drop-shadow(0 4px 8px rgba(94,156,148,0.40))' }} />}
+                {/* bright green arc: top, clockwise, largest category share */}
+                {largestCategoryPct > 0 && (
+                  <circle cx="100" cy="100" r="78" pathLength={100} fill="none" stroke="url(#cat-arc)" strokeWidth="34"
+                    strokeDasharray={`${largestCategoryPct}, 100`} strokeLinecap="round"
+                    transform="rotate(-90 100 100)"
+                    className="animate-donut-segment transition-all duration-700"
+                    filter="url(#cat-arc-shadow)" />
+                )}
               </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
-                <span style={fontTitle} className="text-[34px] font-bold tabular-nums leading-none">
-                  {Math.max(chequePct, cardPct, loanPct)}<span className="text-lg align-top">%</span>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden="true">
+                <span className={`flex items-start leading-none tracking-[-0.045em] ${isDark ? 'text-white' : 'text-[#111111]'}`}>
+                  <span className="text-[58px] font-extrabold tabular-nums leading-none">{largestCategoryPct}</span>
+                  <span className="mt-[7px] text-[19px] font-extrabold leading-none">%</span>
                 </span>
-                <span className="mt-1.5 text-[11px] font-extrabold tabular-nums text-slate-400">
+                <span className={`mt-[7px] text-[12px] font-bold tabular-nums tracking-[-0.01em] ${isDark ? 'text-slate-400' : 'text-[#8A8A8A]'}`}>
                   {totalCheques + totalCards + totalLoans} {isBn ? 'রেজিস্ট্রি' : 'Registry'}
                 </span>
               </div>
             </div>
-            <div className="mt-1 w-full space-y-2 text-xs font-bold">
+            {/* minimal legend */}
+            <div className="mt-4 w-full space-y-1.5 text-[12px] font-bold">
               {[
-                { color: 'linear-gradient(135deg,#2DD4BF,#0F766E)', label: isBn ? 'চেক বই' : 'Cheques', pct: chequePct, n: totalCheques },
-                { color: 'linear-gradient(135deg,#6EE7B7,#0891B2)', label: isBn ? 'ডেবিট কার্ড' : 'Cards', pct: cardPct, n: totalCards },
-                { color: 'linear-gradient(135deg,#A7D8CE,#5E9C94)', label: isBn ? 'লোন ফাইল' : 'Loans', pct: loanPct, n: totalLoans }
+                { dot: '#00C95C', label: isBn ? 'চেক বই' : 'Cheques', pct: chequePct, n: totalCheques },
+                { dot: '#9ADBB8', label: isBn ? 'ডেবিট কার্ড' : 'Cards', pct: cardPct, n: totalCards },
+                { dot: '#D8D8D8', label: isBn ? 'লোন ফাইল' : 'Loans', pct: loanPct, n: totalLoans }
               ].map((r) => (
                 <div key={r.label} className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden="true" />
-                  <span className="truncate">{r.label}</span>
-                  <span className="ml-auto tabular-nums text-slate-400">{r.n} · {r.pct}%</span>
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.dot }} aria-hidden="true" />
+                  <span className={isDark ? 'text-slate-200' : 'text-[#333333]'}>{r.label}</span>
+                  {r.label === largestCategoryLabel && (
+                    <span className={`rounded-full px-1.5 py-px text-[9px] font-extrabold uppercase tracking-wide ${isDark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-[#E7FAEF] text-[#00A34E]'}`}>
+                      {isBn ? 'সর্বোচ্চ' : 'Top'}
+                    </span>
+                  )}
+                  <span className={`ml-auto tabular-nums ${isDark ? 'text-slate-400' : 'text-[#9A9A9A]'}`}>{r.n} · {r.pct}%</span>
                 </div>
               ))}
             </div>
           </div>
-          <div className={`mt-4 pt-3 border-t grid grid-cols-3 text-center ${isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10'}`}>
+          <div className={`mt-4 pt-3 border-t grid grid-cols-3 text-center ${isDark ? 'border-white/10' : 'border-[#F0F0F0]'}`}>
             <button type="button" onClick={() => goSection('cheque_cards')} className="cursor-pointer hover:opacity-75">
-              <span style={fontTitle} className="block text-sm font-bold tabular-nums">{totalChequeLeaves}</span>
+              <span className="block text-sm font-extrabold tabular-nums tracking-[-0.02em]">{totalChequeLeaves}</span>
               <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'চেকের পাতা' : 'Leaves'}</span>
             </button>
             <button type="button" onClick={() => goSection('cheque_cards')} className="cursor-pointer hover:opacity-75">
-              <span style={fontTitle} className="block text-sm font-bold tabular-nums">{dualCurrencyCards}</span>
+              <span className="block text-sm font-extrabold tabular-nums tracking-[-0.02em]">{dualCurrencyCards}</span>
               <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'ডুয়েল কারেন্সি' : 'Dual Curr.'}</span>
             </button>
             <button type="button" onClick={() => goSection('loan_accounts')} className="cursor-pointer hover:opacity-75">
-              <span style={fontTitle} className="block text-sm font-bold tabular-nums">{closedLoans.length}</span>
+              <span className="block text-sm font-extrabold tabular-nums tracking-[-0.02em]">{closedLoans.length}</span>
               <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'পরিশোধিত লোন' : 'Settled'}</span>
             </button>
           </div>
