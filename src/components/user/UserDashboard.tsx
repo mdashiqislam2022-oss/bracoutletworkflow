@@ -148,7 +148,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       setDrag({ x: 0, y: 0 });
       setPhase('idle');
       if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
-    }, 1600);
+    }, 2200);
   };
 
   // Real-time: watch for midnight, then auto tear to the new date.
@@ -220,15 +220,28 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         )}
         {/* current page (draggable / tearing) */}
         <div
-          className={`absolute inset-0 ${phase === 'tearing' ? 'animate-calendar-tear' : ''}`}
+          className={`absolute inset-0 [transform-style:preserve-3d] ${phase === 'tearing' ? 'animate-calendar-tear' : ''}`}
           style={{
             transform: topTransform,
             transformOrigin: phase === 'dragging' ? '88% 94%' : '88% 94%',
             transition: phase === 'idle' ? 'transform 0.35s cubic-bezier(0.22,1,0.36,1)' : undefined,
-            filter: progress > 0 ? `drop-shadow(${-progress * 14}px ${progress * 16}px ${progress * 14}px rgba(0,0,0,0.35))` : undefined,
+            filter: phase === 'dragging' && progress > 0 ? `drop-shadow(${-progress * 14}px ${progress * 16}px ${progress * 14}px rgba(0,0,0,0.35))` : undefined,
           }}
         >
-          <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} peel={phase === 'dragging' ? progress : 0} />
+          {/* two-sided page: as it peels up and folds back over the
+              binding, the blank paper back faces us */}
+          <div className="absolute inset-0 [backface-visibility:hidden]" style={{ transformStyle: 'preserve-3d' }}>
+            <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} peel={phase === 'dragging' ? progress : 0} />
+          </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-[#EFEAD9] via-[#F7F3E6] to-[#E3DCC6] ring-1 ring-black/10 [backface-visibility:hidden]"
+            style={{ transform: 'rotateX(180deg)' }}
+          >
+            <span className="absolute inset-x-3 top-3 border-t border-dashed border-[#0B3B39]/15" />
+            <span className="absolute inset-x-3 top-1/2 border-t border-[#0B3B39]/[0.06]" />
+            <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent" />
+          </div>
         </div>
         {/* returning real-date page flips over the top binding and lands
             in front, like a calendar page turning forward (two-sided:
