@@ -138,28 +138,28 @@ export const NoteAndRuleView: React.FC = () => {
 
   const stats = [
     {
-      id: 'total',
+      id: 'total', tint: 'linear-gradient(135deg,rgba(45,212,191,0.38),rgba(16,185,129,0.18))', accent: '#5EEAD4', chip: 'bg-teal-400',
       label: L('মোট নোট', 'Total Notes'),
       value: myNotes.filter((n) => !prefs.archived.includes(n.id)).length,
       active: activeTab === 'NOTE' && !showArchived && colorFilter === 'all',
       onClick: () => { setActiveTab('NOTE'); setColorFilter('all'); setShowArchived(false); setQuery(''); scrollToList(); },
     },
     {
-      id: 'pinned',
+      id: 'pinned', tint: 'linear-gradient(135deg,rgba(251,191,36,0.42),rgba(245,158,11,0.18))', accent: '#FCD34D', chip: 'bg-amber-400',
       label: L('পিন করা', 'Pinned'),
       value: myNotes.filter((n) => prefs.pinned.includes(n.id) && !prefs.archived.includes(n.id)).length,
       active: activeTab === 'NOTE' && !showArchived && colorFilter === 'pinned',
       onClick: () => { setActiveTab('NOTE'); setColorFilter('pinned'); setShowArchived(false); setQuery(''); scrollToList(); },
     },
     {
-      id: 'archived',
+      id: 'archived', tint: 'linear-gradient(135deg,rgba(56,189,248,0.40),rgba(14,165,233,0.18))', accent: '#7DD3FC', chip: 'bg-sky-400',
       label: L('আর্কাইভ', 'Archived'),
       value: myNotes.filter((n) => prefs.archived.includes(n.id)).length,
       active: activeTab === 'NOTE' && showArchived,
       onClick: () => { setActiveTab('NOTE'); setColorFilter('all'); setShowArchived(true); setQuery(''); scrollToList(); },
     },
     {
-      id: 'rules',
+      id: 'rules', tint: 'linear-gradient(135deg,rgba(167,139,250,0.42),rgba(139,92,246,0.20))', accent: '#C4B5FD', chip: 'bg-violet-400',
       label: L('নিয়মাবলি', 'Rules'),
       value: myRules.length,
       active: activeTab === 'RULES',
@@ -200,10 +200,14 @@ export const NoteAndRuleView: React.FC = () => {
           {stats.map((s) => (
             <button key={s.id} type="button" onClick={s.onClick} aria-pressed={s.active}
               title={s.label}
-              className={`rounded-2xl backdrop-blur border px-4 py-3 text-left cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${s.active ? 'border-white/80 ring-2 ring-white/90 shadow-lg shadow-teal-950/25' : 'border-white/20'}`}
-              style={{ background: s.active ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)' }}>
-              <div className="text-xl font-extrabold tabular-nums">{s.value}</div>
-              <div className={`text-[11px] font-bold ${s.active ? 'text-white' : 'text-teal-50/80'}`}>{s.label}</div>
+              className={`relative overflow-hidden rounded-2xl backdrop-blur border px-4 py-3 text-left cursor-pointer transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${s.active ? 'border-white ring-2 ring-white shadow-xl shadow-teal-950/30 scale-[1.02]' : 'border-white/25 hover:border-white/60 shadow-md shadow-teal-950/10'}`}
+              style={{ background: s.active ? 'linear-gradient(135deg,#FFFFFF 0%,#F0FDF9 100%)' : s.tint }}>
+              <span className={`absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full transition-all duration-300 ${s.active ? `${s.chip} text-white shadow` : 'bg-white/20'}`} aria-hidden="true">
+                {s.active ? <Check size={12} strokeWidth={3.5} /> : <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.accent }} />}
+              </span>
+              <div className={`text-xl font-extrabold tabular-nums ${s.active ? 'text-[#0B3B39]' : 'text-white'}`}>{s.value}</div>
+              <div className={`text-[11px] font-bold ${s.active ? 'text-teal-700' : 'text-white/90'}`}>{s.label}</div>
+              <span className="absolute inset-x-0 bottom-0 h-1" style={{ background: s.accent, opacity: s.active ? 1 : 0.55 }} aria-hidden="true" />
             </button>
           ))}
         </div>
