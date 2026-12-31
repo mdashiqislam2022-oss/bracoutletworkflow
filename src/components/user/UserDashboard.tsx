@@ -100,6 +100,8 @@ export const UserDashboard: React.FC = () => {
 
   // Refresh animation key
   const [refreshKey, setRefreshKey] = useState(0);
+  const [frontCard, setFrontCard] = useState(0);
+  const [hoverCard, setHoverCard] = useState<number | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -733,56 +735,139 @@ export const UserDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Right: glass outlet bank card (login Design 3 motif) */}
-            <button
-              type="button"
-              onClick={() => goSection('profile')}
-              disabled={!isSectionEnabledForMe('profile')}
-              aria-label={isBn ? `প্রোফাইল ও আউটলেট তথ্য — ${currentUser.fullName}, ${currentUser.outletName}` : `AFO profile and outlet details — ${currentUser.fullName}, ${currentUser.outletName}`}
-              className="group relative w-full sm:w-[340px] shrink-0 overflow-hidden text-left rounded-[24px] p-5 backdrop-blur-xl transition-all duration-500 enabled:hover:-translate-y-1.5 enabled:hover:rotate-[-0.6deg] enabled:cursor-pointer disabled:opacity-60 shadow-[0_28px_50px_-18px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]"
-              style={{ background: 'linear-gradient(135deg, rgba(204,251,241,0.22) 0%, rgba(45,212,191,0.14) 38%, rgba(6,59,55,0.42) 100%)', border: '1px solid transparent', backgroundClip: 'padding-box' }}
-            >
-              {/* gradient border + holographic sheen + guilloche pattern */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[24px] p-px" style={{ background: 'linear-gradient(135deg, rgba(153,246,228,0.85), rgba(255,255,255,0.18) 40%, rgba(45,212,191,0.55) 75%, rgba(204,251,241,0.8))', WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude' }} />
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 transition-transform duration-700 group-hover:translate-x-6" style={{ background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.22) 45%, rgba(153,246,228,0.28) 52%, transparent 68%)' }} />
-              <svg aria-hidden="true" className="pointer-events-none absolute -right-14 -bottom-20 w-64 h-64 opacity-[0.16]" viewBox="0 0 200 200" fill="none" stroke="#99F6E4">
-                {[18,34,50,66,82,98].map((r) => <circle key={r} cx="100" cy="100" r={r} strokeWidth="1" />)}
-              </svg>
-              <div aria-hidden="true" className="absolute -top-12 -right-8 w-44 h-44 rounded-full bg-[#2DD4BF]/30 blur-2xl" />
-              <div aria-hidden="true" className="absolute -bottom-14 -left-8 w-36 h-36 rounded-full bg-emerald-300/20 blur-2xl" />
-              <div className="relative flex items-start justify-between">
-                <div>
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#99F6E4]">{isBn ? 'আউটলেট ব্যাংকিং' : 'Outlet Banking'}</div>
-                  <div style={fontTitle} className="mt-1 text-base font-bold leading-5">{currentUser.outletName}</div>
-                </div>
-                <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#99F6E4]/35 to-white/10 border border-[#99F6E4]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] flex items-center justify-center text-xs font-extrabold" aria-hidden="true">{initials}</span>
+            {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
+            <div className="relative w-full sm:w-[380px] shrink-0">
+              <div className="relative h-[248px] sm:h-[262px]" role="group" aria-label={isBn ? 'গুরুত্বপূর্ণ সেকশনের কার্ড' : 'Important section cards'}>
+                {[
+                  {
+                    id: 'profile', icon: Landmark,
+                    eyebrow: isBn ? 'আউটলেট ব্যাংকিং' : 'Outlet Banking',
+                    title: currentUser.outletName,
+                    number: cardNumber,
+                    holderLabel: isBn ? 'এএফও' : 'AFO',
+                    holder: currentUser.fullName,
+                    sub: `${currentUser.employeeId || ''}${currentUser.designation ? ` • ${currentUser.designation}` : ''}`,
+                    rightLabel: isBn ? 'মেয়াদ' : 'Valid Thru', rightValue: '12/27',
+                    bg: 'linear-gradient(135deg,#0B554C 0%,#0E7A6B 45%,#14B8A6 100%)', glow: 'rgba(45,212,191,0.45)'
+                  },
+                  {
+                    id: 'courier_section', icon: Truck,
+                    eyebrow: isBn ? 'কুরিয়ার সেকশন' : 'Courier Section',
+                    title: isBn ? 'ফাইল কুরিয়ার' : 'File Courier',
+                    number: String(courierStats.pending).padStart(4, '0'),
+                    holderLabel: isBn ? 'পেন্ডিং' : 'Pending',
+                    holder: courierStats.loaded ? `${courierStats.pending} ${isBn ? 'টি ফাইল' : 'files'}` : '—',
+                    sub: `${isBn ? 'পাঠানো' : 'Sent'} ${courierStats.sent}${courierStats.overdue ? ` • ${isBn ? 'ওভারডিউ' : 'Overdue'} ${courierStats.overdue}` : ''}`,
+                    rightLabel: isBn ? 'জরুরি' : 'Urgent', rightValue: String(courierStats.urgent),
+                    bg: 'linear-gradient(135deg,#1E3A8A 0%,#2563EB 55%,#38BDF8 100%)', glow: 'rgba(56,189,248,0.45)'
+                  },
+                  {
+                    id: 'cheque_cards', icon: CreditCard,
+                    eyebrow: isBn ? 'চেক ও ডেবিট কার্ড' : 'Cheque & Debit Cards',
+                    title: isBn ? 'কার্ড রেজিস্ট্রি' : 'Card Registry',
+                    number: String(totalCheques + totalCards).padStart(4, '0'),
+                    holderLabel: isBn ? 'ইন-স্টক' : 'In Stock',
+                    holder: `${chequesInStock + cardsInStock} ${isBn ? 'টি' : 'items'}`,
+                    sub: `${isBn ? 'চেক বই' : 'Cheque books'} ${totalCheques} • ${isBn ? 'ডেবিট কার্ড' : 'Debit cards'} ${totalCards}`,
+                    rightLabel: isBn ? 'ডেলিভারি' : 'Delivered', rightValue: String(chequesDelivered + cardsDelivered),
+                    bg: 'linear-gradient(135deg,#4C1D95 0%,#7C3AED 55%,#C084FC 100%)', glow: 'rgba(192,132,252,0.45)'
+                  },
+                  {
+                    id: 'loan_accounts', icon: HandCoins,
+                    eyebrow: isBn ? 'সব অ্যাকাউন্ট / লোন' : 'All Accounts / Loan',
+                    title: isBn ? 'লোন পোর্টফোলিও' : 'Loan Portfolio',
+                    number: String(totalLoans).padStart(4, '0'),
+                    holderLabel: isBn ? 'মোট লোন' : 'Total Loan',
+                    holder: fmtMoney(totalLoanSanctioned),
+                    sub: `${activeLoans.length} ${isBn ? 'টি চালু' : 'active'} • EMI ${fmtMoney(totalMonthlyEmi)}/${isBn ? 'মাস' : 'mo'}`,
+                    rightLabel: isBn ? 'ওভারডিউ' : 'Overdue', rightValue: String(overdueLoans.length),
+                    bg: 'linear-gradient(135deg,#881337 0%,#E11D48 55%,#FB923C 110%)', glow: 'rgba(251,146,60,0.45)'
+                  }
+                ].map((card, i) => {
+                  const depth = (i - frontCard + 4) % 4;
+                  const enabled = isSectionEnabledForMe(card.id);
+                  const poses = [
+                    'translate(0px,0px) rotate(-2deg) scale(1)',
+                    'translate(16px,12px) rotate(3.5deg) scale(0.97)',
+                    'translate(-14px,20px) rotate(-5deg) scale(0.945)',
+                    'translate(24px,28px) rotate(6deg) scale(0.92)'
+                  ];
+                  const lift = hoverCard === i ? ' translateY(-8px)' : '';
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onMouseEnter={() => setHoverCard(i)}
+                      onMouseLeave={() => setHoverCard(null)}
+                      onClick={() => {
+                        if (depth !== 0) { setFrontCard(i); return; }
+                        if (!enabled) { addToast(isBn ? 'এই সেকশনটি অ্যাডমিন বন্ধ রেখেছেন' : 'This section has been disabled by Admin', 'error'); return; }
+                        goSection(card.id);
+                      }}
+                      aria-label={depth === 0
+                        ? (isBn ? `${card.eyebrow} সেকশনে যান` : `Open ${card.eyebrow}`)
+                        : (isBn ? `${card.eyebrow} কার্ড সামনে আনুন` : `Bring ${card.eyebrow} card to front`)}
+                      className={`absolute inset-x-2 top-0 text-left rounded-[24px] p-5 overflow-hidden text-white ${enabled ? 'cursor-pointer' : 'saturate-50'} ${depth === 0 && !enabled ? 'opacity-80' : ''}`}
+                      style={{
+                        background: card.bg,
+                        transform: poses[depth] + lift,
+                        zIndex: 40 - depth * 10,
+                        opacity: depth === 3 ? 0.92 : 1,
+                        transition: 'transform 720ms cubic-bezier(0.22,1.25,0.36,1), opacity 500ms ease, box-shadow 500ms ease',
+                        boxShadow: `0 ${26 - depth * 4}px ${44 - depth * 6}px -16px rgba(0,0,0,0.55), 0 10px 28px -10px ${card.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`,
+                        willChange: 'transform'
+                      }}
+                    >
+                      <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.20) 46%, rgba(255,255,255,0.05) 54%, transparent 70%)' }} />
+                      <svg aria-hidden="true" className="pointer-events-none absolute -right-14 -bottom-20 w-64 h-64 opacity-[0.16]" viewBox="0 0 200 200" fill="none" stroke="#fff">
+                        {[18,34,50,66,82,98].map((r) => <circle key={r} cx="100" cy="100" r={r} strokeWidth="1" />)}
+                      </svg>
+                      <span className="relative flex items-start justify-between">
+                        <span>
+                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.22em] text-white/75">{card.eyebrow}</span>
+                          <span style={fontTitle} className="mt-1 block text-base font-bold leading-5">{card.title}</span>
+                        </span>
+                        <span className="w-10 h-10 rounded-full bg-white/15 border border-white/35 flex items-center justify-center" aria-hidden="true">
+                          {enabled ? <Icon className="w-5 h-5" /> : <Lock className="w-4 h-4" />}
+                        </span>
+                      </span>
+                      <span className="relative mt-4 flex items-center justify-between">
+                        <svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true">
+                          <rect x="1" y="1" width="36" height="26" rx="5" fill="rgba(245,214,123,0.28)" stroke="#F5D67B" strokeWidth="1.6" />
+                          <rect x="12" y="8" width="14" height="12" rx="3" fill="rgba(245,214,123,0.22)" stroke="#F5D67B" strokeWidth="1.1" />
+                          <path d="M1 10h11M1 18h11M26 10h11M26 18h11" stroke="#F5D67B" strokeWidth="1.2" fill="none" />
+                        </svg>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                          <path d="M6 9a5 5 0 0 1 0 6M9.5 6.5a9 9 0 0 1 0 11M13 4a13 13 0 0 1 0 16" />
+                        </svg>
+                      </span>
+                      <span className="relative mt-3 block font-mono text-[15px] font-semibold tracking-[0.18em] tabular-nums [text-shadow:0_1px_0_rgba(0,0,0,0.45)]">
+                        ••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;{card.number}
+                      </span>
+                      <span className="relative mt-3 flex items-end justify-between text-[11px]">
+                        <span className="min-w-0">
+                          <span className="block uppercase tracking-widest text-white/65 font-bold">{card.holderLabel}</span>
+                          <span className="block font-bold text-sm truncate">{card.holder}</span>
+                          <span className="block text-white/75 font-semibold truncate">{card.sub}</span>
+                        </span>
+                        <span className="text-right shrink-0 pl-3">
+                          <span className="block uppercase tracking-widest text-white/65 font-bold">{card.rightLabel}</span>
+                          <span className="block font-mono font-bold text-sm tabular-nums">{card.rightValue}</span>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              <div className="relative mt-5 flex items-center justify-between">
-                {/* chip */}
-                <svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true" className="drop-shadow">
-                  <rect x="1" y="1" width="36" height="26" rx="5" fill="none" stroke="#F5D67B" strokeWidth="1.6" />
-                  <rect x="12" y="8" width="14" height="12" rx="3" fill="rgba(245,214,123,0.22)" stroke="#F5D67B" strokeWidth="1.1" /><path d="M1 10h11M1 18h11M26 10h11M26 18h11M12 1v26M26 1v26" stroke="#F5D67B" strokeWidth="1.2" fill="none" />
-                </svg>
-                {/* contactless arcs */}
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#99F6E4" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 9a5 5 0 0 1 0 6M9.5 6.5a9 9 0 0 1 0 11M13 4a13 13 0 0 1 0 16" />
-                </svg>
+              <div className="mt-1 flex items-center justify-center gap-2">
+                {[0,1,2,3].map((i) => (
+                  <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => setFrontCard(i)}
+                    className={`rounded-full transition-all duration-500 cursor-pointer ${frontCard === i ? 'w-6 h-2 bg-[#2DD4BF]' : 'w-2 h-2 bg-white/35 hover:bg-white/60'}`} />
+                ))}
+                <span className="ml-2 text-[11px] font-semibold text-teal-100/75">{isBn ? 'কার্ডে ট্যাপ করুন' : 'Tap a card'}</span>
               </div>
-              <div className="relative mt-4 font-mono text-[15px] font-semibold tracking-[0.18em] tabular-nums text-white [text-shadow:0_1px_0_rgba(0,0,0,0.45),0_-1px_0_rgba(255,255,255,0.25)]">
-                ••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;{cardNumber}
-              </div>
-              <div className="relative mt-4 flex items-end justify-between text-[11px]">
-                <div>
-                  <div className="uppercase tracking-widest text-teal-100/60 font-bold">{isBn ? 'এএফও' : 'AFO'}</div>
-                  <div className="font-bold text-sm">{currentUser.fullName}</div>
-                  <div className="text-teal-100/70 font-semibold">{currentUser.employeeId}{currentUser.designation ? ` • ${currentUser.designation}` : ''}</div>
-                </div>
-                <div className="text-right">
-                  <div className="uppercase tracking-widest text-teal-100/60 font-bold">{isBn ? 'মেয়াদ' : 'Valid Thru'}</div>
-                  <div className="font-mono font-bold text-sm tabular-nums">12/27</div>
-                </div>
-              </div>
-            </button>
+            </div>
           </div>
 
           {/* Controls bar (search / filter / refresh / period / actions) */}
