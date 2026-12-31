@@ -100,6 +100,7 @@ export const UserDashboard: React.FC = () => {
   // Weekly flow interactive weekday filter (0 = Sun, 1 = Mon, ..., 6 = Sat, null = all days)
   const [selectedWeekday, setSelectedWeekday] = useState<number | null>(null);
   const [hoverGraphPoint, setHoverGraphPoint] = useState<number | null>(null);
+  const [hoverWeekday, setHoverWeekday] = useState<number | null>(null);
 
   // Refresh animation key
   const [refreshKey, setRefreshKey] = useState(0);
@@ -610,6 +611,30 @@ export const UserDashboard: React.FC = () => {
   };
 
   const maxWeekdayCount = Math.max(1, ...weekdayStats.counts);
+
+  // Weekly Flow mountain-area chart geometry (reference style: indigo gradient
+  // area fading out at the bottom, dark blue outline, sparkle dots, guides).
+  const weeklyPeakIdx = weekdayStats.counts.indexOf(Math.max(...weekdayStats.counts));
+  const weeklyActiveIdx = hoverWeekday ?? selectedWeekday ?? weeklyPeakIdx;
+  const weeklyPoints = weekdayStats.counts.map((count, i) => ({
+    x: 22 + i * 45.3,
+    y: 140 - (count / maxWeekdayCount) * 88,
+    count,
+  }));
+  const weeklyLinePath = weeklyPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const weeklyAreaPath = `${weeklyLinePath} L ${weeklyPoints[6].x.toFixed(1)} 156 L ${weeklyPoints[0].x.toFixed(1)} 156 Z`;
+  const weeklyActivePoint = weeklyPoints[weeklyActiveIdx];
+  // Deterministic sparkle dots scattered inside the filled area.
+  const weeklySparkles = weeklyPoints.flatMap((p, i) => {
+    const depth = 156 - p.y;
+    if (depth < 34) return [];
+    return [0.3, 0.55, 0.78].map((f, j) => ({
+      cx: p.x + [-13, 4, 15][j] + (i % 2 === 0 ? 2 : -2),
+      cy: p.y + depth * f,
+      r: [1.6, 2.1, 1.4][j],
+      o: [0.85, 0.65, 0.95][j],
+    }));
+  });
 
   const cardBase = isDark
     ? 'bg-[#0C2F2D] border-teal-800/50 text-white shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)]'
@@ -1217,35 +1242,93 @@ export const UserDashboard: React.FC = () => {
               </button>
             )}
           </div>
-          <div className="mt-5 flex items-end justify-between gap-2 h-32" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার' : 'Day of week filter'}>
-            {weekdaysList.map((day) => {
-              const count = weekdayStats.counts[day.idx];
-              const isSelected = selectedWeekday === day.idx;
-              const h = Math.max(6, Math.round((count / maxWeekdayCount) * 100));
-              return (
-                <button key={day.name} type="button"
-                  onClick={() => setSelectedWeekday(isSelected ? null : day.idx)}
-                  aria-pressed={isSelected}
-                  aria-label={isBn ? `${day.bnName}বার: ${count}টি রেকর্ড` : `${day.name}: ${count} records`}
-                  title={isBn ? `${day.bnName}বার: ${count}টি (ফিল্টার করতে ক্লিক করুন)` : `${day.name}: ${count} records (click to filter)`}
-                  className="group flex-1 flex flex-col items-center gap-1.5 cursor-pointer">
-                  <span className={`text-[11px] font-extrabold tabular-nums ${isSelected ? 'text-[#0F766E] dark:text-[#2DD4BF]' : 'text-slate-400'}`}>{count}</span>
-                  <span className="w-full max-w-[34px] rounded-t-xl rounded-b-md transition-all duration-300 group-hover:opacity-80"
-                    style={{
-                      height: `${h}%`, minHeight: '8px',
-                      background: isSelected
-                        ? 'linear-gradient(180deg,#2DD4BF,#0F766E)'
-                        : isDark ? 'linear-gradient(180deg,#155E56,#0E3A37)' : 'linear-gradient(180deg,#99D8CC,#DCEFEA)'
-                    }} />
-                  <span className={`text-[11px] font-bold ${isSelected ? (isDark ? 'text-white' : 'text-[#0B3B39]') : 'text-slate-400'}`}>
-                    {isBn ? day.bnName : day.name}
-                  </span>
-                </button>
-              );
-            })}
+          {/* Reference-style indigo mountain area chart */}
+          <div className="relative mt-2" onMouseLeave={() => setHoverWeekday(null)}>
+            <div className="relative" style={{ aspectRatio: '320 / 168' }}>
+              <svg viewBox="0 0 320 168" className="block h-full w-full" role="img"
+                aria-label={isBn ? 'সাপ্তাহিক প্রবাহ গ্রাফ' : 'Weekly flow graph'}>
+                <defs>
+                  <linearGradient id="weekly-area-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4338CA" stopOpacity="0.95" />
+                    <stop offset="38%" stopColor="#6366F1" stopOpacity="0.82" />
+                    <stop offset="72%" stopColor="#A5B4FC" stopOpacity="0.38" />
+                    <stop offset="100%" stopColor={isDark ? '#0C2F2D' : '#FFFFFF'} stopOpacity="0" />
+                  </linearGradient>
+                  <filter id="weekly-glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                {/* faint vertical guide lines per day */}
+                {weeklyPoints.map((pt, i) => (
+                  <line key={`guide-${i}`} x1={pt.x} y1={pt.y + 4} x2={pt.x} y2={156}
+                    stroke={isDark ? 'rgba(165,180,252,0.35)' : 'rgba(67,56,202,0.22)'} strokeWidth="1" />
+                ))}
+                {/* filled mountain area, fading to transparent at the bottom */}
+                <path d={weeklyAreaPath} fill="url(#weekly-area-grad)" className="animate-weekly-area" />
+                {/* white sparkle dots inside the area */}
+                {weeklySparkles.map((d, i) => (
+                  <circle key={`spark-${i}`} cx={d.cx} cy={d.cy} r={d.r} fill="#FFFFFF" opacity={d.o} className="animate-weekly-area" />
+                ))}
+                {/* dark blue outline with draw-in animation */}
+                <path d={weeklyLinePath} fill="none" stroke="#1E1BCE" strokeWidth="2.6"
+                  strokeLinecap="round" strokeLinejoin="round" pathLength={100}
+                  className="animate-weekly-line" filter="url(#weekly-glow)" />
+                {/* trend arrow head at the top-right end of the line */}
+                <g stroke="#1E1BCE" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" className="animate-weekly-area">
+                  <path d={`M ${weeklyPoints[6].x} ${weeklyPoints[6].y} L ${weeklyPoints[6].x + 13} ${Math.max(18, weeklyPoints[6].y - 15)}`} />
+                  <path d={`M ${weeklyPoints[6].x + 2} ${Math.max(18, weeklyPoints[6].y - 15)} L ${weeklyPoints[6].x + 13} ${Math.max(18, weeklyPoints[6].y - 15)} L ${weeklyPoints[6].x + 13} ${Math.max(18, weeklyPoints[6].y - 15) + 11}`} />
+                </g>
+                {/* circular marker on the active (peak / hovered / selected) day */}
+                <circle cx={weeklyActivePoint.x} cy={weeklyActivePoint.y} r="11" fill="rgba(99,102,241,0.28)" className="animate-graph-halo" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+                <circle cx={weeklyActivePoint.x} cy={weeklyActivePoint.y} r="6" fill="#FFFFFF" stroke="#1E1BCE" strokeWidth="3" />
+              </svg>
+              {/* blue speech-bubble value tooltip */}
+              <div key={weeklyActiveIdx} aria-hidden="true"
+                className="animate-weekly-bubble pointer-events-none absolute z-10 -translate-x-1/2"
+                style={{
+                  left: `clamp(46px, ${(weeklyActivePoint.x / 320) * 100}%, calc(100% - 46px))`,
+                  top: `calc(${(weeklyActivePoint.y / 168) * 100}% - 46px)`,
+                  filter: 'drop-shadow(0 10px 18px rgba(67,56,202,0.45))',
+                }}>
+                <span className="relative block whitespace-nowrap rounded-full bg-gradient-to-b from-[#818CF8] to-[#4F46E5] px-3.5 py-1.5 text-[13px] font-extrabold tabular-nums text-white">
+                  {weeklyActivePoint.count} {isBn ? 'টি' : 'items'}
+                  <span className="absolute left-1/2 top-full h-2.5 w-2.5 -translate-x-1/2 -translate-y-[5px] rotate-45 bg-[#4F46E5]" />
+                </span>
+              </div>
+              {/* invisible day columns: hover shows bubble, click filters */}
+              <div className="absolute inset-0 grid grid-cols-7" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার' : 'Day of week filter'}>
+                {weekdaysList.map((day) => {
+                  const count = weekdayStats.counts[day.idx];
+                  const isSelected = selectedWeekday === day.idx;
+                  return (
+                    <button key={day.name} type="button"
+                      onMouseEnter={() => setHoverWeekday(day.idx)}
+                      onFocus={() => setHoverWeekday(day.idx)}
+                      onBlur={() => setHoverWeekday(null)}
+                      onClick={() => setSelectedWeekday(isSelected ? null : day.idx)}
+                      aria-pressed={isSelected}
+                      aria-label={isBn ? `${day.bnName}বার: ${count}টি রেকর্ড` : `${day.name}: ${count} records`}
+                      title={isBn ? `${day.bnName}বার: ${count}টি (ফিল্টার করতে ক্লিক করুন)` : `${day.name}: ${count} records (click to filter)`}
+                      className="h-full w-full cursor-pointer rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" />
+                  );
+                })}
+              </div>
+            </div>
+            {/* day labels */}
+            <div className="grid grid-cols-7">
+              {weekdaysList.map((day) => (
+                <span key={day.name}
+                  className={`text-center text-[11px] font-bold transition-colors ${day.idx === weeklyActiveIdx
+                    ? 'text-[#4338CA] dark:text-[#A5B4FC]'
+                    : selectedWeekday === day.idx ? (isDark ? 'text-white' : 'text-[#0B3B39]') : 'text-slate-400'}`}>
+                  {isBn ? day.bnName : day.name}
+                </span>
+              ))}
+            </div>
           </div>
           <p className="mt-3 text-[11px] font-semibold text-slate-400">
-            {isBn ? 'বারে ক্লিক করলে সেই দিনের হিসাব দেখাবে।' : 'Click a bar to see that day\'s figures.'}
+            {isBn ? 'দিনে ক্লিক করলে সেই দিনের হিসাব দেখাবে।' : 'Click a day to see that day\'s figures.'}
           </p>
         </div>
 
