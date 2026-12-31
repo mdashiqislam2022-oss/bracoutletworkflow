@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RichTextEditor } from '../common/RichTextEditor';
 import { CustomDatePicker } from '../common/CustomDatePicker';
@@ -58,6 +58,12 @@ export const NoteAndRuleView: React.FC = () => {
   const [query, setQuery] = useState('');
   const [colorFilter, setColorFilter] = useState<ColorKey | 'all' | 'pinned'>('all');
   const [showArchived, setShowArchived] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const scrollToList = () => {
+    // Wait a tick so the tab/filter change has rendered before scrolling.
+    window.setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
 
   const colorOf = (id: string): ColorKey => prefs.colors[id] || 'teal';
 
@@ -127,10 +133,34 @@ export const NoteAndRuleView: React.FC = () => {
   };
 
   const stats = [
-    { label: L('মোট নোট', 'Total Notes'), value: myNotes.filter((n) => !prefs.archived.includes(n.id)).length },
-    { label: L('পিন করা', 'Pinned'), value: myNotes.filter((n) => prefs.pinned.includes(n.id)).length },
-    { label: L('আর্কাইভ', 'Archived'), value: myNotes.filter((n) => prefs.archived.includes(n.id)).length },
-    { label: L('নিয়মাবলি', 'Rules'), value: myRules.length },
+    {
+      id: 'total',
+      label: L('মোট নোট', 'Total Notes'),
+      value: myNotes.filter((n) => !prefs.archived.includes(n.id)).length,
+      active: activeTab === 'NOTE' && !showArchived && colorFilter === 'all',
+      onClick: () => { setActiveTab('NOTE'); setColorFilter('all'); setShowArchived(false); setQuery(''); scrollToList(); },
+    },
+    {
+      id: 'pinned',
+      label: L('পিন করা', 'Pinned'),
+      value: myNotes.filter((n) => prefs.pinned.includes(n.id) && !prefs.archived.includes(n.id)).length,
+      active: activeTab === 'NOTE' && !showArchived && colorFilter === 'pinned',
+      onClick: () => { setActiveTab('NOTE'); setColorFilter('pinned'); setShowArchived(false); setQuery(''); scrollToList(); },
+    },
+    {
+      id: 'archived',
+      label: L('আর্কাইভ', 'Archived'),
+      value: myNotes.filter((n) => prefs.archived.includes(n.id)).length,
+      active: activeTab === 'NOTE' && showArchived,
+      onClick: () => { setActiveTab('NOTE'); setColorFilter('all'); setShowArchived(true); setQuery(''); scrollToList(); },
+    },
+    {
+      id: 'rules',
+      label: L('নিয়মাবলি', 'Rules'),
+      value: myRules.length,
+      active: activeTab === 'RULES',
+      onClick: () => { setActiveTab('RULES'); setQuery(''); scrollToList(); },
+    },
   ];
 
   const iconBtn = 'p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-500/10 transition';
@@ -164,16 +194,19 @@ export const NoteAndRuleView: React.FC = () => {
         </div>
         <div className="relative mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {stats.map((s) => (
-            <div key={s.label} className="rounded-2xl bg-white/12 backdrop-blur border border-white/20 px-4 py-3" style={{ background: 'rgba(255,255,255,0.12)' }}>
+            <button key={s.id} type="button" onClick={s.onClick} aria-pressed={s.active}
+              title={s.label}
+              className={`rounded-2xl backdrop-blur border px-4 py-3 text-left cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${s.active ? 'border-white/80 ring-2 ring-white/90 shadow-lg shadow-teal-950/25' : 'border-white/20'}`}
+              style={{ background: s.active ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)' }}>
               <div className="text-xl font-extrabold tabular-nums">{s.value}</div>
-              <div className="text-[11px] font-bold text-teal-50/80">{s.label}</div>
-            </div>
+              <div className={`text-[11px] font-bold ${s.active ? 'text-white' : 'text-teal-50/80'}`}>{s.label}</div>
+            </button>
           ))}
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className={`rounded-3xl border p-3.5 md:p-4 ${cardBg} shadow-sm`}>
+      <div ref={listRef} className={`scroll-mt-24 rounded-3xl border p-3.5 md:p-4 ${cardBg} shadow-sm`}>
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
