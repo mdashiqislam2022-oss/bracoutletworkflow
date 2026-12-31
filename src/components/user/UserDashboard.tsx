@@ -1145,7 +1145,7 @@ export const UserDashboard: React.FC = () => {
       {/* ============ 2. CHARTS ROW ============ */}
       <section aria-label={isBn ? 'বিশ্লেষণ চার্ট' : 'Analytics charts'} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Activity area chart */}
-        <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
+        <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 flex h-full flex-col rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'কার্যক্রম প্রবাহ' : 'Operational Activity Flow'}</div>
@@ -1161,7 +1161,7 @@ export const UserDashboard: React.FC = () => {
               {outlets.length} {langText.wallets}
             </span>
           </div>
-          <div className="relative mt-2" onMouseLeave={() => setHoverGraphPoint(null)}>
+          <div className="relative mt-2 flex flex-1 flex-col justify-center" onMouseLeave={() => setHoverGraphPoint(null)}>
             {/* Peak sanction label, anchored above the peak bar */}
             <div className="relative h-7" aria-hidden="true">
               <div style={{ left: `${((peakMonthIdx + 0.5) / Math.max(1, monthlyActivity.length)) * 100}%` }}
@@ -1174,7 +1174,7 @@ export const UserDashboard: React.FC = () => {
             <div role="img" className="relative"
               aria-label={isBn ? `মাসিক কার্যক্রম: ${monthlyActivity.map((m) => `${m.label} ${m.count}টি`).join(', ')}` : `Monthly activity: ${monthlyActivity.map((m) => `${m.label} ${m.count}`).join(', ')}`}>
               {/* subtle grid lines behind the bars */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-1 bottom-[30px] h-[104px]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-1 bottom-[30px] h-[152px]">
                 {[0, 33.333, 66.666, 100].map((pct) => (
                   <div key={pct} style={{ bottom: `${pct}%` }}
                     className={`absolute inset-x-0 border-t border-dashed ${pct === 0 ? (isDark ? 'border-teal-700/70' : 'border-[#0F766E]/30') : (isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10')}`} />
@@ -1200,7 +1200,7 @@ export const UserDashboard: React.FC = () => {
                         {isHover ? `${m.label} · ${m.count} ${isBn ? 'টি' : 'items'}` : m.count}
                       </span>
                       {/* bar track + gradient bar */}
-                      <span className="relative flex h-[104px] w-full max-w-[48px] items-end justify-center">
+                      <span className="relative flex h-[152px] w-full max-w-[52px] items-end justify-center">
                         <span aria-hidden="true" className={`absolute inset-0 rounded-t-2xl rounded-b-lg ${isDark ? 'bg-teal-400/[0.07]' : 'bg-[#0F766E]/[0.07]'}`} />
                         <span style={{
                             height: `${barPct}%`, minHeight: '10px', animationDelay: `${0.15 + i * 0.12}s`,
@@ -1231,11 +1231,16 @@ export const UserDashboard: React.FC = () => {
               </div>
             </div>
           </div>
+          <div className={`mt-auto grid grid-cols-3 border-t pt-3 text-center ${isDark ? 'border-white/10' : 'border-[#0B3B39]/10'}`}>
+            <div><span className="block text-sm font-extrabold tabular-nums">{thisMonthCount}</span><span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'এই মাসে' : 'This Month'}</span></div>
+            <div><span className="block text-sm font-extrabold tabular-nums">{lastMonthCount}</span><span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'গত মাসে' : 'Last Month'}</span></div>
+            <div><span className="block text-sm font-extrabold tabular-nums">{monthlyActivity[peakMonthIdx]?.count ?? 0}</span><span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'সর্বোচ্চ মাস' : 'Peak Month'}</span></div>
+          </div>
         </div>
 
         {/* Weekly flow bars (click to filter table) */}
-        <div style={{ animationDelay: '180ms' }} className={`animate-dashboard-card lg:col-span-4 rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
-          <div className="flex items-start justify-between">
+        <div style={{ animationDelay: '180ms' }} className={`animate-dashboard-card lg:col-span-4 flex h-full flex-col overflow-hidden rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
+          <div className="relative z-20 flex items-start justify-between">
             <div>
               <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'সাপ্তাহিক প্রবাহ' : 'Weekly Flow'}</div>
               <div className="mt-1 flex items-baseline gap-2">
@@ -1254,9 +1259,29 @@ export const UserDashboard: React.FC = () => {
             )}
           </div>
           {/* Reference-style indigo mountain area chart */}
-          <div className="relative mt-2" onMouseLeave={() => setHoverWeekday(null)}>
-            <div className="relative" style={{ aspectRatio: '320 / 168', containerType: 'inline-size' }}>
-              <svg viewBox="0 0 320 168" className="block h-full w-full" role="img"
+          <div className="relative mt-2 flex flex-1 flex-col" onMouseLeave={() => setHoverWeekday(null)}>
+            <div className="relative min-h-[198px] flex-1" style={{ containerType: 'inline-size' }}>
+              {/* pale fanned banknotes above the graph, like the reference */}
+              <svg aria-hidden="true" viewBox="0 0 230 160" className="pointer-events-none absolute -top-12 right-[-14px] z-0 w-[62%] max-w-[230px]"
+                style={{ filter: 'drop-shadow(0 14px 18px rgba(0,0,0,0.13))', opacity: isDark ? 0.55 : 1 }}>
+                {[
+                  { r: -24, x: 26, y: 6 },
+                  { r: -13, x: 20, y: 22 },
+                  { r: -2, x: 14, y: 42 },
+                ].map((n, i) => (
+                  <g key={i} transform={`translate(${n.x} ${n.y}) rotate(${n.r} 95 48)`}>
+                    <rect x="0" y="0" width="190" height="96" rx="10"
+                      fill={isDark ? '#2A3138' : '#F5F5F5'} stroke={isDark ? '#3A434C' : '#E2E2E2'} strokeWidth="1.5" />
+                    <rect x="9" y="9" width="172" height="78" rx="7" fill="none"
+                      stroke={isDark ? '#454F59' : '#E7E7E7'} strokeWidth="1.5" />
+                    <circle cx="95" cy="48" r="27" fill={isDark ? '#454F59' : '#DBDBDB'} opacity="0.75" />
+                    <circle cx="26" cy="48" r="10" fill={isDark ? '#454F59' : '#DEDEDE'} opacity="0.7" />
+                    <circle cx="164" cy="48" r="10" fill={isDark ? '#454F59' : '#DEDEDE'} opacity="0.7" />
+                    <circle cx="95" cy="48" r="27" fill="none" stroke={isDark ? '#59636E' : '#CFCFCF'} strokeWidth="1.5" opacity="0.8" />
+                  </g>
+                ))}
+              </svg>
+              <svg viewBox="0 0 320 168" preserveAspectRatio="none" className="absolute inset-0 z-[2] block h-full w-full" role="img"
                 aria-label={isBn ? 'সাপ্তাহিক প্রবাহ গ্রাফ' : 'Weekly flow graph'}>
                 <defs>
                   <linearGradient id="weekly-area-grad" x1="0" y1="0" x2="0" y2="1">
@@ -1318,7 +1343,7 @@ export const UserDashboard: React.FC = () => {
                 </span>
               </div>
               {/* invisible day columns: hover shows bubble, click filters */}
-              <div className="absolute inset-0 grid grid-cols-7" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার' : 'Day of week filter'}>
+              <div className="absolute inset-0 z-20 grid grid-cols-7" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার' : 'Day of week filter'}>
                 {weekdaysList.map((day) => {
                   const count = weekdayStats.counts[day.idx];
                   const isSelected = selectedWeekday === day.idx;
@@ -1348,9 +1373,14 @@ export const UserDashboard: React.FC = () => {
               ))}
             </div>
           </div>
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+          <p className="mt-2 text-[11px] font-semibold text-slate-400">
             {isBn ? 'দিনে ক্লিক করলে সেই দিনের হিসাব দেখাবে।' : 'Click a day to see that day\'s figures.'}
           </p>
+          <div className={`mt-auto grid grid-cols-3 border-t pt-3 text-center ${isDark ? 'border-white/10' : 'border-[#0B3B39]/10'}`}>
+            <div><span className="block text-sm font-extrabold tabular-nums">{weekdayStats.counts[weeklyPeakIdx]}</span><span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'সর্বোচ্চ দিন' : 'Peak Day'}</span></div>
+            <div><span className="block text-sm font-extrabold tabular-nums">{Math.round(weekdayStats.counts.reduce((a, b) => a + b, 0) / 7)}</span><span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'দৈনিক গড়' : 'Daily Avg'}</span></div>
+            <div><span className="block text-sm font-extrabold tabular-nums">{displayedWeeklyInStock}</span><span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'ইন-স্টক' : 'In-Stock'}</span></div>
+          </div>
         </div>
 
         {/* Category donut — exact reference style: clean white card, one
@@ -1363,14 +1393,14 @@ export const UserDashboard: React.FC = () => {
             boxShadow: isDark ? '0 20px 45px rgba(0,0,0,0.45)' : '0 20px 45px rgba(0,0,0,0.07)',
             fontFamily: "'Manrope', 'Hind Siliguri', -apple-system, 'Segoe UI', sans-serif",
           }}
-          className={`animate-dashboard-card lg:col-span-3 rounded-[28px] border p-5 sm:p-6 ${chartCardHover} ${isDark ? 'text-white' : 'text-[#111111]'}`}>
+          className={`animate-dashboard-card lg:col-span-3 flex h-full flex-col rounded-[28px] border p-5 sm:p-6 ${chartCardHover} ${isDark ? 'text-white' : 'text-[#111111]'}`}>
           <div className="flex items-center justify-between">
             <div className={`text-[17px] font-extrabold tracking-[-0.02em] ${isDark ? 'text-white' : 'text-[#111111]'}`}>{langText.contractType}</div>
             <button onClick={() => setIsFilterModalOpen(true)} aria-label={isBn ? 'ক্যাটাগরি ফিল্টার খুলুন' : 'Open category filter'} className="text-slate-300 hover:text-slate-500 cursor-pointer p-1">
               <MoreVertical className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-3 flex flex-col items-center">
+          <div className="mt-3 flex flex-1 flex-col items-center justify-center">
             <div className="relative h-[212px] w-[212px] shrink-0">
               <svg role="img" className="relative h-[212px] w-[212px]" viewBox="0 0 200 200"
                 aria-label={isBn ? `চেক বই ${chequePct}%, ডেবিট কার্ড ${cardPct}%, লোন ${loanPct}%` : `Cheques ${chequePct}%, Cards ${cardPct}%, Loans ${loanPct}%`}>
@@ -1449,7 +1479,7 @@ export const UserDashboard: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className={`mt-4 pt-3 border-t grid grid-cols-3 text-center ${isDark ? 'border-white/10' : 'border-[#F0F0F0]'}`}>
+          <div className={`mt-auto pt-3 border-t grid grid-cols-3 text-center ${isDark ? 'border-white/10' : 'border-[#F0F0F0]'}`}>
             <button type="button" onClick={() => goSection('cheque_cards')} className="cursor-pointer hover:opacity-75">
               <span className="block text-sm font-extrabold tabular-nums tracking-[-0.02em]">{totalChequeLeaves}</span>
               <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'চেকের পাতা' : 'Leaves'}</span>
