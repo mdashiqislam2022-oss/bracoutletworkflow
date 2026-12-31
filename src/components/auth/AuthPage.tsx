@@ -771,7 +771,9 @@ export const AuthPage: React.FC = () => {
   // Auth View Modes (No Admin Forgot mode)
   const [authView, setAuthView] = useState<AuthViewMode>('USER_LOGIN');
   const shouldReduceMotion = useReducedMotion();
-  const viewTransition = { duration: shouldReduceMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] as const };
+  const viewTransition = { duration: shouldReduceMotion ? 0 : 0.55, delay: shouldReduceMotion ? 0 : 0.1, ease: [0.22, 1, 0.36, 1] as const };
+  const guideVariants = { hidden: {}, show: { transition: { staggerChildren: shouldReduceMotion ? 0 : 0.07, delayChildren: shouldReduceMotion ? 0 : 0.18 } } };
+  const guideItem = { hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 14 }, show: { opacity: 1, y: 0, transition: { duration: shouldReduceMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] as const } } };
 
   // User Login State
   const [loginIdentifier, setLoginIdentifier] = useState('');
@@ -1254,11 +1256,11 @@ export const AuthPage: React.FC = () => {
           {/* Intro panel (desktop only) — Design No. 3 glass panel, slides right on Register */}
           <div
             style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(138.1%)' : 'translateX(0)' }}
-            className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-5 bg-gradient-to-br from-[#0B3B39] via-[#0E4A45] to-[#0F766E] text-white p-8 overflow-hidden transition-transform duration-700 will-change-transform transform-gpu ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-5 bg-gradient-to-br from-[#0B3B39] via-[#0E4A45] to-[#0F766E] text-white p-8 overflow-hidden transition-transform duration-[800ms] will-change-transform transform-gpu ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
           >
             {/* Layered waves + mint glow */}
-            <div aria-hidden="true" className="absolute -right-20 -top-24 w-64 h-64 rounded-full bg-[#2DD4BF]/20 blur-2xl" />
-            <div aria-hidden="true" className="absolute -left-24 top-1/3 w-56 h-56 rounded-full bg-white/[0.07] blur-xl" />
+            <div aria-hidden="true" style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(-36px)' : 'translateX(0)' }} className="absolute -right-20 -top-24 w-64 h-64 rounded-full bg-[#2DD4BF]/20 blur-2xl transition-transform duration-[800ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none" />
+            <div aria-hidden="true" style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(24px)' : 'translateX(0)' }} className="absolute -left-24 top-1/3 w-56 h-56 rounded-full bg-white/[0.07] blur-xl transition-transform duration-[800ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none" />
             <svg aria-hidden="true" className="absolute inset-x-0 bottom-0 w-full pointer-events-none" viewBox="0 0 420 190" preserveAspectRatio="none">
               <path d="M0,90 C90,40 170,140 260,105 C330,78 380,95 420,70 L420,190 L0,190 Z" fill="rgba(45,212,191,0.16)" />
               <path d="M0,130 C80,90 180,175 270,140 C340,112 385,128 420,108 L420,190 L0,190 Z" fill="rgba(255,255,255,0.10)" />
@@ -1266,8 +1268,8 @@ export const AuthPage: React.FC = () => {
             </svg>
             <AnimatePresence mode="popLayout" initial={false}>
             {authView === 'USER_SIGNUP' ? (
-            <motion.div key="register-guide" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="relative space-y-4">
-              <div className="space-y-2">
+            <motion.div key="register-guide" variants={guideVariants} initial="hidden" animate="show" exit={{ opacity: 0, x: -32, filter: 'blur(6px)', transition: { duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeIn' } }} className="relative space-y-4">
+              <motion.div variants={guideItem} className="space-y-2">
                 <h1 style={{ fontFamily: AUTH_TITLE_FONT }} className="text-[28px] font-bold leading-snug tracking-tight">
                   {isBn ? 'আউটলেট অ্যাকাউন্ট তৈরি করুন' : 'Create Your Outlet Account'}
                 </h1>
@@ -1276,17 +1278,17 @@ export const AuthPage: React.FC = () => {
                     ? 'সঠিক তথ্য দিয়ে নিবন্ধন সম্পন্ন করুন — আপনার আউটলেটের কাজ এক জায়গা থেকেই পরিচালনা করুন।'
                     : 'Register with correct information to manage your outlet work from one secure place.'}
                 </p>
-              </div>
-              <GlassOutletCard isBn={isBn} />
+              </motion.div>
+              <motion.div variants={guideItem}><motion.div animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}><GlassOutletCard isBn={isBn} /></motion.div></motion.div>
               <ul className="space-y-2 text-[13px] font-medium text-teal-50/95">
-                <li className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Building2 className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'নির্ধারিত আউটলেটের নাম ও কোড সঠিকভাবে দিন' : 'Use your assigned outlet name and code correctly'}</li>
-                <li className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Mail className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'Gmail দিয়ে যাচাই সম্পন্ন করুন' : 'Verify your identity with Gmail'}</li>
-                <li className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Lock className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? '৪-সংখ্যার PIN বেছে নিন ও গোপন রাখুন' : 'Choose a 4-digit PIN and keep it secret'}</li>
+                <motion.li variants={guideItem} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Building2 className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'নির্ধারিত আউটলেটের নাম ও কোড সঠিকভাবে দিন' : 'Use your assigned outlet name and code correctly'}</motion.li>
+                <motion.li variants={guideItem} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Mail className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'Gmail দিয়ে যাচাই সম্পন্ন করুন' : 'Verify your identity with Gmail'}</motion.li>
+                <motion.li variants={guideItem} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Lock className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? '৪-সংখ্যার PIN বেছে নিন ও গোপন রাখুন' : 'Choose a 4-digit PIN and keep it secret'}</motion.li>
               </ul>
             </motion.div>
             ) : (
-            <motion.div key="login-guide" initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="relative space-y-4">
-              <div className="space-y-2">
+            <motion.div key="login-guide" variants={guideVariants} initial="hidden" animate="show" exit={{ opacity: 0, x: 32, filter: 'blur(6px)', transition: { duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeIn' } }} className="relative space-y-4">
+              <motion.div variants={guideItem} className="space-y-2">
                 <h1 style={{ fontFamily: AUTH_TITLE_FONT }} className="text-[28px] font-bold leading-snug tracking-tight">
                   {isBn ? 'আউটলেট ওয়ার্ক পোর্টাল' : 'Outlet Work Portal'}
                 </h1>
@@ -1295,12 +1297,12 @@ export const AuthPage: React.FC = () => {
                     ? 'এজেন্ট ব্যাংকিং আউটলেটের দৈনন্দিন কাজ, হিসাব ও রিপোর্ট — সব এক জায়গায়, নিরাপদে।'
                     : 'Daily outlet operations, accounts and reports for Agent Banking — all in one secure place.'}
                 </p>
-              </div>
-              <GlassOutletCard isBn={isBn} />
+              </motion.div>
+              <motion.div variants={guideItem}><motion.div animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}><GlassOutletCard isBn={isBn} /></motion.div></motion.div>
               <ul className="space-y-2 text-[13px] font-medium text-teal-50/95">
-                <li className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><ShieldCheck className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'সুরক্ষিত লগইন ও সেশন' : 'Secure login & session'}</li>
-                <li className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Building2 className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'আউটলেটভিত্তিক প্রবেশাধিকার' : 'Outlet-based access control'}</li>
-                <li className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Lock className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'আপনার তথ্য সম্পূর্ণ সুরক্ষিত' : 'Your information stays protected'}</li>
+                <motion.li variants={guideItem} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><ShieldCheck className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'সুরক্ষিত লগইন ও সেশন' : 'Secure login & session'}</motion.li>
+                <motion.li variants={guideItem} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Building2 className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'আউটলেটভিত্তিক প্রবেশাধিকার' : 'Outlet-based access control'}</motion.li>
+                <motion.li variants={guideItem} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur px-3 py-2.5"><Lock className="w-6 h-6 p-1 rounded-lg bg-[#2DD4BF]/20 ring-1 ring-[#2DD4BF]/40 text-teal-100 shrink-0" />{isBn ? 'আপনার তথ্য সম্পূর্ণ সুরক্ষিত' : 'Your information stays protected'}</motion.li>
               </ul>
             </motion.div>
             )}
@@ -1321,7 +1323,7 @@ export const AuthPage: React.FC = () => {
       {/* Form Card Container */}
       <div
         id="auth-card-container"
-        className={`relative w-full lg:w-[58%] lg:ml-[42%] min-w-0 lg:h-full flex flex-col justify-center p-5 sm:p-6 lg:transition-transform lg:duration-700 lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform transform-gpu ${authView === 'USER_SIGNUP' ? 'lg:-translate-x-[72.414%]' : 'lg:translate-x-0'} ${
+        className={`relative w-full lg:w-[58%] lg:ml-[42%] min-w-0 lg:h-full flex flex-col justify-center p-5 sm:p-6 lg:transition-transform lg:duration-[800ms] lg:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none will-change-transform transform-gpu ${authView === 'USER_SIGNUP' ? 'lg:-translate-x-[72.414%]' : 'lg:translate-x-0'} ${
           isDark
             ? 'bg-[#0B2422] text-white'
             : 'bg-[#FFFEFA] text-slate-900'
@@ -1379,9 +1381,9 @@ export const AuthPage: React.FC = () => {
           {authView === 'USER_LOGIN' && (
             <motion.div
               key="USER_LOGIN"
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
+              initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -32, scale: shouldReduceMotion ? 1 : 0.985, filter: shouldReduceMotion ? 'blur(0px)' : 'blur(6px)' }}
+              animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, x: shouldReduceMotion ? 0 : 32, scale: shouldReduceMotion ? 1 : 0.985, filter: shouldReduceMotion ? 'blur(0px)' : 'blur(6px)', transition: { duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeIn' } }}
               transition={viewTransition}
               className="space-y-6"
             >
@@ -1559,9 +1561,9 @@ export const AuthPage: React.FC = () => {
           {authView === 'USER_SIGNUP' && (
             <motion.div
               key="USER_SIGNUP"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
+              initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 32, scale: shouldReduceMotion ? 1 : 0.985, filter: shouldReduceMotion ? 'blur(0px)' : 'blur(6px)' }}
+              animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, x: shouldReduceMotion ? 0 : -32, scale: shouldReduceMotion ? 1 : 0.985, filter: shouldReduceMotion ? 'blur(0px)' : 'blur(6px)', transition: { duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeIn' } }}
               transition={viewTransition}
               className="space-y-3"
             >
