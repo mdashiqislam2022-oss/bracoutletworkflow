@@ -102,6 +102,10 @@ export const UserDashboard: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [frontCard, setFrontCard] = useState(0);
   const [hoverCard, setHoverCard] = useState<number | null>(null);
+  const [dragX, setDragX] = useState<number | null>(null);
+  const [flyingCard, setFlyingCard] = useState<number | null>(null);
+  const dragRef = useRef<{ startX: number; dx: number; pointerId: number } | null>(null);
+  const suppressClickRef = useRef(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -736,8 +740,8 @@ export const UserDashboard: React.FC = () => {
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
-            <div className="relative w-full sm:w-[380px] shrink-0">
-              <div className="relative h-[248px] sm:h-[262px]" role="group" aria-label={isBn ? 'গুরুত্বপূর্ণ সেকশনের কার্ড' : 'Important section cards'}>
+            <div className="relative w-full sm:w-[400px] shrink-0">
+              <div className="relative h-[292px] sm:h-[306px]" role="group" aria-label={isBn ? 'গুরুত্বপূর্ণ সেকশনের কার্ড' : 'Important section cards'}>
                 {[
                   {
                     id: 'profile', icon: Landmark,
@@ -784,15 +788,23 @@ export const UserDashboard: React.FC = () => {
                     bg: 'linear-gradient(135deg,#881337 0%,#E11D48 55%,#FB923C 110%)', glow: 'rgba(251,146,60,0.45)'
                   }
                 ].map((card, i) => {
-                  const depth = (i - frontCard + 4) % 4;
+                  const effectiveFront = flyingCard !== null ? (flyingCard + 1) % 4 : frontCard;
+                  const depth = i === flyingCard ? 0 : (i - effectiveFront + 4) % 4;
                   const enabled = isSectionEnabledForMe(card.id);
                   const poses = [
                     'translate(0px,0px) rotate(-2deg) scale(1)',
-                    'translate(16px,12px) rotate(3.5deg) scale(0.97)',
-                    'translate(-14px,20px) rotate(-5deg) scale(0.945)',
-                    'translate(24px,28px) rotate(6deg) scale(0.92)'
+                    'translate(24px,-18px) rotate(3deg) scale(0.975)',
+                    'translate(44px,-34px) rotate(6.5deg) scale(0.95)',
+                    'translate(60px,-48px) rotate(10deg) scale(0.925)'
                   ];
-                  const lift = hoverCard === i ? ' translateY(-8px)' : '';
+                  const isDragging = depth === 0 && dragX !== null && flyingCard === null;
+                  const isFlying = i === flyingCard;
+                  const dragTransform = isFlying
+                    ? `translate(${(dragX ?? 1) > 0 ? 560 : -560}px,-30px) rotate(${(dragX ?? 1) > 0 ? 16 : -16}deg) scale(0.96)`
+                    : isDragging
+                      ? `translate(${dragX}px,${Math.abs(dragX ?? 0) * -0.04}px) rotate(${-2 + (dragX ?? 0) * 0.045}deg) scale(1.02)`
+                      : null;
+                  const lift = hoverCard === i && depth !== 0 ? ' translateY(-8px)' : '';
                   const Icon = card.icon;
                   return (
                     <button
@@ -800,7 +812,37 @@ export const UserDashboard: React.FC = () => {
                       type="button"
                       onMouseEnter={() => setHoverCard(i)}
                       onMouseLeave={() => setHoverCard(null)}
+                      onPointerDown={(e) => {
+                        if (depth !== 0 || flyingCard !== null) return;
+                        dragRef.current = { startX: e.clientX, dx: 0, pointerId: e.pointerId };
+                        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                      }}
+                      onPointerMove={(e) => {
+                        const d = dragRef.current;
+                        if (!d || d.pointerId !== e.pointerId || depth !== 0) return;
+                        d.dx = e.clientX - d.startX;
+                        if (Math.abs(d.dx) > 4) setDragX(d.dx);
+                      }}
+                      onPointerUp={(e) => {
+                        const d = dragRef.current;
+                        if (!d || d.pointerId !== e.pointerId) return;
+                        dragRef.current = null;
+                        if (Math.abs(d.dx) > 8) suppressClickRef.current = Date.now();
+                        if (Math.abs(d.dx) > 90) {
+                          setDragX(d.dx);
+                          setFlyingCard(i);
+                          window.setTimeout(() => {
+                            setFrontCard((i + 1) % 4);
+                            setFlyingCard(null);
+                            setDragX(null);
+                          }, 420);
+                        } else {
+                          setDragX(null);
+                        }
+                      }}
+                      onPointerCancel={() => { dragRef.current = null; setDragX(null); }}
                       onClick={() => {
+                        if (Date.now() - suppressClickRef.current < 350) return;
                         if (depth !== 0) { setFrontCard(i); return; }
                         if (!enabled) { addToast(isBn ? 'এই সেকশনটি অ্যাডমিন বন্ধ রেখেছেন' : 'This section has been disabled by Admin', 'error'); return; }
                         goSection(card.id);
@@ -808,13 +850,13 @@ export const UserDashboard: React.FC = () => {
                       aria-label={depth === 0
                         ? (isBn ? `${card.eyebrow} সেকশনে যান` : `Open ${card.eyebrow}`)
                         : (isBn ? `${card.eyebrow} কার্ড সামনে আনুন` : `Bring ${card.eyebrow} card to front`)}
-                      className={`absolute inset-x-2 top-0 text-left rounded-[24px] p-5 overflow-hidden text-white ${enabled ? 'cursor-pointer' : 'saturate-50'} ${depth === 0 && !enabled ? 'opacity-80' : ''}`}
+                      className={`absolute left-0 top-[52px] w-[min(330px,86%)] text-left rounded-[24px] p-5 overflow-hidden text-white select-none ${depth === 0 ? 'cursor-grab active:cursor-grabbing touch-none' : 'cursor-pointer'} ${enabled ? '' : 'saturate-50'} ${depth === 0 && !enabled ? 'opacity-80' : ''}`}
                       style={{
                         background: card.bg,
-                        transform: poses[depth] + lift,
-                        zIndex: 40 - depth * 10,
-                        opacity: depth === 3 ? 0.92 : 1,
-                        transition: 'transform 720ms cubic-bezier(0.22,1.25,0.36,1), opacity 500ms ease, box-shadow 500ms ease',
+                        transform: dragTransform ?? (poses[depth] + lift),
+                        zIndex: isFlying ? 50 : 40 - depth * 10,
+                        opacity: isFlying ? 0 : depth === 3 ? 0.94 : 1,
+                        transition: isDragging ? 'none' : 'transform 720ms cubic-bezier(0.22,1.25,0.36,1), opacity 420ms ease, box-shadow 500ms ease',
                         boxShadow: `0 ${26 - depth * 4}px ${44 - depth * 6}px -16px rgba(0,0,0,0.55), 0 10px 28px -10px ${card.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`,
                         willChange: 'transform'
                       }}
@@ -865,7 +907,7 @@ export const UserDashboard: React.FC = () => {
                   <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => setFrontCard(i)}
                     className={`rounded-full transition-all duration-500 cursor-pointer ${frontCard === i ? 'w-6 h-2 bg-[#2DD4BF]' : 'w-2 h-2 bg-white/35 hover:bg-white/60'}`} />
                 ))}
-                <span className="ml-2 text-[11px] font-semibold text-teal-100/75">{isBn ? 'কার্ডে ট্যাপ করুন' : 'Tap a card'}</span>
+                <span className="ml-2 text-[11px] font-semibold text-teal-100/75">{isBn ? 'কার্ড টেনে সরান' : 'Drag a card'}</span>
               </div>
             </div>
           </div>
