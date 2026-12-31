@@ -680,14 +680,21 @@ export const UserDashboard: React.FC = () => {
       {/* ============ 1. PREMIUM BANKING HERO ============ */}
       <section
         aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
-        className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white shadow-[0_30px_60px_-30px_rgba(11,59,57,0.65)]"
-        style={{ background: 'linear-gradient(120deg,#062B29 0%,#0B3B39 42%,#0F766E 100%)' }}
+        className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-white/10 shadow-[0_35px_70px_-28px_rgba(4,47,46,0.75)]"
+        style={{ background: 'radial-gradient(1100px 520px at 88% -10%, rgba(45,212,191,0.38), transparent 55%), radial-gradient(800px 460px at -10% 115%, rgba(16,185,129,0.30), transparent 55%), linear-gradient(118deg,#03211F 0%,#063B37 34%,#0B554C 62%,#0E7A6B 88%,#119B84 100%)' }}
       >
-        {/* restrained mint glow + fine grid, banking-clean */}
-        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-96 h-96 rounded-full bg-[#2DD4BF]/20 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 left-1/3 w-80 h-80 rounded-full bg-[#2DD4BF]/10 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.05]"
+        {/* premium banking mesh: mint/emerald glows, fine grid, layered waves, top sheen */}
+        <div aria-hidden="true" className="pointer-events-none absolute -top-36 -right-20 w-[26rem] h-[26rem] rounded-full bg-[#2DD4BF]/25 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-44 left-1/4 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-[42%] w-56 h-56 rounded-full bg-[#99F6E4]/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.045]"
           style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 opacity-70" viewBox="0 0 1200 180" preserveAspectRatio="none">
+          <path d="M0,120 C220,60 420,170 650,115 C860,65 1020,140 1200,90 L1200,180 L0,180 Z" fill="rgba(45,212,191,0.10)" />
+          <path d="M0,145 C260,95 480,180 720,135 C930,95 1060,160 1200,125 L1200,180 L0,180 Z" fill="rgba(153,246,228,0.08)" />
+          <path d="M0,118 C220,58 420,168 650,113 C860,63 1020,138 1200,88" fill="none" stroke="rgba(153,246,228,0.35)" strokeWidth="1.4" />
+        </svg>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#99F6E4]/70 to-transparent" />
 
         <div className="relative p-5 sm:p-7">
           <div className="flex flex-col xl:flex-row xl:items-start gap-6">
@@ -718,7 +725,7 @@ export const UserDashboard: React.FC = () => {
                   { label: isBn ? 'কুরিয়ার পেন্ডিং' : 'Courier Pending', value: courierStats.loaded ? String(courierStats.pending) : '—' },
                   { label: isBn ? 'অপঠিত নোটিশ' : 'Unread Notices', value: String(unreadNotices) }
                 ].map((k) => (
-                  <div key={k.label} className="rounded-2xl bg-white/[0.08] border border-white/10 backdrop-blur-md px-3.5 py-3">
+                  <div key={k.label} className="rounded-2xl bg-gradient-to-br from-white/[0.14] to-white/[0.05] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md px-3.5 py-3">
                     <div style={fontTitle} className="text-xl font-bold tabular-nums leading-6">{k.value}</div>
                     <div className="text-[10px] font-bold uppercase tracking-wider text-teal-100/70">{k.label}</div>
                   </div>
@@ -732,28 +739,36 @@ export const UserDashboard: React.FC = () => {
               onClick={() => goSection('profile')}
               disabled={!isSectionEnabledForMe('profile')}
               aria-label={isBn ? `প্রোফাইল ও আউটলেট তথ্য — ${currentUser.fullName}, ${currentUser.outletName}` : `AFO profile and outlet details — ${currentUser.fullName}, ${currentUser.outletName}`}
-              className="group relative w-full sm:w-[340px] shrink-0 text-left rounded-[22px] border border-white/25 bg-white/[0.10] backdrop-blur-xl p-5 shadow-2xl transition-all duration-300 enabled:hover:-translate-y-1 enabled:cursor-pointer disabled:opacity-60"
+              className="group relative w-full sm:w-[340px] shrink-0 overflow-hidden text-left rounded-[24px] p-5 backdrop-blur-xl transition-all duration-500 enabled:hover:-translate-y-1.5 enabled:hover:rotate-[-0.6deg] enabled:cursor-pointer disabled:opacity-60 shadow-[0_28px_50px_-18px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]"
+              style={{ background: 'linear-gradient(135deg, rgba(204,251,241,0.22) 0%, rgba(45,212,191,0.14) 38%, rgba(6,59,55,0.42) 100%)', border: '1px solid transparent', backgroundClip: 'padding-box' }}
             >
-              <div aria-hidden="true" className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-[#2DD4BF]/25 blur-2xl" />
+              {/* gradient border + holographic sheen + guilloche pattern */}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[24px] p-px" style={{ background: 'linear-gradient(135deg, rgba(153,246,228,0.85), rgba(255,255,255,0.18) 40%, rgba(45,212,191,0.55) 75%, rgba(204,251,241,0.8))', WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude' }} />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 transition-transform duration-700 group-hover:translate-x-6" style={{ background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.22) 45%, rgba(153,246,228,0.28) 52%, transparent 68%)' }} />
+              <svg aria-hidden="true" className="pointer-events-none absolute -right-14 -bottom-20 w-64 h-64 opacity-[0.16]" viewBox="0 0 200 200" fill="none" stroke="#99F6E4">
+                {[18,34,50,66,82,98].map((r) => <circle key={r} cx="100" cy="100" r={r} strokeWidth="1" />)}
+              </svg>
+              <div aria-hidden="true" className="absolute -top-12 -right-8 w-44 h-44 rounded-full bg-[#2DD4BF]/30 blur-2xl" />
+              <div aria-hidden="true" className="absolute -bottom-14 -left-8 w-36 h-36 rounded-full bg-emerald-300/20 blur-2xl" />
               <div className="relative flex items-start justify-between">
                 <div>
                   <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#99F6E4]">{isBn ? 'আউটলেট ব্যাংকিং' : 'Outlet Banking'}</div>
                   <div style={fontTitle} className="mt-1 text-base font-bold leading-5">{currentUser.outletName}</div>
                 </div>
-                <span className="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-xs font-extrabold" aria-hidden="true">{initials}</span>
+                <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#99F6E4]/35 to-white/10 border border-[#99F6E4]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] flex items-center justify-center text-xs font-extrabold" aria-hidden="true">{initials}</span>
               </div>
               <div className="relative mt-5 flex items-center justify-between">
                 {/* chip */}
                 <svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true" className="drop-shadow">
-                  <rect x="1" y="1" width="36" height="26" rx="5" fill="none" stroke="#99F6E4" strokeWidth="1.6" />
-                  <path d="M1 10h11M1 18h11M26 10h11M26 18h11M12 1v26M26 1v26" stroke="#99F6E4" strokeWidth="1.2" fill="none" />
+                  <rect x="1" y="1" width="36" height="26" rx="5" fill="none" stroke="#F5D67B" strokeWidth="1.6" />
+                  <rect x="12" y="8" width="14" height="12" rx="3" fill="rgba(245,214,123,0.22)" stroke="#F5D67B" strokeWidth="1.1" /><path d="M1 10h11M1 18h11M26 10h11M26 18h11M12 1v26M26 1v26" stroke="#F5D67B" strokeWidth="1.2" fill="none" />
                 </svg>
                 {/* contactless arcs */}
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#99F6E4" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 9a5 5 0 0 1 0 6M9.5 6.5a9 9 0 0 1 0 11M13 4a13 13 0 0 1 0 16" />
                 </svg>
               </div>
-              <div className="relative mt-4 font-mono text-[15px] tracking-[0.18em] tabular-nums text-teal-50">
+              <div className="relative mt-4 font-mono text-[15px] font-semibold tracking-[0.18em] tabular-nums text-white [text-shadow:0_1px_0_rgba(0,0,0,0.45),0_-1px_0_rgba(255,255,255,0.25)]">
                 ••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;{cardNumber}
               </div>
               <div className="relative mt-4 flex items-end justify-between text-[11px]">
