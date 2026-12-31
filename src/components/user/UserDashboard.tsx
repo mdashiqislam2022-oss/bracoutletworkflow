@@ -722,21 +722,21 @@ export const UserDashboard: React.FC = () => {
       {/* ============ 1. PREMIUM BANKING HERO ============ */}
       <section
         aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
-        className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-white/10 shadow-[0_35px_70px_-28px_rgba(4,47,46,0.75)]"
-         style={{ background: 'radial-gradient(1000px 520px at 92% -12%, rgba(56,189,248,0.40), transparent 55%), radial-gradient(760px 480px at -8% 112%, rgba(99,102,241,0.45), transparent 58%), radial-gradient(520px 340px at 48% 118%, rgba(245,214,123,0.16), transparent 60%), linear-gradient(122deg,#070B2E 0%,#12275A 32%,#0B4F6C 62%,#0E7490 84%,#0D9488 100%)' }}
+        className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-white/10 shadow-[0_35px_70px_-28px_rgba(46,16,101,0.80)]"
+         style={{ background: 'radial-gradient(1000px 520px at 92% -12%, rgba(45,212,191,0.38), transparent 55%), radial-gradient(820px 500px at -8% 112%, rgba(192,38,211,0.34), transparent 58%), radial-gradient(560px 360px at 46% 118%, rgba(245,158,11,0.14), transparent 60%), linear-gradient(122deg,#1B0533 0%,#3B0764 30%,#4C1D95 52%,#312E81 74%,#115E59 100%)' }}
       >
-        {/* premium banking mesh: mint/emerald glows, fine grid, layered waves, top sheen */}
-        <div aria-hidden="true" className="pointer-events-none absolute -top-36 -right-20 w-[26rem] h-[26rem] rounded-full bg-sky-400/25 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-44 left-1/4 w-96 h-96 rounded-full bg-indigo-400/25 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-[42%] w-56 h-56 rounded-full bg-[#99F6E4]/10 blur-3xl" />
+        {/* premium banking mesh: violet-plum/indigo/teal glows, fine grid, layered waves, top sheen */}
+        <div aria-hidden="true" className="pointer-events-none absolute -top-36 -right-20 w-[26rem] h-[26rem] rounded-full bg-teal-400/25 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-44 left-1/4 w-96 h-96 rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-[42%] w-56 h-56 rounded-full bg-violet-400/15 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.045]"
           style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
         <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 opacity-70" viewBox="0 0 1200 180" preserveAspectRatio="none">
-          <path d="M0,120 C220,60 420,170 650,115 C860,65 1020,140 1200,90 L1200,180 L0,180 Z" fill="rgba(45,212,191,0.10)" />
-          <path d="M0,145 C260,95 480,180 720,135 C930,95 1060,160 1200,125 L1200,180 L0,180 Z" fill="rgba(153,246,228,0.08)" />
-          <path d="M0,118 C220,58 420,168 650,113 C860,63 1020,138 1200,88" fill="none" stroke="rgba(153,246,228,0.35)" strokeWidth="1.4" />
+          <path d="M0,120 C220,60 420,170 650,115 C860,65 1020,140 1200,90 L1200,180 L0,180 Z" fill="rgba(192,38,211,0.10)" />
+          <path d="M0,145 C260,95 480,180 720,135 C930,95 1060,160 1200,125 L1200,180 L0,180 Z" fill="rgba(45,212,191,0.09)" />
+          <path d="M0,118 C220,58 420,168 650,113 C860,63 1020,138 1200,88" fill="none" stroke="rgba(240,171,252,0.35)" strokeWidth="1.4" />
         </svg>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#99F6E4]/70 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-300/70 to-transparent" />
 
         <div className="relative p-5 sm:p-7">
           <div className="flex flex-col xl:flex-row xl:items-start gap-6">
