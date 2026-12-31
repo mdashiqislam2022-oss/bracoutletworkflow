@@ -288,12 +288,30 @@ input[type='number'] {
 .animate-graph-halo {
   animation: graph-halo-pulse 2.2s ease-in-out infinite;
 }
+/* Dashboard monthly column chart: staggered bar grow-up + value fade */
+@keyframes bar-grow-up {
+  0% { transform: scaleY(0); }
+  100% { transform: scaleY(1); }
+}
+.animate-bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bar-value-in {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-bar-value {
+  animation: bar-value-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-dashboard-card,
   .animate-draw-bezier,
   .animate-graph-area,
   .animate-graph-dot,
   .animate-graph-halo,
+  .animate-bar-grow,
+  .animate-bar-value,
   .animate-peak-badge {
     animation: none !important;
     stroke-dashoffset: 0 !important;

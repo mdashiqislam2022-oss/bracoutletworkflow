@@ -275,43 +275,9 @@ export const UserDashboard: React.FC = () => {
     });
   }, [chequeBooks, debitCards, loanRecords, userSubmissions, grandTotal, isBn]);
 
-  // Compute Bezier points across 400x100 SVG viewbox
-  const curveDetails = useMemo(() => {
-    const vals = monthlyActivity.map((m) => m.val);
-    const maxVal = Math.max(...vals, 1);
-    const xCoords = [20, 110, 200, 290, 380];
-    const yCoords = vals.map((v) => Math.round(80 - (v / maxVal) * 55));
-
-    let peakIdx = 3;
-    let highest = -1;
-    vals.forEach((v, idx) => {
-      if (v > highest) {
-        highest = v;
-        peakIdx = idx;
-      }
-    });
-
-    const p0 = { x: xCoords[0], y: yCoords[0] };
-    const p1 = { x: xCoords[1], y: yCoords[1] };
-    const p2 = { x: xCoords[2], y: yCoords[2] };
-    const p3 = { x: xCoords[3], y: yCoords[3] };
-    const p4 = { x: xCoords[4], y: yCoords[4] };
-
-    const pathString = `M ${p0.x},${p0.y} C ${(p0.x + p1.x) / 2},${p0.y} ${(p0.x + p1.x) / 2},${p1.y} ${p1.x},${p1.y} C ${(p1.x + p2.x) / 2},${p1.y} ${(p1.x + p2.x) / 2},${p2.y} ${p2.x},${p2.y} C ${(p2.x + p3.x) / 2},${p2.y} ${(p2.x + p3.x) / 2},${p3.y} ${p3.x},${p3.y} C ${(p3.x + p4.x) / 2},${p3.y} ${(p3.x + p4.x) / 2},${p4.y} ${p4.x},${p4.y}`;
-
-    const peakX = xCoords[peakIdx];
-    const peakY = yCoords[peakIdx];
-    const peakPctRight = `${Math.max(10, Math.min(65, Math.round(100 - (peakX / 400) * 100 - 6)))}%`;
-
-    return {
-      pathString,
-      peakX,
-      peakY,
-      peakIdx,
-      peakMonth: monthlyActivity[peakIdx]?.label || (isBn ? 'সর্বোচ্চ' : 'Peak'),
-      peakPctRight
-    };
-  }, [monthlyActivity]);
+  // Peak month + scale for the monthly column chart
+  const maxMonthlyVal = Math.max(1, ...monthlyActivity.map((m) => m.val));
+  const peakMonthIdx = monthlyActivity.findIndex((m) => m.val === maxMonthlyVal);
 
   // Weekday distribution calculation for Weekly Flow
   const weekdayStats = useMemo(() => {
@@ -644,10 +610,6 @@ export const UserDashboard: React.FC = () => {
   };
 
   const maxWeekdayCount = Math.max(1, ...weekdayStats.counts);
-  const chartPoints = monthlyActivity.map((m, i) => {
-    const maxVal = Math.max(1, ...monthlyActivity.map((x) => x.val));
-    return { x: [20, 110, 200, 290, 380][i], y: Math.round(80 - (m.val / maxVal) * 55), ...m };
-  });
 
   const cardBase = isDark
     ? 'bg-[#0C2F2D] border-teal-800/50 text-white shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)]'
@@ -1164,81 +1126,74 @@ export const UserDashboard: React.FC = () => {
             </span>
           </div>
           <div className="relative mt-2" onMouseLeave={() => setHoverGraphPoint(null)}>
-            {/* soft glow behind the curve */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-6 h-24 rounded-full bg-[#2DD4BF]/15 blur-2xl" />
-            <svg role="img" className="relative w-full h-40 overflow-visible" viewBox="0 0 400 112" preserveAspectRatio="none"
-              aria-label={isBn ? `মাসিক কার্যক্রম: ${monthlyActivity.map((m) => `${m.label} ${m.count}টি`).join(', ')}` : `Monthly activity: ${monthlyActivity.map((m) => `${m.label} ${m.count}`).join(', ')}`}>
-              <defs>
-                <linearGradient id="dashArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.42" />
-                  <stop offset="55%" stopColor="#2DD4BF" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0.01" />
-                </linearGradient>
-                <linearGradient id="dashLine" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#0B3B39" />
-                  <stop offset="55%" stopColor="#0F766E" />
-                  <stop offset="100%" stopColor="#2DD4BF" />
-                </linearGradient>
-                <filter id="dashLineGlow" x="-20%" y="-60%" width="140%" height="220%">
-                  <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#14B8A6" floodOpacity="0.45" />
-                </filter>
-              </defs>
-              {[22, 46, 70].map((y) => (
-                <line key={y} x1="10" y1={y} x2="390" y2={y} stroke={isDark ? '#134E4A' : '#DCEFEA'} strokeWidth="1" strokeDasharray="2 5" strokeLinecap="round" />
-              ))}
-              {chartPoints.map((pt) => (
-                <line key={`guide-${pt.monthKey}`} x1={pt.x} y1="12" x2={pt.x} y2="96" stroke={isDark ? '#134E4A' : '#E6F2EE'} strokeWidth="1" strokeDasharray="2 6" opacity="0.7" />
-              ))}
-              <line x1="10" y1="96" x2="390" y2="96" stroke={isDark ? '#155E56' : '#C8E4DC'} strokeWidth="1.2" strokeLinecap="round" />
-              <path d={`${curveDetails.pathString} L 380,96 L 20,96 Z`} fill="url(#dashArea)" className="animate-graph-area" />
-              <path d={curveDetails.pathString} fill="none" stroke={isDark ? '#2DD4BF' : 'url(#dashLine)'} strokeWidth="3.5" strokeLinecap="round" filter="url(#dashLineGlow)" className="animate-draw-bezier" />
-              {hoverGraphPoint !== null && chartPoints[hoverGraphPoint] && (
-                <line x1={chartPoints[hoverGraphPoint].x} y1="10" x2={chartPoints[hoverGraphPoint].x} y2="96"
-                  stroke="#14B8A6" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.65" />
-              )}
-              {chartPoints.map((pt, i) => {
-                const isPeak = i === curveDetails.peakIdx;
-                const isHover = i === hoverGraphPoint;
-                return (
-                  <g key={pt.monthKey} className="animate-graph-dot" style={{ animationDelay: `${0.55 + i * 0.16}s`, transformBox: 'fill-box', transformOrigin: 'center' }}>
-                    {(isPeak || isHover) && (
-                      <circle cx={pt.x} cy={pt.y} r={isHover ? 13 : 11} fill="#2DD4BF" opacity="0.28" className="animate-graph-halo" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
-                    )}
-                    <circle cx={pt.x} cy={pt.y} r={isHover ? 7 : isPeak ? 6 : 4.5}
-                      fill={isPeak || isHover ? '#14B8A6' : isDark ? '#0C2F2D' : '#FFFEFA'}
-                      stroke={isDark ? '#2DD4BF' : '#0F766E'} strokeWidth="2.4"
-                      className="transition-all duration-200" />
-                    <circle cx={pt.x} cy={pt.y} r={isHover ? 2.6 : 1.9} fill="#FFFFFF" />
-                    <circle cx={pt.x} cy={pt.y} r="18" fill="transparent" className="cursor-pointer"
-                      onMouseEnter={() => setHoverGraphPoint(i)} onClick={() => setHoverGraphPoint(i)}>
-                      <title>{pt.label}: {pt.count}</title>
-                    </circle>
-                  </g>
-                );
-              })}
-            </svg>
-            {/* Peak sanction label, anchored above the peak point */}
-            <div style={{ left: `${(curveDetails.peakX / 400) * 100}%` }}
-              className="animate-peak-badge absolute -top-1 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-[#99F6E4] shadow-md shadow-teal-900/25 tabular-nums pointer-events-none">
-              <span className="absolute inset-0 rounded-full" style={{ background: 'linear-gradient(90deg,#0B3B39,#0F766E)' }} aria-hidden="true" />
-              <span className="relative">{isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} {fmtMoney(peakLoanAmount)}</span>
-            </div>
-            {/* Hover tooltip for the touched point */}
-            {hoverGraphPoint !== null && chartPoints[hoverGraphPoint] && (
-              <div style={{ left: `${(chartPoints[hoverGraphPoint].x / 400) * 100}%`, top: `${(chartPoints[hoverGraphPoint].y / 112) * 100}%` }}
-                className="absolute z-10 -translate-x-1/2 -translate-y-[135%] whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg shadow-teal-900/30 tabular-nums pointer-events-none"
-                role="status">
-                <span className="absolute inset-0 rounded-xl" style={{ background: 'linear-gradient(135deg,#0B3B39,#0F766E)' }} aria-hidden="true" />
-                <span className="relative">{chartPoints[hoverGraphPoint].label} · {chartPoints[hoverGraphPoint].count} {isBn ? 'টি' : 'items'}</span>
+            {/* Peak sanction label, anchored above the peak bar */}
+            <div className="relative h-7" aria-hidden="true">
+              <div style={{ left: `${((peakMonthIdx + 0.5) / Math.max(1, monthlyActivity.length)) * 100}%` }}
+                className="animate-peak-badge absolute top-0 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-[#FEF3C7] shadow-md shadow-amber-900/25 tabular-nums pointer-events-none">
+                <span className="absolute inset-0 rounded-full" style={{ background: 'linear-gradient(90deg,#92400E,#D97706)' }} aria-hidden="true" />
+                <span className="relative">{isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} {fmtMoney(peakLoanAmount)}</span>
               </div>
-            )}
-          </div>
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 tabular-nums" aria-hidden="true">
-            {monthlyActivity.map((m, idx) => (
-              <span key={m.monthKey} className={`rounded-full px-2 py-0.5 transition-colors ${idx === curveDetails.peakIdx ? (isDark ? 'bg-[#0E3A37] text-white' : 'bg-[#E6F4F0] text-[#0B3B39]') : ''} ${idx === hoverGraphPoint ? (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]') : ''}`}>
-                {m.label} · {m.count}
-              </span>
-            ))}
+            </div>
+            {/* Modern rounded column chart */}
+            <div role="img" className="relative"
+              aria-label={isBn ? `মাসিক কার্যক্রম: ${monthlyActivity.map((m) => `${m.label} ${m.count}টি`).join(', ')}` : `Monthly activity: ${monthlyActivity.map((m) => `${m.label} ${m.count}`).join(', ')}`}>
+              {/* subtle grid lines behind the bars */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-1 bottom-[30px] h-[104px]">
+                {[0, 33.333, 66.666, 100].map((pct) => (
+                  <div key={pct} style={{ bottom: `${pct}%` }}
+                    className={`absolute inset-x-0 border-t border-dashed ${pct === 0 ? (isDark ? 'border-teal-700/70' : 'border-[#0F766E]/30') : (isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10')}`} />
+                ))}
+              </div>
+              <div className="relative flex items-end justify-between gap-2 sm:gap-4 px-1">
+                {monthlyActivity.map((m, i) => {
+                  const isPeak = i === peakMonthIdx;
+                  const isHover = i === hoverGraphPoint;
+                  const barPct = Math.max(7, Math.round((m.val / maxMonthlyVal) * 100));
+                  return (
+                    <div key={m.monthKey}
+                      className="group relative flex flex-1 flex-col items-center justify-end cursor-pointer"
+                      onMouseEnter={() => setHoverGraphPoint(i)} onClick={() => setHoverGraphPoint(i)}
+                      title={`${m.label}: ${m.count}`}>
+                      {/* value label / hover tooltip above the bar */}
+                      <span style={{ animationDelay: `${0.35 + i * 0.12}s` }}
+                        className={`animate-bar-value relative z-10 mb-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums transition-all duration-200 ${isPeak
+                          ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md shadow-amber-600/30'
+                          : isHover
+                            ? 'bg-[#0B3B39] text-[#99F6E4] shadow-md shadow-teal-900/25 dark:bg-[#0F766E] dark:text-white'
+                            : isDark ? 'text-teal-100/80' : 'text-[#0E4A45]/80'}`}>
+                        {isHover ? `${m.label} · ${m.count} ${isBn ? 'টি' : 'items'}` : m.count}
+                      </span>
+                      {/* bar track + gradient bar */}
+                      <span className="relative flex h-[104px] w-full max-w-[48px] items-end justify-center">
+                        <span aria-hidden="true" className={`absolute inset-0 rounded-t-2xl rounded-b-lg ${isDark ? 'bg-teal-400/[0.07]' : 'bg-[#0F766E]/[0.07]'}`} />
+                        <span style={{
+                            height: `${barPct}%`, minHeight: '10px', animationDelay: `${0.15 + i * 0.12}s`,
+                            background: isPeak
+                              ? 'linear-gradient(180deg,#FBBF24 0%,#F59E0B 55%,#D97706 100%)'
+                              : isDark
+                                ? 'linear-gradient(180deg,#2DD4BF 0%,#14B8A6 55%,#0F766E 100%)'
+                                : 'linear-gradient(180deg,#2DD4BF 0%,#0F766E 60%,#0B5E52 100%)'
+                          }}
+                          className={`animate-bar-grow relative w-full overflow-hidden rounded-t-2xl rounded-b-lg transition-all duration-300 group-hover:brightness-110 ${isPeak
+                            ? 'shadow-[0_12px_24px_-10px_rgba(217,119,6,0.65)] ring-1 ring-amber-300/70'
+                            : 'shadow-[0_12px_24px_-12px_rgba(15,118,110,0.55)]'}`}>
+                          <span aria-hidden="true" className="absolute inset-y-0 left-[14%] w-[26%] rounded-full bg-white/25 blur-[2px]" />
+                          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-white/35 to-transparent" />
+                        </span>
+                      </span>
+                      {/* month label */}
+                      <span className={`mt-2 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums transition-colors ${isPeak
+                        ? (isDark ? 'bg-amber-400/15 text-amber-200' : 'bg-amber-100 text-amber-800')
+                        : isHover
+                          ? (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]')
+                          : 'text-slate-400'}`}>
+                        {m.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 
