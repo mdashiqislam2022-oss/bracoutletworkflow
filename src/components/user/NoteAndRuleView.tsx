@@ -38,6 +38,10 @@ export const NoteAndRuleView: React.FC = () => {
   const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100' : 'bg-white border-[#DDE7E2] text-slate-900';
   const muted = isDark ? 'text-slate-400' : 'text-slate-500';
+  // Soft frosted-glass popup backdrop: light white blur, no dark overlay/shadow.
+  const popupBackdrop = isDark
+    ? 'bg-white/10 backdrop-blur-md backdrop-saturate-150'
+    : 'bg-white/35 backdrop-blur-md backdrop-saturate-150';
 
   const storageKey = `note-prefs-${currentUser?.id || 'guest'}`;
   const [prefs, setPrefs] = useState<Prefs>(() => {
@@ -377,8 +381,8 @@ export const NoteAndRuleView: React.FC = () => {
         if (!n) return null;
         const c = COLORS[colorOf(n.id)];
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm px-4" onClick={() => setViewNoteId(null)}>
-            <div className={`relative overflow-hidden rounded-3xl border max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${popupBackdrop}`} onClick={() => setViewNoteId(null)}>
+            <div className={`relative overflow-hidden rounded-3xl border max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-[0_24px_60px_-24px_rgba(15,118,110,0.35)] ring-1 ring-white/60 animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
               <div className={`h-2 bg-gradient-to-r ${c.bar}`} />
               <div className="p-5 md:p-6">
                 <div className="flex items-start justify-between gap-3">
@@ -407,8 +411,8 @@ export const NoteAndRuleView: React.FC = () => {
 
       {/* Delete confirm */}
       {deleteTargetId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setDeleteTargetId(null)}>
-          <div className={`rounded-3xl border p-6 max-w-sm w-full shadow-2xl animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
+        <div className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${popupBackdrop}`} onClick={() => setDeleteTargetId(null)}>
+          <div className={`rounded-3xl border p-6 max-w-sm w-full shadow-[0_24px_60px_-24px_rgba(244,63,94,0.30)] ring-1 ring-white/60 animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500"><Trash2 size={22} /></div>
             <h3 className={`font-extrabold text-center ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{L('এই নোটটি মুছে ফেলবেন?', 'Delete this note?')}</h3>
             <p className={`text-xs text-center mt-1.5 mb-5 ${muted}`}>{L('এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না। চাইলে আর্কাইভ করে রাখতে পারেন।', 'This cannot be undone. You can archive it instead.')}</p>
