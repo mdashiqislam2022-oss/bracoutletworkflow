@@ -1261,6 +1261,10 @@ export const UserDashboard: React.FC = () => {
           {/* Reference-style indigo mountain area chart */}
           <div className="relative mt-2 flex flex-1 flex-col" onMouseLeave={() => setHoverWeekday(null)}>
             <div className="relative min-h-[198px] flex-1" style={{ containerType: 'inline-size' }}>
+              <svg viewBox="0 0 320 168" preserveAspectRatio="none" className="absolute inset-0 z-[2] block h-full w-full" role="img"
+                aria-label={isBn ? 'সাপ্তাহিক প্রবাহ গ্রাফ' : 'Weekly flow graph'}>
+                <defs>
+                  <linearGradient id="weekly-area-grad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#4338CA" stopOpacity="0.95" />
                     <stop offset="38%" stopColor="#6366F1" stopOpacity="0.82" />
                     <stop offset="72%" stopColor="#A5B4FC" stopOpacity="0.38" />
