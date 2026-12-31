@@ -190,23 +190,34 @@ export const Header: React.FC = () => {
     }`}>
       {/* Top Row: Permanent Brand (Left) & Utilities + Profile (Right) */}
       <div className="flex items-center justify-between gap-4 w-full">
-        {/* Left: Permanent Triangle Brand Mark + Name 'Outlet Workflow' */}
+        {/* Left: Bank Brand Mark (matches login page logo) + Name 'Outlet Workflow' */}
         <div className="flex items-center gap-3">
           <div
             onClick={() => setActiveNavTab('dashboard')}
             className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
             title="Outlet Workflow"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(11,59,57,0.28)] group-hover:scale-105 transition-transform shrink-0">
-              <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z" />
+            <div className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-[14px] bg-gradient-to-br from-[#14B8A6] via-[#0F766E] to-[#0B3B39] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(11,59,57,0.40)] ring-1 ring-white/30 group-hover:scale-105 transition-transform shrink-0">
+              <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
+              <svg className="relative w-5 h-5 sm:w-[22px] sm:h-[22px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.6 21.4 8.2c.5.3.3 1.1-.3 1.1H2.9c-.6 0-.8-.8-.3-1.1L12 2.6Z" />
+                <rect x="4.6" y="11" width="2.3" height="6.4" rx="0.7" />
+                <rect x="10.85" y="11" width="2.3" height="6.4" rx="0.7" />
+                <rect x="17.1" y="11" width="2.3" height="6.4" rx="0.7" />
+                <rect x="3.2" y="18.6" width="17.6" height="1.9" rx="0.95" />
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className={`text-sm sm:text-base font-extrabold tracking-tight leading-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
+              <span
+                style={{ fontFamily: "'Sora', 'Hind Siliguri', 'Noto Sans Bengali', 'Manrope', sans-serif" }}
+                className={`text-sm sm:text-base font-bold tracking-tight leading-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}
+              >
                 Outlet Workflow
               </span>
-                           <span className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`}>
+              <span
+                style={{ fontFamily: "'Manrope', 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif" }}
+                className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`}
+              >
                 {authMode === 'ADMIN'
                   ? (isBn ? 'কন্ট্রোল সেন্টার' : 'Control Center')
                   : `${currentUser?.outletName || (isBn ? 'মাঠ পর্যায়ের কার্যক্রম' : 'Field Operations')}${currentUser?.outletCode ? ` · ${currentUser.outletCode}` : ''}`}

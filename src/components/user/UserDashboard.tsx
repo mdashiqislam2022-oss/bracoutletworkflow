@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
-  Folder,
   Search,
   SlidersHorizontal,
   Calendar,
@@ -10,27 +9,29 @@ import {
   TrendingUp,
   MoreVertical,
   ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  Building2,
   BookOpen,
   CreditCard,
-  UserCheck,
-  Eye,
-  ChevronRight,
   ShieldCheck,
   X,
   Layers,
   Banknote,
   FileSpreadsheet,
-  AlertCircle,
-  ExternalLink,
   ChevronDown,
   Check,
   RotateCcw,
-  Sparkles,
-  ArrowRight
+  ArrowRight,
+  Truck,
+  Lock,
+  Wallet,
+  Landmark,
+  Bell,
+  ClipboardList,
+  ScrollText,
+  PackageCheck,
+  HandCoins
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { WorkSubmission, ChequeCardEntry, LoanAccountRecord, ChequeBookRecord, DebitCardRecord } from '../../types';
 import { ReceiptModal } from './ReceiptModal';
 import { t } from '../../utils/translations';
@@ -45,7 +46,16 @@ export const UserDashboard: React.FC = () => {
     openAddEntryModal,
     chequeCardEntries,
     loanRecords,
-    addToast
+    addToast,
+    supportingRecords,
+    cashTransfers,
+    motherAmounts,
+    outletVaults,
+    notes,
+    rules,
+    unreadNotificationsCount,
+    unreadMailCount,
+    isSectionEnabledForMe
   } = useApp();
 
   const isDark = userPreferences.theme === 'dark';
@@ -113,6 +123,32 @@ export const UserDashboard: React.FC = () => {
       addToast(isBn ? 'ড্যাশবোর্ড তথ্য সফলভাবে রিফ্রেশ হয়েছে।' : 'Dashboard data refreshed successfully.', 'success');
     }, 450);
   };
+
+  // Courier preview (courier_records lives outside AppContext; scoped to this outlet)
+  const [courierStats, setCourierStats] = useState({ pending: 0, sent: 0, overdue: 0, urgent: 0, loaded: false });
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!isSupabaseConfigured || !supabase || !currentUser?.outletId) return;
+      const { data, error } = await supabase
+        .from('courier_records')
+        .select('status, courier_date, is_urgent')
+        .eq('outlet_id', currentUser.outletId);
+      if (cancelled || error || !data) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let pending = 0, sent = 0, overdue = 0, urgent = 0;
+      (data as any[]).forEach((r) => {
+        if ((r.status || 'PENDING') === 'SENT') { sent++; return; }
+        pending++;
+        if (r.is_urgent) urgent++;
+        const d = new Date(`${r.courier_date}T00:00:00`);
+        if (!isNaN(d.getTime()) && Math.floor((today.getTime() - d.getTime()) / 86400000) > 7) overdue++;
+      });
+      setCourierStats({ pending, sent, overdue, urgent, loaded: true });
+    })();
+    return () => { cancelled = true; };
+  }, [currentUser?.outletId, refreshKey]);
 
   if (!currentUser) return null;
 
@@ -512,1019 +548,773 @@ export const UserDashboard: React.FC = () => {
     dateRange !== 'ALL' ||
     Boolean(searchTerm);
 
-  return (
-    <div key={refreshKey} className="space-y-6">
-      {/* 1. Sticky Sub-Header Bar (Breadcrumbs, Title & Controls) - Matches image.png */}
-      <div className={`sticky top-[106px] sm:top-[112px] z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-4 py-3 -mt-2 mb-4 border-b transition-all backdrop-blur-md ${
-        isDark ? 'bg-[#062B29]/80 border-teal-800/50' : 'bg-[#F4FAF8]/80 border-[#0B3B39]/10'
-      }`}>
-        <div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
-            <Folder className="w-3.5 h-3.5 text-slate-400" />
-            <span>{langText.homePage}</span>
-            <span>→</span>
-            <Folder className="w-3.5 h-3.5 text-slate-400" />
-            <span className={isDark ? 'text-slate-300 font-semibold' : 'text-slate-600 font-semibold'}>
-              {langText.dashboard}
+  // ---------- Banking dashboard derived previews (context data, outlet/user scoped) ----------
+  const fontTitle = { fontFamily: "'Sora', 'Hind Siliguri', sans-serif" } as React.CSSProperties;
+  const fontBody = { fontFamily: "'Manrope', 'Hind Siliguri', sans-serif" } as React.CSSProperties;
+  const fmtMoney = (n: number) => `৳${Math.round(n).toLocaleString('en-US')}`;
+
+  const mySupporting = supportingRecords.filter((r) => r.userId === currentUser.id);
+  const supportingPending = mySupporting.filter((r) => r.status === 'PENDING');
+  const supportingPendingAmt = supportingPending.reduce((s, r) => s + (r.amount || 0), 0);
+  const supportingRecovered = mySupporting.filter((r) => r.status === 'RECOVERED').length;
+
+  const myCashTransfers = cashTransfers.filter((t) => t.userId === currentUser.id);
+  const cashTransferTotal = myCashTransfers.reduce((s, t) => s + (t.amount || 0), 0);
+  const latestOf = <T extends { outletId: string; createdAt: string; amount: number }>(list: T[]) =>
+    list.filter((x) => x.outletId === currentUser.outletId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+  const latestMother = latestOf(motherAmounts);
+  const latestVault = latestOf(outletVaults);
+
+  const outletNotes = notes.filter((n) => n.outletId === currentUser.outletId);
+  const outletRules = rules.filter((r) => !r.outletIds?.length || r.outletIds.includes(currentUser.outletId));
+  const unreadNotices = unreadNotificationsCount + unreadMailCount;
+
+  const awaitingDelivery = chequesInStock + cardsInStock;
+  const pendingTasksTotal =
+    courierStats.pending + supportingPending.length + overdueLoans.length + awaitingDelivery;
+
+  // Month-over-month trend from real record dates
+  const nowDate = new Date();
+  const inMonth = (d: Date, offset: number) =>
+    d.getFullYear() === new Date(nowDate.getFullYear(), nowDate.getMonth() - offset, 1).getFullYear() &&
+    d.getMonth() === new Date(nowDate.getFullYear(), nowDate.getMonth() - offset, 1).getMonth();
+  const thisMonthCount = unifiedRows.filter((r) => inMonth(r.dateObj, 0)).length;
+  const lastMonthCount = unifiedRows.filter((r) => inMonth(r.dateObj, 1)).length;
+  const trendPct = lastMonthCount > 0
+    ? Math.round(((thisMonthCount - lastMonthCount) / lastMonthCount) * 100)
+    : thisMonthCount > 0 ? 100 : 0;
+
+  const hour = nowDate.getHours();
+  const greeting = isBn
+    ? hour < 12 ? 'শুভ সকাল' : hour < 17 ? 'শুভ দুপুর' : 'শুভ সন্ধ্যা'
+    : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const todayLabel = nowDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  const initials = currentUser.fullName.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const cardNumber = (currentUser.employeeId || currentUser.outletCode || '0000')
+    .replace(/\D/g, '').padStart(4, '0').slice(-4);
+
+  const goSection = (sectionId: string) => {
+    if (isSectionEnabledForMe(sectionId)) setActiveNavTab(sectionId);
+  };
+
+  const maxWeekdayCount = Math.max(1, ...weekdayStats.counts);
+  const chartPoints = monthlyActivity.map((m, i) => {
+    const maxVal = Math.max(1, ...monthlyActivity.map((x) => x.val));
+    return { x: [20, 110, 200, 290, 380][i], y: Math.round(80 - (m.val / maxVal) * 55), ...m };
+  });
+
+  const cardBase = isDark
+    ? 'bg-[#0C2F2D] border-teal-800/50 text-white shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)]'
+    : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39] shadow-[0_18px_40px_-28px_rgba(11,59,57,0.35)]';
+
+  interface PreviewProps {
+    icon: LucideIcon;
+    title: string;
+    sectionId: string;
+    headline: string;
+    headlineLabel: string;
+    rows: { label: string; value: string; alert?: boolean }[];
+    delay: number;
+    featured?: boolean;
+  }
+  const PreviewCard: React.FC<PreviewProps> = ({ icon: Icon, title, sectionId, headline, headlineLabel, rows, delay, featured }) => {
+    const enabled = isSectionEnabledForMe(sectionId);
+    return (
+      <button
+        type="button"
+        disabled={!enabled}
+        onClick={() => goSection(sectionId)}
+        aria-disabled={!enabled}
+        aria-label={enabled ? title : `${title} — ${isBn ? 'অ্যাডমিন এই সেকশন বন্ধ রেখেছেন' : 'disabled by Admin'}`}
+        title={enabled ? title : isBn ? 'এই সেকশনটি অ্যাডমিন বন্ধ রেখেছেন' : 'This section has been disabled by Admin'}
+        style={{ animationDelay: `${delay}ms` }}
+        className={`animate-dashboard-card text-left rounded-3xl border p-5 transition-all duration-300 ${cardBase} ${
+          featured ? 'sm:col-span-2' : ''
+        } ${enabled
+          ? 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgba(11,59,57,0.45)] hover:border-[#0F766E]/40'
+          : 'opacity-55 saturate-50 cursor-not-allowed'}`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center ${
+              isDark ? 'bg-teal-400/10 text-[#2DD4BF] border border-teal-400/20'
+                     : 'bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-[#99F6E4] shadow-md shadow-teal-900/20'
+            }`}>
+              <Icon className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400 truncate">{title}</span>
+              <span className="flex items-baseline gap-1.5">
+                <span style={fontTitle} className="text-[26px] leading-8 font-bold tabular-nums">{headline}</span>
+                <span className="text-[11px] font-semibold text-slate-400">{headlineLabel}</span>
+              </span>
             </span>
           </div>
-          <h1 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-            {langText.financeOverview}
-          </h1>
+          {enabled
+            ? <ArrowUpRight className="w-4 h-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" aria-hidden="true" />
+            : <Lock className="w-4 h-4 shrink-0 text-slate-400" aria-hidden="true" />}
+        </div>
+        <div className={`mt-4 grid ${featured ? 'grid-cols-3' : 'grid-cols-2'} gap-2`}>
+          {rows.map((r) => (
+            <span key={r.label} className={`rounded-2xl px-3 py-2 ${isDark ? 'bg-[#062B29]/80' : 'bg-[#F2F8F5]'}`}>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{r.label}</span>
+              <span className={`block text-sm font-extrabold tabular-nums ${r.alert ? 'text-red-600 dark:text-red-300' : ''}`}>{r.value}</span>
+            </span>
+          ))}
+        </div>
+        {!enabled && (
+          <span className="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+            <Lock className="w-3 h-3" aria-hidden="true" />
+            {isBn ? 'অ্যাডমিন বন্ধ রেখেছেন' : 'Disabled by Admin'}
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <div key={refreshKey} style={fontBody} className="space-y-5 pb-2">
+      {/* ============ 1. PREMIUM BANKING HERO ============ */}
+      <section
+        aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
+        className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white shadow-[0_30px_60px_-30px_rgba(11,59,57,0.65)]"
+        style={{ background: 'linear-gradient(120deg,#062B29 0%,#0B3B39 42%,#0F766E 100%)' }}
+      >
+        {/* restrained mint glow + fine grid, banking-clean */}
+        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-96 h-96 rounded-full bg-[#2DD4BF]/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 left-1/3 w-80 h-80 rounded-full bg-[#2DD4BF]/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.05]"
+          style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
+
+        <div className="relative p-5 sm:p-7">
+          <div className="flex flex-col xl:flex-row xl:items-start gap-6">
+            {/* Left: greeting + identity */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#99F6E4]">
+                <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{langText.homePage} → {langText.dashboard}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 normal-case tracking-normal text-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" aria-hidden="true" />
+                  {isBn ? 'লাইভ' : 'Live'}
+                </span>
+              </div>
+              <h1 style={fontTitle} className="mt-3 text-2xl sm:text-[34px] leading-tight font-bold tracking-tight">
+                {greeting}, {currentUser.fullName.split(/\s+/)[0]}
+              </h1>
+              <p className="mt-1 text-sm text-teal-50/80 font-medium">
+                {langText.financeOverview} • {currentUser.outletName}
+                {currentUser.outletLocation ? ` • ${currentUser.outletLocation}` : ''}
+              </p>
+              <p className="mt-0.5 text-xs text-teal-100/60 font-semibold">{todayLabel}</p>
+
+              {/* Hero KPI strip */}
+              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
+                {[
+                  { label: isBn ? 'মোট রেকর্ড' : 'Total Records', value: String(grandTotal) },
+                  { label: isBn ? 'ডেলিভারির অপেক্ষায়' : 'Awaiting Delivery', value: String(awaitingDelivery) },
+                  { label: isBn ? 'কুরিয়ার পেন্ডিং' : 'Courier Pending', value: courierStats.loaded ? String(courierStats.pending) : '—' },
+                  { label: isBn ? 'অপঠিত নোটিশ' : 'Unread Notices', value: String(unreadNotices) }
+                ].map((k) => (
+                  <div key={k.label} className="rounded-2xl bg-white/[0.08] border border-white/10 backdrop-blur-md px-3.5 py-3">
+                    <div style={fontTitle} className="text-xl font-bold tabular-nums leading-6">{k.value}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-teal-100/70">{k.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: glass outlet bank card (login Design 3 motif) */}
+            <button
+              type="button"
+              onClick={() => goSection('profile')}
+              disabled={!isSectionEnabledForMe('profile')}
+              aria-label={isBn ? `প্রোফাইল ও আউটলেট তথ্য — ${currentUser.fullName}, ${currentUser.outletName}` : `AFO profile and outlet details — ${currentUser.fullName}, ${currentUser.outletName}`}
+              className="group relative w-full sm:w-[340px] shrink-0 text-left rounded-[22px] border border-white/25 bg-white/[0.10] backdrop-blur-xl p-5 shadow-2xl transition-all duration-300 enabled:hover:-translate-y-1 enabled:cursor-pointer disabled:opacity-60"
+            >
+              <div aria-hidden="true" className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-[#2DD4BF]/25 blur-2xl" />
+              <div className="relative flex items-start justify-between">
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#99F6E4]">{isBn ? 'আউটলেট ব্যাংকিং' : 'Outlet Banking'}</div>
+                  <div style={fontTitle} className="mt-1 text-base font-bold leading-5">{currentUser.outletName}</div>
+                </div>
+                <span className="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-xs font-extrabold" aria-hidden="true">{initials}</span>
+              </div>
+              <div className="relative mt-5 flex items-center justify-between">
+                {/* chip */}
+                <svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true" className="drop-shadow">
+                  <rect x="1" y="1" width="36" height="26" rx="5" fill="none" stroke="#99F6E4" strokeWidth="1.6" />
+                  <path d="M1 10h11M1 18h11M26 10h11M26 18h11M12 1v26M26 1v26" stroke="#99F6E4" strokeWidth="1.2" fill="none" />
+                </svg>
+                {/* contactless arcs */}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#99F6E4" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 9a5 5 0 0 1 0 6M9.5 6.5a9 9 0 0 1 0 11M13 4a13 13 0 0 1 0 16" />
+                </svg>
+              </div>
+              <div className="relative mt-4 font-mono text-[15px] tracking-[0.18em] tabular-nums text-teal-50">
+                ••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;{cardNumber}
+              </div>
+              <div className="relative mt-4 flex items-end justify-between text-[11px]">
+                <div>
+                  <div className="uppercase tracking-widest text-teal-100/60 font-bold">{isBn ? 'এএফও' : 'AFO'}</div>
+                  <div className="font-bold text-sm">{currentUser.fullName}</div>
+                  <div className="text-teal-100/70 font-semibold">{currentUser.employeeId}{currentUser.designation ? ` • ${currentUser.designation}` : ''}</div>
+                </div>
+                <div className="text-right">
+                  <div className="uppercase tracking-widest text-teal-100/60 font-bold">{isBn ? 'মেয়াদ' : 'Valid Thru'}</div>
+                  <div className="font-mono font-bold text-sm tabular-nums">12/27</div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Controls bar (search / filter / refresh / period / actions) */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 relative" ref={searchContainerRef}>
+            <div className="relative">
+              {isSearchOpen ? (
+                <div className="flex items-center rounded-full pl-3.5 pr-2 py-2 bg-white text-[#0B3B39] shadow-lg transition-all">
+                  <Search className="w-4 h-4 text-[#0F766E] mr-2 shrink-0" aria-hidden="true" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder={isBn ? 'নাম, একাউন্ট নং, মোবাইল, CCH খুঁজুন...' : 'Search Name, A/C, Phone, CCH...'}
+                    className="text-xs bg-transparent focus:outline-none w-44 sm:w-60 font-semibold placeholder:text-slate-400"
+                  />
+                  <button onClick={() => { setIsSearchOpen(false); setSearchTerm(''); }} aria-label={isBn ? 'অনুসন্ধান বন্ধ করুন' : 'Close search'} className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setIsSearchOpen(true)}
+                  className={`h-10 rounded-full border flex items-center gap-2 px-4 text-xs font-bold backdrop-blur-md cursor-pointer transition-all ${
+                    searchTerm ? 'bg-[#2DD4BF] text-[#062B29] border-[#2DD4BF]' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+                  }`}
+                  title={isBn ? 'ইউজার ডাটা খুঁজুন (নাম, মোবাইল, একাউন্ট নং)' : 'Search all records'}
+                >
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{isBn ? 'খুঁজুন' : 'Search'}</span>
+                </button>
+              )}
+
+              {isSearchOpen && query && (
+                <div className={`absolute left-0 top-12 z-50 w-80 sm:w-96 rounded-3xl border shadow-2xl overflow-hidden ${isDark ? 'bg-[#062B29] border-teal-800/60 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'}`}>
+                  <div className={`p-3 border-b flex items-center justify-between text-xs font-bold ${isDark ? 'border-teal-800/50 bg-[#0E3A37]/60' : 'border-[#0B3B39]/10 bg-[#F4FAF8]'}`}>
+                    <span>{isBn ? 'অনুসন্ধান ফলাফল' : 'Search Results'} ({searchResults.total})</span>
+                    <span className="text-[10px] text-slate-400 font-mono">&quot;{searchTerm}&quot;</span>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto p-1.5 text-xs">
+                    {searchResults.total === 0 ? (
+                      <div className="p-6 text-center text-slate-400">{isBn ? 'কোন তথ্য পাওয়া যায়নি।' : 'No matching records found across user data.'}</div>
+                    ) : (
+                      <>
+                        {searchResults.cheques.map((c) => (
+                          <div key={`res-c-${c.id}`} onClick={() => { goSection('cheque_cards'); setIsSearchOpen(false); }} className="p-2.5 hover:bg-teal-500/10 rounded-2xl cursor-pointer flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-bold truncate flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5 text-teal-500 shrink-0" aria-hidden="true" /><span className="truncate">{c.accountTitle}</span></div>
+                              <div className="text-[10px] text-slate-400 font-mono tabular-nums">{isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {c.accountNumber} • {c.leafCount} {isBn ? 'পাতা' : 'Leaves'}</div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 shrink-0">{bnStatus(c.status)}</span>
+                          </div>
+                        ))}
+                        {searchResults.cards.map((d) => (
+                          <div key={`res-d-${d.id}`} onClick={() => { goSection('cheque_cards'); setIsSearchOpen(false); }} className="p-2.5 hover:bg-teal-400/10 rounded-2xl cursor-pointer flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-bold truncate flex items-center gap-1.5"><CreditCard className="w-3.5 h-3.5 text-teal-500 shrink-0" aria-hidden="true" /><span className="truncate">{d.cardName}</span></div>
+                              <div className="text-[10px] text-slate-400 font-mono tabular-nums">{isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {d.accountNumber} • {d.cardType || (isBn ? 'রেগুলার ডেবিট' : 'Regular Debit')}</div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4] shrink-0">{bnStatus(d.status)}</span>
+                          </div>
+                        ))}
+                        {searchResults.loans.map((l) => (
+                          <div key={`res-l-${l.id}`} onClick={() => { goSection('loan_accounts'); setIsSearchOpen(false); }} className="p-2.5 hover:bg-teal-700/10 rounded-2xl cursor-pointer flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-bold truncate flex items-center gap-1.5"><Banknote className="w-3.5 h-3.5 text-teal-600 shrink-0" aria-hidden="true" /><span className="truncate">{l.accountTitle}</span></div>
+                              <div className="text-[10px] text-slate-400 font-mono tabular-nums">{isBn ? 'লোন:' : 'Loan:'} {l.loanAccountNumber} • {fmtMoney(l.loanAmount)}</div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#0B3B39]/10 dark:bg-teal-400/15 text-[#0E4A45] dark:text-teal-200 shrink-0">{bnStatus(l.loanStatus)}</span>
+                          </div>
+                        ))}
+                        {searchResults.submissions.map((s) => (
+                          <div key={`res-s-${s.id}`} onClick={() => { setActiveSlip(s); setIsSearchOpen(false); }} className="p-2.5 hover:bg-[#5E9C94]/10 rounded-2xl cursor-pointer flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-bold truncate flex items-center gap-1.5"><FileText className="w-3.5 h-3.5 text-[#5E9C94] shrink-0" aria-hidden="true" /><span className="truncate">{s.customerName}</span></div>
+                              <div className="text-[10px] text-slate-400 font-mono">{isBn ? 'ট্র্যাক:' : 'Track:'} {s.trackingNo} • {bnCategory(s.serviceCategory)}</div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2] shrink-0">{isBn ? 'স্লিপ দেখুন' : 'View Slip'}</span>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              id="dashboard-filter-scope-btn"
+              onClick={() => setIsFilterModalOpen(true)}
+              className={`relative h-10 w-10 rounded-full border flex items-center justify-center backdrop-blur-md cursor-pointer transition-all ${
+                hasActiveCustomFilters ? 'bg-[#2DD4BF] text-[#062B29] border-[#2DD4BF]' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+              }`}
+              title={isBn ? 'আউটলেট ফিল্টার ও স্কোপ সেটিংস' : 'Filter records & station scope'}
+              aria-label={isBn ? 'ফিল্টার খুলুন' : 'Open filters'}
+            >
+              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+              {hasActiveCustomFilters && <span className="w-2 h-2 rounded-full bg-[#062B29] absolute top-1.5 right-1.5" aria-hidden="true" />}
+            </button>
+
+            <button
+              id="dashboard-refresh-btn"
+              onClick={handleManualRefresh}
+              className="h-10 w-10 rounded-full border bg-white/10 hover:bg-white/20 border-white/20 text-white flex items-center justify-center backdrop-blur-md cursor-pointer transition-all"
+              title={isBn ? 'ড্যাশবোর্ড রিফ্রেশ করুন' : 'Refresh Dashboard'}
+              aria-label={isBn ? 'রিফ্রেশ করুন' : 'Refresh'}
+            >
+              <RotateCcw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            </button>
+
+            <button
+              onClick={() => {
+                if (dateRange === 'ALL') setDateRange('TODAY');
+                else if (dateRange === 'TODAY') setDateRange('WEEK');
+                else if (dateRange === 'WEEK') setDateRange('MONTH');
+                else setDateRange('ALL');
+              }}
+              className={`flex items-center gap-2 h-10 px-4 rounded-full border text-xs font-bold backdrop-blur-md cursor-pointer transition-all ${
+                dateRange !== 'ALL' ? 'bg-[#2DD4BF] text-[#062B29] border-[#2DD4BF]' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+              }`}
+              title={isBn ? 'সময়কাল বদলাতে ক্লিক করুন' : 'Click to cycle timeframe'}
+            >
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {dateRange === 'ALL' ? (isBn ? 'সকল সময়' : 'All Time')
+                  : dateRange === 'TODAY' ? (isBn ? 'আজকের ডাটা' : 'Today')
+                  : dateRange === 'WEEK' ? (isBn ? 'গত ৭ দিন' : 'Last 7 Days')
+                  : (isBn ? 'চলতি মাস' : 'This Month')}
+              </span>
+              <ChevronDown className="w-3 h-3 opacity-70" aria-hidden="true" />
+            </button>
+
+            <div className="flex-1" />
+
+            <button
+              onClick={() => {
+                if (userSubmissions.length > 0) setActiveSlip(userSubmissions[0]);
+                else if (chequeBooks.length > 0) goSection('cheque_cards');
+                else goSection('loan_accounts');
+              }}
+              className="flex items-center gap-1.5 h-10 px-4 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-md text-xs font-bold cursor-pointer transition-all"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{langText.createReport}</span>
+            </button>
+            <button
+              id="dashboard-add-entry-btn"
+              onClick={() => openAddEntryModal('CHOICE')}
+              className="flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#FFFEFA] hover:bg-[#CCFBF1] text-[#0B3B39] text-xs font-extrabold shadow-lg cursor-pointer transition-all"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{langText.addEntry}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ 2. KPI STAT CARDS ============ */}
+      <section aria-label={isBn ? 'মূল সূচক' : 'Key indicators'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {[
+          {
+            icon: Layers, delay: 60,
+            label: isBn ? 'মোট কার্যক্রম' : 'Total Operations',
+            value: String(grandTotal),
+            sub: isBn ? `এই মাসে ${thisMonthCount}টি • গত মাসে ${lastMonthCount}টি` : `${thisMonthCount} this month • ${lastMonthCount} last month`,
+            trend: trendPct
+          },
+          {
+            icon: PackageCheck, delay: 120,
+            label: isBn ? 'ডেলিভারি সম্পন্ন' : 'Delivered / Settled',
+            value: `${deliveredRatio}%`,
+            sub: isBn ? `${totalDelivered}টি সম্পন্ন • ${awaitingDelivery}টি অপেক্ষায়` : `${totalDelivered} completed • ${awaitingDelivery} awaiting`,
+            trend: null as number | null
+          },
+          {
+            icon: Banknote, delay: 180,
+            label: isBn ? 'লোন পোর্টফোলিও' : 'Loan Portfolio',
+            value: fmtMoney(totalLoanSanctioned),
+            sub: isBn ? `${activeLoans.length}টি চালু • EMI ${fmtMoney(totalMonthlyEmi)}/মাস` : `${activeLoans.length} active • EMI ${fmtMoney(totalMonthlyEmi)}/mo`,
+            trend: null as number | null
+          },
+          {
+            icon: ClipboardList, delay: 240,
+            label: isBn ? 'বাকি কাজ' : 'Pending Tasks',
+            value: String(pendingTasksTotal),
+            sub: isBn ? `কুরিয়ার ${courierStats.pending} • সাপোর্টিং ${supportingPending.length} • ওভারডিউ লোন ${overdueLoans.length}` : `Courier ${courierStats.pending} • Supporting ${supportingPending.length} • Overdue loans ${overdueLoans.length}`,
+            trend: null as number | null
+          }
+        ].map((k) => (
+          <div key={k.label} style={{ animationDelay: `${k.delay}ms` }}
+            className={`animate-dashboard-card rounded-3xl border p-5 transition-all duration-300 hover:-translate-y-1 ${cardBase}`}>
+            <div className="flex items-center justify-between">
+              <span className={`w-10 h-10 rounded-2xl flex items-center justify-center ${isDark ? 'bg-teal-400/10 text-[#2DD4BF] border border-teal-400/20' : 'bg-[#E6F4F0] text-[#0F766E]'}`}>
+                <k.icon className="w-5 h-5" aria-hidden="true" />
+              </span>
+              {k.trend !== null && (
+                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                  k.trend >= 0 ? 'bg-teal-500/12 text-[#0F766E] dark:text-[#2DD4BF]' : 'bg-red-500/10 text-red-600 dark:text-red-300'
+                }`}>
+                  <TrendingUp className={`w-3 h-3 ${k.trend < 0 ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  {k.trend >= 0 ? '+' : ''}{k.trend}%
+                </span>
+              )}
+            </div>
+            <div style={fontTitle} className="mt-3 text-[28px] leading-8 font-bold tabular-nums tracking-tight">{k.value}</div>
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{k.label}</div>
+            <div className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{k.sub}</div>
+          </div>
+        ))}
+      </section>
+
+      {/* ============ 3. IMPORTANT PREVIEWS ============ */}
+      <div className="flex items-end justify-between px-1 pt-1">
+        <div>
+          <h2 style={fontTitle} className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
+            {isBn ? 'গুরুত্বপূর্ণ প্রিভিউ' : 'Important Previews'}
+          </h2>
+          <p className="text-xs font-semibold text-slate-400">
+            {isBn ? 'কার্ডে ক্লিক করলে সরাসরি সেই সেকশনে যাবেন' : 'Tap a card to open that section'}
+          </p>
+        </div>
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
+          {currentUser.outletName}
+        </span>
+      </div>
+
+      <section aria-label={isBn ? 'সেকশন প্রিভিউ' : 'Section previews'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <PreviewCard
+          featured delay={60} icon={Truck} sectionId="courier_section"
+          title={isBn ? 'কুরিয়ার সেকশন' : 'Courier Section'}
+          headline={courierStats.loaded ? String(courierStats.pending) : '—'}
+          headlineLabel={isBn ? 'পেন্ডিং ফাইল' : 'pending files'}
+          rows={[
+            { label: isBn ? 'পেন্ডিং' : 'Pending', value: String(courierStats.pending) },
+            { label: isBn ? 'পাঠানো হয়েছে' : 'Sent', value: String(courierStats.sent) },
+            { label: isBn ? 'ওভারডিউ (৭+ দিন)' : 'Overdue (7+ days)', value: String(courierStats.overdue), alert: courierStats.overdue > 0 }
+          ]}
+        />
+        <PreviewCard
+          delay={120} icon={BookOpen} sectionId="cheque_cards"
+          title={isBn ? 'চেক বই' : 'Cheque Books'}
+          headline={String(totalCheques)} headlineLabel={isBn ? 'টি বই' : 'books'}
+          rows={[
+            { label: isBn ? 'ইন-স্টক' : 'In Stock', value: String(chequesInStock) },
+            { label: isBn ? 'ডেলিভার্ড' : 'Delivered', value: String(chequesDelivered) }
+          ]}
+        />
+        <PreviewCard
+          delay={180} icon={CreditCard} sectionId="cheque_cards"
+          title={isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
+          headline={String(totalCards)} headlineLabel={isBn ? 'টি কার্ড' : 'cards'}
+          rows={[
+            { label: isBn ? 'ইন-স্টক' : 'In Stock', value: String(cardsInStock) },
+            { label: isBn ? 'ডেলিভার্ড' : 'Delivered', value: String(cardsDelivered) }
+          ]}
+        />
+        <PreviewCard
+          delay={240} icon={Banknote} sectionId="loan_accounts"
+          title={isBn ? 'লোন ফাইল' : 'Loan Files'}
+          headline={String(totalLoans)} headlineLabel={isBn ? 'টি ফাইল' : 'files'}
+          rows={[
+            { label: isBn ? 'চালু' : 'Active', value: String(activeLoans.length) },
+            { label: isBn ? 'ওভারডিউ' : 'Overdue', value: String(overdueLoans.length), alert: overdueLoans.length > 0 }
+          ]}
+        />
+        <PreviewCard
+          delay={300} icon={HandCoins} sectionId="supporting"
+          title={isBn ? 'সাপোর্টিং' : 'Supporting'}
+          headline={String(supportingPending.length)} headlineLabel={isBn ? 'পেন্ডিং' : 'pending'}
+          rows={[
+            { label: isBn ? 'বাকি টাকা' : 'Outstanding', value: fmtMoney(supportingPendingAmt) },
+            { label: isBn ? 'আদায় হয়েছে' : 'Recovered', value: String(supportingRecovered) }
+          ]}
+        />
+        <PreviewCard
+          delay={360} icon={Wallet} sectionId="cash_transfer"
+          title={isBn ? 'ক্যাশ' : 'Cash'}
+          headline={latestMother ? fmtMoney(latestMother.amount) : '—'}
+          headlineLabel={isBn ? 'মাদার অ্যামাউন্ট' : 'mother amount'}
+          rows={[
+            { label: isBn ? 'ভল্ট' : 'Vault', value: latestVault ? fmtMoney(latestVault.amount) : '—' },
+            { label: isBn ? 'আমার ট্রান্সফার' : 'My Transfers', value: `${myCashTransfers.length} • ${fmtMoney(cashTransferTotal)}` }
+          ]}
+        />
+        <PreviewCard
+          delay={420} icon={ScrollText} sectionId="note_rule"
+          title={isBn ? 'নোটিশ ও নিয়ম' : 'Notices & Rules'}
+          headline={String(unreadNotices)} headlineLabel={isBn ? 'অপঠিত' : 'unread'}
+          rows={[
+            { label: isBn ? 'নোট' : 'Notes', value: String(outletNotes.length) },
+            { label: isBn ? 'নিয়ম/সার্কুলার' : 'Rules', value: String(outletRules.length) }
+          ]}
+        />
+        {/* Pending tasks — attention list, scrolls to records */}
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedStatusFilter('ACTIVE');
+            document.getElementById('dashboard-records')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          style={{ animationDelay: '480ms', background: 'linear-gradient(135deg,#0B3B39,#0F766E)' }}
+          className="animate-dashboard-card text-left rounded-3xl border p-5 text-white cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-[0_24px_48px_-24px_rgba(11,59,57,0.55)] border-[#0F766E]/40"
+          aria-label={isBn ? `বাকি কাজ ${pendingTasksTotal}টি — রেকর্ডে যান` : `${pendingTasksTotal} pending tasks — go to records`}
+        >
+            <span className="flex items-start justify-between">
+              <span className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center">
+                  <Bell className="w-5 h-5 text-[#99F6E4]" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#99F6E4]">{isBn ? 'বাকি কাজ' : 'Pending Tasks'}</span>
+                  <span className="flex items-baseline gap-1.5">
+                    <span style={fontTitle} className="text-[26px] leading-8 font-bold tabular-nums">{pendingTasksTotal}</span>
+                    <span className="text-[11px] font-semibold text-teal-100/70">{isBn ? 'টি কাজ বাকি' : 'to attend'}</span>
+                  </span>
+                </span>
+              </span>
+              <ArrowUpRight className="w-4 h-4 text-[#99F6E4]" aria-hidden="true" />
+            </span>
+            <span className="mt-4 grid grid-cols-2 gap-2">
+              {[
+                { label: isBn ? 'কুরিয়ার পেন্ডিং' : 'Courier', value: courierStats.pending, alert: courierStats.overdue > 0 },
+                { label: isBn ? 'ডেলিভারি বাকি' : 'Delivery Due', value: awaitingDelivery, alert: false },
+                { label: isBn ? 'সাপোর্টিং বাকি' : 'Supporting', value: supportingPending.length, alert: false },
+                { label: isBn ? 'ওভারডিউ লোন' : 'Overdue Loans', value: overdueLoans.length, alert: overdueLoans.length > 0 }
+              ].map((r) => (
+                <span key={r.label} className="rounded-2xl bg-white/[0.09] border border-white/10 px-3 py-2">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-100/60">{r.label}</span>
+                  <span className={`block text-sm font-extrabold tabular-nums ${r.alert ? 'text-red-200' : ''}`}>{r.value}</span>
+                </span>
+              ))}
+            </span>
+        </button>
+      </section>
+
+      {/* ============ 4. CHARTS ROW ============ */}
+      <section aria-label={isBn ? 'বিশ্লেষণ চার্ট' : 'Analytics charts'} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Activity area chart */}
+        <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'কার্যক্রম প্রবাহ' : 'Operational Activity Flow'}</div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span style={fontTitle} className="text-2xl font-bold tabular-nums">{grandTotal}</span>
+                <span className="text-xs font-semibold text-slate-400">{isBn ? 'মোট ফাইল ও আইটেম' : 'total items'}</span>
+                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${trendPct >= 0 ? 'bg-teal-500/12 text-[#0F766E] dark:text-[#2DD4BF]' : 'bg-red-500/10 text-red-600 dark:text-red-300'}`}>
+                  <TrendingUp className={`w-3 h-3 ${trendPct < 0 ? 'rotate-180' : ''}`} aria-hidden="true" />{trendPct >= 0 ? '+' : ''}{trendPct}%
+                </span>
+              </div>
+            </div>
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums ${isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'}`}>
+              {outlets.length} {langText.wallets}
+            </span>
+          </div>
+          <div className="relative mt-3">
+            <svg role="img" className="w-full h-36 overflow-visible" viewBox="0 0 400 100" preserveAspectRatio="none"
+              aria-label={isBn ? `মাসিক কার্যক্রম: ${monthlyActivity.map((m) => `${m.label} ${m.count}টি`).join(', ')}` : `Monthly activity: ${monthlyActivity.map((m) => `${m.label} ${m.count}`).join(', ')}`}>
+              <defs>
+                <linearGradient id="dashArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0.02" />
+                </linearGradient>
+                <linearGradient id="dashLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#0B3B39" />
+                  <stop offset="100%" stopColor="#14B8A6" />
+                </linearGradient>
+              </defs>
+              {[25, 50, 75].map((y) => (
+                <line key={y} x1="10" y1={y} x2="390" y2={y} stroke={isDark ? '#134E4A' : '#DCEFEA'} strokeWidth="1" strokeDasharray="3 4" />
+              ))}
+              <path d={`${curveDetails.pathString} L 380,96 L 20,96 Z`} fill="url(#dashArea)" />
+              <path d={curveDetails.pathString} fill="none" stroke={isDark ? '#2DD4BF' : 'url(#dashLine)'} strokeWidth="3" strokeLinecap="round" className="animate-draw-bezier" />
+              {chartPoints.map((p, i) => (
+                <circle key={p.monthKey} cx={p.x} cy={p.y} r={i === curveDetails.peakIdx ? 5 : 3.5}
+                  fill={i === curveDetails.peakIdx ? '#2DD4BF' : isDark ? '#0C2F2D' : '#FFFEFA'}
+                  stroke="#0F766E" strokeWidth="2" />
+              ))}
+            </svg>
+            <div style={{ right: curveDetails.peakPctRight }} className="absolute top-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-[#99F6E4] shadow-md tabular-nums" >
+              <span className="absolute inset-0 rounded-full" style={{ background: 'linear-gradient(90deg,#0B3B39,#0F766E)' }} aria-hidden="true" />
+              <span className="relative">{isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} {fmtMoney(peakLoanAmount)}</span>
+            </div>
+          </div>
+          <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 tabular-nums" aria-hidden="true">
+            {monthlyActivity.map((m, idx) => (
+              <span key={m.monthKey} className={idx === curveDetails.peakIdx ? (isDark ? 'text-white' : 'text-[#0B3B39]') : ''}>
+                {m.label} · {m.count}
+              </span>
+            ))}
+          </div>
         </div>
 
-        {/* Action Controls: Search, Filter, Date Range, Refresh Button, Add Entry, Report */}
-        <div className="flex flex-wrap items-center gap-2 relative" ref={searchContainerRef}>
-          {/* Circular / Expandable Search */}
-          <div className="relative">
-            {isSearchOpen ? (
-              <div
-                className={`flex items-center rounded-full px-3 py-1.5 border shadow-2xs transition-all ${
-                  isDark ? 'bg-[#0E3A37] border-teal-800/60 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0E4A45]'
-                }`}
-              >
-                <Search className="w-3.5 h-3.5 text-teal-500 mr-2 shrink-0" />
-                <input
-                  type="text"
-                  autoFocus
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder={isBn ? 'নাম, একাউন্ট নং, মোবাইল, CCH খুঁজুন...' : 'Search Name, A/C, Phone, CCH...'}
-                  className="text-xs bg-transparent focus:outline-none w-44 sm:w-56 text-inherit font-medium placeholder:text-slate-400"
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm('')}
-                    className="text-slate-400 hover:text-slate-600 mr-1 p-0.5"
-                    title={isBn ? 'অনুসন্ধান মুছুন' : 'Clear search'}
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
-                <button
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setSearchTerm('');
-                  }}
-                  className="text-slate-400 hover:text-slate-600"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+        {/* Weekly flow bars (click to filter table) */}
+        <div style={{ animationDelay: '180ms' }} className={`animate-dashboard-card lg:col-span-4 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'সাপ্তাহিক প্রবাহ' : 'Weekly Flow'}</div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span style={fontTitle} className="text-2xl font-bold tabular-nums">{displayedWeeklyCount}</span>
+                <span className="text-xs font-semibold text-slate-400">
+                  {selectedWeekday !== null
+                    ? (isBn ? `${weekdaysList[selectedWeekday].bnName}বার` : weekdaysList[selectedWeekday].name)
+                    : (isBn ? 'সব দিন' : 'all days')} • {displayedWeeklyInStock} {isBn ? 'ইন-স্টক' : 'in-stock'}
+                </span>
               </div>
-            ) : (
-              <button
-                onClick={() => setIsSearchOpen(true)}
-                className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs cursor-pointer transition-all ${
-                  searchTerm
-                    ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E]'
-                    : isDark
-                    ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-300'
-                    : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-600'
-                }`}
-                title={isBn ? 'ইউজার ডাটা খুঁজুন (নাম, মোবাইল, একাউন্ট নং)' : 'Search all records'}
-              >
-                <Search className="w-4 h-4" />
+            </div>
+            {selectedWeekday !== null && (
+              <button onClick={() => setSelectedWeekday(null)} className="text-[11px] font-extrabold text-[#0F766E] dark:text-[#2DD4BF] underline cursor-pointer">
+                {isBn ? 'রিসেট' : 'Reset'}
               </button>
             )}
-
-            {/* Live Search Quick Results Dropdown */}
-            {isSearchOpen && query && (
-              <div
-                className={`absolute right-0 top-12 z-50 w-80 sm:w-96 rounded-2xl border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${
-                  isDark ? 'bg-[#062B29] border-teal-800/60 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-                }`}
-              >
-                <div className="p-3 border-b border-[#0B3B39]/10 dark:border-teal-800/50 flex items-center justify-between bg-[#F4FAF8] dark:bg-[#0E3A37]/60 text-xs font-bold">
-                  <span>
-                    {isBn ? 'অনুসন্ধান ফলাফল' : 'Search Results'} ({searchResults.total})
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    &quot;{searchTerm}&quot;
-                  </span>
-                </div>
-
-                <div className="max-h-72 overflow-y-auto divide-y divide-[#0B3B39]/5 dark:divide-teal-800/40 p-1 text-xs">
-                  {searchResults.total === 0 ? (
-                    <div className="p-6 text-center text-slate-400 text-xs">
-                      {isBn ? 'কোন তথ্য পাওয়া যায়নি।' : 'No matching records found across user data.'}
-                    </div>
-                  ) : (
-                    <>
-                      {/* Cheques */}
-                      {searchResults.cheques.map((c) => (
-                        <div
-                          key={`res-c-${c.id}`}
-                          onClick={() => {
-                            setActiveNavTab('cheque_cards');
-                            setIsSearchOpen(false);
-                          }}
-                          className="p-2.5 hover:bg-teal-500/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
-                              <BookOpen className="w-3.5 h-3.5 text-teal-500 shrink-0" />
-                              <span className="truncate">{c.accountTitle}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-mono">
-                              {isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {c.accountNumber} • {c.leafCount} {isBn ? 'পাতা' : 'Leaves'}
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300 shrink-0">
-                            {bnStatus(c.status)}
-                          </span>
-                        </div>
-                      ))}
-
-                      {/* Debit Cards */}
-                      {searchResults.cards.map((d) => (
-                        <div
-                          key={`res-d-${d.id}`}
-                          onClick={() => {
-                            setActiveNavTab('cheque_cards');
-                            setIsSearchOpen(false);
-                          }}
-                          className="p-2.5 hover:bg-teal-400/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
-                              <CreditCard className="w-3.5 h-3.5 text-teal-500 shrink-0" />
-                              <span className="truncate">{d.cardName}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-mono">
-                              {isBn ? 'অ্যাকাউন্ট:' : 'A/C:'} {d.accountNumber} • {d.cardType || (isBn ? 'রেগুলার ডেবিট' : 'Regular Debit')}
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4] shrink-0">
-                            {bnStatus(d.status)}
-                          </span>
-                        </div>
-                      ))}
-
-                      {/* Loans */}
-                      {searchResults.loans.map((l) => (
-                        <div
-                          key={`res-l-${l.id}`}
-                          onClick={() => {
-                            setActiveNavTab('loan_accounts');
-                            setIsSearchOpen(false);
-                          }}
-                          className="p-2.5 hover:bg-teal-700/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
-                              <Banknote className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                              <span className="truncate">{l.accountTitle}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-mono">
-                              {isBn ? 'লোন:' : 'Loan:'} {l.loanAccountNumber} • ৳{l.loanAmount.toLocaleString()}
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#0B3B39]/10 dark:bg-teal-400/15 text-[#0E4A45] dark:text-teal-200 shrink-0">
-                            {bnStatus(l.loanStatus)}
-                          </span>
-                        </div>
-                      ))}
-
-                      {/* Submissions */}
-                      {searchResults.submissions.map((s) => (
-                        <div
-                          key={`res-s-${s.id}`}
-                          onClick={() => {
-                            setActiveSlip(s);
-                            setIsSearchOpen(false);
-                          }}
-                          className="p-2.5 hover:bg-[#5E9C94]/10 rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-bold truncate text-[#0B3B39] dark:text-white flex items-center gap-1.5">
-                              <FileText className="w-3.5 h-3.5 text-[#5E9C94] shrink-0" />
-                              <span className="truncate">{s.customerName}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-mono">
-                              {isBn ? 'ট্র্যাক:' : 'Track:'} {s.trackingNo} • {bnCategory(s.serviceCategory)}
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2] shrink-0">
-                            {isBn ? 'স্লিপ দেখুন' : 'View Slip'}
-                          </span>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
-
-          {/* Interactive Filter & Scope Button */}
-          <button
-            id="dashboard-filter-scope-btn"
-            onClick={() => setIsFilterModalOpen(true)}
-            className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs cursor-pointer transition-all relative ${
-              hasActiveCustomFilters
-                ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white border-[#0F766E] ring-2 ring-[#2DD4BF]/40'
-                : isDark
-                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-300'
-                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-600'
-            }`}
-            title={isBn ? 'আউটলেট ফিল্টার ও স্কোপ সেটিংস' : 'Filter records & station scope'}
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-            {hasActiveCustomFilters && (
-              <span className="w-2 h-2 rounded-full bg-[#99F6E4] dark:bg-[#0B3B39] absolute top-1.5 right-1.5 shadow-xs" />
-            )}
-          </button>
-
-          {/* Manual Refresh Button (Spinning + Toast Trigger) */}
-          <button
-            id="dashboard-refresh-btn"
-            onClick={handleManualRefresh}
-            className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-2xs cursor-pointer transition-all ${
-              isDark
-                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-300'
-                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-600'
-            }`}
-            title={isBn ? 'ড্যাশবোর্ড রিফ্রেশ করুন' : 'Refresh Dashboard'}
-          >
-            <RotateCcw className={`w-4 h-4 text-teal-500 transition-transform ${isRefreshing ? 'animate-spin' : ''}`} />
-          </button>
-
-          {/* Date range quick selector */}
-          <button
-            onClick={() => {
-              if (dateRange === 'ALL') setDateRange('TODAY');
-              else if (dateRange === 'TODAY') setDateRange('WEEK');
-              else if (dateRange === 'WEEK') setDateRange('MONTH');
-              else setDateRange('ALL');
-            }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
-              dateRange !== 'ALL'
-                ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30'
-                : isDark
-                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-slate-200'
-                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-slate-700'
-            }`}
-            title={isBn ? 'সময়কাল বদলাতে ক্লিক করুন' : 'Click to cycle timeframe'}
-          >
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span>
-              {dateRange === 'ALL'
-                ? isBn ? 'সকল সময়' : 'All Time'
-                : dateRange === 'TODAY'
-                ? isBn ? 'আজকের ডাটা' : 'Today'
-                : dateRange === 'WEEK'
-                ? isBn ? 'গত ৭ দিন' : 'Last 7 Days'
-                : isBn ? 'চলতি মাস' : 'This Month'}
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono">▾</span>
-          </button>
-
-          {/* Add Widget / New Entry Pill */}
-          <button
-            id="dashboard-add-entry-btn"
-            onClick={() => openAddEntryModal('CHOICE')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
-              isDark
-                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white'
-                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
-            }`}
-          >
-            <Plus className="w-3.5 h-3.5 text-teal-500" />
-            <span>{langText.addEntry}</span>
-          </button>
-
-          {/* Create a Report Pill */}
-          <button
-            onClick={() => {
-              if (userSubmissions.length > 0) {
-                setActiveSlip(userSubmissions[0]);
-              } else if (chequeBooks.length > 0) {
-                setActiveNavTab('cheque_cards');
-              } else {
-                setActiveNavTab('loan_accounts');
-              }
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
-              isDark
-                ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white'
-                : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
-            }`}
-          >
-            <span>{langText.createReport}</span>
-          </button>
+          <div className="mt-5 flex items-end justify-between gap-2 h-32" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার' : 'Day of week filter'}>
+            {weekdaysList.map((day) => {
+              const count = weekdayStats.counts[day.idx];
+              const isSelected = selectedWeekday === day.idx;
+              const h = Math.max(6, Math.round((count / maxWeekdayCount) * 100));
+              return (
+                <button key={day.name} type="button"
+                  onClick={() => setSelectedWeekday(isSelected ? null : day.idx)}
+                  aria-pressed={isSelected}
+                  aria-label={isBn ? `${day.bnName}বার: ${count}টি রেকর্ড` : `${day.name}: ${count} records`}
+                  title={isBn ? `${day.bnName}বার: ${count}টি (ফিল্টার করতে ক্লিক করুন)` : `${day.name}: ${count} records (click to filter)`}
+                  className="group flex-1 flex flex-col items-center gap-1.5 cursor-pointer">
+                  <span className={`text-[11px] font-extrabold tabular-nums ${isSelected ? 'text-[#0F766E] dark:text-[#2DD4BF]' : 'text-slate-400'}`}>{count}</span>
+                  <span className="w-full max-w-[34px] rounded-t-xl rounded-b-md transition-all duration-300 group-hover:opacity-80"
+                    style={{
+                      height: `${h}%`, minHeight: '8px',
+                      background: isSelected
+                        ? 'linear-gradient(180deg,#2DD4BF,#0F766E)'
+                        : isDark ? 'linear-gradient(180deg,#155E56,#0E3A37)' : 'linear-gradient(180deg,#99D8CC,#DCEFEA)'
+                    }} />
+                  <span className={`text-[11px] font-bold ${isSelected ? (isDark ? 'text-white' : 'text-[#0B3B39]') : 'text-slate-400'}`}>
+                    {isBn ? day.bnName : day.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+            {isBn ? 'বারে ক্লিক করলে নিচের টেবিল সেই দিন অনুযায়ী ফিল্টার হবে।' : 'Click a bar to filter the records table by that day.'}
+          </p>
         </div>
-      </div>
 
-      {/* 2. Main Dashboard Bento Grid (Card A, Card B, Card C, Card D, Card E) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        
-        {/* Card A: Left Tall Card (AFO Station / Outlet Hub) */}
-        <div
-          style={{ animationDelay: '0ms' }}
-          role="region"
-          aria-label={isBn ? 'সক্রিয় এএফও আউটলেট হাব' : 'Active AFO Station and Outlet Hub'}
-          className={`lg:col-span-3 rounded-[24px] p-5 flex flex-col justify-between min-h-[380px] shadow-xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
-            isDark 
-              ? 'bg-[#0C2F2D]/90 border-teal-800/60 text-white' 
-              : 'bg-[#E8F4F1] border-[#0B3B39]/10 text-[#0B3B39]'
-          }`}
-        >
+        {/* Category donut */}
+        <div style={{ animationDelay: '240ms' }} className={`animate-dashboard-card lg:col-span-3 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
           <div className="flex items-center justify-between">
-            <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#0E4A45]'}`}>
-              {langText.activeStation}
-            </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2DD4BF] animate-pulse" aria-hidden="true" title={isBn ? 'লাইভ স্টেশন' : 'Live Station'} />
-            <span className="sr-only">{isBn ? 'স্টেশনের অবস্থা: লাইভ অনলাইন' : 'Station Status: Live Online'}</span>
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{langText.contractType}</div>
+            <button onClick={() => setIsFilterModalOpen(true)} aria-label={isBn ? 'ক্যাটাগরি ফিল্টার খুলুন' : 'Open category filter'} className="text-slate-400 hover:text-slate-600 cursor-pointer p-1">
+              <MoreVertical className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
-
-          <div className="my-auto space-y-4 text-center">
-            {/* Live Records Badge */}
-            <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-2xs ${
-              isDark ? 'bg-[#0B3B39]/90 text-[#2DD4BF]' : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white'
-            }`}>
-              <span>{grandTotal} {isBn ? 'সর্বমোট রেকর্ড' : 'Live Records'}</span>
-            </div>
-
-            <div className="space-y-1">
-              <h3 className={`text-base font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-                {currentUser.outletName}
-              </h3>
-              <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                AFO: {currentUser.fullName} ({currentUser.employeeId})
-              </p>
-              <div className="text-[11px] text-teal-600 dark:text-teal-400 font-semibold pt-1">
-                {currentUser.outletLocation}
+          <div className="mt-3 flex items-center gap-5">
+            <div className="relative w-28 h-28 shrink-0">
+              <svg role="img" className="w-28 h-28 -rotate-90" viewBox="0 0 36 36"
+                aria-label={isBn ? `চেক বই ${chequePct}%, ডেবিট কার্ড ${cardPct}%, লোন ${loanPct}%` : `Cheques ${chequePct}%, Cards ${cardPct}%, Loans ${loanPct}%`}>
+                <circle cx="18" cy="18" r="14" fill="none" stroke={isDark ? '#134E4A' : '#E3F0EB'} strokeWidth="4.5" />
+                {chequePct > 0 && <circle cx="18" cy="18" r="14" fill="none" stroke="#0F766E" strokeWidth="4.5" strokeDasharray={`${chequePct}, 100`} strokeLinecap="round" className="animate-donut-segment transition-all duration-700" />}
+                {cardPct > 0 && <circle cx="18" cy="18" r="14" fill="none" stroke="#2DD4BF" strokeWidth="4.5" strokeDasharray={`${cardPct}, 100`} strokeDashoffset={`-${chequePct}`} strokeLinecap="round" className="animate-donut-segment transition-all duration-700" />}
+                {loanPct > 0 && <circle cx="18" cy="18" r="14" fill="none" stroke="#5E9C94" strokeWidth="4.5" strokeDasharray={`${loanPct}, 100`} strokeDashoffset={`-${chequePct + cardPct}`} strokeLinecap="round" className="animate-donut-segment transition-all duration-700" />}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
+                <span style={fontTitle} className="text-xl font-bold tabular-nums leading-5">{totalCheques + totalCards + totalLoans}</span>
+                <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">{isBn ? 'রেজিস্ট্রি' : 'Registry'}</span>
               </div>
             </div>
-
-            {/* Smooth Sine Wave Illustration with Hover Zoom */}
-            <div className="py-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-              <svg
-                role="img"
-                aria-label={isBn ? "লাইভ স্টেশন অপারেশনাল তরঙ্গের অ্যানিমেশন চিত্র" : "Live station operational activity waveform"}
-                className="w-32 h-10 overflow-visible animate-wave-drift"
-                viewBox="0 0 120 40"
-              >
-                <title>{isBn ? 'স্টেশন অপারেশন তরঙ্গ' : 'Station Activity Wave'}</title>
-                <path
-                  d="M 0,20 Q 30,0 60,20 T 120,20"
-                  fill="none"
-                  stroke={isDark ? '#2DD4BF' : '#0F766E'}
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  className="animate-draw-sine"
-                />
-                <circle
-                  cx="60"
-                  cy="20"
-                  r="5"
-                  fill="#2DD4BF"
-                  stroke="#0B3B39"
-                  strokeWidth="2"
-                  className="animate-graph-dot"
-                />
-              </svg>
+            <div className="space-y-2.5 text-xs font-bold min-w-0">
+              {[
+                { color: '#0F766E', label: isBn ? 'চেক বই' : 'Cheques', pct: chequePct, n: totalCheques },
+                { color: '#2DD4BF', label: isBn ? 'ডেবিট কার্ড' : 'Cards', pct: cardPct, n: totalCards },
+                { color: '#5E9C94', label: isBn ? 'লোন ফাইল' : 'Loans', pct: loanPct, n: totalLoans }
+              ].map((r) => (
+                <div key={r.label} className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: r.color }} aria-hidden="true" />
+                  <span className="truncate">{r.label}</span>
+                  <span className="ml-auto tabular-nums text-slate-400">{r.n} · {r.pct}%</span>
+                </div>
+              ))}
             </div>
           </div>
+          <div className={`mt-4 pt-3 border-t grid grid-cols-3 text-center ${isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10'}`}>
+            <button type="button" onClick={() => goSection('cheque_cards')} className="cursor-pointer hover:opacity-75">
+              <span style={fontTitle} className="block text-sm font-bold tabular-nums">{totalChequeLeaves}</span>
+              <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'চেকের পাতা' : 'Leaves'}</span>
+            </button>
+            <button type="button" onClick={() => goSection('cheque_cards')} className="cursor-pointer hover:opacity-75">
+              <span style={fontTitle} className="block text-sm font-bold tabular-nums">{dualCurrencyCards}</span>
+              <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'ডুয়েল কারেন্সি' : 'Dual Curr.'}</span>
+            </button>
+            <button type="button" onClick={() => goSection('loan_accounts')} className="cursor-pointer hover:opacity-75">
+              <span style={fontTitle} className="block text-sm font-bold tabular-nums">{closedLoans.length}</span>
+              <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'পরিশোধিত লোন' : 'Settled'}</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-          {/* Profile & Station Link Button */}
-          <button
-            onClick={() => setActiveNavTab('profile')}
-            aria-label={isBn ? `প্রোফাইল ও আউটলেট তথ্য দেখুন - ${currentUser.fullName}, ${currentUser.outletName}` : `View AFO Profile & Station details for ${currentUser.fullName}, ${currentUser.outletName}`}
-            className={`w-full py-3 rounded-full text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer ${
-              isDark 
-                ? 'bg-[#99F6E4] hover:bg-[#5EEAD4] text-[#0B3B39]' 
-                : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white'
-            }`}
-          >
-            <span>{isBn ? 'প্রোফাইল ও আউটলেট তথ্য' : 'AFO Profile & Station'}</span>
-            <div className={`w-5 h-5 rounded-full flex items-center justify-center ${isDark ? 'bg-[#0B3B39] text-white' : 'bg-[#FFFEFA]/20 text-white'}`} aria-hidden="true">
-              <ArrowUpRight className="w-3.5 h-3.5" />
+      {/* ============ 5. LOAN PORTFOLIO BAND ============ */}
+      <section aria-label={isBn ? 'লোন পোর্টফোলিও সারাংশ' : 'Loan portfolio summary'}
+        style={{ animationDelay: '180ms' }}
+        className={`animate-dashboard-card rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
+        <div className="flex flex-col lg:flex-row lg:items-center gap-5">
+          <div className="lg:w-64 shrink-0">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{isBn ? 'মোট লোন স্যাংশন পোর্টফোলিও' : 'Total Loan Portfolio'}</div>
+            <div style={fontTitle} className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{fmtMoney(totalLoanSanctioned)}</div>
+            <div className="text-xs font-semibold text-slate-400 tabular-nums">
+              {isBn ? `চালু ${fmtMoney(activeLoanSanctioned)} • মাসিক EMI ${fmtMoney(totalMonthlyEmi)}` : `Active ${fmtMoney(activeLoanSanctioned)} • Monthly EMI ${fmtMoney(totalMonthlyEmi)}`}
             </div>
+          </div>
+          <div className="flex-1">
+            <div className="flex justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400 tabular-nums">
+              <span>{isBn ? 'ডেলিভার্ড / পরিশোধিত' : 'Delivered / Settled'} {deliveredRatio}%</span>
+              <span>{isBn ? 'ইন-স্টক / চালু' : 'In-Stock / Active'} {inStockRatio}%</span>
+            </div>
+            <div role="progressbar" aria-valuenow={deliveredRatio} aria-valuemin={0} aria-valuemax={100}
+              aria-label={isBn ? `${deliveredRatio}% ডেলিভারি সম্পন্ন` : `${deliveredRatio}% delivered`}
+              className={`mt-2 h-3 rounded-full overflow-hidden flex ${isDark ? 'bg-[#134E4A]' : 'bg-[#DCEFEA]'}`}>
+              <div style={{ width: `${deliveredRatio}%`, background: 'linear-gradient(90deg,#0B3B39,#0F766E)' }} className="transition-all duration-700" />
+              <div style={{ width: `${inStockRatio}%` }} className="bg-[#2DD4BF] transition-all duration-700" />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold tabular-nums">
+              <span className={`rounded-full px-2.5 py-1 ${isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'}`}>{activeLoans.length} {isBn ? 'চালু লোন' : 'Active loans'}</span>
+              <span className={`rounded-full px-2.5 py-1 ${isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'}`}>{closedLoans.length} {isBn ? 'পরিশোধিত' : 'Settled'}</span>
+              <span className={`rounded-full px-2.5 py-1 ${overdueLoans.length ? 'bg-red-500/10 text-red-700 dark:text-red-300' : isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'}`}>{overdueLoans.length} {isBn ? 'ওভারডিউ' : 'Overdue'}</span>
+              <span className={`rounded-full px-2.5 py-1 ${isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'}`}>{totalSubmissions} {isBn ? 'সাবমিশন' : 'Submissions'}</span>
+            </div>
+          </div>
+          <button type="button" onClick={() => goSection('loan_accounts')} disabled={!isSectionEnabledForMe('loan_accounts')}
+            className="shrink-0 inline-flex items-center gap-2 h-11 px-5 rounded-full text-xs font-extrabold text-white shadow-lg enabled:cursor-pointer disabled:opacity-50 transition-all enabled:hover:-translate-y-0.5"
+            style={{ background: 'linear-gradient(90deg,#0B3B39,#0F766E)' }}>
+            {isSectionEnabledForMe('loan_accounts') ? <ArrowRight className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
+            {isBn ? 'লোন বিস্তারিত দেখুন' : 'View Loan Details'}
           </button>
         </div>
+      </section>
 
-        {/* Right 9-Columns Bento Area */}
-        <div className="lg:col-span-9 space-y-5">
-          
-          {/* Top Row: Intake & Operations (Weekly Flow) + Total Loan Portfolio */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            
-            {/* Card B: Intake & Operations / Interactive Weekly Flow (5-cols) */}
-            <div
-              style={{ animationDelay: '60ms' }}
-              role="region"
-              aria-label={isBn ? 'ইনটেক ও রেজিস্ট্রি ভলিউম, সাপ্তাহিক প্রবাহ গ্রাফ' : 'Intake and Operations weekly volume chart and day-by-day filter'}
-              className={`md:col-span-5 rounded-[24px] p-5 flex flex-col justify-between shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
-                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className={`text-xs font-bold ${isDark ? 'text-slate-400' : 'text-slate-400'} uppercase tracking-wider`}>
-                  {isBn ? 'ইনটেক ও রেজিস্ট্রি ভলিউম' : 'Intake & Operations'}
-                </span>
-                <span className="text-[11px] font-bold text-slate-400">
-                  {selectedWeekday !== null
-                    ? (isBn ? `${weekdaysList[selectedWeekday].bnName}বারের পরিমাণ` : `${weekdaysList[selectedWeekday].name} Volume`)
-                    : (isBn ? 'সাপ্তাহিক প্রবাহ' : 'Weekly Flow')}
-                </span>
-              </div>
-
-              <div className="flex items-baseline gap-3 my-3">
-                <span className={`text-4xl sm:text-5xl font-black tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`} aria-label={isBn ? `সাপ্তাহিক মোট ${displayedWeeklyCount}টি কার্যক্রম` : `${displayedWeeklyCount} total weekly operations items`}>
-                  {displayedWeeklyCount}
-                </span>
-                <div className="px-2.5 py-1 rounded-full bg-[#CCFBF1] text-[#0B3B39] text-[11px] font-black tracking-tight shadow-xs" aria-label={isBn ? `${displayedWeeklyInStock}টি ইন-স্টক আইটেম` : `${displayedWeeklyInStock} in-stock items`}>
-                  {displayedWeeklyInStock} {isBn ? 'ইন-স্টক' : 'In-Stock'}
-                </div>
-              </div>
-
-              {/* Day Markers Timeline with Interactive Click Filtering */}
-              <div className="space-y-1.5 pt-2 border-t border-[#0B3B39]/10 dark:border-teal-800/50">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-400" role="group" aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার বাটন' : 'Day of week filter buttons'}>
-                  {weekdaysList.map((day) => {
-                    const isSelected = selectedWeekday === day.idx;
-                    const count = weekdayStats.counts[day.idx];
-                    return (
-                      <button
-                        key={day.name}
-                        onClick={() => {
-                          if (selectedWeekday === day.idx) {
-                            setSelectedWeekday(null);
-                          } else {
-                            setSelectedWeekday(day.idx);
-                          }
-                        }}
-                        aria-pressed={isSelected}
-                        aria-label={isBn ? `${day.bnName}বার: ${count}টি আইটেম। ${isSelected ? 'ফিল্টার সক্রিয়। মুছতে ক্লিক করুন।' : 'এই দিন অনুযায়ী টেবিল ফিল্টার করতে ক্লিক করুন।'}` : `${day.name} (${day.bnName}): ${count} items. ${isSelected ? 'Filter active. Click to clear.' : 'Click to filter table by this day.'}`}
-                        className={`transition-all duration-150 cursor-pointer select-none rounded-lg px-1.5 py-0.5 ${
-                          isSelected
-                            ? 'bg-[#CCFBF1] text-[#0B3B39] font-black shadow-xs scale-105'
-                            : 'hover:text-[#0B3B39] dark:hover:text-white'
-                        }`}
-                        title={isBn ? `${day.bnName}বার: ${count}টি রেকর্ড (ফিল্টার করতে ক্লিক করুন)` : `${day.name}: ${count} records (Click to filter)`}
-                      >
-                        <span>{isBn ? day.bnName : day.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {selectedWeekday !== null && (
-                  <div className="flex items-center justify-between text-[10px] text-teal-600 dark:text-teal-400 font-semibold pt-0.5" role="status">
-                    <span>
-                      {isBn ? `${weekdaysList[selectedWeekday].bnName}বারের ফিল্টার সক্রিয়` : `Filtered by ${weekdaysList[selectedWeekday].name}`} ({displayedWeeklyCount} {isBn ? 'টি আইটেম' : 'items'})
-                    </span>
-                    <button
-                      onClick={() => setSelectedWeekday(null)}
-                      aria-label={isBn ? 'দিন ভিত্তিক ফিল্টার রিসেট করুন' : 'Reset day filter to show all weekdays'}
-                      className="underline text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                    >
-                      {isBn ? 'রিসেট' : 'Reset'}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Card C: Total Balance / Loan Sanction Portfolio (7-cols) */}
-            <div
-              style={{ animationDelay: '120ms' }}
-              role="region"
-              aria-label={isBn ? 'মোট লোন স্যাংশন পোর্টফোলিও এবং ইএমআই বিবরণী' : 'Total Loan Sanction Portfolio and Monthly EMI recovery summary'}
-              className={`md:col-span-7 rounded-[24px] p-5 shadow-2xs border flex flex-col sm:flex-row items-center gap-4 transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
-                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-              }`}
-            >
-              
-              {/* Left Balance Metric */}
-              <div className="w-full sm:w-1/2 space-y-3">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                  {isBn ? 'মোট লোন স্যাংশন পোর্টফোলিও' : 'Total Loan Portfolio'}
-                </span>
-                <div className={`text-2xl sm:text-3xl font-black ${isDark ? 'text-white' : 'text-[#0B3B39]'}`} aria-label={isBn ? `মোট অনুমোদিত লোন পোর্টফোলিও: ৳${totalLoanSanctioned.toLocaleString()}` : `Total loan portfolio sanctioned: ${totalLoanSanctioned.toLocaleString()} BDT`}>
-                  ৳{totalLoanSanctioned.toLocaleString()}
-                </div>
-                
-                {/* Delivered % vs In-Stock % Progress Bar */}
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-[11px] font-bold text-slate-500">
-                    <span>{isBn ? 'ডেলিভার্ড' : 'Delivered'} ({deliveredRatio}%)</span>
-                    <span>{isBn ? 'ইন-স্টক' : 'In-Stock'} ({inStockRatio}%)</span>
-                  </div>
-                  <div
-                    role="progressbar"
-                    aria-valuenow={deliveredRatio}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={isBn ? `ইনভেন্টরি বণ্টন: ${deliveredRatio}% গ্রাহককে ডেলিভারি, ${inStockRatio}% শাখার ভল্টে ইন-স্টক` : `Inventory distribution: ${deliveredRatio}% Delivered to customer, ${inStockRatio}% In-Stock in branch vault`}
-                    className="w-full h-2 rounded-full bg-[#DCEFEA] dark:bg-[#134E4A] overflow-hidden flex"
-                  >
-                    <div style={{ width: `${deliveredRatio}%` }} className="bg-gradient-to-r from-[#0B3B39] to-[#0F766E] dark:from-[#0F766E] dark:to-[#14B8A6] transition-all duration-500"></div>
-                    <div style={{ width: `${inStockRatio}%` }} className="bg-[#2DD4BF] transition-all duration-500"></div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Pastel Mint Card - REFACTORED TO LOAN SANCTIONS & EMI STREAM */}
-              <div
-                onClick={() => setActiveNavTab('loan_accounts')}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveNavTab('loan_accounts');
-                  }
-                }}
-                aria-label={isBn ? `লোন অ্যাকাউন্টের বিস্তারিত দেখুন: মাসিক EMI ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length}টি চালু লোন, ${closedLoans.length}টি পরিশোধিত, ${overdueLoans.length}টি ওভারডিউ` : `View Loan Account Details: Monthly EMI stream ৳${totalMonthlyEmi.toLocaleString()}, ${activeLoans.length} active loans, ${closedLoans.length} settled loans, ${overdueLoans.length} overdue`}
-                className="w-full sm:w-1/2 bg-gradient-to-br from-[#D8F3EE] to-[#BFE9E0] text-[#0B3B39] rounded-[20px] p-4 flex flex-col justify-between min-h-[135px] shadow-sm hover:scale-[1.025] hover:shadow-md transition-all duration-300 cursor-pointer group"
-                title={isBn ? 'লোন অ্যাকাউন্টের বিস্তারিত দেখুন' : 'View Loan Account Details'}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#0E4A45] flex items-center gap-1">
-                    <Banknote className="w-3 h-3 text-[#0E4A45]" aria-hidden="true" />
-                    <span>{isBn ? 'লোন ও EMI আদায়' : 'LOAN & EMI RECOVERY'}</span>
-                  </span>
-                  <div className="px-1.5 py-0.5 rounded bg-[#0B3B39]/10 flex items-center justify-center font-black text-[8px] tracking-wider text-[#0B3B39]">
-                    {isBn ? 'SME লোন' : 'SME LOAN'}
-                  </div>
-                </div>
-
-                <div className="flex items-end justify-between pt-2">
-                  <div>
-                    <span className="text-[10px] text-[#38665F] block font-semibold">
-                      {isBn ? 'মাসিক EMI প্রবাহ' : 'Monthly EMI Stream'}
-                    </span>
-                    <span className="text-sm sm:text-base font-black text-[#0B3B39] block">
-                      ৳{totalMonthlyEmi.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[9px] text-[#38665F] block font-semibold">{isBn ? 'চালু অ্যাকাউন্ট' : 'Live Accounts'}</span>
-                    <span className="font-mono text-xs font-black text-[#0B3B39]">
-                      {activeLoans.length} {isBn ? 'চালু' : 'Active'} / {closedLoans.length} {isBn ? 'পরিশোধিত' : 'Settled'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-[9px] text-[#38665F] pt-1 border-t border-[#0B3B39]/10 flex items-center justify-between">
-                  <span>{isBn ? 'ওভারডিউ:' : 'Overdue:'} {overdueLoans.length} {isBn ? 'টি অ্যাকাউন্ট' : 'Accounts'}</span>
-                  <span className="font-bold text-[#0B3B39] group-hover:underline flex items-center gap-0.5">
-                    {isBn ? 'বিস্তারিত' : 'Details'} <ChevronRight className="w-2.5 h-2.5" aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Bottom Row: Activity Flow (Bezier graph) + Contract Type Radial Donut */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            
-            {/* Card D: Total Operational Activity Flow (7-cols) */}
-            <div
-              style={{ animationDelay: '180ms' }}
-              role="region"
-              aria-label={isBn ? 'মাসিক কার্যক্রম ও সাবমিশন গ্রাফ' : 'Operational Activity and Loan Sanction Flow Graph'}
-              className={`md:col-span-7 rounded-[24px] p-5 shadow-2xs border flex flex-col justify-between min-h-[220px] transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
-                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                    {isBn ? 'কার্যক্রম ও সাবমিশন গ্রাফ' : 'Operational Activity Flow'}
-                  </span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className={`text-2xl font-black ${isDark ? 'text-white' : 'text-[#0B3B39]'}`} aria-label={isBn ? `মোট ${grandTotal}টি আইটেম ও ফাইল` : `${grandTotal} total items and files`}>
-                      {grandTotal} {isBn ? 'মোট ফাইল ও আইটেম' : 'Total Items'}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#D8F3EE] dark:bg-teal-400/15 text-[#0F766E] dark:text-teal-300 text-[10px] font-bold" aria-label={isBn ? `${activeLoans.length}টি চালু লোন ফাইল` : `${activeLoans.length} active loan files`}>
-                      {activeLoans.length} {isBn ? 'টি চালু লোন' : 'Active Loans'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Wallets / Assets Tags */}
-                <div className="flex items-center gap-2">
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                    isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'
-                  }`} aria-label={isBn ? `${outlets.length}টি সক্রিয় আউটলেট` : `${outlets.length} active station outlets`}>
-                    {outlets.length} {langText.wallets}
-                  </span>
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                    isDark ? 'bg-[#0E3A37] text-teal-50' : 'bg-[#EEF7F2] text-[#0E4A45]'
-                  }`} aria-label={isBn ? `ইনভেন্টরিতে মোট ${totalCheques + totalCards}টি কার্ড ও চেক` : `${totalCheques + totalCards} total cards and cheques in inventory`}>
-                    {totalCheques + totalCards} {isBn ? 'চেক/কার্ড' : 'Cards/Cheques'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Dynamic Bezier Graph SVG with Accessible Label and Tooltip */}
-              <div className="relative h-28 my-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
-                <svg
-                  role="img"
-                  aria-label={isBn ? `মাসিক কার্যক্রমের প্রবাহের গ্রাফ: ${monthlyActivity.map(m => `${m.label}: ${m.count}টি আইটেম`).join(', ')}। সর্বোচ্চ মাসিক লোন অনুমোদন ৳${peakLoanAmount.toLocaleString()} (${monthlyActivity[curveDetails.peakIdx]?.label || 'সর্বোচ্চ'})।` : `Monthly Operational Activity Flow trend curve showing activity across ${monthlyActivity.map(m => `${m.label}: ${m.count} items`).join(', ')}. Peak monthly loan sanction is ৳${peakLoanAmount.toLocaleString()} in month ${monthlyActivity[curveDetails.peakIdx]?.label || 'peak'}.`}
-                  className="w-full h-full overflow-visible"
-                  viewBox="0 0 400 100"
-                >
-                  <title>{isBn ? 'কার্যক্রম ও লোন প্রবাহ গ্রাফ' : 'Operational Activity Flow Curve'}</title>
-                  <desc>{isBn ? `${monthlyActivity.length} মাসের কার্যক্রমের গ্রাফ। সর্বোচ্চ লোনের পরিমাণ: ৳${peakLoanAmount.toLocaleString()}` : `Monthly curve showing activity across ${monthlyActivity.length} months. Peak loan amount: ৳${peakLoanAmount.toLocaleString()}`}</desc>
-                  {/* Dynamic Bezier Path mapped from live monthly volume */}
-                  <path
-                    d={curveDetails.pathString}
-                    fill="none"
-                    stroke={isDark ? '#2DD4BF' : '#0F766E'}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    className="animate-draw-bezier"
-                  />
-                  
-                  {/* Vertical teal dashed guideline positioned at dynamic peak */}
-                  <line
-                    x1={curveDetails.peakX}
-                    y1={curveDetails.peakY}
-                    x2={curveDetails.peakX}
-                    y2="95"
-                    stroke="#14B8A6"
-                    strokeWidth="2"
-                    strokeDasharray="4 3"
-                    className="animate-graph-guide"
-                  />
-                  <circle
-                    cx={curveDetails.peakX}
-                    cy={curveDetails.peakY}
-                    r="5"
-                    fill="#2DD4BF"
-                    stroke="#0B3B39"
-                    strokeWidth="2"
-                    className="animate-graph-dot"
-                  />
-                </svg>
-
-                {/* Peak Floating Tag */}
-                <div 
-                  style={{ right: curveDetails.peakPctRight }}
-                  aria-label={isBn ? `সর্বোচ্চ অনুমোদনের পরিমাণ: ৳${peakLoanAmount.toLocaleString()}` : `Peak Sanction amount: ৳${peakLoanAmount.toLocaleString()}`}
-                  className="absolute top-1 px-2.5 py-0.5 bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-[#99F6E4] text-[10px] font-black rounded-full shadow-md animate-peak-badge"
-                >
-                  {isBn ? 'সর্বোচ্চ অনুমোদন:' : 'Peak Sanction:'} ৳{peakLoanAmount.toLocaleString()}
-                </div>
-              </div>
-
-              {/* Month Timeline with live month labels */}
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-400" aria-hidden="true">
-                {monthlyActivity.map((m, idx) => {
-                  const isPeak = idx === curveDetails.peakIdx;
-                  return (
-                    <span 
-                      key={m.monthKey} 
-                      className={isPeak ? (isDark ? 'text-white font-black' : 'text-[#0B3B39] font-black') : ''}
-                    >
-                      {m.label}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Card E: Contract Type / Service Category Radial Donut (5-cols) */}
-            <div
-              style={{ animationDelay: '240ms' }}
-              role="region"
-              aria-label={isBn ? 'চুক্তি ও ক্যাটাগরি বণ্টন ডোনাট চার্ট' : 'Contract Type and Service Category Distribution Donut Chart'}
-              className={`md:col-span-5 rounded-[24px] p-5 shadow-2xs border flex flex-col justify-between min-h-[220px] transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 group animate-dashboard-card ${
-                isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  {langText.contractType}
-                </span>
-                <button
-                  onClick={() => setIsFilterModalOpen(true)}
-                  aria-label={isBn ? 'ক্যাটাগরি বিশ্লেষণ ফিল্টার খুলুন' : 'Open category breakdown filter modal'}
-                  className="text-slate-400 hover:text-slate-600 cursor-pointer p-1"
-                  title={isBn ? 'ক্যাটাগরি বিশ্লেষণ দেখুন' : 'View Category Breakdown'}
-                >
-                  <MoreVertical className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Radial Donut Visualization with real percentage proportions and 3 segments */}
-              <div className="flex items-center justify-center gap-6 my-2">
-                <div className="relative w-24 h-24 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-                  <svg
-                    role="img"
-                    aria-label={isBn ? `ক্যাটাগরি বিশ্লেষণ: চেক বই ${chequePct}%, ডেবিট কার্ড ${cardPct}%, লোন ফাইল ${loanPct}%` : `Category breakdown: Cheque books ${chequePct}%, Debit cards ${cardPct}%, Loan files ${loanPct}%`}
-                    className="w-24 h-24 -rotate-90"
-                    viewBox="0 0 36 36"
-                  >
-                    <title>{isBn ? 'ক্যাটাগরি বণ্টন চার্ট' : 'Category Breakdown Donut Chart'}</title>
-                    <circle cx="18" cy="18" r="14" fill="none" stroke={isDark ? '#134E4A' : '#DCEFEA'} strokeWidth="4" />
-                    {/* Cheque Segment */}
-                    {chequePct > 0 && (
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke={isDark ? '#14B8A6' : '#0F766E'}
-                        strokeWidth="4"
-                        strokeDasharray={`${chequePct}, 100`}
-                        strokeLinecap="round"
-                        className="animate-donut-segment transition-all duration-700"
-                      />
-                    )}
-                    {/* Card Segment */}
-                    {cardPct > 0 && (
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke="#2DD4BF"
-                        strokeWidth="4"
-                        strokeDasharray={`${cardPct}, 100`}
-                        strokeDashoffset={`-${chequePct}`}
-                        strokeLinecap="round"
-                        className="animate-donut-segment transition-all duration-700"
-                      />
-                    )}
-                    {/* Loan Segment */}
-                    {loanPct > 0 && (
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke="#5E9C94"
-                        strokeWidth="4"
-                        strokeDasharray={`${loanPct}, 100`}
-                        strokeDashoffset={`-${chequePct + cardPct}`}
-                        strokeLinecap="round"
-                        className="animate-donut-segment transition-all duration-700"
-                      />
-                    )}
-                  </svg>
-                  <div className="absolute text-center animate-graph-dot" aria-hidden="true">
-                    <span className={`text-base font-black ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-                      {chequePct}%
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] dark:bg-[#14B8A6]" aria-hidden="true"></span>
-                    <span className="font-semibold">{isBn ? 'চেক বই' : 'Cheques'} ({chequePct}%)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
-                    <span className="font-semibold">{isBn ? 'ডেবিট কার্ড' : 'Cards'} ({cardPct}%)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5E9C94]" aria-hidden="true"></span>
-                    <span className="font-semibold">{isBn ? 'লোন ফাইল' : 'Loans'} ({loanPct}%)</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 3-Column Metrics Footer */}
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#0B3B39]/10 dark:border-teal-800/50 text-center">
-                <button
-                  type="button"
-                  onClick={() => setActiveNavTab('cheque_cards')}
-                  aria-label={isBn ? `রেজিস্ট্রিতে ${totalCheques}টি চেক বই। দেখতে ক্লিক করুন।` : `${totalCheques} Cheque Books in registry. Click to view.`}
-                  className="cursor-pointer hover:opacity-80 transition-opacity"
-                >
-                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-                    {totalCheques}
-                  </span>
-                  <span className="text-[9px] text-slate-400 uppercase font-bold">
-                    {isBn ? 'চেক বই' : 'Cheque Books'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveNavTab('cheque_cards')}
-                  aria-label={isBn ? `রেজিস্ট্রিতে ${totalCards}টি ডেবিট কার্ড। দেখতে ক্লিক করুন।` : `${totalCards} Debit Cards in registry. Click to view.`}
-                  className="cursor-pointer hover:opacity-80 transition-opacity"
-                >
-                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-                    {totalCards}
-                  </span>
-                  <span className="text-[9px] text-slate-400 uppercase font-bold">
-                    {isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveNavTab('loan_accounts')}
-                  aria-label={isBn ? `${totalLoans}টি লোন অ্যাকাউন্ট ফাইল। দেখতে ক্লিক করুন।` : `${totalLoans} Loan Account files. Click to view.`}
-                  className="cursor-pointer hover:opacity-80 transition-opacity"
-                >
-                  <span className={`text-xs font-black block ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-                    {totalLoans}
-                  </span>
-                  <span className="text-[9px] text-slate-400 uppercase font-bold">
-                    {isBn ? 'লোন একাউন্ট' : 'Loan Files'}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* 3. DEDICATED CHEQUE BOOK & DEBIT CARD SUMMARY SECTION (User Explicit Request) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        
-        {/* Cheque Books Inventory Hub Card */}
-        <div
-          style={{ animationDelay: '300ms' }}
-          role="region"
-          aria-label={isBn ? 'চেক বই ইনভেন্টরি ও ডেলিভারি হাব' : 'Cheque Books Inventory and Delivery Hub'}
-          className={`rounded-[24px] p-5 shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 animate-dashboard-card ${
-            isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400" aria-hidden="true">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-sm font-extrabold">
-                  {isBn ? 'চেক বই ইনভেন্টরি ও ডেলিভারি' : 'Cheque Books Inventory Hub'}
-                </h4>
-                <p className="text-[11px] text-slate-400">
-                  {isBn ? 'সকল পাতা ও স্টক ট্র্যাকিং' : 'Branch stock & delivered leaf registry'}
-                </p>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-teal-500/15 text-teal-700 dark:text-teal-300" aria-label={isBn ? `মোট ${totalCheques}টি চেক বই` : `${totalCheques} total cheque books`}>
-              {totalCheques} {isBn ? 'বই' : 'Books'}
-            </span>
-          </div>
-
-          {/* Inner Stats Matrix Bar */}
-          <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl border text-center transition-colors ${
-            isDark 
-              ? 'bg-[#062B29]/85 border-teal-800/50 shadow-inner' 
-              : 'bg-[#F4FAF8] border-[#0B3B39]/10 shadow-2xs'
-          }`}>
-            <div aria-label={isBn ? `ইন-স্টক: ${chequesInStock}টি চেক বই` : `In stock: ${chequesInStock} cheque books`} className="space-y-0.5">
-              <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
-                {isBn ? 'ইন-স্টক' : 'In Stock'}
-              </span>
-              <span className={`text-lg sm:text-xl font-black block tracking-tight ${
-                isDark ? 'text-white' : 'text-[#0B3B39]'
-              }`}>
-                {chequesInStock}
-              </span>
-            </div>
-            <div aria-label={isBn ? `ডেলিভার্ড: ${chequesDelivered}টি চেক বই` : `Delivered: ${chequesDelivered} cheque books`} className="space-y-0.5 border-x border-[#0B3B39]/10 dark:border-teal-800/50">
-              <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
-                {isBn ? 'ডেলিভার্ড' : 'Delivered'}
-              </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-teal-600 dark:text-teal-400">
-                {chequesDelivered}
-              </span>
-            </div>
-            <div aria-label={isBn ? `মোট চেকের পাতা: ${totalChequeLeaves}টি` : `Total cheque leaves: ${totalChequeLeaves} leaves`} className="space-y-0.5">
-              <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
-                {isBn ? 'মোট পাতা' : 'Total Leaves'}
-              </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-[#0D9488] dark:text-[#5EEAD4]">
-                {totalChequeLeaves}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#0B3B39]/10 dark:border-teal-800/50">
-            <span className="text-[11px] text-slate-400">
-              {isBn ? 'গ্রাহক ডেলিভারি ও রসিদ তৈরি' : 'Customer delivery & receipt generation'}
-            </span>
-            <button
-              onClick={() => setActiveNavTab('cheque_cards')}
-              aria-label={isBn ? 'চেক রেজিস্ট্রি ভিউ খুলুন' : 'Open Cheque Books Registry module'}
-              className="inline-flex items-center gap-1 text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
-            >
-              <span>{isBn ? 'চেক রেজিস্ট্রি খুলুন' : 'Open Cheque Registry'}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {/* Debit Cards Inventory Hub Card */}
-        <div
-          style={{ animationDelay: '360ms' }}
-          role="region"
-          aria-label={isBn ? 'ডেবিট কার্ড স্টক ও অ্যাক্টিভেশন হাব' : 'Debit Cards Inventory and Stock Hub'}
-          className={`rounded-[24px] p-5 shadow-2xs border transition-all duration-300 hover:scale-[1.012] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-teal-950/20 animate-dashboard-card ${
-            isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-[#2DD4BF]/15 border border-teal-400/40 flex items-center justify-center text-[#0D9488] dark:text-[#5EEAD4]" aria-hidden="true">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-sm font-extrabold">
-                  {isBn ? 'ডেবিট কার্ড স্টক ও অ্যাক্টিভেশন' : 'Debit Cards Inventory Hub'}
-                </h4>
-                <p className="text-[11px] text-slate-400">
-                  {isBn ? 'রেগুলার ও ডুয়েল কারেন্সি কার্ড' : 'Regular & Dual Currency card registry'}
-                </p>
-              </div>
-            </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-black bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4]" aria-label={isBn ? `মোট ${totalCards}টি ডেবিট কার্ড` : `${totalCards} total debit cards`}>
-              {totalCards} {isBn ? 'টি কার্ড' : 'Cards'}
-            </span>
-          </div>
-
-          {/* Inner Stats Matrix Bar */}
-          <div className={`grid grid-cols-3 gap-3 p-3.5 rounded-2xl border text-center transition-colors ${
-            isDark 
-              ? 'bg-[#062B29]/85 border-teal-800/50 shadow-inner' 
-              : 'bg-[#F4FAF8] border-[#0B3B39]/10 shadow-2xs'
-          }`}>
-            <div aria-label={isBn ? `ইন-স্টক: ${cardsInStock}টি ডেবিট কার্ড` : `In stock: ${cardsInStock} debit cards`} className="space-y-0.5">
-              <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
-                {isBn ? 'ইন-স্টক' : 'In Stock'}
-              </span>
-              <span className={`text-lg sm:text-xl font-black block tracking-tight ${
-                isDark ? 'text-white' : 'text-[#0B3B39]'
-              }`}>
-                {cardsInStock}
-              </span>
-            </div>
-            <div aria-label={isBn ? `ডেলিভার্ড: ${cardsDelivered}টি ডেবিট কার্ড` : `Delivered: ${cardsDelivered} debit cards`} className="space-y-0.5 border-x border-[#0B3B39]/10 dark:border-teal-800/50">
-              <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
-                {isBn ? 'ডেলিভার্ড' : 'Delivered'}
-              </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-teal-600 dark:text-teal-400">
-                {cardsDelivered}
-              </span>
-            </div>
-            <div aria-label={isBn ? `ডুয়েল কারেন্সি কার্ড: ${dualCurrencyCards}টি` : `Dual currency cards: ${dualCurrencyCards}`} className="space-y-0.5">
-              <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
-                {isBn ? 'ডুয়েল কারেন্সি' : 'Dual Currency'}
-              </span>
-              <span className="text-lg sm:text-xl font-black block tracking-tight text-[#0D9488] dark:text-[#5EEAD4]">
-                {dualCurrencyCards}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#0B3B39]/10 dark:border-teal-800/50">
-            <span className="text-[11px] text-slate-400">
-              {isBn ? 'কার্ড হ্যান্ডওভার ও সিগনেচার স্লিপ' : 'Card handover & slip printing'}
-            </span>
-            <button
-              onClick={() => setActiveNavTab('cheque_cards')}
-              aria-label={isBn ? 'কার্ড রেজিস্ট্রি ভিউ খুলুন' : 'Open Debit Cards Registry module'}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] dark:text-[#5EEAD4] hover:underline cursor-pointer"
-            >
-              <span>{isBn ? 'কার্ড রেজিস্ট্রি খুলুন' : 'Open Cards Registry'}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      {/* 4. Comprehensive Unified Operational Records Table Section */}
+      {/* ============ 6. UNIFIED RECORDS TABLE ============ */}
       <div
-        style={{ animationDelay: '420ms' }}
+        id="dashboard-records" style={{ animationDelay: '240ms' }}
         role="region"
         aria-label={isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations and Unified Records'}
-        className={`rounded-[24px] p-6 shadow-2xs border transition-colors animate-dashboard-card ${
-          isDark ? 'bg-[#0C2F2D] border-teal-800/50 text-white' : 'bg-[#FFFEFA] border-[#0B3B39]/10 text-[#0B3B39]'
-        }`}
+        className={`rounded-3xl p-5 sm:p-6 border animate-dashboard-card scroll-mt-32 ${cardBase}`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
-            <h3 className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
+            <h3 style={fontTitle} className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
               {isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations & Unified Records'}
             </h3>
             <p className="text-xs text-slate-400">
@@ -1647,7 +1437,7 @@ export const UserDashboard: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs" aria-label={isBn ? 'অপারেশনাল রেকর্ডস টেবিল' : 'Operational records summary table'}>
+            <table className="w-full text-left text-xs tabular-nums" aria-label={isBn ? 'অপারেশনাল রেকর্ডস টেবিল' : 'Operational records summary table'}>
               <thead>
                 <tr className={`border-b text-slate-400 font-bold uppercase tracking-wider text-[10px] ${
                   isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10'
@@ -1681,8 +1471,15 @@ export const UserDashboard: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3 font-semibold">
-                      <span className="text-[#0B3B39] dark:text-white block">{row.title}</span>
-                      <span className="text-[10px] text-slate-400 font-normal">{row.subTitle}</span>
+                      <span className="flex items-center gap-2.5">
+                        <span aria-hidden="true" className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-[10px] font-extrabold ${isDark ? 'bg-teal-400/10 text-[#2DD4BF] border border-teal-400/20' : 'bg-[#E6F4F0] text-[#0F766E]'}`}>
+                          {row.title.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="text-[#0B3B39] dark:text-white block truncate">{row.title}</span>
+                          <span className="text-[10px] text-slate-400 font-normal block truncate">{row.subTitle}</span>
+                        </span>
+                      </span>
                     </td>
                     <td className="py-3 font-mono font-bold text-slate-700 dark:text-slate-300">
                       {row.accountOrId}
@@ -1694,7 +1491,7 @@ export const UserDashboard: React.FC = () => {
                       <span 
                         role="status"
                         aria-label={isBn ? `স্ট্যাটাস: ${row.statusText}` : `Status: ${row.statusText}`}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black ${
                         row.statusType === 'DELIVERED'
                           ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
                           : row.statusType === 'ACTIVE'
@@ -1703,6 +1500,7 @@ export const UserDashboard: React.FC = () => {
                           ? 'bg-red-500/10 text-red-700 dark:text-red-300'
                           : 'bg-[#E7E5E0] dark:bg-[#0E3A37] text-slate-700 dark:text-slate-300'
                       }`}>
+                        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
                         {row.statusText}
                       </span>
                     </td>
@@ -1724,7 +1522,7 @@ export const UserDashboard: React.FC = () => {
                         </button>
                       ) : row.type === 'LOAN' ? (
                         <button
-                          onClick={() => setActiveNavTab('loan_accounts')}
+                          onClick={() => goSection('loan_accounts')}
                           aria-label={isBn ? `${row.title}-এর লোন অ্যাকাউন্টের বিস্তারিত দেখুন` : `View loan account details for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
@@ -1736,7 +1534,7 @@ export const UserDashboard: React.FC = () => {
                         </button>
                       ) : (
                         <button
-                          onClick={() => setActiveNavTab('cheque_cards')}
+                          onClick={() => goSection('cheque_cards')}
                           aria-label={isBn ? `${row.title}-এর রেজিস্ট্রি এন্ট্রি দেখুন` : `View registry entry for ${row.title}`}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             isDark 
@@ -1770,7 +1568,7 @@ export const UserDashboard: React.FC = () => {
                   <SlidersHorizontal className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold">
+                  <h3 style={fontTitle} className="text-base font-bold">
                     {isBn ? 'ড্যাশবোর্ড ফিল্টার ও স্টেশন স্কোপ' : 'Dashboard Filters & Scope'}
                   </h3>
                   <p className="text-xs text-slate-400">
