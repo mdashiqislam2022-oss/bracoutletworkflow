@@ -109,6 +109,44 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
   );
 };
 
+/* Login panda peeking from behind the calendar: every 7s its right
+   paw slides out and grips the calendar's right edge, then its head
+   peeks out on the right with a smile, stays ~3s and hides again.
+   Purely decorative — behind the calendar, never blocks dragging. */
+const CalendarPandaPeek: React.FC = () => (
+  <>
+    {/* head, behind the calendar pages */}
+    <svg aria-hidden="true" viewBox="0 0 120 104" className="animate-calendar-panda-head pointer-events-none absolute left-[46px] top-[6px] z-0 h-[66px] w-[76px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
+      <circle cx="27" cy="25" r="13.5" fill="#262626" />
+      <circle cx="29" cy="27" r="6" fill="#F9A8B8" />
+      <circle cx="93" cy="25" r="13.5" fill="#262626" />
+      <circle cx="91" cy="27" r="6" fill="#F9A8B8" />
+      <ellipse cx="60" cy="54" rx="39" ry="37" fill="#FFFFFF" stroke="#E7E5E0" strokeWidth="1.5" />
+      <ellipse cx="43" cy="52" rx="11.5" ry="14.5" fill="#262626" transform="rotate(-16 43 52)" />
+      <ellipse cx="77" cy="52" rx="11.5" ry="14.5" fill="#262626" transform="rotate(16 77 52)" />
+      <circle cx="43" cy="52" r="6.8" fill="#FFFFFF" />
+      <circle cx="77" cy="52" r="6.8" fill="#FFFFFF" />
+      <circle cx="43" cy="52.5" r="4.4" fill="#1F130E" />
+      <circle cx="77" cy="52.5" r="4.4" fill="#1F130E" />
+      <circle cx="44.6" cy="50.6" r="1.6" fill="#FFFFFF" />
+      <circle cx="78.6" cy="50.6" r="1.6" fill="#FFFFFF" />
+      <ellipse cx="32" cy="68" rx="9" ry="6" fill="#FDA4AF" opacity="0.9" />
+      <ellipse cx="88" cy="68" rx="9" ry="6" fill="#FDA4AF" opacity="0.9" />
+      <ellipse cx="60" cy="64" rx="5" ry="3.6" fill="#262626" />
+      <path d="M48 72 Q60 84 72 72 Q60 77 48 72 Z" fill="#7F1D2D" />
+      <ellipse cx="60" cy="76.5" rx="5.5" ry="3" fill="#F9A8B8" />
+    </svg>
+    {/* right paw gripping the calendar's right edge, in front */}
+    <svg aria-hidden="true" viewBox="0 0 44 52" className="animate-calendar-panda-paw pointer-events-none absolute left-[70px] top-[46px] z-40 h-[40px] w-[34px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]">
+      <ellipse cx="24" cy="30" rx="15" ry="21" fill="#262626" transform="rotate(18 24 30)" />
+      <ellipse cx="20" cy="34" rx="7" ry="9.5" fill="#4B4B4B" transform="rotate(18 20 34)" />
+      <circle cx="10" cy="16" r="4" fill="#4B4B4B" />
+      <circle cx="19" cy="11" r="4" fill="#4B4B4B" />
+      <circle cx="28" cy="12" r="4" fill="#4B4B4B" />
+    </svg>
+  </>
+);
+
 const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isBn, reducedMotion }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
   const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
@@ -213,6 +251,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
+        {!reducedMotion && <CalendarPandaPeek />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
