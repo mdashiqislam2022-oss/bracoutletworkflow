@@ -116,7 +116,7 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
 const CalendarPandaPeek: React.FC = () => (
   <>
     {/* head, behind the calendar pages */}
-    <svg aria-hidden="true" viewBox="0 0 120 104" className="animate-calendar-panda-head pointer-events-none absolute left-[46px] top-[6px] z-0 h-[66px] w-[76px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
+    <svg aria-hidden="true" viewBox="0 0 120 104" className="animate-calendar-panda-head pointer-events-none absolute left-[63px] top-[4px] z-0 h-[68px] w-[78px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
       <circle cx="27" cy="25" r="13.5" fill="#262626" />
       <circle cx="29" cy="27" r="6" fill="#F9A8B8" />
       <circle cx="93" cy="25" r="13.5" fill="#262626" />
@@ -137,12 +137,14 @@ const CalendarPandaPeek: React.FC = () => (
       <ellipse cx="60" cy="76.5" rx="5.5" ry="3" fill="#F9A8B8" />
     </svg>
     {/* right paw gripping the calendar's right edge, in front */}
-    <svg aria-hidden="true" viewBox="0 0 44 52" className="animate-calendar-panda-paw pointer-events-none absolute left-[70px] top-[46px] z-40 h-[40px] w-[34px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]">
-      <ellipse cx="24" cy="30" rx="15" ry="21" fill="#262626" transform="rotate(18 24 30)" />
-      <ellipse cx="20" cy="34" rx="7" ry="9.5" fill="#4B4B4B" transform="rotate(18 20 34)" />
-      <circle cx="10" cy="16" r="4" fill="#4B4B4B" />
-      <circle cx="19" cy="11" r="4" fill="#4B4B4B" />
-      <circle cx="28" cy="12" r="4" fill="#4B4B4B" />
+    <svg aria-hidden="true" viewBox="0 0 44 52" className="animate-calendar-panda-paw pointer-events-none absolute left-[68px] top-[44px] z-0 h-[42px] w-[36px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]">
+      <path d="M2 52 C6 34 12 22 22 15 L34 24 C28 34 26 43 27 52 Z" fill="#262626" />
+      <ellipse cx="25" cy="28" rx="14.5" ry="20" fill="#2E2E2E" transform="rotate(16 25 28)" />
+      <ellipse cx="21" cy="33" rx="6.8" ry="9.2" fill="#555555" transform="rotate(16 21 33)" />
+      <circle cx="9" cy="17" r="4.2" fill="#555555" />
+      <circle cx="18" cy="11.5" r="4.2" fill="#555555" />
+      <circle cx="27.5" cy="12.5" r="4.2" fill="#555555" />
+      <circle cx="35" cy="18" r="3.6" fill="#555555" />
     </svg>
   </>
 );
