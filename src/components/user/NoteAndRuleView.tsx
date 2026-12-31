@@ -7,7 +7,7 @@ import { CustomDatePicker } from '../common/CustomDatePicker';
 import {
   StickyNote, ShieldCheck, Plus, Trash2, X, Calendar, Copy, Pencil,
   Search, Pin, Archive, LayoutGrid, List, Files, RotateCcw, Eye,
-  Sparkles, Hash, Check
+  Sparkles, Hash, Check, Undo2
 } from 'lucide-react';
 
 type ColorKey = 'teal' | 'amber' | 'rose' | 'sky' | 'violet' | 'mint';
@@ -39,10 +39,6 @@ export const NoteAndRuleView: React.FC = () => {
   const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100' : 'bg-white border-[#DDE7E2] text-slate-900';
   const muted = isDark ? 'text-slate-400' : 'text-slate-500';
-  // Soft frosted-glass popup backdrop: light white blur, no dark overlay/shadow.
-  const popupBackdrop = isDark
-    ? 'bg-white/10 backdrop-blur-md backdrop-saturate-150'
-    : 'bg-white/35 backdrop-blur-md backdrop-saturate-150';
 
   const storageKey = `note-prefs-${currentUser?.id || 'guest'}`;
   const [prefs, setPrefs] = useState<Prefs>(() => {
@@ -62,6 +58,49 @@ export const NoteAndRuleView: React.FC = () => {
   const [closingPreview, setClosingPreview] = useState(false);
   const closePreview = () => { setClosingPreview(true); window.setTimeout(() => { setViewNoteId(null); setClosingPreview(false); }, 210); };
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [closingForm, setClosingForm] = useState(false);
+  const closeForm = () => {
+    setClosingForm(true);
+    window.setTimeout(() => {
+      setShowAddForm(false); setClosingForm(false); setEditingNoteId(null);
+      setTitle(''); setContentHtml(''); setNoteDate(new Date().toISOString().slice(0, 10)); setFormColor('teal');
+    }, 210);
+  };
+  const [undoNote, setUndoNote] = useState<(typeof notes)[number] | null>(null);
+  const [undoSeconds, setUndoSeconds] = useState(10);
+  const undoTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!undoNote) return;
+    const interval = window.setInterval(() => setUndoSeconds((prev) => Math.max(0, prev - 1)), 1000);
+    return () => window.clearInterval(interval);
+  }, [undoNote]);
+  const handleDeleteNote = (id: string) => {
+    const deleted = notes.find((n) => n.id === id);
+    deleteNote(id);
+    setDeleteTargetId(null); setViewNoteId(null);
+    if (deleted) {
+      setUndoNote(deleted); setUndoSeconds(10);
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => setUndoNote(null), 10000);
+    }
+  };
+  const handleUndoDelete = () => {
+    if (!undoNote) return;
+    const deleted = undoNote;
+    setUndoNote(null);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    const rec = addNote({ title: deleted.title, contentHtml: deleted.contentHtml, noteDate: deleted.noteDate });
+    if (rec?.id) {
+      // Carry pin/archive/color prefs over to the restored note's new id.
+      setPrefs((p) => ({
+        ...p,
+        pinned: p.pinned.includes(deleted.id) ? [...p.pinned.filter((x) => x !== deleted.id), rec.id] : p.pinned,
+        archived: p.archived.includes(deleted.id) ? [...p.archived.filter((x) => x !== deleted.id), rec.id] : p.archived,
+        colors: { ...p.colors, [rec.id]: p.colors[deleted.id] || 'teal' },
+      }));
+    }
+    showToast({ message: L('নোটটি ফিরিয়ে আনা হয়েছে', 'Note restored'), type: 'success' });
+  };
   const [query, setQuery] = useState('');
   const [colorFilter, setColorFilter] = useState<ColorKey | 'all' | 'pinned'>('all');
   const [showArchived, setShowArchived] = useState(false);
@@ -112,14 +151,12 @@ export const NoteAndRuleView: React.FC = () => {
       const rec = addNote({ title: title.trim(), contentHtml, noteDate });
       if (rec?.id) setPrefs((p) => ({ ...p, colors: { ...p.colors, [rec.id]: formColor } }));
     }
-    setTitle(''); setContentHtml(''); setNoteDate(new Date().toISOString().slice(0, 10));
-    setShowAddForm(false); setEditingNoteId(null); setFormColor('teal');
+    closeForm();
   };
 
   const handleEditNote = (n: (typeof myNotes)[number]) => {
     setEditingNoteId(n.id); setTitle(n.title); setContentHtml(n.contentHtml);
     setNoteDate(n.noteDate); setFormColor(colorOf(n.id)); setShowAddForm(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCopyNote = async (n: (typeof myNotes)[number]) => {
@@ -240,7 +277,7 @@ export const NoteAndRuleView: React.FC = () => {
                 <button onClick={() => setPrefs((p) => ({ ...p, view: 'list' }))} aria-label={L('লিস্ট ভিউ', 'List view')}
                   className={`p-2 rounded-xl transition ${prefs.view === 'list' ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow' : 'text-slate-400'}`}><List size={15} /></button>
               </div>
-              <button onClick={() => { setShowAddForm((v) => !v); setEditingNoteId(null); }}
+              <button onClick={() => { setEditingNoteId(null); setTitle(''); setContentHtml(''); setNoteDate(new Date().toISOString().slice(0, 10)); setFormColor('teal'); setShowAddForm(true); }}
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-extrabold shadow-md shadow-teal-900/25 hover:shadow-lg hover:-translate-y-px transition-all">
                 <Plus size={15} /> {L('নতুন নোট', 'Add Note')}
               </button>
@@ -267,15 +304,17 @@ export const NoteAndRuleView: React.FC = () => {
         )}
       </div>
 
-      {/* Editor */}
-      {activeTab === 'NOTE' && showAddForm && (
-        <div className={`rounded-3xl border p-4 md:p-5 space-y-3.5 ${cardBg} shadow-md animate-tab-fade`}>
+      {/* Editor popup — portal to body, full-viewport backdrop like Courier */}
+      {activeTab === 'NOTE' && showAddForm && createPortal(
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingForm ? 'note-backdrop-closing' : 'note-backdrop'}`}
+          onClick={(e) => { if (e.target === e.currentTarget) closeForm(); }}>
+        <div className={`w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-[26px] border p-4 md:p-5 space-y-3.5 shadow-2xl ${closingForm ? 'note-panel-closing' : 'note-panel'} ${cardBg}`}>
           <div className="flex items-center justify-between">
             <span className={`text-sm font-extrabold flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               <span className={`h-3 w-3 rounded-full ${COLORS[formColor].dot}`} />
               {editingNoteId ? L('নোট সম্পাদনা করুন', 'Edit Note') : L('নতুন নোট', 'New Note')}
             </span>
-            <button onClick={() => { setShowAddForm(false); setEditingNoteId(null); setTitle(''); setContentHtml(''); }} className={iconBtn} aria-label={L('বন্ধ করুন', 'Close')}><X size={16} /></button>
+            <button onClick={closeForm} className={iconBtn} aria-label={L('বন্ধ করুন', 'Close')}><X size={16} /></button>
           </div>
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={L('নোটের শিরোনাম', 'Note title')}
             className={`w-full rounded-2xl border px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition ${inputBg}`} />
@@ -300,6 +339,8 @@ export const NoteAndRuleView: React.FC = () => {
             {editingNoteId ? L('নোট আপডেট করুন', 'Update Note') : L('নোট সংরক্ষণ করুন', 'Save Note')}
           </button>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* Notes */}
@@ -442,20 +483,44 @@ export const NoteAndRuleView: React.FC = () => {
         );
       })()}
 
+      {/* Undo delete bar — same style as Courier Section */}
+      {undoNote && createPortal(
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100%-2rem)] max-w-md note-panel">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-2xl shadow-teal-600/40 border border-white/25">
+            <div className="flex items-center gap-3 px-4 py-3">
+              <span className="shrink-0 w-10 h-10 rounded-full bg-white text-teal-700 flex items-center justify-center text-sm font-black shadow-inner">{undoSeconds}s</span>
+              <span className="flex-1 min-w-0 text-sm font-extrabold leading-snug drop-shadow-sm truncate">
+                {L('নোটটি মুছে ফেলা হয়েছে', 'Note deleted')} — {undoNote.title}
+              </span>
+              <button type="button" onClick={() => setUndoNote(null)} className="shrink-0 p-1.5 rounded-full text-white/90 hover:bg-white/20 cursor-pointer" title={L('বন্ধ করুন', 'Dismiss')}><X className="w-4 h-4" /></button>
+              <button type="button" onClick={handleUndoDelete}
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-black text-teal-800 bg-white hover:bg-teal-50 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap">
+                <Undo2 className="w-4 h-4" />{L('ফিরিয়ে আনুন', 'Undo')}
+              </button>
+            </div>
+            <div className="h-1 bg-white/25">
+              <div className="h-full bg-white transition-all duration-1000 ease-linear" style={{ width: `${(undoSeconds / 10) * 100}%` }} />
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
       {/* Delete confirm */}
-      {deleteTargetId && (
-        <div className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${popupBackdrop}`} onClick={() => setDeleteTargetId(null)}>
+      {deleteTargetId && createPortal(
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center px-4 bg-slate-950/55 backdrop-blur-sm note-backdrop`} onClick={() => setDeleteTargetId(null)}>
           <div className={`rounded-3xl border p-6 max-w-sm w-full shadow-[0_24px_60px_-24px_rgba(244,63,94,0.30)] ring-1 ring-white/60 animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500"><Trash2 size={22} /></div>
             <h3 className={`font-extrabold text-center ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{L('এই নোটটি মুছে ফেলবেন?', 'Delete this note?')}</h3>
-            <p className={`text-xs text-center mt-1.5 mb-5 ${muted}`}>{L('এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না। চাইলে আর্কাইভ করে রাখতে পারেন।', 'This cannot be undone. You can archive it instead.')}</p>
+            <p className={`text-xs text-center mt-1.5 mb-5 ${muted}`}>{L('মুছে ফেলার পর ১০ সেকেন্ডের মধ্যে ফিরিয়ে আনা যাবে।', 'You can undo within 10 seconds after deleting.')}</p>
             <div className="flex gap-2">
               <button onClick={() => setDeleteTargetId(null)} className={`flex-1 py-2.5 rounded-2xl border text-xs font-extrabold ${inputBg}`}>{L('না, রেখে দিন', 'No, Keep it')}</button>
-              <button onClick={() => { deleteNote(deleteTargetId); setDeleteTargetId(null); setViewNoteId(null); }}
+              <button onClick={() => handleDeleteNote(deleteTargetId)}
                 className="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow transition">{L('হ্যাঁ, মুছে ফেলুন', 'Yes, Delete')}</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
