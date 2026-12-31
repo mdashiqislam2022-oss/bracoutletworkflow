@@ -113,18 +113,31 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    visible stepping feet with a body bob, steps in front of the
    calendar's right corner and leans its body/shoulder against it
    (the corner tucked behind the panda, arms NOT on the calendar),
-   folds both arms across its belly, smiles, stays leaning ~4s,
-   unfolds its arms back to its sides as it straightens up, then
-   walks back behind. Decorative only.
+   folds both arms across its belly, smiles with a small speech
+   bubble (time-of-day greeting), stays leaning ~4s, unfolds its
+   arms, waves goodbye with its right hand, then walks back
+   behind. Decorative only; the panda's shape never changes —
+   only accessories/expressions vary per visit:
+   - sometimes sleepy (always likely late at night): closed
+     eyes, a yawn and floating "Zzz";
+   - festive hat + sparkles on Eid / New Year / Pohela Boishakh
+     and other celebration dates;
+   - sometimes holding a small flower or balloon in its left paw;
+   - a scarf in winter (Dec–Jan), an umbrella in the rainy
+     season (Jun–Aug).
    Timing: instead of a fixed CSS loop, a JS timer mounts the
-   one-shot 11s animation at a random interval — the panda first
+   one-shot 13s animation at a random interval — the panda first
    appears 30s–1min after the dashboard loads, and each later
    appearance comes a fresh random 30s–1min after the previous
    one finishes (sometimes ~30s, sometimes up to a minute). */
-const PANDA_ANIMATION_MS = 11000;
-const CalendarPandaPeek: React.FC<{ summonSignal: number }> = ({ summonSignal }) => {
+const PANDA_ANIMATION_MS = 13000;
+type PandaProp = 'none' | 'flower' | 'balloon';
+const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean }> = ({ summonSignal, isBn }) => {
   const [visible, setVisible] = useState(false);
   const [runId, setRunId] = useState(0);
+  const [sleepy, setSleepy] = useState(false);
+  const [prop, setProp] = useState<PandaProp>('none');
+  const [askWork, setAskWork] = useState(false);
   const showTimerRef = useRef(0);
   const hideTimerRef = useRef(0);
 
@@ -136,6 +149,16 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number }> = ({ summonSignal })
   const showPanda = () => {
     window.clearTimeout(showTimerRef.current);
     window.clearTimeout(hideTimerRef.current);
+    const now = new Date();
+    const hour = now.getHours();
+    const month = now.getMonth();
+    // Sleepy late at night, and occasionally at other times.
+    setSleepy(hour >= 23 || hour < 5 ? Math.random() < 0.75 : Math.random() < 0.18);
+    // Sometimes a flower or a balloon (not in umbrella season).
+    const rainy = month >= 5 && month <= 7;
+    const roll = Math.random();
+    setProp(rainy ? 'none' : roll < 0.3 ? 'flower' : roll < 0.52 ? 'balloon' : 'none');
+    setAskWork(Math.random() < 0.35);
     setRunId((id) => id + 1); // remount so the one-shot animation restarts
     setVisible(true);
     hideTimerRef.current = window.setTimeout(() => {
@@ -161,18 +184,73 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number }> = ({ summonSignal })
   }, [summonSignal]);
 
   if (!visible) return null;
+
+  const now = new Date();
+  const month = now.getMonth();
+  const day = now.getDate();
+  const hour = now.getHours();
+  const winterScarf = month === 11 || month === 0;
+  const rainyUmbrella = month >= 5 && month <= 7;
+  // Celebration dates: New Year, Pohela Boishakh, Victory /
+  // Independence / Language days, Christmas, and Eid (approximate
+  // Gregorian dates, ±1 day for the moon sighting).
+  const eidDates = ['2027-3-19', '2027-3-20', '2027-3-21', '2027-5-26', '2027-5-27', '2027-5-28', '2028-3-8', '2028-3-9', '2028-3-10', '2028-5-15', '2028-5-16', '2028-5-17'];
+  const isEid = eidDates.includes(`${now.getFullYear()}-${month + 1}-${day}`);
+  const festive = isEid || (month === 0 && day === 1) || (month === 3 && day === 14)
+    || (month === 11 && (day === 16 || day === 25 || day === 31))
+    || (month === 2 && day === 26) || (month === 1 && day === 21);
+  const greeting = sleepy
+    ? (isBn ? 'ঘুম পাচ্ছে…' : 'So sleepy…')
+    : isEid
+      ? (isBn ? 'ঈদ মোবারক!' : 'Eid Mubarak!')
+      : festive
+        ? ((month === 0 && day === 1) || (month === 3 && day === 14) || (month === 11 && day === 31)
+          ? (isBn ? 'শুভ নববর্ষ!' : 'Happy New Year!')
+          : (isBn ? 'শুভেচ্ছা রইল!' : 'Best wishes!'))
+        : askWork
+          ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
+          : hour < 12
+            ? (isBn ? 'শুভ সকাল!' : 'Good morning!')
+            : hour < 17
+              ? (isBn ? 'শুভ দুপুর!' : 'Good afternoon!')
+              : hour < 20
+                ? (isBn ? 'শুভ সন্ধ্যা!' : 'Good evening!')
+                : (isBn ? 'শুভ রাত্রি!' : 'Good night!');
+  const holding = rainyUmbrella || prop !== 'none';
+
   return (
-    <svg key={runId} aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
+    <svg key={runId} aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] overflow-visible drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
       <defs>
         <radialGradient id="calendar-panda-contact" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#062B29" stopOpacity="0.13" />
           <stop offset="62%" stopColor="#062B29" stopOpacity="0.05" />
           <stop offset="100%" stopColor="#062B29" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="calendar-panda-hat" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#0F766E" />
+          <stop offset="55%" stopColor="#14B8A6" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
+        <linearGradient id="calendar-panda-umbrella" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#0B5E52" />
+          <stop offset="50%" stopColor="#14B8A6" />
+          <stop offset="100%" stopColor="#0B5E52" />
+        </linearGradient>
       </defs>
       {/* soft contact shadow cast onto the calendar corner the
           panda leans against (only visible once it steps in front) */}
       <ellipse cx="81" cy="70" rx="10" ry="26" fill="url(#calendar-panda-contact)" transform="rotate(-8 81 70)" />
+      {/* rainy-season umbrella, held in the left paw */}
+      {rainyUmbrella && (
+        <g className="animate-calendar-panda-umbrella">
+          <path d="M86 90 L101 18" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+          <path d="M58 26 Q101 -16 144 26 Q133 17 122 26 Q111 17 101 26 Q90 17 79 26 Q68 17 58 26 Z" fill="url(#calendar-panda-umbrella)" stroke="#0B3B39" strokeWidth="1" strokeLinejoin="round" />
+          <circle cx="101" cy="-2" r="2.6" fill="#F59E0B" />
+          <g stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" opacity="0.75">
+            <path d="M64 36 l-3 8" /><path d="M138 36 l-3 8" /><path d="M52 52 l-3 8" /><path d="M150 52 l-3 8" />
+          </g>
+        </g>
+      )}
       {/* legs + feet, stepping while walking */}
       <g className="animate-calendar-panda-leg-left">
         <path d="M96 84 L94 98" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
@@ -187,17 +265,37 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number }> = ({ summonSignal })
       {/* body */}
       <ellipse cx="105" cy="76" rx="23" ry="17" fill="#262626" />
       <ellipse cx="107" cy="79" rx="13" ry="11" fill="#FFFFFF" />
-      {/* both arms hang at the sides while walking, then rotate
-          around the shoulders to fold/cross over the belly for the
-          lean (neither rests on the calendar), and unfold back to
-          the sides before walking away */}
-      <g className="animate-calendar-panda-arm-left">
+      {/* left arm: folds over the belly while leaning, unless it
+          is holding a flower / balloon / umbrella up beside it */}
+      <g className={holding ? 'animate-calendar-panda-arm-left-hold' : 'animate-calendar-panda-arm-left'}>
         <path d="M91 63 C86 71 84 79 86 87" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
         <path d="M90 66 C86.5 72 85.5 78 86.5 84" fill="none" stroke="#3D3D3D" strokeWidth="3.4" strokeLinecap="round" opacity="0.55" />
+        {prop === 'flower' && (
+          <g>
+            <path d="M86 88 C82 76 78 68 72 60" fill="none" stroke="#15803D" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M80 74 Q72 72 70 65 Q78 66 80 74 Z" fill="#22C55E" />
+            <g fill="#F9A8D4">
+              <circle cx="72" cy="52" r="5" /><circle cx="64.5" cy="57" r="5" /><circle cx="67" cy="65" r="5" />
+              <circle cx="77" cy="65" r="5" /><circle cx="79.5" cy="57" r="5" />
+            </g>
+            <circle cx="72" cy="58.5" r="4.2" fill="#FBBF24" />
+          </g>
+        )}
+        {prop === 'balloon' && (
+          <g className="animate-calendar-panda-balloon">
+            <path d="M86 88 C78 74 70 62 66 48" fill="none" stroke="#94A3B8" strokeWidth="1.6" strokeDasharray="3 2.4" strokeLinecap="round" />
+            <ellipse cx="64" cy="32" rx="13" ry="16" fill="#F472B6" />
+            <ellipse cx="59" cy="25" rx="4" ry="6.5" fill="#FFFFFF" opacity="0.45" transform="rotate(-18 59 25)" />
+            <path d="M61 47 L67 47 L64 52 Z" fill="#DB2777" />
+          </g>
+        )}
       </g>
+      {/* right arm: folds over the belly while leaning, then
+          unfolds and waves goodbye before walking away */}
       <g className="animate-calendar-panda-arm-right">
         <path d="M119 63 C124 71 126 79 124 87" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
         <path d="M120 66 C123.5 72 124.5 78 123.5 84" fill="none" stroke="#3D3D3D" strokeWidth="3.4" strokeLinecap="round" opacity="0.55" />
+        <ellipse cx="124" cy="88" rx="3.4" ry="2.6" fill="#F9A8B8" opacity="0.9" />
       </g>
       {/* ears */}
       <circle cx="86" cy="18" r="9.5" fill="#262626" />
@@ -215,14 +313,70 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number }> = ({ summonSignal })
       <circle cx="95.2" cy="38.2" r="1.1" fill="#FFFFFF" />
       <circle cx="117.2" cy="38.2" r="1.1" fill="#FFFFFF" />
       <ellipse cx="105" cy="48" rx="3.7" ry="2.6" fill="#262626" />
-      <g className="animate-calendar-panda-neutral">
-        <path d="M100 54 Q105 55.5 110 54" fill="none" stroke="#7F1D2D" strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-      <g className="animate-calendar-panda-smile">
-        <ellipse cx="86" cy="51" rx="6" ry="4" fill="#FDA4AF" opacity="0.9" />
-        <ellipse cx="124" cy="51" rx="6" ry="4" fill="#FDA4AF" opacity="0.9" />
-        <path d="M97 53 Q105 61.5 113 53 Q105 57 97 53 Z" fill="#7F1D2D" />
-        <ellipse cx="105" cy="56.4" rx="4" ry="2.1" fill="#F9A8B8" />
+      {sleepy ? (
+        <g className="animate-calendar-panda-sleepy">
+          {/* closed eyelids over the eyes + a small yawn */}
+          <ellipse cx="94" cy="39" rx="5.4" ry="5.4" fill="#FFFFFF" />
+          <ellipse cx="116" cy="39" rx="5.4" ry="5.4" fill="#FFFFFF" />
+          <path d="M89.5 39 Q94 42.5 98.5 39" fill="none" stroke="#262626" strokeWidth="2" strokeLinecap="round" />
+          <path d="M111.5 39 Q116 42.5 120.5 39" fill="none" stroke="#262626" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="86" cy="51" rx="6" ry="4" fill="#FDA4AF" opacity="0.75" />
+          <ellipse cx="124" cy="51" rx="6" ry="4" fill="#FDA4AF" opacity="0.75" />
+          <ellipse cx="105" cy="55.5" rx="3.4" ry="4" fill="#7F1D2D" />
+          <ellipse cx="105" cy="57" rx="2" ry="1.8" fill="#F9A8B8" />
+        </g>
+      ) : (
+        <>
+          <g className="animate-calendar-panda-neutral">
+            <path d="M100 54 Q105 55.5 110 54" fill="none" stroke="#7F1D2D" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+          <g className="animate-calendar-panda-smile">
+            <ellipse cx="86" cy="51" rx="6" ry="4" fill="#FDA4AF" opacity="0.9" />
+            <ellipse cx="124" cy="51" rx="6" ry="4" fill="#FDA4AF" opacity="0.9" />
+            <path d="M97 53 Q105 61.5 113 53 Q105 57 97 53 Z" fill="#7F1D2D" />
+            <ellipse cx="105" cy="56.4" rx="4" ry="2.1" fill="#F9A8B8" />
+          </g>
+        </>
+      )}
+      {/* winter scarf around the neck, tail over the belly */}
+      {winterScarf && (
+        <g>
+          <path d="M114 66 L120 66 L118 88 Q114.5 90 111 88 Z" fill="#0F766E" />
+          <path d="M112.4 78 L119 78 M111.8 84 L118.4 84" stroke="#F59E0B" strokeWidth="2.4" strokeLinecap="round" />
+          <ellipse cx="105" cy="63.5" rx="17" ry="6" fill="#0B5E52" />
+          <path d="M90 61.5 Q105 67 120 61.5" fill="none" stroke="#2DD4BF" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+        </g>
+      )}
+      {/* festive party hat + sparkles (shape unchanged) */}
+      {festive && (
+        <g>
+          <g transform="rotate(14 105 16)">
+            <path d="M93 20 L117 20 L105 -12 Z" fill="url(#calendar-panda-hat)" stroke="#0B3B39" strokeWidth="0.8" strokeLinejoin="round" />
+            <path d="M98.5 8 Q105 12 111.5 8 M96 15 Q105 19.5 114 15" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+            <circle cx="105" cy="-13" r="4.6" fill="#FBBF24" stroke="#F59E0B" strokeWidth="0.8" />
+          </g>
+          <g fill="#FBBF24" className="animate-calendar-panda-stars">
+            <path d="M74 8 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" />
+            <path d="M136 20 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5 Z" />
+            <path d="M128 52 l1.3 3 3 1.3 -3 1.3 -1.3 3 -1.3 -3 -3 -1.3 3 -1.3 Z" />
+            <circle cx="70" cy="34" r="2" fill="#2DD4BF" />
+            <circle cx="142" cy="44" r="2" fill="#F472B6" />
+          </g>
+        </g>
+      )}
+      {/* floating Zzz while sleepy-leaning */}
+      {sleepy && (
+        <g fill="#99F6E4" fontFamily="'Sora', sans-serif" fontWeight="800" className="animate-calendar-panda-zzz">
+          <text x="130" y="26" fontSize="11">z</text>
+          <text x="139" y="15" fontSize="14">z</text>
+          <text x="150" y="2" fontSize="17">Z</text>
+        </g>
+      )}
+      {/* speech bubble with the greeting, shown while leaning */}
+      <g className="animate-calendar-panda-bubble">
+        <path d="M112 -8 L122 -8 L116 2 Z" fill="#FFFFFF" />
+        <rect x="74" y="-38" width="100" height="31" rx="11" fill="#FFFFFF" stroke="#CCFBF1" strokeWidth="1.4" />
+        <text x="124" y="-18" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B3B39" fontFamily="'Manrope', 'Hind Siliguri', sans-serif">{greeting}</text>
       </g>
     </svg>
   );
@@ -334,7 +488,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} />}
+        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />

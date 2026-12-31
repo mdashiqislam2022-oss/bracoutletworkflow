@@ -375,85 +375,87 @@ input[type='number'] {
   animation: calendar-return-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
-/* Panda walk-out, one-shot 11s animation (mounted by a JS timer
-   at a random 30s-60s interval, not a fixed loop): hidden behind the calendar, walks out
-   on stepping feet with a body bob, then steps IN FRONT of the
-   calendar's right corner (z-index lifts as it settles) and leans
-   its body/shoulder against it — the corner tucked behind the
-   panda, feet planted away from the calendar, whole body tilted
-   toward it (-11deg), nothing resting on top of the calendar.
-   Once leaning it folds both arms across its belly and smiles,
-   holds the lean ~4s (31%→67%), unfolds its arms back to its
-   sides while straightening up in place (67%→71%, dropping back
-   behind the corner), then walks back behind. Linear timing so
-   the steps stay even. */
+/* Panda walk-out, one-shot 13s animation (mounted by a JS timer
+   at a random 30s-60s interval, not a fixed loop): hidden behind
+   the calendar, walks out on stepping feet with a body bob, then
+   steps IN FRONT of the calendar's right corner (z-index lifts
+   as it settles) and leans its body/shoulder against it — the
+   corner tucked behind the panda, feet planted away from the
+   calendar, whole body tilted toward it (-11deg), nothing
+   resting on top of the calendar. Once leaning it folds both
+   arms across its belly (unless the left paw holds a flower /
+   balloon / umbrella), smiles with a speech bubble, holds the
+   lean ~4s (24%→54%), unfolds its arms while straightening up
+   in place, waves goodbye with its right hand (57%→73%), then
+   slips back behind the corner and walks away. Linear timing
+   so the steps stay even. */
 @keyframes calendar-panda-body {
-  0%, 7% { transform: translate3d(-64px, 0, 0) rotate(0deg); z-index: 0; }
-  10% { transform: translate3d(-52px, -2.5px, 0) rotate(-2deg); }
-  13% { transform: translate3d(-41px, 0, 0) rotate(2deg); }
-  16% { transform: translate3d(-30px, -2.5px, 0) rotate(-2deg); }
-  19% { transform: translate3d(-19px, 0, 0) rotate(2deg); }
-  22% { transform: translate3d(-8px, -2.5px, 0) rotate(-2deg); }
-  25% { transform: translate3d(3px, 0, 0) rotate(1deg); }
-  28% { transform: translate3d(4px, -1px, 0) rotate(-4deg); }
-  30% { z-index: 0; }
+  0%, 6% { transform: translate3d(-64px, 0, 0) rotate(0deg); z-index: 0; }
+  8.5% { transform: translate3d(-52px, -2.5px, 0) rotate(-2deg); }
+  11% { transform: translate3d(-41px, 0, 0) rotate(2deg); }
+  13.5% { transform: translate3d(-30px, -2.5px, 0) rotate(-2deg); }
+  16% { transform: translate3d(-19px, 0, 0) rotate(2deg); }
+  18.5% { transform: translate3d(-8px, -2.5px, 0) rotate(-2deg); }
+  21% { transform: translate3d(3px, 0, 0) rotate(1deg); }
+  23% { transform: translate3d(4px, -1px, 0) rotate(-4deg); z-index: 0; }
   /* settle into the lean in front of the corner: shoulder/body
      pressed to the calendar, its right corner behind the panda */
-  31%, 67% { transform: translate3d(1px, 0, 0) rotate(-11deg); z-index: 40; }
-  70% { z-index: 40; }
-  /* straighten up and slip back behind the corner before leaving */
-  71% { transform: translate3d(4px, -1px, 0) rotate(0deg); z-index: 0; }
-  74% { transform: translate3d(-6px, -2.5px, 0) rotate(2deg); }
-  77% { transform: translate3d(-17px, 0, 0) rotate(-2deg); }
-  80% { transform: translate3d(-28px, -2.5px, 0) rotate(2deg); }
-  83% { transform: translate3d(-39px, 0, 0) rotate(-2deg); }
-  86% { transform: translate3d(-50px, -2.5px, 0) rotate(2deg); }
-  89% { transform: translate3d(-60px, 0, 0) rotate(-1deg); }
-  92%, 100% { transform: translate3d(-64px, 0, 0) rotate(0deg); z-index: 0; }
+  24%, 54% { transform: translate3d(1px, 0, 0) rotate(-11deg); z-index: 40; }
+  /* straighten up in place and wave goodbye, still in front */
+  57%, 73% { transform: translate3d(4px, -1px, 0) rotate(0deg); z-index: 40; }
+  /* slip back behind the corner before walking away */
+  75% { transform: translate3d(2px, 0, 0) rotate(0deg); z-index: 0; }
+  78% { transform: translate3d(-9px, -2.5px, 0) rotate(2deg); }
+  81% { transform: translate3d(-20px, 0, 0) rotate(-2deg); }
+  84% { transform: translate3d(-31px, -2.5px, 0) rotate(2deg); }
+  87% { transform: translate3d(-42px, 0, 0) rotate(-2deg); }
+  90% { transform: translate3d(-53px, -2.5px, 0) rotate(2deg); }
+  93% { transform: translate3d(-61px, 0, 0) rotate(-1deg); }
+  96%, 100% { transform: translate3d(-64px, 0, 0) rotate(0deg); z-index: 0; }
 }
 .animate-calendar-panda-body {
-  animation: calendar-panda-body 11s linear 1 forwards;
+  animation: calendar-panda-body 13s linear 1 forwards;
   transform-origin: 74% 97%;
   will-change: transform;
 }
 /* stepping legs: swing alternately only while walking in/out,
-   planted still while leaning */
+   planted still while leaning and waving */
 @keyframes calendar-panda-leg-left {
-  0%, 7% { transform: rotate(0deg); }
-  10% { transform: rotate(24deg); }
-  13% { transform: rotate(-20deg); }
-  16% { transform: rotate(24deg); }
-  19% { transform: rotate(-20deg); }
-  22% { transform: rotate(24deg); }
-  25% { transform: rotate(-14deg); }
-  /* planted stance while leaning, neutral again once straightened */
-  31%, 67% { transform: rotate(-6deg); }
-  71% { transform: rotate(0deg); }
-  74% { transform: rotate(24deg); }
-  77% { transform: rotate(-20deg); }
-  80% { transform: rotate(24deg); }
-  83% { transform: rotate(-20deg); }
-  86% { transform: rotate(24deg); }
-  89% { transform: rotate(-14deg); }
-  92%, 100% { transform: rotate(0deg); }
+  0%, 6% { transform: rotate(0deg); }
+  8.5% { transform: rotate(24deg); }
+  11% { transform: rotate(-20deg); }
+  13.5% { transform: rotate(24deg); }
+  16% { transform: rotate(-20deg); }
+  18.5% { transform: rotate(24deg); }
+  21% { transform: rotate(-14deg); }
+  /* planted stance while leaning, neutral while waving */
+  24%, 54% { transform: rotate(-6deg); }
+  57%, 75% { transform: rotate(0deg); }
+  78% { transform: rotate(24deg); }
+  81% { transform: rotate(-20deg); }
+  84% { transform: rotate(24deg); }
+  87% { transform: rotate(-20deg); }
+  90% { transform: rotate(24deg); }
+  93% { transform: rotate(-14deg); }
+  96%, 100% { transform: rotate(0deg); }
 }
 @keyframes calendar-panda-leg-right {
-  0%, 7% { transform: rotate(0deg); }
-  10% { transform: rotate(-20deg); }
-  13% { transform: rotate(24deg); }
-  16% { transform: rotate(-20deg); }
-  19% { transform: rotate(24deg); }
-  22% { transform: rotate(-20deg); }
-  25% { transform: rotate(14deg); }
-  31%, 67% { transform: rotate(8deg); }
-  71% { transform: rotate(0deg); }
-  74% { transform: rotate(-20deg); }
-  77% { transform: rotate(24deg); }
-  80% { transform: rotate(-20deg); }
-  83% { transform: rotate(24deg); }
-  86% { transform: rotate(-20deg); }
-  89% { transform: rotate(14deg); }
-  92%, 100% { transform: rotate(0deg); }
+  0%, 6% { transform: rotate(0deg); }
+  8.5% { transform: rotate(-20deg); }
+  11% { transform: rotate(24deg); }
+  13.5% { transform: rotate(-20deg); }
+  16% { transform: rotate(24deg); }
+  18.5% { transform: rotate(-20deg); }
+  21% { transform: rotate(14deg); }
+  24%, 54% { transform: rotate(8deg); }
+  57%, 75% { transform: rotate(0deg); }
+  78% { transform: rotate(-20deg); }
+  81% { transform: rotate(24deg); }
+  84% { transform: rotate(-20deg); }
+  87% { transform: rotate(24deg); }
+  90% { transform: rotate(-20deg); }
+  93% { transform: rotate(14deg); }
+  96%, 100% { transform: rotate(0deg); }
 }
 .animate-calendar-panda-leg-left,
 .animate-calendar-panda-leg-right {
@@ -461,65 +463,165 @@ input[type='number'] {
   transform-origin: 50% 0%;
   will-change: transform;
 }
-.animate-calendar-panda-leg-left { animation: calendar-panda-leg-left 11s linear 1 forwards; }
-.animate-calendar-panda-leg-right { animation: calendar-panda-leg-right 11s linear 1 forwards; }
+.animate-calendar-panda-leg-left { animation: calendar-panda-leg-left 13s linear 1 forwards; }
+.animate-calendar-panda-leg-right { animation: calendar-panda-leg-right 13s linear 1 forwards; }
 /* arms: gentle swing at the sides while walking, then rotate
    around the shoulders to fold/cross over the belly once the
-   lean settles (31%→36%), hold crossed through the lean, and
-   unfold back to the sides while straightening (66%→71%) */
+   lean settles (24%→29%), hold crossed through the lean, and
+   unfold back to the sides while straightening (53%→57%).
+   The right arm then raises and waves goodbye (57%→73%)
+   before lowering for the walk back. */
 @keyframes calendar-panda-arm-left {
-  0%, 7% { transform: rotate(0deg); }
-  13% { transform: rotate(6deg); }
-  19% { transform: rotate(-6deg); }
-  25% { transform: rotate(4deg); }
-  31% { transform: rotate(0deg); }
-  36%, 66% { transform: rotate(-58deg); }
-  71% { transform: rotate(0deg); }
-  77% { transform: rotate(6deg); }
-  83% { transform: rotate(-6deg); }
-  89% { transform: rotate(3deg); }
-  92%, 100% { transform: rotate(0deg); }
+  0%, 6% { transform: rotate(0deg); }
+  11% { transform: rotate(6deg); }
+  16% { transform: rotate(-6deg); }
+  21% { transform: rotate(4deg); }
+  24% { transform: rotate(0deg); }
+  29%, 53% { transform: rotate(-58deg); }
+  57%, 73% { transform: rotate(4deg); }
+  78% { transform: rotate(6deg); }
+  84% { transform: rotate(-6deg); }
+  90% { transform: rotate(3deg); }
+  96%, 100% { transform: rotate(0deg); }
+}
+/* left arm holding a flower / balloon / umbrella: lifts the
+   paw up beside the body instead of folding over the belly */
+@keyframes calendar-panda-arm-left-hold {
+  0%, 6% { transform: rotate(0deg); }
+  11% { transform: rotate(6deg); }
+  16% { transform: rotate(-6deg); }
+  21% { transform: rotate(4deg); }
+  24% { transform: rotate(0deg); }
+  29%, 53% { transform: rotate(-24deg); }
+  57%, 73% { transform: rotate(-10deg); }
+  78% { transform: rotate(6deg); }
+  84% { transform: rotate(-6deg); }
+  90% { transform: rotate(3deg); }
+  96%, 100% { transform: rotate(0deg); }
 }
 @keyframes calendar-panda-arm-right {
-  0%, 7% { transform: rotate(0deg); }
-  13% { transform: rotate(-6deg); }
-  19% { transform: rotate(6deg); }
-  25% { transform: rotate(-4deg); }
-  31% { transform: rotate(0deg); }
-  36%, 66% { transform: rotate(58deg); }
-  71% { transform: rotate(0deg); }
-  77% { transform: rotate(-6deg); }
-  83% { transform: rotate(6deg); }
-  89% { transform: rotate(-3deg); }
-  92%, 100% { transform: rotate(0deg); }
+  0%, 6% { transform: rotate(0deg); }
+  11% { transform: rotate(-6deg); }
+  16% { transform: rotate(6deg); }
+  21% { transform: rotate(-4deg); }
+  24% { transform: rotate(0deg); }
+  29%, 53% { transform: rotate(58deg); }
+  /* unfold, raise the hand high and wave goodbye */
+  57% { transform: rotate(0deg); }
+  60% { transform: rotate(-128deg); }
+  62% { transform: rotate(-154deg); }
+  64% { transform: rotate(-126deg); }
+  66% { transform: rotate(-154deg); }
+  68% { transform: rotate(-126deg); }
+  70% { transform: rotate(-148deg); }
+  73% { transform: rotate(-40deg); }
+  75% { transform: rotate(0deg); }
+  81% { transform: rotate(-6deg); }
+  87% { transform: rotate(6deg); }
+  93% { transform: rotate(-3deg); }
+  96%, 100% { transform: rotate(0deg); }
 }
 .animate-calendar-panda-arm-left,
+.animate-calendar-panda-arm-left-hold,
 .animate-calendar-panda-arm-right {
   transform-box: view-box;
   will-change: transform;
 }
-.animate-calendar-panda-arm-left {
+.animate-calendar-panda-arm-left,
+.animate-calendar-panda-arm-left-hold {
   transform-origin: 91px 63px;
-  animation: calendar-panda-arm-left 11s linear 1 forwards;
 }
+.animate-calendar-panda-arm-left { animation: calendar-panda-arm-left 13s linear 1 forwards; }
+.animate-calendar-panda-arm-left-hold { animation: calendar-panda-arm-left-hold 13s linear 1 forwards; }
 .animate-calendar-panda-arm-right {
   transform-origin: 119px 63px;
-  animation: calendar-panda-arm-right 11s linear 1 forwards;
+  animation: calendar-panda-arm-right 13s linear 1 forwards;
 }
-/* neutral while walking/settling, smile through the lean,
-   back to neutral as it straightens and walks away */
+/* neutral while walking/settling, smile through the lean and
+   the goodbye wave, back to neutral walking away */
 @keyframes calendar-panda-neutral {
-  0%, 34% { opacity: 1; }
-  37%, 68% { opacity: 0; }
-  71%, 100% { opacity: 1; }
+  0%, 26% { opacity: 1; }
+  29%, 72% { opacity: 0; }
+  75%, 100% { opacity: 1; }
 }
-.animate-calendar-panda-neutral { animation: calendar-panda-neutral 11s ease 1 forwards; }
+.animate-calendar-panda-neutral { animation: calendar-panda-neutral 13s ease 1 forwards; }
 @keyframes calendar-panda-smile {
-  0%, 34% { opacity: 0; }
-  37%, 68% { opacity: 1; }
-  71%, 100% { opacity: 0; }
+  0%, 26% { opacity: 0; }
+  29%, 72% { opacity: 1; }
+  75%, 100% { opacity: 0; }
 }
-.animate-calendar-panda-smile { animation: calendar-panda-smile 11s ease 1 forwards; }
+.animate-calendar-panda-smile { animation: calendar-panda-smile 13s ease 1 forwards; }
+/* sleepy face (closed eyes + yawn) through the lean and wave */
+@keyframes calendar-panda-sleepy {
+  0%, 26% { opacity: 0; }
+  29%, 72% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+.animate-calendar-panda-sleepy { animation: calendar-panda-sleepy 13s ease 1 forwards; }
+/* speech bubble pops in once leaning, leaves before the wave */
+@keyframes calendar-panda-bubble {
+  0%, 26% { opacity: 0; transform: translateY(5px) scale(0.88); }
+  30% { opacity: 1; transform: translateY(0) scale(1.04); }
+  32%, 52% { opacity: 1; transform: translateY(0) scale(1); }
+  56%, 100% { opacity: 0; transform: translateY(-4px) scale(0.94); }
+}
+.animate-calendar-panda-bubble {
+  transform-box: view-box;
+  transform-origin: 116px -8px;
+  animation: calendar-panda-bubble 13s ease 1 forwards;
+  will-change: transform, opacity;
+}
+/* floating Zzz, drifting up in soft pulses while sleepy */
+@keyframes calendar-panda-zzz {
+  0%, 27% { opacity: 0; transform: translateY(4px); }
+  32% { opacity: 0.95; transform: translateY(0); }
+  38% { opacity: 0.45; transform: translateY(-4px); }
+  44% { opacity: 0.95; transform: translateY(-1px); }
+  50% { opacity: 0.45; transform: translateY(-5px); }
+  54% { opacity: 0.9; transform: translateY(-2px); }
+  58%, 100% { opacity: 0; transform: translateY(-7px); }
+}
+.animate-calendar-panda-zzz { animation: calendar-panda-zzz 13s ease 1 forwards; }
+/* festive sparkles twinkle around the hat */
+@keyframes calendar-panda-stars {
+  0%, 20% { opacity: 0; }
+  26% { opacity: 1; }
+  34% { opacity: 0.35; }
+  42% { opacity: 1; }
+  50% { opacity: 0.35; }
+  58% { opacity: 1; }
+  66% { opacity: 0.4; }
+  74%, 100% { opacity: 0; }
+}
+.animate-calendar-panda-stars { animation: calendar-panda-stars 13s ease 1 forwards; }
+/* balloon sways gently from the paw */
+@keyframes calendar-panda-balloon {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(3deg); }
+  30% { transform: rotate(-3deg); }
+  45% { transform: rotate(3deg); }
+  60% { transform: rotate(-3deg); }
+  75% { transform: rotate(2deg); }
+  90% { transform: rotate(-2deg); }
+}
+.animate-calendar-panda-balloon {
+  transform-box: view-box;
+  transform-origin: 86px 88px;
+  animation: calendar-panda-balloon 13s ease-in-out 1 forwards;
+}
+/* umbrella tilts softly in the rain */
+@keyframes calendar-panda-umbrella {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(1.6deg); }
+  40% { transform: rotate(-1.6deg); }
+  60% { transform: rotate(1.6deg); }
+  80% { transform: rotate(-1.2deg); }
+}
+.animate-calendar-panda-umbrella {
+  transform-box: view-box;
+  transform-origin: 86px 90px;
+  animation: calendar-panda-umbrella 13s ease-in-out 1 forwards;
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-calendar-tear,
   .animate-calendar-stub,
@@ -529,8 +631,15 @@ input[type='number'] {
   .animate-calendar-panda-leg-left,
   .animate-calendar-panda-leg-right,
   .animate-calendar-panda-arm-left,
+  .animate-calendar-panda-arm-left-hold,
   .animate-calendar-panda-arm-right,
-  .animate-calendar-panda-smile {
+  .animate-calendar-panda-smile,
+  .animate-calendar-panda-sleepy,
+  .animate-calendar-panda-bubble,
+  .animate-calendar-panda-zzz,
+  .animate-calendar-panda-stars,
+  .animate-calendar-panda-balloon,
+  .animate-calendar-panda-umbrella {
     animation: none !important;
   }
   .animate-calendar-panda-body {
