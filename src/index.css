@@ -506,15 +506,16 @@ input[type='number'] {
   21% { transform: rotate(-4deg); }
   24% { transform: rotate(0deg); }
   29%, 53% { transform: rotate(58deg); }
-  /* unfold, raise the hand high and wave goodbye */
-  57% { transform: rotate(0deg); }
-  60% { transform: rotate(-128deg); }
-  62% { transform: rotate(-154deg); }
-  64% { transform: rotate(-126deg); }
-  66% { transform: rotate(-154deg); }
-  68% { transform: rotate(-126deg); }
-  70% { transform: rotate(-148deg); }
-  73% { transform: rotate(-40deg); }
+  /* unfold, raise the hand high in front and wave goodbye
+     smoothly (gentle swing, easing into each turn) */
+  57% { transform: rotate(0deg); animation-timing-function: ease-out; }
+  60% { transform: rotate(-136deg); animation-timing-function: ease-in-out; }
+  62.5% { transform: rotate(-152deg); animation-timing-function: ease-in-out; }
+  65% { transform: rotate(-128deg); animation-timing-function: ease-in-out; }
+  67.5% { transform: rotate(-152deg); animation-timing-function: ease-in-out; }
+  70% { transform: rotate(-130deg); animation-timing-function: ease-in-out; }
+  72% { transform: rotate(-146deg); animation-timing-function: ease-in; }
+  73.5% { transform: rotate(-40deg); }
   75% { transform: rotate(0deg); }
   81% { transform: rotate(-6deg); }
   87% { transform: rotate(6deg); }
