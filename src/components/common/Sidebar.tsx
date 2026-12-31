@@ -51,6 +51,18 @@ export const Sidebar: React.FC = () => {
   // instantly, otherwise it lags at the old (small) width like a blob.
   const [pillResizing, setPillResizing] = useState(false);
   const prevOpenRef = useRef(isSidebarOpen);
+  // One shared spring-like timing for the whole collapse/expand choreography
+  // so width, labels, icons and the pill all move as a single motion.
+  const sideTrans = 'transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+  const labelStyle = (delay = 0): React.CSSProperties => ({
+    maxWidth: isSidebarOpen ? 170 : 0,
+    opacity: isSidebarOpen ? 1 : 0,
+    transform: isSidebarOpen ? 'translateX(0)' : 'translateX(-8px)',
+    transitionProperty: 'max-width, opacity, transform',
+    transitionDuration: typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0ms' : '380ms',
+    transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)',
+    transitionDelay: isSidebarOpen ? `${delay}ms` : '0ms',
+  });
 
   const measurePill = () => {
     const nav = userNavRef.current;
@@ -78,9 +90,9 @@ export const Sidebar: React.FC = () => {
     if (prevOpenRef.current !== isSidebarOpen) {
       prevOpenRef.current = isSidebarOpen;
       setPillResizing(true);
-      // Re-measure through the 300ms width transition and once it settles.
-      const timers = [0, 60, 150, 320, 500].map((ms) =>
-        window.setTimeout(() => { measureRef.current(); if (ms >= 320) setPillResizing(false); }, ms)
+      // Re-measure through the 450ms width transition and once it settles.
+      const timers = [0, 80, 180, 320, 470, 560].map((ms) =>
+        window.setTimeout(() => { measureRef.current(); if (ms >= 470) setPillResizing(false); }, ms)
       );
       return () => timers.forEach((t) => window.clearTimeout(t));
     }
@@ -172,7 +184,7 @@ export const Sidebar: React.FC = () => {
     <aside
       className={`${
         isSidebarOpen ? 'w-48 sm:w-52 px-3' : 'w-14 sm:w-16 px-1.5'
-      } shrink-0 flex flex-col justify-between py-4 select-none border rounded-[26px] transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] self-start sticky top-4 md:top-6 max-h-[calc(100vh-2rem)] md:max-h-[calc(100vh-3rem)] overflow-y-auto scrollbar-none z-20 ${
+      } shrink-0 flex flex-col justify-between py-4 select-none border rounded-[26px] transition-[width,padding] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-[width] overflow-x-hidden self-start sticky top-4 md:top-6 max-h-[calc(100vh-2rem)] md:max-h-[calc(100vh-3rem)] overflow-y-auto scrollbar-none z-20 ${
         isAdmin
           ? isDark
             ? 'bg-gradient-to-b from-[#0c1426] via-[#09101f] to-[#070b16] text-white border-emerald-500/25 shadow-[0_15px_40px_rgba(0,0,0,0.65)] ring-1 ring-emerald-500/10'
@@ -185,30 +197,33 @@ export const Sidebar: React.FC = () => {
       {/* Top Section: Header Badge + Toggle Button + Navigation Items */}
       <div className="flex flex-col gap-4 w-full">
         {/* Toggle Button / Header */}
-        <div className={`flex items-center ${isSidebarOpen ? 'justify-between px-1' : 'justify-center'} w-full`}>
-          {isSidebarOpen && (
-            <div className="flex items-center gap-1.5 transition-all duration-300 animate-fadeIn">
-              {isAdmin ? (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest ${
-                  isDark
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-300/80'
-                }`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {currentLang === 'bn' ? 'HQ অ্যাডমিন' : 'HQ ADMIN'}
-                </span>
-              ) : (
-                <span className={`text-[10px] font-bold uppercase tracking-wider text-teal-50/90`}>
-                  {currentLang === 'bn' ? 'ব্যবহারকারী মেনু' : 'User Menu'}
-                </span>
-              )}
-            </div>
-          )}
+        <div className="relative flex items-center justify-end w-full h-9">
+          <div
+            aria-hidden={!isSidebarOpen}
+            className="absolute left-1 top-1/2 -translate-y-1/2 flex items-center gap-1.5 overflow-hidden whitespace-nowrap pointer-events-none"
+            style={labelStyle(40)}
+          >
+            {isAdmin ? (
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest ${
+                isDark
+                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-emerald-50 text-emerald-700 border border-emerald-300/80'
+              }`}>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {currentLang === 'bn' ? 'HQ অ্যাডমিন' : 'HQ ADMIN'}
+              </span>
+            ) : (
+              <span className="text-[10px] font-bold uppercase tracking-wider text-teal-50/90">
+                {currentLang === 'bn' ? 'ব্যবহারকারী মেনু' : 'User Menu'}
+              </span>
+            )}
+          </div>
           <button
             onClick={() => { setPillResizing(true); setIsSidebarOpen(!isSidebarOpen); }}
             title={isSidebarOpen ? (currentLang === 'bn' ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)' : 'Collapse Sidebar (Icons only)') : (currentLang === 'bn' ? 'সাইডবার প্রসারিত করুন (নাম দেখান)' : 'Expand Sidebar (Show names)')}
             aria-label={isSidebarOpen ? (currentLang === 'bn' ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)' : 'Collapse Sidebar (Icons only)') : (currentLang === 'bn' ? 'সাইডবার প্রসারিত করুন (নাম দেখান)' : 'Expand Sidebar (Show names)')}
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:outline-none ${
+            aria-expanded={isSidebarOpen}
+            className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:outline-none ${
               isAdmin
                 ? isDark
                   ? 'bg-slate-800/80 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 hover:border-emerald-400 shadow-sm'
@@ -216,18 +231,17 @@ export const Sidebar: React.FC = () => {
                 : 'bg-white/15 hover:bg-white/25 text-white border border-white/30 shadow-sm'
             }`}
           >
-            {isSidebarOpen ? (
-              <PanelLeftClose className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : 'text-white'}`} />
-            ) : (
-              <PanelLeftOpen className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : 'text-white'}`} />
-            )}
+            <span className="relative block w-4 h-4">
+              <PanelLeftClose className={`absolute inset-0 w-4 h-4 transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isSidebarOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-50'} ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : 'text-white'}`} />
+              <PanelLeftOpen className={`absolute inset-0 w-4 h-4 transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isSidebarOpen ? 'opacity-0 rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'} ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : 'text-white'}`} />
+            </span>
           </button>
         </div>
 
                 {/* Navigation Items */}
         {isAdmin ? (
           <nav className="flex flex-col gap-1.5 w-full">
-            {navItems.map((item) => {
+            {navItems.map((item, itemIdx) => {
               const Icon = item.icon;
               const isActive = activeNavTab === item.id;
               const isDashboard = item.id === 'dashboard';
@@ -244,34 +258,19 @@ export const Sidebar: React.FC = () => {
                     setActiveNavTab(item.id);
                   }}
                   title={item.label}
-                  className={`flex items-center transition-all duration-200 cursor-pointer ${
-                    isSidebarOpen
-                      ? `w-full gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-left ${
-                          isActive
-                            ? isDark
-                              ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.35)] ring-1 ring-emerald-400 font-extrabold'
-                              : 'bg-emerald-600 text-white shadow-md font-bold ring-1 ring-emerald-500'
-                            : isDashboard
-                              ? isDark
-                                ? 'bg-slate-800/60 text-emerald-400 border border-emerald-500/20 hover:bg-slate-800'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                              : isDark
-                                ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
-                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                        }`
-                      : `w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-xl justify-center ${
-                          isActive
-                            ? isDark
-                              ? 'bg-emerald-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.4)]'
-                              : 'bg-emerald-600 text-white shadow-md'
-                            : isDashboard
-                              ? isDark
-                                ? 'bg-slate-800/80 text-emerald-400 border border-emerald-500/20 hover:bg-slate-700'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                              : isDark
-                                ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
-                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
-                        }`
+                  style={{ paddingLeft: isSidebarOpen ? 12 : 'calc(50% - 8px)', paddingRight: isSidebarOpen ? 12 : 0, columnGap: isSidebarOpen ? 10 : 0 }}
+                  className={`flex items-center w-full h-10 text-xs font-bold text-left cursor-pointer overflow-hidden ${sideTrans} ${
+                    isActive
+                      ? isDark
+                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.35)] ring-1 ring-emerald-400 font-extrabold rounded-xl'
+                        : 'bg-emerald-600 text-white shadow-md font-bold ring-1 ring-emerald-500 rounded-xl'
+                      : isDashboard
+                        ? isDark
+                          ? 'bg-slate-800/60 text-emerald-400 border border-emerald-500/20 hover:bg-slate-800 rounded-xl'
+                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded-xl'
+                        : isDark
+                          ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 rounded-xl'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl'
                   }`}
                 >
                   <Icon
@@ -289,9 +288,7 @@ export const Sidebar: React.FC = () => {
                             : 'text-slate-500'
                     }`}
                   />
-                  {isSidebarOpen && (
-                    <span className="truncate whitespace-nowrap transition-all duration-300 ease-out">{item.label}</span>
-                  )}
+                  <span aria-hidden={!isSidebarOpen} className="overflow-hidden whitespace-nowrap text-ellipsis min-w-0" style={labelStyle(50 + itemIdx * 25)}>{item.label}</span>
                 </button>
               );
             })}
@@ -321,16 +318,25 @@ export const Sidebar: React.FC = () => {
                 </svg>
               </div>
             )}
-            {userNavGroups.map((group) => (
+            {userNavGroups.map((group, groupIdx) => (
               <div key={group.section} className="flex flex-col gap-1.5 w-full">
-                {isSidebarOpen && (
-                  <span className={`px-3 text-[9px] font-bold uppercase tracking-widest ${
-                    'text-teal-100/65'
-                  }`}>
-                    {group.section}
-                  </span>
-                )}
-                {group.items.map((item) => {
+                <span
+                  aria-hidden={!isSidebarOpen}
+                  className="px-3 text-[9px] font-bold uppercase tracking-widest text-teal-100/65 overflow-hidden whitespace-nowrap block"
+                  style={{
+                    maxHeight: isSidebarOpen ? 16 : 0,
+                    opacity: isSidebarOpen ? 1 : 0,
+                    transform: isSidebarOpen ? 'translateX(0)' : 'translateX(-8px)',
+                    marginBottom: isSidebarOpen ? 0 : -6,
+                    transitionProperty: 'max-height, opacity, transform, margin-bottom',
+                    transitionDuration: '380ms',
+                    transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)',
+                    transitionDelay: isSidebarOpen ? `${40 + groupIdx * 60}ms` : '0ms',
+                  }}
+                >
+                  {group.section}
+                </span>
+                {group.items.map((item, itemIdx) => {
                   const Icon = item.icon;
                   const isActive = activeNavTab === item.id;
                   const isDashboard = item.id === 'dashboard';
@@ -357,32 +363,25 @@ export const Sidebar: React.FC = () => {
                       }}
                       aria-disabled={isDisabled}
                       title={isDisabled ? `${item.label} (${currentLang === 'bn' ? 'বন্ধ' : 'Disabled'})` : item.label}
-                      className={`relative z-10 flex items-center transition-colors duration-300 border-0 outline-none ring-0 shadow-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
-                        isSidebarOpen
-                          ? `gap-2.5 px-3 py-2.5 text-xs font-semibold text-left ${
-                              isActive
-                                ? `w-full ${isDark ? 'text-teal-50' : 'text-[#0B3B39]'} font-bold rounded-l-full rounded-r-none`
-                                : isDashboard
-                                  ? 'w-full rounded-2xl bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
-                                  : 'w-full rounded-2xl text-teal-50/90 hover:text-white hover:bg-white/15'
-                          }`
-                          : `w-9 h-9 sm:w-10 sm:h-10 justify-center ${
-                              isActive
-                                ? `ml-auto ${isDark ? 'text-teal-50' : 'text-[#0B3B39]'} rounded-l-full rounded-r-none`
-                                : isDashboard
-                                  ? 'mx-auto rounded-full bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
-                                  : 'mx-auto rounded-full text-teal-50/90 hover:text-white hover:bg-white/15'
-                          }`
+                      style={{ paddingLeft: isSidebarOpen ? 12 : 'calc(50% - 8px)', paddingRight: isSidebarOpen ? 12 : 0, columnGap: isSidebarOpen ? 10 : 0 }}
+                      className={`relative z-10 flex items-center w-full h-10 text-xs font-semibold text-left overflow-hidden border-0 outline-none ring-0 shadow-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 ${sideTrans} ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
+                        isActive
+                          ? `${isDark ? 'text-teal-50' : 'text-[#0B3B39]'} font-bold rounded-l-full rounded-r-none`
+                          : isDashboard
+                            ? `bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs ${isSidebarOpen ? 'rounded-2xl' : 'rounded-full'}`
+                            : `text-teal-50/90 hover:text-white hover:bg-white/15 ${isSidebarOpen ? 'rounded-2xl' : 'rounded-full'}`
                       }`}
                     >
                       <Icon
                         style={{ color: isActive ? (isDark ? '#2DD4BF' : '#0F766E') : '#FFFFFF' }}
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
-                      {isSidebarOpen && (
-                        <span className="truncate whitespace-nowrap transition-all duration-300 ease-out flex-1 text-left">{item.label}</span>
+                      <span aria-hidden={!isSidebarOpen} className="overflow-hidden whitespace-nowrap text-ellipsis min-w-0 text-left" style={labelStyle(60 + groupIdx * 70 + itemIdx * 30)}>{item.label}</span>
+                      {isDisabled && (
+                        <span aria-hidden={!isSidebarOpen} className="overflow-hidden shrink-0 inline-flex" style={{ ...labelStyle(120), maxWidth: isSidebarOpen ? 14 : 0 }}>
+                          <Lock className="w-3.5 h-3.5 shrink-0 text-teal-100/80" />
+                        </span>
                       )}
-                      {isDisabled && <Lock className="w-3.5 h-3.5 shrink-0 text-teal-100/80" />}
                     </button>
                   );
                 })}
@@ -404,32 +403,24 @@ export const Sidebar: React.FC = () => {
             id="sidebar-support-btn"
             onClick={() => setIsSupportModalOpen(true)}
             title={currentLang === 'bn' ? 'সরাসরি সাপোর্ট (WhatsApp ও ইমেইল)' : 'Direct Support (WhatsApp & Email)'}
-            className={`flex items-center transition-all cursor-pointer group ${
-              isSidebarOpen
-                ? `w-full gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-left ${
-'bg-white/15 text-white hover:bg-white/20 border border-white/25 shadow-2xs'
-                  }`
-                : `w-8 h-8 mx-auto rounded-xl justify-center ${
-'bg-white/15 text-white hover:bg-white/20 border border-white/25 shadow-2xs'
-                  }`
-            }`}
+            style={{ paddingLeft: isSidebarOpen ? 10 : 'calc(50% - 7px)', paddingRight: isSidebarOpen ? 10 : 0, columnGap: isSidebarOpen ? 8 : 0 }}
+            className={`flex items-center w-full h-9 rounded-xl text-[11px] font-bold text-left overflow-hidden cursor-pointer group bg-white/15 text-white hover:bg-white/20 border border-white/25 shadow-2xs ${sideTrans}`}
           >
-            <Headphones className={`w-3.5 h-3.5 shrink-0 group-hover:scale-110 transition-transform text-white`} />
-            {isSidebarOpen && (
-              <div className="flex items-center justify-between w-full min-w-0">
-                <span className="truncate whitespace-nowrap">
-                  {currentLang === 'bn' ? 'সাপোর্ট' : 'Support'}
-                </span>
-                <span className={`text-[8px] font-medium px-1.5 py-0.2 rounded bg-white/20 text-white`}>
-                  {currentLang === 'bn' ? 'সাহায্য' : 'Help'}
-                </span>
-              </div>
-            )}
+            <Headphones className="w-3.5 h-3.5 shrink-0 group-hover:scale-110 transition-transform text-white" />
+            <div aria-hidden={!isSidebarOpen} className="flex items-center justify-between overflow-hidden whitespace-nowrap" style={{ ...labelStyle(140), width: isSidebarOpen ? '100%' : 0 }}>
+              <span>{currentLang === 'bn' ? 'সাপোর্ট' : 'Support'}</span>
+              <span className="text-[8px] font-medium px-1.5 py-0.2 rounded bg-white/20 text-white ml-2">
+                {currentLang === 'bn' ? 'সাহায্য' : 'Help'}
+              </span>
+            </div>
           </button>
         ) : (
           /* Admin Node Status Indicator when expanded */
-          isSidebarOpen && (
-            <div className={`px-2 py-1 rounded-lg border flex items-center justify-between transition-all ${
+          (
+            <div
+              aria-hidden={!isSidebarOpen}
+              style={{ maxHeight: isSidebarOpen ? 28 : 0, opacity: isSidebarOpen ? 1 : 0, paddingTop: isSidebarOpen ? 4 : 0, paddingBottom: isSidebarOpen ? 4 : 0, borderWidth: isSidebarOpen ? 1 : 0 }}
+              className={`px-2 rounded-lg border flex items-center justify-between overflow-hidden whitespace-nowrap ${sideTrans} ${
               isDark
                 ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                 : 'bg-emerald-50 border-emerald-200/80 text-emerald-700'
@@ -445,45 +436,34 @@ export const Sidebar: React.FC = () => {
 
         {/* User Identity Card (Name + Outlet) */}
         {!isAdmin && currentUser && (
-          <div className={`flex items-center mt-1 ${
-            isSidebarOpen
-              ? `gap-2 px-2.5 py-2 rounded-xl ${
-                  'bg-white/12 border border-white/20'
-                }`
-              : 'justify-center py-1'
-          }`}>
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${
-'bg-white text-[#0F766E] border border-white/60 shadow-sm'
-            }`}>
+          <div
+            className={`flex items-center mt-1 w-full overflow-hidden rounded-xl border ${sideTrans} ${
+              isSidebarOpen ? 'bg-white/12 border-white/20' : 'bg-transparent border-transparent'
+            }`}
+            style={{ paddingTop: isSidebarOpen ? 8 : 4, paddingBottom: isSidebarOpen ? 8 : 4, paddingLeft: isSidebarOpen ? 10 : 0, paddingRight: isSidebarOpen ? 10 : 0, columnGap: isSidebarOpen ? 8 : 0 }}
+          >
+            <div
+              className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold bg-white text-[#0F766E] border border-white/60 shadow-sm ${sideTrans}`}
+              style={{ marginLeft: isSidebarOpen ? 0 : 'calc(50% - 14px)' }}
+            >
               {(currentUser.fullName || '?').trim().charAt(0).toUpperCase()}
             </div>
-            {isSidebarOpen && (
-              <div className="flex flex-col min-w-0 leading-tight">
-                <span className={`text-[11px] font-bold truncate text-white`}>
-                  {currentUser.fullName}
-                </span>
-                <span className={`text-[9px] truncate text-teal-100/85`}>
-                  {currentUser.outletName}
-                </span>
-              </div>
-            )}
+            <div aria-hidden={!isSidebarOpen} className="flex flex-col min-w-0 leading-tight overflow-hidden whitespace-nowrap" style={labelStyle(170)}>
+              <span className="text-[11px] font-bold truncate text-white">{currentUser.fullName}</span>
+              <span className="text-[9px] truncate text-teal-100/85">{currentUser.outletName}</span>
+            </div>
           </div>
         )}
 
         {/* Subtle Developer Attribution Watermark */}
-        {isSidebarOpen ? (
-          <div className="px-1 text-center opacity-30 hover:opacity-70 transition-opacity mt-1">
-            <span className={`text-[8px] font-medium tracking-tight select-none block ${isAdmin ? "text-slate-400 dark:text-slate-500" : "text-teal-100/80"}`}>
-              {currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}
-            </span>
-          </div>
-        ) : (
-          <div className="text-center opacity-30 hover:opacity-70 transition-opacity mt-1" title={currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}>
-            <span className={`text-[7px] font-mono select-none ${isAdmin ? "text-slate-400 dark:text-slate-600" : "text-teal-100/80"}`}>
-              Ashiq
-            </span>
-          </div>
-        )}
+        <div className="relative h-4 mt-1 text-center opacity-30 hover:opacity-70 transition-opacity" title={currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}>
+          <span className={`absolute inset-x-0 top-0 text-[8px] font-medium tracking-tight select-none whitespace-nowrap overflow-hidden transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isSidebarOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'} ${isAdmin ? 'text-slate-400 dark:text-slate-500' : 'text-teal-100/80'}`}>
+            {currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}
+          </span>
+          <span className={`absolute inset-x-0 top-0 text-[7px] font-mono select-none transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isSidebarOpen ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0'} ${isAdmin ? 'text-slate-400 dark:text-slate-600' : 'text-teal-100/80'}`}>
+            Ashiq
+          </span>
+        </div>
       </div>
 
       {/* Support Center Modal (Only triggers in user mode) */}
