@@ -322,12 +322,15 @@ type PandaMode = 'idle' | 'username' | 'covering' | 'shown';
 
 const PandaPasswordToggle: React.FC<{
   mode: PandaMode;
-  show: boolean;
+  show?: boolean;
   isBn: boolean;
   reduceMotion: boolean;
   grin?: boolean;
-  onToggle: () => void;
-}> = ({ mode, show, isBn, reduceMotion, grin = false, onToggle }) => {
+  // Registration view: panda hangs from the branding bar by one paw.
+  // Clicks only trigger reactions (no password to toggle there).
+  hanging?: boolean;
+  onToggle?: () => void;
+}> = ({ mode, show = false, isBn, reduceMotion, grin = false, hanging = false, onToggle }) => {
   const rootRef = React.useRef<HTMLButtonElement | null>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
   // Playful reaction to where the panda was clicked (still toggles show/hide).
@@ -351,7 +354,7 @@ const PandaPasswordToggle: React.FC<{
       window.clearTimeout(reactionTimer.current);
       reactionTimer.current = window.setTimeout(() => setReaction(null), zone === 'belly' ? 1800 : 700);
     }
-    onToggle();
+    onToggle?.();
   };
   const zoneIs = (...zones: PandaZone[]) => reaction !== null && zones.includes(reaction.zone);
   const angry = zoneIs('belly'); // center-belly click: cute-angry for ~1.8s
@@ -424,12 +427,12 @@ const PandaPasswordToggle: React.FC<{
       ref={rootRef}
       type="button"
       data-panda-toggle="true"
-      aria-pressed={show}
-      aria-label={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
-      title={show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
+      aria-pressed={hanging ? undefined : show}
+      aria-label={hanging ? (isBn ? 'ঝুলন্ত পান্ডা' : 'Hanging panda') : show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
+      title={hanging ? (isBn ? 'ঝুলন্ত পান্ডা' : 'Hanging panda') : show ? (isBn ? 'পাসওয়ার্ড লুকান' : 'Hide password') : (isBn ? 'পাসওয়ার্ড দেখান' : 'Show password')}
       onMouseDown={(e) => e.preventDefault()}
       onClick={handleClick}
-      className="relative shrink-0 w-[68px] h-[76px] -my-2 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50"
+      className={`relative shrink-0 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 ${hanging ? 'block w-[60px] h-[88px]' : 'w-[68px] h-[76px] -my-2'}`}
     >
       <motion.span
         className="block w-full h-full"
@@ -438,17 +441,24 @@ const PandaPasswordToggle: React.FC<{
       >
         <motion.span
           className="block w-full h-full"
-          animate={reduceMotion ? undefined : { y: [0, -2, 0], rotate: [-1, 1, -1] }}
-          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+          style={hanging ? { transformOrigin: '66% 11%' } : undefined}
+          animate={
+            reduceMotion
+              ? undefined
+              : hanging
+                ? { rotate: [-4.5, 4.5, -4.5] }
+                : { y: [0, -2, 0], rotate: [-1, 1, -1] }
+          }
+          transition={{ duration: hanging ? 3.6 : 3.4, repeat: Infinity, ease: 'easeInOut' }}
         >
           <svg viewBox="0 0 120 132" className="w-full h-full drop-shadow-[0_6px_10px_rgba(11,59,57,0.25)]" aria-hidden="true">
             {/* ground shadow */}
-            <ellipse cx="60" cy="126" rx="30" ry="5" fill="#0B3B39" opacity="0.14" />
+            {!hanging && <ellipse cx="60" cy="126" rx="30" ry="5" fill="#0B3B39" opacity="0.14" />}
 
             {/* feet (slightly bigger, kick when clicked) */}
             <motion.g
-              animate={zoneIs('footL') ? { rotate: [0, -30 * amp, 14, -8, 0], y: [0, -11, -3, 0, 0] } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              animate={zoneIs('footL') ? { rotate: [0, -30 * amp, 14, -8, 0], y: [0, -11, -3, 0, 0] } : hanging && !reduceMotion ? { rotate: [0, -14, 4, -10, 0], y: [0, -4, 0, -3, 0] } : { rotate: 0, y: 0 }}
+              transition={hanging && !zoneIs('footL') && !reduceMotion ? { duration: 2.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.65, ease: 'easeInOut' }}
               style={{ transformOrigin: '47px 116px' }}
             >
               <ellipse cx="40" cy="117" rx="18" ry="12" fill="#262626" />
@@ -458,8 +468,8 @@ const PandaPasswordToggle: React.FC<{
               <circle cx="49" cy="111" r="3" fill="#4B4B4B" />
             </motion.g>
             <motion.g
-              animate={zoneIs('footR') ? { rotate: [0, 30 * amp, -14, 8, 0], y: [0, -11, -3, 0, 0] } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.65, ease: 'easeInOut' }}
+              animate={zoneIs('footR') ? { rotate: [0, 30 * amp, -14, 8, 0], y: [0, -11, -3, 0, 0] } : hanging && !reduceMotion ? { rotate: [0, 10, -4, 14, 0], y: [0, -3, 0, -4, 0] } : { rotate: 0, y: 0 }}
+              transition={hanging && !zoneIs('footR') && !reduceMotion ? { duration: 2.2, repeat: Infinity, delay: 0.55, ease: 'easeInOut' } : { duration: 0.65, ease: 'easeInOut' }}
               style={{ transformOrigin: '73px 116px' }}
             >
               <ellipse cx="80" cy="117" rx="18" ry="12" fill="#262626" />
@@ -648,7 +658,9 @@ const PandaPasswordToggle: React.FC<{
             </motion.g>
             <motion.g
               animate={
-                zoneIs('armR')
+                zoneIs('armR') && hanging
+                  ? { rotate: [0, -3 * amp, 3, 0] }
+                  : zoneIs('armR')
                   ? { rotate: [0, 34 * amp, -16, 24, 0] }
                   : zoneIs('belly')
                     ? { rotate: [0, 3, -3, 0] }
@@ -662,16 +674,24 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: coveringEyes ? 'M85 84 Q92 63 77 51' : angry ? 'M85 82 Q74 100 57 97' : 'M85 82 Q100 93 96 108' }}
+                animate={{ d: hanging ? 'M85 82 Q104 46 81 16' : coveringEyes ? 'M85 84 Q92 63 77 51' : angry ? 'M85 82 Q74 100 57 97' : 'M85 82 Q100 93 96 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: coveringEyes ? 77 : angry ? 56 : 96, cy: coveringEyes ? 50 : angry ? 97 : 109 }}
+                animate={{ cx: hanging ? 80 : coveringEyes ? 77 : angry ? 56 : 96, cy: hanging ? 14 : coveringEyes ? 50 : angry ? 97 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
+            {/* finger lines on the paw gripping the bar (hanging) */}
+            {hanging && (
+              <g stroke="#4B4B4B" strokeWidth="1.8" strokeLinecap="round" fill="none">
+                <path d="M73 7 Q75 13 73 19" />
+                <path d="M80 5 Q82 12 80 19" />
+                <path d="M87 7 Q89 13 87 19" />
+              </g>
+            )}
             {/* paw toe lines, visible when covering */}
             <motion.g
               stroke="#4B4B4B"
@@ -1312,6 +1332,27 @@ export const AuthPage: React.FC = () => {
             <span className="leading-relaxed">{successMessage}</span>
           </div>
         )}
+
+        {/* Registration: panda drops in and hangs from the branding bar */}
+        <AnimatePresence>
+          {authView === 'USER_SIGNUP' && (
+            <motion.div
+              key="hanging-panda"
+              className="absolute z-30 -top-3.5 left-[58%] lg:left-[60%] hidden sm:block"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -76 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -76, transition: { duration: 0.3, ease: 'easeIn' } }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 0.3, type: 'spring', stiffness: 260, damping: 17 }}
+            >
+              <PandaPasswordToggle
+                mode="idle"
+                hanging
+                isBn={isBn}
+                reduceMotion={!!shouldReduceMotion}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Animated Views Container */}
         <AnimatePresence mode="popLayout" initial={false}>
