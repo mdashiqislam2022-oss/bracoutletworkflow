@@ -301,7 +301,7 @@ export const Sidebar: React.FC = () => {
             {pill && (
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none ${isDark ? 'bg-[#131B2A]' : 'bg-[#F7F9FB]'}`}
+                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none border-0 outline-none ring-0 shadow-none ${isDark ? 'bg-[#131B2A]' : 'bg-[#F7F9FB]'}`}
                 style={{
                   top: 0,
                   height: pill.height,
@@ -357,7 +357,7 @@ export const Sidebar: React.FC = () => {
                       }}
                       aria-disabled={isDisabled}
                       title={isDisabled ? `${item.label} (${currentLang === 'bn' ? 'বন্ধ' : 'Disabled'})` : item.label}
-                      className={`relative z-10 flex items-center transition-colors duration-300 ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
+                      className={`relative z-10 flex items-center transition-colors duration-300 border-0 outline-none ring-0 shadow-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
                         isSidebarOpen
                           ? `gap-2.5 px-3 py-2.5 text-xs font-semibold text-left ${
                               isActive
