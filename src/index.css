@@ -328,6 +328,31 @@ input[type='number'] {
 .animate-weekly-bubble {
   animation: weekly-bubble-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* Dashboard tear-off calendar: page rips away / slides back */
+@keyframes calendar-tear-off {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  25% { transform: translate(14px, -10px) rotate(-4deg); opacity: 1; }
+  100% { transform: translate(150px, -88px) rotate(-24deg); opacity: 0; }
+}
+.animate-calendar-tear {
+  animation: calendar-tear-off 0.66s cubic-bezier(0.55, -0.1, 0.7, 0.4) forwards;
+  will-change: transform, opacity;
+}
+@keyframes calendar-return-in {
+  0% { transform: translate(120px, -70px) rotate(-18deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+}
+.animate-calendar-return {
+  animation: calendar-return-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-calendar-tear,
+  .animate-calendar-return {
+    animation: none !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-dashboard-card,
   .animate-draw-bezier,

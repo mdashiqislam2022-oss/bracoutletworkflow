@@ -38,6 +38,196 @@ import { WorkSubmission, ChequeCardEntry, LoanAccountRecord, ChequeBookRecord, D
 import { ReceiptModal } from './ReceiptModal';
 import { t } from '../../utils/translations';
 
+/* Small tear-off calendar page for the hero's empty corner.
+   - Huge date, small month/year on top, weekday below; Fri/Sat (weekend
+     holiday) dates are red.
+   - Drag / click the page to tear it off and peek at the next date;
+     after 3 seconds it returns to the real date.
+   - At midnight the page tears itself off to the new real date. */
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => { const c = new Date(d); c.setDate(c.getDate() + n); return c; };
+const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number }> = ({ date, isBn, curl = 0 }) => {
+  const holiday = date.getDay() === 5 || date.getDay() === 6; // Fri / Sat
+  const locale = isBn ? 'bn-BD' : 'en-GB';
+  const monthYear = date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  const weekday = date.toLocaleDateString(locale, { weekday: 'long' });
+  const dayNum = new Intl.NumberFormat(isBn ? 'bn-BD' : 'en-US', { useGrouping: false }).format(date.getDate());
+  const curlSize = 26 + curl * 34;
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-[14px] bg-gradient-to-b from-white via-[#FFFEFA] to-[#F1EFE6] text-[#0B3B39] shadow-[0_18px_30px_-14px_rgba(0,0,0,0.55)] ring-1 ring-black/10">
+      {/* top binding strip with holes */}
+      <div className={`relative flex h-[22px] items-center justify-center gap-5 ${holiday ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="h-[7px] w-[7px] rounded-full bg-[#062B29] shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.35)]" />
+        ))}
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
+      </div>
+      <div className="flex flex-col items-center px-2 pt-1.5 text-center">
+        <span className={`text-[10px] font-extrabold uppercase tracking-[0.14em] ${holiday ? 'text-red-600' : 'text-[#0F766E]'}`}>{monthYear}</span>
+        <span
+          style={{ fontFamily: "'Sora', 'Hind Siliguri', sans-serif" }}
+          className={`leading-none font-extrabold tabular-nums text-[58px] ${holiday ? 'text-red-600' : 'text-[#0B3B39]'}`}
+        >
+          {dayNum}
+        </span>
+        <span className={`mt-0.5 text-[11px] font-bold ${holiday ? 'text-red-500' : 'text-slate-500'}`}>
+          {weekday}{holiday ? (isBn ? ' • ছুটির দিন' : ' • Holiday') : ''}
+        </span>
+      </div>
+      {/* curled bottom-right corner, like a page about to be turned */}
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 right-0 transition-all duration-300"
+        style={{
+          width: curlSize, height: curlSize,
+          background: 'linear-gradient(315deg, transparent 49%, rgba(11,59,57,0.18) 50%, #E7E2D2 56%, #FFFFFF 100%)',
+          borderTopLeftRadius: '100%',
+          filter: 'drop-shadow(-3px -3px 4px rgba(11,59,57,0.25))',
+        }}
+      />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-t from-[#0B3B39]/[0.07] to-transparent" />
+    </div>
+  );
+};
+
+const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isBn, reducedMotion }) => {
+  const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
+  const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
+  const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  const [hoverCurl, setHoverCurl] = useState(false);
+  const dragRef = useRef<{ startX: number; startY: number; dx: number; dy: number; pointerId: number } | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const baseRef = useRef(baseDate);
+  baseRef.current = baseDate;
+  const realRef = useRef(realToday);
+  realRef.current = realToday;
+
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  };
+  useEffect(() => () => { timersRef.current.forEach((id) => window.clearTimeout(id)); }, []);
+
+  const scheduleReturn = () => {
+    later(() => {
+      if (sameDay(baseRef.current, realRef.current)) return;
+      if (reducedMotion) { setBaseDate(realRef.current); return; }
+      setPhase('returning');
+      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 620);
+    }, 3000);
+  };
+
+  const tearOff = (auto = false) => {
+    if (phase === 'tearing' || phase === 'returning') return;
+    const next = addDays(baseRef.current, 1);
+    if (reducedMotion) {
+      setBaseDate(next);
+      setDrag({ x: 0, y: 0 });
+      if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
+      return;
+    }
+    setPhase('tearing');
+    later(() => {
+      setBaseDate(next);
+      setDrag({ x: 0, y: 0 });
+      setPhase('idle');
+      if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
+    }, 660);
+  };
+
+  // Real-time: watch for midnight, then auto tear to the new date.
+  useEffect(() => {
+    const check = () => {
+      const now = startOfDay(new Date());
+      if (!sameDay(now, realRef.current)) {
+        const wasShowingReal = sameDay(baseRef.current, addDays(now, -1));
+        setRealToday(now);
+        realRef.current = now;
+        if (wasShowingReal) tearOff(true);
+        else { setBaseDate(now); setPhase('idle'); }
+      }
+    };
+    const iv = window.setInterval(check, 15000);
+    return () => window.clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, reducedMotion]);
+
+  const progress = Math.min(1, Math.max(0, (Math.abs(drag.x) + Math.max(0, -drag.y)) / 95));
+  const topTransform = phase === 'dragging'
+    ? `translate(${drag.x * 0.75}px, ${drag.y * 0.55}px) rotate(${drag.x * 0.06 - progress * 7}deg)`
+    : undefined;
+
+  return (
+    <div className="mt-5 flex items-end gap-3">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={isBn ? 'ক্যালেন্ডার — পাতা টেনে ছিঁড়ে পরের তারিখ দেখুন' : 'Calendar — drag to tear the page and see the next date'}
+        title={isBn ? 'পাতা টেনে ছিঁড়ুন' : 'Drag to tear the page'}
+        className="relative h-[136px] w-[118px] shrink-0 cursor-grab touch-none select-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] rounded-[14px]"
+        onMouseEnter={() => setHoverCurl(true)}
+        onMouseLeave={() => setHoverCurl(false)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tearOff(); } }}
+        onPointerDown={(e) => {
+          if (phase === 'tearing' || phase === 'returning') return;
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          dragRef.current = { startX: e.clientX, startY: e.clientY, dx: 0, dy: 0, pointerId: e.pointerId };
+          setPhase('dragging');
+        }}
+        onPointerMove={(e) => {
+          const d = dragRef.current;
+          if (!d || d.pointerId !== e.pointerId) return;
+          d.dx = e.clientX - d.startX;
+          d.dy = e.clientY - d.startY;
+          setDrag({ x: d.dx, y: d.dy });
+        }}
+        onPointerUp={(e) => {
+          const d = dragRef.current;
+          dragRef.current = null;
+          if (!d) return;
+          const dist = Math.hypot(d.dx, d.dy);
+          if (dist < 6 || (Math.abs(d.dx) + Math.max(0, -d.dy)) > 42) tearOff();
+          else { setDrag({ x: 0, y: 0 }); setPhase('idle'); }
+        }}
+        onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
+      >
+        {/* stacked pages underneath */}
+        <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[14px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
+        <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[14px] bg-[#F5F2E8] ring-1 ring-black/10" />
+        {/* next date underneath */}
+        <CalendarPage date={addDays(baseDate, 1)} isBn={isBn} />
+        {/* current page (draggable / tearing) */}
+        <div
+          className={`absolute inset-0 ${phase === 'tearing' ? 'animate-calendar-tear' : ''}`}
+          style={{
+            transform: topTransform,
+            transformOrigin: '18% 8%',
+            transition: phase === 'idle' ? 'transform 0.35s cubic-bezier(0.22,1,0.36,1)' : undefined,
+            filter: progress > 0 ? `drop-shadow(${-progress * 14}px ${progress * 16}px ${progress * 14}px rgba(0,0,0,0.35))` : undefined,
+          }}
+        >
+          <CalendarPage date={baseDate} isBn={isBn} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} />
+        </div>
+        {/* returning real-date page slides back on top */}
+        {phase === 'returning' && (
+          <div className="animate-calendar-return absolute inset-0" style={{ transformOrigin: '18% 8%' }}>
+            <CalendarPage date={realToday} isBn={isBn} />
+          </div>
+        )}
+      </div>
+      <p className="hidden pb-1 text-[11px] font-semibold leading-snug text-teal-100/70 sm:block">
+        {isBn ? 'পাতা টেনে ছিঁড়ে' : 'Drag the page'}
+        <br />
+        {isBn ? 'পরের তারিখ দেখুন' : 'to peek tomorrow'}
+      </p>
+    </div>
+  );
+};
+
 export const UserDashboard: React.FC = () => {
   const {
     currentUser,
@@ -780,6 +970,9 @@ export const UserDashboard: React.FC = () => {
                   </div>
                 ))}
               </div>
+
+              {/* Tear-off calendar in the empty area below the KPI boxes */}
+              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} />
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
