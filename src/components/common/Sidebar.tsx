@@ -58,7 +58,7 @@ export const Sidebar: React.FC = () => {
     if (!nav || !btn) { setPill(null); return; }
     // offset* values are layout-based (unaffected by transforms) and the
     // nav is the buttons' offsetParent, so they are already nav-relative.
-    const bleed = isSidebarOpen ? 12 : 6; // aside horizontal padding
+    const bleed = isSidebarOpen ? 14 : 8; // aside padding + 2px over-bleed past the edge (clipped) so no thin teal seam line shows
     const left = isSidebarOpen ? 0 : btn.offsetLeft;
     const next = {
       top: btn.offsetTop,
@@ -313,10 +313,10 @@ export const Sidebar: React.FC = () => {
                   willChange: 'transform',
                 }}
               >
-                <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute right-0 w-[18px] h-[18px]" style={{ top: '-17px' }}>
+                <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute w-[19px] h-[19px]" style={{ top: '-18px', right: '1px' }}>
                   <path d="M18 0 A18 18 0 0 1 0 18 L18 18 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
                 </svg>
-                <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute right-0 w-[18px] h-[18px]" style={{ bottom: '-17px' }}>
+                <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute w-[19px] h-[19px]" style={{ bottom: '-18px', right: '1px' }}>
                   <path d="M0 0 L18 0 L18 18 A18 18 0 0 0 0 0 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
                 </svg>
               </div>
