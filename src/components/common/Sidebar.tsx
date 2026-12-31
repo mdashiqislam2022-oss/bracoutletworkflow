@@ -263,7 +263,7 @@ export const Sidebar: React.FC = () => {
                           });
                           return;
                         }
-                        if (item.id === 'courier_section' && activeNavTab === 'courier_section') {
+                        if ((item.id === 'courier_section' && activeNavTab === 'courier_section') || (item.id === 'dashboard' && activeNavTab === 'dashboard')) {
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
                         setActiveNavTab(item.id);

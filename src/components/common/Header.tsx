@@ -197,7 +197,7 @@ export const Header: React.FC = () => {
             className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
             title="Outlet Workflow"
           >
-            <div className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-[14px] bg-gradient-to-br from-[#14B8A6] via-[#0F766E] to-[#0B3B39] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(11,59,57,0.40)] ring-1 ring-white/30 group-hover:scale-105 transition-transform shrink-0">
+            <div className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-[14px] bg-gradient-to-br from-[#14B8A6] via-[#0F766E] to-[#0B3B39] text-white flex items-center justify-center ring-1 ring-white/30 group-hover:scale-105 transition-transform shrink-0">
               <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
               <svg className="relative w-5 h-5 sm:w-[22px] sm:h-[22px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2.6 21.4 8.2c.5.3.3 1.1-.3 1.1H2.9c-.6 0-.8-.8-.3-1.1L12 2.6Z" />
@@ -421,7 +421,8 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Row: Navigation Tabs (One step below the Top Bar) */}
+      {/* Bottom Row: Navigation Tabs (hidden on user Dashboard) */}
+      {!(authMode === 'USER' && activeNavTab === 'dashboard') && (
       <div className={`flex items-center justify-between gap-2 overflow-x-auto scrollbar-none py-1 border-t ${
         isDark ? 'border-[#0F766E]/25' : 'border-[#0F766E]/10'
       }`}>
@@ -500,6 +501,7 @@ export const Header: React.FC = () => {
           </span>
         </div>
       </div>
+      )}
 
       {/* Official Mail & Memo Modal */}
       {typeof document !== 'undefined' && createPortal(
