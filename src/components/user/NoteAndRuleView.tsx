@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { RichTextEditor } from '../common/RichTextEditor';
 import { CustomDatePicker } from '../common/CustomDatePicker';
@@ -398,8 +399,8 @@ export const NoteAndRuleView: React.FC = () => {
         if (!n) return null;
         const c = COLORS[colorOf(n.id)];
         const pinned = prefs.pinned.includes(n.id);
-        return (
-          <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingPreview ? 'note-backdrop-closing' : 'note-backdrop'}`}
+        return createPortal(
+          <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingPreview ? 'note-backdrop-closing' : 'note-backdrop'}`}
             onClick={(e) => { if (e.target === e.currentTarget) closePreview(); }}>
             <div className={`w-full max-w-2xl rounded-[26px] border shadow-2xl max-h-[92vh] overflow-y-auto ${closingPreview ? 'note-panel-closing' : 'note-panel'} ${isDark ? 'bg-[#16202F] border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}>
               <div className="relative overflow-hidden px-6 pt-6 pb-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white rounded-t-[26px]">
@@ -436,7 +437,8 @@ export const NoteAndRuleView: React.FC = () => {
                 <button type="button" onClick={closePreview} className="px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer">{L('বন্ধ করুন', 'Close')}</button>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
       })()}
 
