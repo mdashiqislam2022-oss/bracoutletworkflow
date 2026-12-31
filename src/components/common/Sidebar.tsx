@@ -270,13 +270,11 @@ export const Sidebar: React.FC = () => {
                       }}
                       aria-disabled={isDisabled}
                       title={isDisabled ? `${item.label} (${currentLang === 'bn' ? 'বন্ধ' : 'Disabled'})` : item.label}
-                      className={`flex items-center transition-all duration-200 ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
+                      className={`flex items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
                         isSidebarOpen
                           ? `w-full gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-semibold text-left ${
                               isActive
-                                ? isDark
-                                  ? 'bg-gradient-to-r from-[#0F766E] to-[#115E59] text-white shadow-[0_6px_16px_rgba(15,118,110,0.35)] ring-1 ring-[#2DD4BF]/30 font-bold'
-                                  : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-[0_6px_16px_rgba(11,59,57,0.28)] font-bold'
+                                ? 'relative z-10 translate-x-1.5 bg-white text-[#0B3B39] shadow-[0_8px_20px_rgba(11,59,57,0.18)] ring-1 ring-[#0F766E]/25 font-bold'
                                 : isDashboard
                                   ? isDark
                                     ? 'bg-[#2DD4BF]/10 text-[#2DD4BF] border border-[#2DD4BF]/25 hover:bg-[#2DD4BF]/15 font-bold shadow-xs'
@@ -287,9 +285,7 @@ export const Sidebar: React.FC = () => {
                           }`
                           : `w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full justify-center ${
                               isActive
-                                ? isDark
-                                  ? 'bg-gradient-to-br from-[#0F766E] to-[#115E59] text-white shadow-[0_6px_16px_rgba(15,118,110,0.35)] ring-1 ring-[#2DD4BF]/30'
-                                  : 'bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white shadow-[0_6px_16px_rgba(11,59,57,0.28)]'
+                                ? 'relative z-10 translate-x-1 bg-white text-[#0B3B39] shadow-[0_8px_20px_rgba(11,59,57,0.20)] ring-1 ring-[#0F766E]/25'
                                 : isDashboard
                                   ? isDark
                                     ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/30 hover:bg-[#2DD4BF]/20 shadow-xs'
@@ -301,7 +297,7 @@ export const Sidebar: React.FC = () => {
                       }`}
                     >
                       <Icon
-                        style={{ color: isActive ? '#2DD4BF' : (item as any).color }}
+                        style={{ color: isActive ? '#0B3B39' : (item as any).color }}
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
