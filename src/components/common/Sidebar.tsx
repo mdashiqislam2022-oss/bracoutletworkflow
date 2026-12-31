@@ -113,8 +113,8 @@ export const Sidebar: React.FC = () => {
             ? 'bg-gradient-to-b from-[#0c1426] via-[#09101f] to-[#070b16] text-white border-emerald-500/25 shadow-[0_15px_40px_rgba(0,0,0,0.65)] ring-1 ring-emerald-500/10'
             : 'bg-white/95 text-slate-900 border-slate-200/90 shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur-md'
           : isDark
-            ? 'bg-gradient-to-b from-[#1E3A8A] via-[#1D4ED8] to-[#172554] text-white border-blue-300/30 shadow-[0_18px_40px_rgba(30,64,175,0.45)] ring-1 ring-blue-300/20'
-            : 'bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] text-white border-blue-300/40 shadow-[0_18px_40px_rgba(37,99,235,0.35)] ring-1 ring-blue-200/30'
+            ? 'bg-gradient-to-b from-[#08302D] via-[#0E4A45] to-[#0B5E52] text-white border-transparent shadow-[0_18px_40px_rgba(11,59,57,0.45)]'
+            : 'bg-gradient-to-b from-[#0E4A45] via-[#0B5E52] to-[#0F766E] text-white border-transparent shadow-[0_18px_40px_rgba(15,118,110,0.35)]'
       }`}
     >
       {/* Top Section: Header Badge + Toggle Button + Navigation Items */}
@@ -133,7 +133,7 @@ export const Sidebar: React.FC = () => {
                   {currentLang === 'bn' ? 'HQ অ্যাডমিন' : 'HQ ADMIN'}
                 </span>
               ) : (
-                <span className={`text-[10px] font-bold uppercase tracking-wider text-blue-100/90`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider text-teal-50/90`}>
                   {currentLang === 'bn' ? 'ব্যবহারকারী মেনু' : 'User Menu'}
                 </span>
               )}
@@ -237,7 +237,7 @@ export const Sidebar: React.FC = () => {
               <div key={group.section} className="flex flex-col gap-1.5 w-full">
                 {isSidebarOpen && (
                   <span className={`px-3 text-[9px] font-bold uppercase tracking-widest ${
-                    'text-blue-100/65'
+                    'text-teal-100/65'
                   }`}>
                     {group.section}
                   </span>
@@ -272,49 +272,50 @@ export const Sidebar: React.FC = () => {
                         isSidebarOpen
                           ? `gap-2.5 px-3 py-2.5 text-xs font-semibold text-left ${
                               isActive
-                                ? `relative z-10 w-[calc(100%+12px)] -mr-3 text-[#1E3A8A] font-bold rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
+                                ? `relative z-10 w-[calc(100%+12px)] -mr-3 text-[#0B3B39] font-bold rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
                                 : isDashboard
                                   ? 'w-full rounded-2xl bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
-                                  : 'w-full rounded-2xl text-blue-50/90 hover:text-white hover:bg-white/15'
+                                  : 'w-full rounded-2xl text-teal-50/90 hover:text-white hover:bg-white/15'
                           }`
                           : `w-9 h-9 sm:w-10 sm:h-10 justify-center ${
                               isActive
-                                ? `relative z-10 ml-auto -mr-1.5 text-[#1E3A8A] rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
+                                ? `relative z-10 ml-auto -mr-1.5 text-[#0B3B39] rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
                                 : isDashboard
                                   ? 'mx-auto rounded-full bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
-                                  : 'mx-auto rounded-full text-blue-50/90 hover:text-white hover:bg-white/15'
+                                  : 'mx-auto rounded-full text-teal-50/90 hover:text-white hover:bg-white/15'
                           }`
                       }`}
                     >
                       {isActive && (
                         <>
-                          {/* Concave inverse-radius notches where the pill merges into the sidebar's right edge */}
-                          <span
+                          {/* Concave inverse-radius notches where the pill merges into the sidebar's right edge.
+                              SVG paths (anti-aliased) overlapping the pill by 1px so no seam/artifact shows. */}
+                          <svg
                             aria-hidden="true"
-                            className="pointer-events-none absolute right-0 w-4 h-4 transition-opacity duration-300"
-                            style={{
-                              top: '-16px',
-                              background: `radial-gradient(circle at 0 0, transparent 15.5px, ${isDark ? '#131B2A' : '#F7F9FB'} 16px)`,
-                            }}
-                          />
-                          <span
+                            viewBox="0 0 18 18"
+                            className="pointer-events-none absolute right-0 w-[18px] h-[18px]"
+                            style={{ top: '-17px' }}
+                          >
+                            <path d="M18 0 A18 18 0 0 1 0 18 L18 18 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
+                          </svg>
+                          <svg
                             aria-hidden="true"
-                            className="pointer-events-none absolute right-0 w-4 h-4 transition-opacity duration-300"
-                            style={{
-                              bottom: '-16px',
-                              background: `radial-gradient(circle at 0 100%, transparent 15.5px, ${isDark ? '#131B2A' : '#F7F9FB'} 16px)`,
-                            }}
-                          />
+                            viewBox="0 0 18 18"
+                            className="pointer-events-none absolute right-0 w-[18px] h-[18px]"
+                            style={{ bottom: '-17px' }}
+                          >
+                            <path d="M0 0 L18 0 L18 18 A18 18 0 0 0 0 0 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
+                          </svg>
                         </>
                       )}
                       <Icon
-                        style={{ color: isActive ? '#1D4ED8' : '#FFFFFF' }}
+                        style={{ color: isActive ? '#0F766E' : '#FFFFFF' }}
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
                         <span className="truncate whitespace-nowrap transition-all duration-300 ease-out flex-1 text-left">{item.label}</span>
                       )}
-                      {isDisabled && <Lock className="w-3.5 h-3.5 shrink-0 text-blue-100/80" />}
+                      {isDisabled && <Lock className="w-3.5 h-3.5 shrink-0 text-teal-100/80" />}
                     </button>
                   );
                 })}
@@ -385,7 +386,7 @@ export const Sidebar: React.FC = () => {
               : 'justify-center py-1'
           }`}>
             <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${
-'bg-white text-[#1D4ED8] border border-white/60 shadow-sm'
+'bg-white text-[#0F766E] border border-white/60 shadow-sm'
             }`}>
               {(currentUser.fullName || '?').trim().charAt(0).toUpperCase()}
             </div>
@@ -394,7 +395,7 @@ export const Sidebar: React.FC = () => {
                 <span className={`text-[11px] font-bold truncate text-white`}>
                   {currentUser.fullName}
                 </span>
-                <span className={`text-[9px] truncate text-blue-100/85`}>
+                <span className={`text-[9px] truncate text-teal-100/85`}>
                   {currentUser.outletName}
                 </span>
               </div>
@@ -405,13 +406,13 @@ export const Sidebar: React.FC = () => {
         {/* Subtle Developer Attribution Watermark */}
         {isSidebarOpen ? (
           <div className="px-1 text-center opacity-30 hover:opacity-70 transition-opacity mt-1">
-            <span className={`text-[8px] font-medium tracking-tight select-none block ${isAdmin ? "text-slate-400 dark:text-slate-500" : "text-blue-100/80"}`}>
+            <span className={`text-[8px] font-medium tracking-tight select-none block ${isAdmin ? "text-slate-400 dark:text-slate-500" : "text-teal-100/80"}`}>
               {currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}
             </span>
           </div>
         ) : (
           <div className="text-center opacity-30 hover:opacity-70 transition-opacity mt-1" title={currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}>
-            <span className={`text-[7px] font-mono select-none ${isAdmin ? "text-slate-400 dark:text-slate-600" : "text-blue-100/80"}`}>
+            <span className={`text-[7px] font-mono select-none ${isAdmin ? "text-slate-400 dark:text-slate-600" : "text-teal-100/80"}`}>
               Ashiq
             </span>
           </div>
