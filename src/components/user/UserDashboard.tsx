@@ -1244,7 +1244,7 @@ export const UserDashboard: React.FC = () => {
           </div>
           {/* Reference-style indigo mountain area chart */}
           <div className="relative mt-2" onMouseLeave={() => setHoverWeekday(null)}>
-            <div className="relative" style={{ aspectRatio: '320 / 168' }}>
+            <div className="relative" style={{ aspectRatio: '320 / 168', containerType: 'inline-size' }}>
               <svg viewBox="0 0 320 168" className="block h-full w-full" role="img"
                 aria-label={isBn ? 'সাপ্তাহিক প্রবাহ গ্রাফ' : 'Weekly flow graph'}>
                 <defs>
@@ -1284,16 +1284,26 @@ export const UserDashboard: React.FC = () => {
                 <circle cx={weeklyActivePoint.x} cy={weeklyActivePoint.y} r="6" fill="#FFFFFF" stroke="#1E1BCE" strokeWidth="3" />
               </svg>
               {/* blue speech-bubble value tooltip */}
+              {/* Centered exactly above the point: the pop animation already
+                  translates -50% on X, so no Tailwind -translate-x-1/2 here
+                  (Tailwind v4's separate `translate` property would stack
+                  with the animation transform and shift the bubble left).
+                  Inline transform keeps it centered under reduced-motion.
+                  At the extreme edges the bubble clamps minimally and the
+                  tail offsets by the clamp amount so it still points
+                  exactly at the graph point (cqw = chart container width). */}
               <div key={weeklyActiveIdx} aria-hidden="true"
-                className="animate-weekly-bubble pointer-events-none absolute z-10 -translate-x-1/2"
+                className="animate-weekly-bubble pointer-events-none absolute z-10"
                 style={{
-                  left: `clamp(46px, ${(weeklyActivePoint.x / 320) * 100}%, calc(100% - 46px))`,
+                  left: `clamp(46px, ${(weeklyActivePoint.x / 320) * 100}cqw, calc(100cqw - 46px))`,
                   top: `calc(${(weeklyActivePoint.y / 168) * 100}% - 46px)`,
+                  transform: 'translateX(-50%)',
                   filter: 'drop-shadow(0 10px 18px rgba(67,56,202,0.45))',
                 }}>
                 <span className="relative block whitespace-nowrap rounded-full bg-gradient-to-b from-[#818CF8] to-[#4F46E5] px-3.5 py-1.5 text-[13px] font-extrabold tabular-nums text-white">
                   {weeklyActivePoint.count} {isBn ? 'টি' : 'items'}
-                  <span className="absolute left-1/2 top-full h-2.5 w-2.5 -translate-x-1/2 -translate-y-[5px] rotate-45 bg-[#4F46E5]" />
+                  <span className="absolute top-full h-2.5 w-2.5 -translate-x-1/2 -translate-y-[5px] rotate-45 bg-[#4F46E5]"
+                    style={{ left: `calc(50% + ${(weeklyActivePoint.x / 320) * 100}cqw - clamp(46px, ${(weeklyActivePoint.x / 320) * 100}cqw, calc(100cqw - 46px)))` }} />
                 </span>
               </div>
               {/* invisible day columns: hover shows bubble, click filters */}
