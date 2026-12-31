@@ -380,11 +380,12 @@ input[type='number'] {
    calendar's right corner (z-index lifts as it settles) and leans
    its body/shoulder against it — the corner tucked behind the
    panda, feet planted away from the calendar, whole body tilted
-   toward it (-11deg), arms relaxed, nothing resting on top of
-   the calendar. Holds the lean ~4s (31%→67%) smiling,
-   straightens up in place (67%→71%, dropping back behind the
-   corner), then walks back behind. Linear timing so the steps
-   stay even. */
+   toward it (-11deg), nothing resting on top of the calendar.
+   Once leaning it folds both arms across its belly and smiles,
+   holds the lean ~4s (31%→67%), unfolds its arms back to its
+   sides while straightening up in place (67%→71%, dropping back
+   behind the corner), then walks back behind. Linear timing so
+   the steps stay even. */
 @keyframes calendar-panda-body {
   0%, 7% { transform: translate3d(-64px, 0, 0) rotate(0deg); z-index: 0; }
   10% { transform: translate3d(-52px, -2.5px, 0) rotate(-2deg); }
@@ -461,6 +462,49 @@ input[type='number'] {
 }
 .animate-calendar-panda-leg-left { animation: calendar-panda-leg-left 11s linear infinite; }
 .animate-calendar-panda-leg-right { animation: calendar-panda-leg-right 11s linear infinite; }
+/* arms: gentle swing at the sides while walking, then rotate
+   around the shoulders to fold/cross over the belly once the
+   lean settles (31%→36%), hold crossed through the lean, and
+   unfold back to the sides while straightening (66%→71%) */
+@keyframes calendar-panda-arm-left {
+  0%, 7% { transform: rotate(0deg); }
+  13% { transform: rotate(6deg); }
+  19% { transform: rotate(-6deg); }
+  25% { transform: rotate(4deg); }
+  31% { transform: rotate(0deg); }
+  36%, 66% { transform: rotate(-58deg); }
+  71% { transform: rotate(0deg); }
+  77% { transform: rotate(6deg); }
+  83% { transform: rotate(-6deg); }
+  89% { transform: rotate(3deg); }
+  92%, 100% { transform: rotate(0deg); }
+}
+@keyframes calendar-panda-arm-right {
+  0%, 7% { transform: rotate(0deg); }
+  13% { transform: rotate(-6deg); }
+  19% { transform: rotate(6deg); }
+  25% { transform: rotate(-4deg); }
+  31% { transform: rotate(0deg); }
+  36%, 66% { transform: rotate(58deg); }
+  71% { transform: rotate(0deg); }
+  77% { transform: rotate(-6deg); }
+  83% { transform: rotate(6deg); }
+  89% { transform: rotate(-3deg); }
+  92%, 100% { transform: rotate(0deg); }
+}
+.animate-calendar-panda-arm-left,
+.animate-calendar-panda-arm-right {
+  transform-box: view-box;
+  will-change: transform;
+}
+.animate-calendar-panda-arm-left {
+  transform-origin: 91px 63px;
+  animation: calendar-panda-arm-left 11s linear infinite;
+}
+.animate-calendar-panda-arm-right {
+  transform-origin: 119px 63px;
+  animation: calendar-panda-arm-right 11s linear infinite;
+}
 /* neutral while walking/settling, smile through the lean,
    back to neutral as it straightens and walks away */
 @keyframes calendar-panda-neutral {
@@ -483,6 +527,8 @@ input[type='number'] {
   .animate-calendar-panda-neutral,
   .animate-calendar-panda-leg-left,
   .animate-calendar-panda-leg-right,
+  .animate-calendar-panda-arm-left,
+  .animate-calendar-panda-arm-right,
   .animate-calendar-panda-smile {
     animation: none !important;
   }
