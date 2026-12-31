@@ -34,7 +34,8 @@ import {
   RuleRecord,
   SupportingRecord,
   SupportingFundingSource,
-  SupportingStatus
+  SupportingStatus,
+  SectionAccessRecord
 } from '../types';
 import {
   SupabaseService,
@@ -52,8 +53,10 @@ import {
   mapDbToRule,
   mapDbToSupporting,
   mapDbToOutlet,
-  mapDbToAllAccount
+  mapDbToAllAccount,
+  mapDbToSectionAccess
 } from '../services/supabaseService';
+import { isSectionEnabled, firstEnabledSection } from '../utils/sectionAccess';
 import { supabase } from '../lib/supabase';
 import { generateRandomPin, isValidPin } from '../utils/pin';
 import confetti from 'canvas-confetti';
@@ -79,6 +82,10 @@ export interface AppContextType {
   userPreferences: UserPreferences;
   activeNavTab: string;
   setActiveNavTab: (tab: string) => void;
+  sectionAccess: SectionAccessRecord[];
+  isSectionEnabledForMe: (sectionId: string) => boolean;
+  setSectionAccess: (userId: string | null, sectionId: string, enabled: boolean) => Promise<boolean>;
+  resetSectionAccess: (userId: string | null, sectionId: string | null) => Promise<boolean>;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
   
@@ -507,6 +514,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [governanceSettings, setGovernanceSettings] = useState<PortalGovernanceSettings>(defaultGovernanceSettings);
   const [denominationAdjustments, setDenominationAdjustments] = useState<DenominationAdjustmentRecord[]>([]);
   const [afoTransfers, setAfoTransfers] = useState<AfoTransferRecord[]>([]);
+  const [sectionAccess, setSectionAccessState] = useState<SectionAccessRecord[]>([]);
 
   // Current session
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -822,6 +830,14 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
           );
         }
       },
+      onSectionAccessChange: (payload) => {
+        if ((payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') && payload.new) {
+          const rec = mapDbToSectionAccess(payload.new);
+          setSectionAccessState((prev) => [...prev.filter((r) => r.id !== rec.id), rec]);
+        } else if (payload.eventType === 'DELETE' && payload.old) {
+          setSectionAccessState((prev) => prev.filter((r) => r.id !== payload.old.id));
+        }
+      },
       onResetRequestChange: (payload) => {
         if (payload.eventType === 'INSERT' && payload.new) {
           const r = payload.new;
@@ -898,7 +914,58 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       setCurrentUser(latest);
     }
   }, [users, currentUser]);
-    // Heartbeat: AFO's tab open thakle proti 20 second por "still active" signal pathabe
+    // Section access guard: if admin disables the section the user is
+  // currently in (realtime), move them to the first enabled section.
+  useEffect(() => {
+    if (authMode !== 'USER' || !currentUser) return;
+    if (!isSectionEnabled(sectionAccess, currentUser.id, activeNavTab)) {
+      const fallback = firstEnabledSection(sectionAccess, currentUser.id);
+      if (fallback && fallback !== activeNavTab) {
+        setActiveNavTab(fallback);
+        showToast({ message: L('This section has been disabled by Admin.', 'এই সেকশনটি অ্যাডমিন বন্ধ করে দিয়েছেন।'), type: 'info' });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode, currentUser?.id, sectionAccess, activeNavTab]);
+
+  const isSectionEnabledForMe = (sectionId: string) =>
+    authMode !== 'USER' || !currentUser
+      ? true
+      : isSectionEnabled(sectionAccess, currentUser.id, sectionId);
+
+  const setSectionAccess = async (userId: string | null, sectionId: string, enabled: boolean): Promise<boolean> => {
+    const saved = await SupabaseService.setSectionAccess(userId, sectionId, enabled);
+    if (!saved) {
+      showToast({ message: L('Could not save section access. Please try again.', 'সেকশন অ্যাক্সেস সেভ করা যায়নি। আবার চেষ্টা করুন।'), type: 'error' });
+      return false;
+    }
+    setSectionAccessState((prev) => [
+      ...prev.filter((r) => !(r.sectionId === sectionId && (r.userId || null) === (userId || null))),
+      saved
+    ]);
+    showToast({
+      message: enabled
+        ? L('Section enabled.', 'সেকশন চালু করা হয়েছে।')
+        : L('Section disabled.', 'সেকশন বন্ধ করা হয়েছে।'),
+      type: 'success'
+    });
+    return true;
+  };
+
+  const resetSectionAccess = async (userId: string | null, sectionId: string | null): Promise<boolean> => {
+    const ok = await SupabaseService.resetSectionAccess(userId, sectionId);
+    if (!ok) {
+      showToast({ message: L('Could not reset section access. Please try again.', 'সেকশন অ্যাক্সেস রিসেট করা যায়নি। আবার চেষ্টা করুন।'), type: 'error' });
+      return false;
+    }
+    setSectionAccessState((prev) =>
+      prev.filter((r) => !((r.userId || null) === (userId || null) && (!sectionId || r.sectionId === sectionId)))
+    );
+    showToast({ message: L('Section access reset to default.', 'সেকশন অ্যাক্সেস ডিফল্টে ফিরিয়ে দেওয়া হয়েছে।'), type: 'success' });
+    return true;
+  };
+
+  // Heartbeat: AFO's tab open thakle proti 20 second por "still active" signal pathabe
   useEffect(() => {
     if (authMode !== 'USER' || !currentUser) return;
 
@@ -1093,6 +1160,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     if (cloudData.auditLogs) setAuditLogs(cloudData.auditLogs);
     if (cloudData.governanceSettings) setGovernanceSettings(cloudData.governanceSettings);
     if (cloudData.denominationAdjustments) setDenominationAdjustments(cloudData.denominationAdjustments);
+    if (cloudData.sectionAccess) setSectionAccessState(cloudData.sectionAccess);
   };
 
   // Converts a 4-digit PIN into the actual password stored in Supabase Auth (keeps the 4-digit PIN UX unchanged)
@@ -1135,6 +1203,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     setGovernanceSettings(defaultGovernanceSettings);
     setDenominationAdjustments([]);
     setAfoTransfers([]);
+    setSectionAccessState([]);
   };
 
   // Routes the unified login form via the resolve_login RPC: only
@@ -4241,6 +4310,10 @@ if (sessionStatus.isActive) {
         userPreferences,
         activeNavTab,
         setActiveNavTab,
+        sectionAccess,
+        isSectionEnabledForMe,
+        setSectionAccess,
+        resetSectionAccess,
         isSidebarOpen,
         setIsSidebarOpen,
 

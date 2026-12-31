@@ -178,7 +178,8 @@ export type AdminPermission =
   | 'SECTION_OUTLET_DETAILS'
   | 'SECTION_CASH_ANALYSIS'
   | 'SECTION_SETTINGS'
-  | 'SECTION_SQL_RLS';
+  | 'SECTION_SQL_RLS'
+  | 'SECTION_SECTION_ACCESS';
 
 export type ServiceCategory = 
   | 'CHEQUE_BOOK_DISPATCH'
@@ -568,4 +569,15 @@ export interface DenominationAdjustmentRecord {
   setByUserId: string;
   setByUserName: string;
   createdAt: string;
+}
+
+// Admin-controlled enable/disable for user-portal sidebar sections.
+// userId null = the all-users default; a per-user row overrides it.
+// No row for a section means enabled.
+export interface SectionAccessRecord {
+  id: string;
+  userId: string | null;
+  sectionId: string;
+  enabled: boolean;
+  updatedAt?: string;
 }

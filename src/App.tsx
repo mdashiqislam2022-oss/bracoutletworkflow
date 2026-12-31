@@ -29,9 +29,11 @@ import { SystemSettings } from './components/admin/SystemSettings';
 import { SqlSchemaViewer } from './components/admin/SqlSchemaViewer';
 import { DenominationSegregationAdmin } from './components/admin/DenominationSegregationAdmin';
 import { AddRulesView } from './components/admin/AddRulesView';
+import { SectionAccessManagement } from './components/admin/SectionAccessManagement';
+import { isSectionEnabled, firstEnabledSection } from './utils/sectionAccess';
 
 const MainLayout: React.FC = () => {
-   const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin } = useApp();
+   const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin, currentUser, sectionAccess } = useApp();
   const isDark = userPreferences.theme === 'dark';
 
   useEffect(() => {
@@ -58,7 +60,18 @@ const MainLayout: React.FC = () => {
 
   const renderActiveView = () => {
         if (authMode === 'USER') {
-      switch (activeNavTab) {
+      const effectiveTab = isSectionEnabled(sectionAccess, currentUser?.id, activeNavTab)
+        ? activeNavTab
+        : firstEnabledSection(sectionAccess, currentUser?.id);
+      if (!effectiveTab) {
+        return (
+          <div className="flex flex-col items-center justify-center gap-2 py-24 text-center px-6">
+            <p className="text-base font-extrabold">{userPreferences.language === 'bn' ? 'সব সেকশন বন্ধ আছে' : 'All sections are disabled'}</p>
+            <p className="text-sm opacity-70">{userPreferences.language === 'bn' ? 'অনুগ্রহ করে অ্যাডমিনের সঙ্গে যোগাযোগ করুন। লগআউট উপরের মেনু থেকে করা যাবে।' : 'Please contact Admin. You can log out from the top menu.'}</p>
+          </div>
+        );
+      }
+      switch (effectiveTab) {
         case 'dashboard':
           return <UserDashboard />;
         case 'cheque_cards':
@@ -93,7 +106,8 @@ const MainLayout: React.FC = () => {
         afo_transfer: 'SECTION_AFO_TRANSFER',
         delegation: null,
         system_settings: 'SECTION_SETTINGS',
-        sql_schema: 'SECTION_SQL_RLS'
+        sql_schema: 'SECTION_SQL_RLS',
+        section_access: 'SECTION_SECTION_ACCESS'
       };
       const requiredPermission = sectionPermissionMap[activeNavTab];
       const isAllowed =
@@ -123,6 +137,8 @@ const MainLayout: React.FC = () => {
           return <SystemSettings />;
         case 'sql_schema':
           return <SqlSchemaViewer />;
+        case 'section_access':
+          return <SectionAccessManagement />;
         default:
           return <AdminDashboard />;
       }

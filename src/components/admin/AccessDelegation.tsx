@@ -56,6 +56,13 @@ const ALL_PERMISSIONS: { id: AdminPermission; label: string; labelBn: string; de
     descriptionBn: 'সিস্টেম ও প্রোফাইল সেটিংসে প্রবেশ করুন'
   },
   {
+    id: 'SECTION_SECTION_ACCESS',
+    label: 'Section Access',
+    labelBn: 'সেকশন অ্যাক্সেস',
+    description: 'Enable or disable user-portal sections per user',
+    descriptionBn: 'ইউজার অনুযায়ী ইউজার পোর্টালের সেকশন চালু/বন্ধ করুন'
+  },
+  {
     id: 'SECTION_SQL_RLS',
     label: 'SQL RLS',
     labelBn: 'SQL RLS',

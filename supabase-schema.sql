@@ -852,3 +852,30 @@ from public.user_profiles;
 -- outlet/role-scoped policies, anon grant revocation, column protection,
 -- storage policies, realtime identity tables removed.
 -- Full SQL: security/step3-stage-b.sql ; rollback: security/step3-rollback.sql
+
+-- Section Access (2026-12-31): admin enable/disable of user-portal
+-- sidebar sections. user_id null = all-users default; per-user row
+-- overrides it; no row = enabled. RLS: admin full access, authenticated
+-- user reads global + own rows, anon none. Realtime enabled.
+create table if not exists public.section_access (
+  id uuid primary key default gen_random_uuid(),
+  user_id text references public.user_profiles(id) on delete cascade,
+  section_id text not null check (section_id in ('dashboard','cheque_cards','loan_accounts','denomination_segregation','cash_transfer','supporting','courier_section','note_rule','profile','settings')),
+  enabled boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists section_access_user_section_uidx on public.section_access(user_id, section_id) where user_id is not null;
+create unique index if not exists section_access_global_section_uidx on public.section_access(section_id) where user_id is null;
+alter table public.section_access enable row level security;
+revoke all on public.section_access from anon, public;
+grant select, insert, update, delete on public.section_access to authenticated;
+create policy section_access_select on public.section_access for select to authenticated
+  using (public.is_admin() or user_id is null or user_id = public.my_user_id());
+create policy section_access_insert on public.section_access for insert to authenticated
+  with check (public.is_admin());
+create policy section_access_update on public.section_access for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+create policy section_access_delete on public.section_access for delete to authenticated
+  using (public.is_admin());
+alter table public.section_access replica identity full;
+-- alter publication supabase_realtime add table public.section_access;

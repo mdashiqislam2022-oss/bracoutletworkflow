@@ -24,7 +24,8 @@ import {
   CashTransferRecord,
    NoteRecord,
   RuleRecord,
-  SupportingRecord
+  SupportingRecord,
+  SectionAccessRecord
 } from '../types';
 
 // UI language for user-visible error/alert text produced here.
@@ -90,6 +91,15 @@ export interface RequestPasswordResetResult {
 /**
  * Maps database snake_case or JSON record to TypeScript ChequeCardEntry
  */
+
+export const mapDbToSectionAccess = (r: any): SectionAccessRecord => ({
+  id: r.id,
+  userId: r.user_id ?? null,
+  sectionId: r.section_id,
+  enabled: r.enabled !== false,
+  updatedAt: r.updated_at
+});
+
 export const mapDbToChequeCardEntry = (row: any): ChequeCardEntry => {
   return {
     id: row.id,
@@ -1213,7 +1223,8 @@ export const SupabaseService = {
         transfersRes,
         auditLogsRes,
                 governanceRes,
-        denominationAdjustmentsRes
+        denominationAdjustmentsRes,
+        sectionAccessRes
       ] = await Promise.all([
         supabase.from('outlets').select('*').order('name', { ascending: true }),
         supabase.from('user_profiles').select('id, email, username, must_change_pin, full_name, phone, avatar_url, outlet_id, outlet_name, outlet_code, outlet_location, district, employee_id, designation, years_of_service, bio, blood_group, emergency_contact, supervisor_name, facebook, instagram, whatsapp, role, status, previous_outlet_ids, previous_outlet_access_revoked, needs_reset_login_notice, created_at, last_login_at, is_online, last_seen_at'),
@@ -1237,7 +1248,8 @@ export const SupabaseService = {
         supabase.from('afo_transfers').select('*').order('transferred_at', { ascending: false }),
         supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(100),
                 supabase.from('portal_governance').select('*').limit(1),
-        supabase.from('denomination_adjustments').select('*').order('created_at', { ascending: false })
+        supabase.from('denomination_adjustments').select('*').order('created_at', { ascending: false }),
+        supabase.from('section_access').select('*')
       ]);
 
       return {
@@ -1384,7 +1396,8 @@ export const SupabaseService = {
           timestamp: l.timestamp
         })),
                governanceSettings: governanceRes?.data?.[0]?.settings as PortalGovernanceSettings | null,
-        denominationAdjustments: (denominationAdjustmentsRes.data || []).map(mapDbToDenominationAdjustment)
+        denominationAdjustments: (denominationAdjustmentsRes.data || []).map(mapDbToDenominationAdjustment),
+        sectionAccess: (sectionAccessRes?.data || []).map(mapDbToSectionAccess)
       };
     } catch (err) {
       console.warn('Supabase fetch error:', err);
@@ -2232,6 +2245,46 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
   },
 
   // Realtime Subscriptions for live updates (Admin & Outlet sync)
+  // Admin: set section access for one user (userId) or all users (null).
+  // Partial unique indexes mean upsert needs the matching conflict target,
+  // so update-then-insert is used instead.
+  async setSectionAccess(userId: string | null, sectionId: string, enabled: boolean): Promise<SectionAccessRecord | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      let q = supabase.from('section_access').update({ enabled, updated_at: new Date().toISOString() }).eq('section_id', sectionId);
+      q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+      const { data: updated, error: updateError } = await q.select('*');
+      if (updateError) throw updateError;
+      if (updated && updated.length) return mapDbToSectionAccess(updated[0]);
+      const { data, error } = await supabase
+        .from('section_access')
+        .insert({ user_id: userId, section_id: sectionId, enabled })
+        .select('*')
+        .single();
+      if (error) throw error;
+      return mapDbToSectionAccess(data);
+    } catch (err) {
+      console.warn('Error setting section access:', err);
+      return null;
+    }
+  },
+
+  // Admin: remove override row(s) back to default. sectionId null = all sections.
+  async resetSectionAccess(userId: string | null, sectionId: string | null): Promise<boolean> {
+    if (!this.isAvailable() || !supabase) return false;
+    try {
+      let q = supabase.from('section_access').delete();
+      q = userId ? q.eq('user_id', userId) : q.is('user_id', null);
+      if (sectionId) q = q.eq('section_id', sectionId);
+      const { error } = await q;
+      if (error) throw error;
+      return true;
+    } catch (err) {
+      console.warn('Error resetting section access:', err);
+      return false;
+    }
+  },
+
   subscribeToChanges(callbacks: {
     onChequeCardChange?: (payload: any) => void;
     onLoanChange?: (payload: any) => void;
@@ -2244,6 +2297,7 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
     onResetRequestChange?: (payload: any) => void;
     onTransferChange?: (payload: any) => void;
     onAllAccountChange?: (payload: any) => void;
+    onSectionAccessChange?: (payload: any) => void;
   }) {
     if (!this.isAvailable() || !supabase) return () => {};
 
@@ -2303,6 +2357,11 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'all_accounts' },
         (payload) => callbacks.onAllAccountChange?.(payload)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'section_access' },
+        (payload) => callbacks.onSectionAccessChange?.(payload)
       )
       .subscribe();
 

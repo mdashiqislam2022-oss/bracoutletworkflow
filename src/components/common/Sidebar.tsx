@@ -22,7 +22,8 @@ import {
        BarChart3,
   StickyNote,
   HandCoins,
-  Truck
+  Truck,
+  Lock
 } from 'lucide-react';
 import { t } from '../../utils/translations';
 import { SupportModal } from './SupportModal';
@@ -34,6 +35,8 @@ export const Sidebar: React.FC = () => {
     currentAdmin,
     activeNavTab,
     setActiveNavTab,
+    isSectionEnabledForMe,
+    showToast,
     userPreferences,
     isSidebarOpen,
     setIsSidebarOpen,
@@ -85,6 +88,7 @@ export const Sidebar: React.FC = () => {
     { id: 'denomination_segregation', icon: BarChart3, label: langText.cashAnalysis, permissionKey: 'SECTION_CASH_ANALYSIS' },
     { id: 'add_rules', icon: StickyNote, label: langText.addRules, permissionKey: 'SECTION_ADD_RULES' },
     { id: 'delegation', icon: KeyRound, label: langText.delegation, permissionKey: null },
+    { id: 'section_access', icon: ShieldCheck, label: currentLang === 'bn' ? 'সেকশন অ্যাক্সেস' : 'Section Access', permissionKey: 'SECTION_SECTION_ACCESS' },
     { id: 'system_settings', icon: SlidersHorizontal, label: langText.settings, permissionKey: 'SECTION_SETTINGS' },
     { id: 'sql_schema', icon: Code2, label: langText.sqlSchema, permissionKey: 'SECTION_SQL_RLS' }
   ];
@@ -244,6 +248,7 @@ export const Sidebar: React.FC = () => {
                   const Icon = item.icon;
                   const isActive = activeNavTab === item.id;
                   const isDashboard = item.id === 'dashboard';
+                  const isDisabled = !isSectionEnabledForMe(item.id);
 
                   // User portal styling
                   return (
@@ -251,13 +256,21 @@ export const Sidebar: React.FC = () => {
                       key={item.id}
                       id={`sidebar-nav-${item.id}`}
                       onClick={() => {
+                        if (isDisabled) {
+                          showToast({
+                            message: currentLang === 'bn' ? 'এই সেকশনটি অ্যাডমিন বন্ধ করে দিয়েছেন।' : 'This section has been disabled by Admin.',
+                            type: 'info'
+                          });
+                          return;
+                        }
                         if (item.id === 'courier_section' && activeNavTab === 'courier_section') {
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
                         setActiveNavTab(item.id);
                       }}
-                      title={item.label}
-                      className={`flex items-center transition-all duration-200 cursor-pointer ${
+                      aria-disabled={isDisabled}
+                      title={isDisabled ? `${item.label} (${currentLang === 'bn' ? 'বন্ধ' : 'Disabled'})` : item.label}
+                      className={`flex items-center transition-all duration-200 ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
                         isSidebarOpen
                           ? `w-full gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-semibold text-left ${
                               isActive
@@ -292,8 +305,9 @@ export const Sidebar: React.FC = () => {
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
-                        <span className="truncate whitespace-nowrap transition-all duration-300 ease-out">{item.label}</span>
+                        <span className="truncate whitespace-nowrap transition-all duration-300 ease-out flex-1 text-left">{item.label}</span>
                       )}
+                      {isDisabled && <Lock className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
                     </button>
                   );
                 })}
