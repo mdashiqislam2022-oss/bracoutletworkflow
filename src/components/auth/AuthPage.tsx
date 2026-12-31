@@ -326,7 +326,8 @@ const PandaPasswordToggle: React.FC<{
   isBn: boolean;
   reduceMotion: boolean;
   grin?: boolean;
-  // Registration view: panda hangs from the branding bar by one paw.
+  // Registration view: panda hangs from the branding bar by BOTH paws;
+  // during a reaction one paw keeps gripping, the other moves.
   // Clicks only trigger reactions (no password to toggle there).
   hanging?: boolean;
   onToggle?: () => void;
@@ -395,6 +396,10 @@ const PandaPasswordToggle: React.FC<{
   // Autofill grin briefly overrides covering; once it ends, covering resumes
   // if the PIN is still focused.
   const coveringEyes = covering && !grin;
+  // Hanging: both paws grip the bar; during belly/arm reactions the free
+  // paw moves while the other keeps gripping, then both return to grip.
+  const leftGripping = hanging && !angry && !zoneIs('armL');
+  const rightGripping = hanging && !zoneIs('armR');
 
   // Head pose per mode; idle follows the cursor.
   const head = grin
@@ -441,7 +446,7 @@ const PandaPasswordToggle: React.FC<{
       >
         <motion.span
           className="block w-full h-full"
-          style={hanging ? { transformOrigin: '66% 11%' } : undefined}
+          style={hanging ? { transformOrigin: '50% 11%' } : undefined}
           animate={
             reduceMotion
               ? undefined
@@ -646,23 +651,23 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: coveringEyes ? 'M35 84 Q28 63 43 51' : angry ? 'M35 82 Q46 97 63 93' : 'M35 82 Q20 93 24 108' }}
+                animate={{ d: leftGripping ? 'M35 82 Q16 46 39 16' : hanging && zoneIs('armL') ? 'M35 82 Q14 68 20 50' : coveringEyes ? 'M35 84 Q28 63 43 51' : angry ? 'M35 82 Q46 97 63 93' : 'M35 82 Q20 93 24 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: coveringEyes ? 43 : angry ? 64 : 24, cy: coveringEyes ? 50 : angry ? 93 : 109 }}
+                animate={{ cx: leftGripping ? 40 : hanging && zoneIs('armL') ? 20 : coveringEyes ? 43 : angry ? 64 : 24, cy: leftGripping ? 14 : hanging && zoneIs('armL') ? 49 : coveringEyes ? 50 : angry ? 93 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
             <motion.g
               animate={
                 zoneIs('armR') && hanging
-                  ? { rotate: [0, -3 * amp, 3, 0] }
+                  ? { rotate: [0, 30 * amp, -14, 20, 0] }
                   : zoneIs('armR')
                   ? { rotate: [0, 34 * amp, -16, 24, 0] }
-                  : zoneIs('belly')
+                  : zoneIs('belly') && !hanging
                     ? { rotate: [0, 3, -3, 0] }
                     : { rotate: 0 }
               }
@@ -674,23 +679,30 @@ const PandaPasswordToggle: React.FC<{
                 stroke="#262626"
                 strokeWidth="15"
                 strokeLinecap="round"
-                animate={{ d: hanging ? 'M85 82 Q104 46 81 16' : coveringEyes ? 'M85 84 Q92 63 77 51' : angry ? 'M85 82 Q74 100 57 97' : 'M85 82 Q100 93 96 108' }}
+                animate={{ d: rightGripping ? 'M85 82 Q104 46 81 16' : hanging && zoneIs('armR') ? 'M85 82 Q106 68 100 50' : coveringEyes ? 'M85 84 Q92 63 77 51' : angry ? 'M85 82 Q74 100 57 97' : 'M85 82 Q100 93 96 108' }}
                 transition={armTransition}
               />
               <motion.circle
                 r="10.5"
                 fill="#262626"
-                animate={{ cx: hanging ? 80 : coveringEyes ? 77 : angry ? 56 : 96, cy: hanging ? 14 : coveringEyes ? 50 : angry ? 97 : 109 }}
+                animate={{ cx: rightGripping ? 80 : hanging && zoneIs('armR') ? 100 : coveringEyes ? 77 : angry ? 56 : 96, cy: rightGripping ? 14 : hanging && zoneIs('armR') ? 49 : coveringEyes ? 50 : angry ? 97 : 109 }}
                 transition={armTransition}
               />
             </motion.g>
             {/* finger lines on the paw gripping the bar (hanging) */}
             {hanging && (
-              <g stroke="#4B4B4B" strokeWidth="1.8" strokeLinecap="round" fill="none">
-                <path d="M73 7 Q75 13 73 19" />
-                <path d="M80 5 Q82 12 80 19" />
-                <path d="M87 7 Q89 13 87 19" />
-              </g>
+              <>
+                <motion.g stroke="#4B4B4B" strokeWidth="1.8" strokeLinecap="round" fill="none" animate={{ opacity: leftGripping ? 1 : 0 }} transition={armTransition}>
+                  <path d="M33 7 Q35 13 33 19" />
+                  <path d="M40 5 Q42 12 40 19" />
+                  <path d="M47 7 Q49 13 47 19" />
+                </motion.g>
+                <motion.g stroke="#4B4B4B" strokeWidth="1.8" strokeLinecap="round" fill="none" animate={{ opacity: rightGripping ? 1 : 0 }} transition={armTransition}>
+                  <path d="M73 7 Q75 13 73 19" />
+                  <path d="M80 5 Q82 12 80 19" />
+                  <path d="M87 7 Q89 13 87 19" />
+                </motion.g>
+              </>
             )}
             {/* paw toe lines, visible when covering */}
             <motion.g
