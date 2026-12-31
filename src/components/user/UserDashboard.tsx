@@ -29,10 +29,7 @@ import {
   ScrollText,
   PackageCheck,
   HandCoins,
-  CircleUserRound,
-  Phone,
-  Mail,
-  MapPin
+  CircleUserRound
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
@@ -602,7 +599,6 @@ export const UserDashboard: React.FC = () => {
   const todayLabel = nowDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
   });
-  const initials = currentUser.fullName.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const cardNumber = (currentUser.employeeId || currentUser.outletCode || '0000')
     .replace(/\D/g, '').padStart(4, '0').slice(-4);
 
@@ -691,11 +687,11 @@ export const UserDashboard: React.FC = () => {
       <section
         aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
         className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-white/10 shadow-[0_35px_70px_-28px_rgba(4,47,46,0.75)]"
-        style={{ background: 'radial-gradient(1000px 520px at 92% -12%, rgba(52,211,153,0.42), transparent 55%), radial-gradient(760px 480px at -8% 112%, rgba(14,116,144,0.42), transparent 58%), radial-gradient(520px 340px at 48% 118%, rgba(245,214,123,0.14), transparent 60%), linear-gradient(122deg,#02181F 0%,#04332E 30%,#065F46 58%,#0B766E 82%,#0E7490 100%)' }}
+         style={{ background: 'radial-gradient(1000px 520px at 92% -12%, rgba(56,189,248,0.40), transparent 55%), radial-gradient(760px 480px at -8% 112%, rgba(99,102,241,0.45), transparent 58%), radial-gradient(520px 340px at 48% 118%, rgba(245,214,123,0.16), transparent 60%), linear-gradient(122deg,#070B2E 0%,#12275A 32%,#0B4F6C 62%,#0E7490 84%,#0D9488 100%)' }}
       >
         {/* premium banking mesh: mint/emerald glows, fine grid, layered waves, top sheen */}
-        <div aria-hidden="true" className="pointer-events-none absolute -top-36 -right-20 w-[26rem] h-[26rem] rounded-full bg-[#2DD4BF]/25 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-44 left-1/4 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-36 -right-20 w-[26rem] h-[26rem] rounded-full bg-sky-400/25 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-44 left-1/4 w-96 h-96 rounded-full bg-indigo-400/25 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-[42%] w-56 h-56 rounded-full bg-[#99F6E4]/10 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.045]"
           style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
@@ -756,7 +752,7 @@ export const UserDashboard: React.FC = () => {
                     holder: currentUser.fullName,
                     sub: `${currentUser.employeeId || ''}${currentUser.designation ? ` • ${currentUser.designation}` : ''}`,
                     rightLabel: isBn ? 'মেয়াদ' : 'Valid Thru', rightValue: '12/27',
-                    bg: 'linear-gradient(135deg,#022C22 0%,#065F46 38%,#059669 72%,#34D399 115%)', glow: 'rgba(52,211,153,0.55)'
+                    bg: 'linear-gradient(135deg,#082F49 0%,#075985 42%,#0891B2 76%,#22D3EE 118%)', glow: 'rgba(34,211,238,0.50)'
                   },
                   {
                     id: 'courier_section', icon: Truck,
@@ -854,7 +850,7 @@ export const UserDashboard: React.FC = () => {
                       aria-label={depth === 0
                         ? (isBn ? `${card.eyebrow} সেকশনে যান` : `Open ${card.eyebrow}`)
                         : (isBn ? `${card.eyebrow} কার্ড সামনে আনুন` : `Bring ${card.eyebrow} card to front`)}
-                      className={`absolute left-0 top-[52px] w-[min(330px,86%)] text-left rounded-[24px] p-5 overflow-hidden text-white select-none ${depth === 0 ? 'cursor-grab active:cursor-grabbing touch-none' : 'cursor-pointer'} ${enabled ? '' : 'saturate-50'} ${depth === 0 && !enabled ? 'opacity-80' : ''}`}
+                      className={`absolute left-0 top-[52px] w-[min(330px,86%)] h-[214px] text-left rounded-[24px] p-5 overflow-hidden text-white select-none ${depth === 0 ? 'cursor-grab active:cursor-grabbing touch-none' : 'cursor-pointer'} ${enabled ? '' : 'saturate-50'} ${depth === 0 && !enabled ? 'opacity-80' : ''}`}
                       style={{
                         background: card.bg,
                         transform: dragTransform ?? (poses[depth] + lift),
@@ -891,33 +887,28 @@ export const UserDashboard: React.FC = () => {
                       <span className="relative mt-3 block font-mono text-[15px] font-semibold tracking-[0.18em] tabular-nums [text-shadow:0_1px_0_rgba(0,0,0,0.45)]">
                         ••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;{card.number}
                       </span>
-                      {card.id === 'profile' && (
-                        <span className="relative mt-3 flex items-center gap-3 rounded-2xl bg-white/12 border border-white/25 backdrop-blur-sm px-3 py-2">
-                          {currentUser.avatarUrl ? (
-                            <img src={currentUser.avatarUrl} alt="" className="w-11 h-11 rounded-full object-cover ring-2 ring-[#F5D67B]/80 shrink-0" />
-                          ) : (
-                            <span className="w-11 h-11 rounded-full bg-gradient-to-br from-[#F5D67B] to-[#D9A441] text-[#04332E] flex items-center justify-center font-extrabold text-sm ring-2 ring-white/50 shrink-0">{initials}</span>
-                          )}
-                          <span className="min-w-0 text-[11px] leading-4">
+                      {card.id === 'profile' ? (
+                        <span className="relative mt-3 flex items-center gap-2.5 rounded-2xl bg-white/12 border border-white/25 backdrop-blur-sm px-3 py-2">
+                          <span className="w-10 h-10 rounded-full bg-white/15 border border-white/35 flex items-center justify-center shrink-0" aria-hidden="true">
+                            <CircleUserRound className="w-6 h-6 text-[#F5D67B]" />
+                          </span>
+                          <span className="min-w-0 flex-1 text-[11px] leading-4">
                             <span className="flex items-center gap-1.5 font-bold text-[13px] truncate">
-                              <CircleUserRound className="w-3.5 h-3.5 shrink-0 text-[#F5D67B]" aria-hidden="true" />
-                              {currentUser.fullName}
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-300/20 border border-emerald-200/40 px-1.5 py-px text-[9px] font-extrabold uppercase tracking-wide">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
+                              <span className="truncate">{currentUser.fullName}</span>
+                              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-300/20 border border-cyan-200/40 px-1.5 py-px text-[9px] font-extrabold uppercase tracking-wide shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-300" aria-hidden="true" />
                                 {currentUser.status === 'ACTIVE' ? (isBn ? 'চালু' : 'Active') : currentUser.status}
                               </span>
                             </span>
-                            <span className="flex items-center gap-1 text-white/85 font-semibold truncate">
-                              <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
-                              {currentUser.outletName}{currentUser.outletCode ? ` • ${currentUser.outletCode}` : ''}{currentUser.district ? ` • ${currentUser.district}` : ''}
-                            </span>
-                            <span className="flex items-center gap-2 text-white/75 font-semibold truncate">
-                              {currentUser.phone && <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" aria-hidden="true" />{currentUser.phone}</span>}
-                              {currentUser.email && <span className="inline-flex items-center gap-1 truncate"><Mail className="w-3 h-3 shrink-0" aria-hidden="true" />{currentUser.email}</span>}
-                            </span>
+                            <span className="block text-white/85 font-semibold truncate">{currentUser.outletName}{currentUser.outletCode ? ` • ${currentUser.outletCode}` : ''}{currentUser.employeeId ? ` • ${currentUser.employeeId}` : ''}</span>
+                            <span className="block text-white/75 font-semibold truncate">{currentUser.designation || ''}{currentUser.phone ? ` • ${currentUser.phone}` : ''}</span>
+                          </span>
+                          <span className="text-right shrink-0 text-[10px]">
+                            <span className="block uppercase tracking-widest text-white/65 font-bold">{card.rightLabel}</span>
+                            <span className="block font-mono font-bold text-[13px] tabular-nums">{card.rightValue}</span>
                           </span>
                         </span>
-                      )}
+                      ) : (
                       <span className="relative mt-3 flex items-end justify-between text-[11px]">
                         <span className="min-w-0">
                           <span className="block uppercase tracking-widest text-white/65 font-bold">{card.holderLabel}</span>
@@ -929,6 +920,7 @@ export const UserDashboard: React.FC = () => {
                           <span className="block font-mono font-bold text-sm tabular-nums">{card.rightValue}</span>
                         </span>
                       </span>
+                      )}
                     </button>
                   );
                 })}
