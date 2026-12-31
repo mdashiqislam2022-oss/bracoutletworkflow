@@ -270,22 +270,43 @@ export const Sidebar: React.FC = () => {
                       title={isDisabled ? `${item.label} (${currentLang === 'bn' ? 'বন্ধ' : 'Disabled'})` : item.label}
                       className={`flex items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isDisabled ? 'opacity-45 grayscale cursor-not-allowed' : 'cursor-pointer'} ${
                         isSidebarOpen
-                          ? `w-full gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-semibold text-left ${
+                          ? `gap-2.5 px-3 py-2.5 text-xs font-semibold text-left ${
                               isActive
-                                ? 'relative z-10 translate-x-2 bg-white text-[#1E3A8A] shadow-[0_10px_24px_rgba(15,23,42,0.28)] ring-1 ring-white font-bold rounded-l-2xl rounded-r-full'
+                                ? `relative z-10 w-[calc(100%+12px)] -mr-3 text-[#1E3A8A] font-bold rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
                                 : isDashboard
-                                  ? 'bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
-                                  : 'text-blue-50/90 hover:text-white hover:bg-white/15'
+                                  ? 'w-full rounded-2xl bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
+                                  : 'w-full rounded-2xl text-blue-50/90 hover:text-white hover:bg-white/15'
                           }`
-                          : `w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full justify-center ${
+                          : `w-9 h-9 sm:w-10 sm:h-10 justify-center ${
                               isActive
-                                ? 'relative z-10 translate-x-1 bg-white text-[#1E3A8A] shadow-[0_10px_24px_rgba(15,23,42,0.28)] ring-1 ring-white'
+                                ? `relative z-10 ml-auto -mr-1.5 text-[#1E3A8A] rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`
                                 : isDashboard
-                                  ? 'bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
-                                  : 'text-blue-50/90 hover:text-white hover:bg-white/15'
+                                  ? 'mx-auto rounded-full bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
+                                  : 'mx-auto rounded-full text-blue-50/90 hover:text-white hover:bg-white/15'
                           }`
                       }`}
                     >
+                      {isActive && (
+                        <>
+                          {/* Concave inverse-radius notches where the pill merges into the sidebar's right edge */}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute right-0 w-4 h-4 transition-opacity duration-300"
+                            style={{
+                              top: '-16px',
+                              background: `radial-gradient(circle at 0 0, transparent 15.5px, ${isDark ? '#131B2A' : '#F7F9FB'} 16px)`,
+                            }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute right-0 w-4 h-4 transition-opacity duration-300"
+                            style={{
+                              bottom: '-16px',
+                              background: `radial-gradient(circle at 0 100%, transparent 15.5px, ${isDark ? '#131B2A' : '#F7F9FB'} 16px)`,
+                            }}
+                          />
+                        </>
+                      )}
                       <Icon
                         style={{ color: isActive ? '#1D4ED8' : '#FFFFFF' }}
                         className="w-4 h-4 shrink-0 transition-colors"
