@@ -117,17 +117,17 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    walks back behind. Decorative only. */
 const CalendarPandaPeek: React.FC = () => (
   <>
-    <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
+    <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
       <defs>
         <radialGradient id="calendar-panda-contact" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#062B29" stopOpacity="0.34" />
-          <stop offset="62%" stopColor="#062B29" stopOpacity="0.16" />
+          <stop offset="0%" stopColor="#062B29" stopOpacity="0.13" />
+          <stop offset="62%" stopColor="#062B29" stopOpacity="0.05" />
           <stop offset="100%" stopColor="#062B29" stopOpacity="0" />
         </radialGradient>
       </defs>
       {/* soft contact shadow cast onto the calendar corner the
           panda leans against (only visible once it steps in front) */}
-      <ellipse cx="81" cy="70" rx="14" ry="31" fill="url(#calendar-panda-contact)" transform="rotate(-8 81 70)" />
+      <ellipse cx="81" cy="70" rx="10" ry="26" fill="url(#calendar-panda-contact)" transform="rotate(-8 81 70)" />
       {/* legs + feet, stepping while walking */}
       <g className="animate-calendar-panda-leg-left">
         <path d="M96 84 L94 98" stroke="#262626" strokeWidth="11" strokeLinecap="round" />

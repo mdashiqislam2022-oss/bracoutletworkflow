@@ -397,8 +397,8 @@ input[type='number'] {
   30% { z-index: 0; }
   /* settle into the lean in front of the corner: shoulder/body
      pressed to the calendar, its right corner behind the panda */
-  31%, 67% { transform: translate3d(1px, 0, 0) rotate(-11deg); z-index: 30; }
-  70% { z-index: 30; }
+  31%, 67% { transform: translate3d(1px, 0, 0) rotate(-11deg); z-index: 40; }
+  70% { z-index: 40; }
   /* straighten up and slip back behind the corner before leaving */
   71% { transform: translate3d(4px, -1px, 0) rotate(0deg); z-index: 0; }
   74% { transform: translate3d(-6px, -2.5px, 0) rotate(2deg); }
