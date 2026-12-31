@@ -54,6 +54,7 @@ import {
   mapDbToOutlet
 } from '../services/supabaseService';
 import { supabase } from '../lib/supabase';
+import { generateRandomPin, isValidPin } from '../utils/pin';
 import confetti from 'canvas-confetti';
 
 export interface ToastData {
@@ -312,7 +313,7 @@ export interface AppContextType {
       avatarUrl?: string;
       adminNote?: string;
     }
-  ) => { success: boolean; message: string };
+  ) => { success: boolean; message: string; generatedPin?: string };
   rejectPasswordResetRequest: (requestId: string, adminNote?: string) => { success: boolean; message: string };
   cancelPasswordResetRequest: (requestId: string, adminNote?: string) => { success: boolean; message: string };
   reopenPasswordResetRequest: (requestId: string) => { success: boolean; message: string; request?: PasswordResetRequest };
@@ -354,6 +355,8 @@ export interface AppContextType {
   
   // User operations
   updateCurrentUserProfile: (updates: Partial<UserProfile>) => void;
+  // User sets their own new PIN (hashed via set_user_pin RPC; clears must_change_pin)
+  changeCurrentUserPin: (newPin: string) => Promise<{ success: boolean; message?: string }>;
   createNewSubmission: (submissionData: any) => WorkSubmission;
   submitWorkData: (submissionData: any) => WorkSubmission;
   updateSubmissionStatus: (id: string, status: SubmissionStatus, notes?: string) => void;
@@ -393,7 +396,7 @@ export interface AppContextType {
     bloodGroup?: string;
     emergencyContact?: string;
     bio?: string;
-  }) => { success: boolean; message: string; user?: UserProfile };
+  }) => { success: boolean; message: string; user?: UserProfile; generatedPin?: string };
   deleteUser: (userId: string) => void;
 
   // Cross-Navigation between AFO and Outlets
@@ -789,7 +792,9 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
             id: u.id,
             email: u.email,
             username: u.username,
-            password: u.password,
+            // PINs are hashed server-side; never keep one in client state
+            password: '',
+            mustChangePin: !!u.must_change_pin,
             fullName: u.full_name,
             phone: u.phone,
             avatarUrl: u.avatar_url,
@@ -821,7 +826,8 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
                                 ? {
                     ...x,
                                                       username: u.username,
-                    password: u.password,
+                    password: '',
+                    mustChangePin: !!u.must_change_pin,
                     fullName: u.full_name,
                     phone: u.phone,
                     avatarUrl: u.avatar_url,
@@ -917,8 +923,10 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     const latest = users.find((u) => u.id === currentUser.id);
     if (!latest) return;
 
-    // Credential Security: Admin username/password change korle shathe shathe force logout
-    if (latest.password !== currentUser.password || latest.username !== currentUser.username) {
+    // Credential Security: Admin username change, or an admin PIN
+    // reset (must_change_pin newly set), forces immediate re-login.
+    // (PINs are hashed server-side, so there is no password to compare.)
+    if (latest.username !== currentUser.username || (latest.mustChangePin && !currentUser.mustChangePin)) {
       showToast({ message: L('Your login credentials were updated by Admin. Please log in again with your new username and password.', 'অ্যাডমিন আপনার লগইন তথ্য আপডেট করেছেন। অনুগ্রহ করে নতুন ইউজারনেম ও পাসওয়ার্ড দিয়ে আবার লগইন করুন।'), type: 'info' });
       try {
   sessionStorage.removeItem('brac_afo_active_user_id');
@@ -935,7 +943,8 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       latest.outletId !== currentUser.outletId ||
       latest.outletName !== currentUser.outletName ||
       latest.outletCode !== currentUser.outletCode ||
-      latest.status !== currentUser.status
+      latest.status !== currentUser.status ||
+      !!latest.mustChangePin !== !!currentUser.mustChangePin
     ) {
       setCurrentUser(latest);
     }
@@ -1114,10 +1123,19 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       return { success: false, message: L('Your account has been temporarily suspended by BRAC Bank Operations.', 'BRAC ব্যাংক অপারেশনস আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করেছে।') };
     }
 
-       // Verify password server-side via RPC (never trust client-side password field)
+       // Verify password server-side via RPC (hash + lockout in the DB;
+      // never trust any client-side password field)
     if (password) {
       const isValid = await SupabaseService.verifyUserPassword(rawIdentifier, password);
       if (!isValid) {
+        const lockedUntil = await SupabaseService.getUserLockedUntil(existingUser.id);
+        if (lockedUntil) {
+          const unlockTime = new Date(lockedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          return {
+            success: false,
+            message: L(`Account locked due to too many failed attempts. Please try again after ${unlockTime}.`, `অনেকবার ভুল চেষ্টার কারণে অ্যাকাউন্টটি লক হয়ে গেছে। অনুগ্রহ করে ${unlockTime}-এর পরে আবার চেষ্টা করুন।`)
+          };
+        }
         return {
           success: false,
           message: L('Incorrect password. Please verify your 4-digit password and try again.', 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।')
@@ -1295,7 +1313,8 @@ if (sessionStatus.isActive) {
           outletName: assignedOutlet.name,
           outletCode: assignedOutlet.code,
           username: cleanUsername || existingUser.username,
-          password: password || existingUser.password || '1234',
+          password: '',
+          mustChangePin: isValidPin(password) ? false : existingUser.mustChangePin,
           fullName: fullName.trim() || existingUser.fullName,
           phone: phone.trim() || existingUser.phone,
           avatarUrl: avatarUrl || existingUser.avatarUrl,
@@ -1304,7 +1323,9 @@ if (sessionStatus.isActive) {
         };
 
         setUsers((prev) => prev.map((u) => (u.id === existingUser.id ? updatedUser : u)));
-        SupabaseService.saveUserProfile(updatedUser);
+        // User-chosen PIN (if supplied) is hashed via set_user_pin;
+        // without one, the existing PIN is left untouched. No defaults.
+        SupabaseService.saveUserProfile(updatedUser, isValidPin(password) ? { pin: password.trim() } : undefined);
 
         if (autoLogin) {
           setCurrentUser(updatedUser);
@@ -1325,6 +1346,10 @@ if (sessionStatus.isActive) {
       return { success: false, message: L('This username is already taken. Please choose another username.', 'এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য ইউজারনেম বেছে নিন।') };
     }
 
+    if (!isValidPin(password)) {
+      return { success: false, message: L('Please choose a 4-digit PIN for your account.', 'অনুগ্রহ করে আপনার অ্যাকাউন্টের জন্য ৪-সংখ্যার একটি PIN বেছে নিন।') };
+    }
+
     const finalOutletCode = outletCode || outlet.code || 'BBL-OUT-101';
     const generatedEmployeeId = `BBL-AFO-${Math.floor(10000 + Math.random() * 90000)}`;
 
@@ -1332,7 +1357,8 @@ if (sessionStatus.isActive) {
       id: createUniqueId('USR-AFO'),
       email: cleanEmail,
       username: cleanUsername,
-      password: password || '1234',
+      password: '',
+      mustChangePin: false,
       fullName: fullName.trim(),
       phone: phone.trim(),
       avatarUrl: avatarUrl || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
@@ -1355,7 +1381,7 @@ if (sessionStatus.isActive) {
     };
 
     setUsers((prev) => [newUser, ...prev]);
-    SupabaseService.saveUserProfile(newUser);
+    SupabaseService.saveUserProfile(newUser, { pin: password.trim() });
 
     if (autoLogin) {
       setCurrentUser(newUser);
@@ -1414,16 +1440,25 @@ if (sessionStatus.isActive) {
       }
     }
 
+    if (!isValidPin(newPass)) {
+      return {
+        success: false,
+        message: L('Please choose a 4-digit PIN.', 'অনুগ্রহ করে ৪-সংখ্যার একটি PIN বেছে নিন।')
+      };
+    }
+
     const updatedUser: UserProfile = {
       ...matchedUser,
       username: requestedUsername || matchedUser.username,
-      password: newPass,
+      password: '',
+      mustChangePin: false,
       avatarUrl: requestedAvatar || matchedUser.avatarUrl
     };
 
     const newUsers = [...users];
     newUsers[userIndex] = updatedUser;
     setUsers(newUsers);
+    SupabaseService.saveUserProfile(updatedUser, { pin: newPass.trim() });
 
     addAuditEntry('USER_PASSWORD_RESET', L(`Profile credentials updated for AFO ${matchedUser.fullName} (@${updatedUser.username})`, `AFO ${matchedUser.fullName}-এর প্রোফাইল তথ্য আপডেট হয়েছে (@${updatedUser.username})`));
     showToast({ message: L(`Credentials updated successfully for ${matchedUser.fullName}. You can now login.`, `${matchedUser.fullName}-এর তথ্য সফলভাবে আপডেট হয়েছে। এখন আপনি লগইন করতে পারবেন।`), type: 'success' });
@@ -1517,6 +1552,8 @@ if (sessionStatus.isActive) {
     }
 
     const req = passwordResetRequests[requestIndex];
+    const pinToSet = isValidPin(updates.password) ? updates.password.trim() : generateRandomPin();
+    const generatedPin = isValidPin(updates.password) ? undefined : pinToSet;
     const cleanSearch = req.emailOrPhone.toLowerCase();
     const cleanDigits = req.emailOrPhone.replace(/[\s-+()]/g, '');
 
@@ -1535,7 +1572,8 @@ if (sessionStatus.isActive) {
       updatedTargetUser = {
         ...existing,
         username: updates.username?.trim().toLowerCase() || existing.username || existing.email.split('@')[0],
-        password: updates.password.trim(),
+        password: '',
+        mustChangePin: true,
         avatarUrl: updates.avatarUrl || existing.avatarUrl,
         needsResetLoginNotice: true
       };
@@ -1550,7 +1588,8 @@ if (sessionStatus.isActive) {
         id: req.userId || createUniqueId('USR-AFO'),
         email: req.emailOrPhone.includes('@') ? req.emailOrPhone.toLowerCase() : `${req.fullName.toLowerCase().replace(/\s+/g, '.')}@bracbank.com`,
         username: updates.username?.trim().toLowerCase() || req.fullName.toLowerCase().replace(/\s+/g, '_'),
-        password: updates.password.trim(),
+        password: '',
+        mustChangePin: true,
         fullName: req.fullName,
         phone: req.emailOrPhone.includes('@') ? '+880 1700-000000' : req.emailOrPhone,
         avatarUrl: updates.avatarUrl || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
@@ -1573,7 +1612,11 @@ if (sessionStatus.isActive) {
       };
       setUsers((prev) => [updatedTargetUser, ...prev]);
     }
-    SupabaseService.saveUserProfile(updatedTargetUser);
+    // Admin-assigned PIN: hashed via set_user_pin, then must_change_pin
+    // is set (RPC clears it, so flag update happens after, inside
+    // saveUserProfile/setUserPin). The PIN itself is never stored on
+    // the reset request or anywhere else in plaintext.
+    SupabaseService.saveUserProfile(updatedTargetUser, { pin: pinToSet, mustChangePin: true });
 
     const updatedRequest: PasswordResetRequest = {
       ...req,
@@ -1602,6 +1645,7 @@ if (sessionStatus.isActive) {
 
     return {
       success: true,
+      generatedPin,
       message: L(`Password reset successfully! User ${req.fullName} can now login with Username: "${updatedTargetUser.username}" and new PIN.`, `পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! ব্যবহারকারী ${req.fullName} এখন ইউজারনেম "${updatedTargetUser.username}" ও নতুন PIN দিয়ে লগইন করতে পারবেন।`)
     };
   };
@@ -1695,15 +1739,26 @@ if (sessionStatus.isActive) {
     }
 
     const targetUser = users[userIndex];
+    // PIN handling: blank/absent = leave the current PIN unchanged
+    // (admin UI no longer sees the PIN, so it must never be re-saved).
+    // A supplied 4-digit PIN is admin-assigned: hashed via set_user_pin
+    // and the user must change it on next login.
+    const pinToSet = updates.password?.trim() ? updates.password.trim() : undefined;
+    if (pinToSet && !isValidPin(pinToSet)) {
+      return { success: false, message: L('PIN must be exactly 4 digits, or left blank to keep the current PIN.', 'PIN ঠিক ৪ সংখ্যার হতে হবে, অথবা বর্তমান PIN রাখতে খালি রাখুন।') };
+    }
+    const { password: _ignoredPin, ...profileUpdates } = updates;
     const updatedUser: UserProfile = {
       ...targetUser,
-      ...updates
+      ...profileUpdates,
+      password: '',
+      mustChangePin: pinToSet ? true : targetUser.mustChangePin
     };
 
     const newUsers = [...users];
     newUsers[userIndex] = updatedUser;
     setUsers(newUsers);
-    SupabaseService.saveUserProfile(updatedUser);
+    SupabaseService.saveUserProfile(updatedUser, pinToSet ? { pin: pinToSet, mustChangePin: true } : undefined);
 
     // If currently logged in as this user, update session
     if (currentUser?.id === userId) {
@@ -1991,15 +2046,40 @@ if (sessionStatus.isActive) {
   // User Profile Update
   const updateCurrentUserProfile = (updates: Partial<UserProfile>) => {
     if (!currentUser) return;
+    const pinToSet = updates.password?.trim() ? updates.password.trim() : undefined;
+    const { password: _ignoredPin, ...profileUpdates } = updates;
     const updated = {
       ...currentUser,
-      ...updates
+      ...profileUpdates,
+      password: '',
+      mustChangePin: pinToSet && isValidPin(pinToSet) ? false : currentUser.mustChangePin
     };
     setCurrentUser(updated);
     setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
-    SupabaseService.saveUserProfile(updated);
+    SupabaseService.saveUserProfile(updated, pinToSet && isValidPin(pinToSet) ? { pin: pinToSet } : undefined);
     addAuditEntry('PROFILE_UPDATED', L(`AFO ${currentUser.fullName} updated profile personal information`, `AFO ${currentUser.fullName} প্রোফাইলের ব্যক্তিগত তথ্য আপডেট করেছেন`), currentUser.outletName);
     showToast({ message: L('Banking profile updated successfully!', 'ব্যাংকিং প্রোফাইল সফলভাবে আপডেট হয়েছে!'), type: 'success' });
+  };
+
+  // User sets their own new PIN. Hashed via set_user_pin RPC, which
+  // also clears must_change_pin and any lockout state.
+  const changeCurrentUserPin = async (newPin: string): Promise<{ success: boolean; message?: string }> => {
+    if (!currentUser) {
+      return { success: false, message: L('No active user session.', 'কোনো সক্রিয় ব্যবহারকারী সেশন নেই।') };
+    }
+    if (!isValidPin(newPin)) {
+      return { success: false, message: L('PIN must be exactly 4 digits.', 'PIN ঠিক ৪ সংখ্যার হতে হবে।') };
+    }
+    const saved = await SupabaseService.setUserPin(currentUser.id, newPin.trim());
+    if (!saved) {
+      return { success: false, message: L('Could not save the new PIN. Please check your connection and try again.', 'নতুন PIN সংরক্ষণ করা যায়নি। অনুগ্রহ করে সংযোগ যাচাই করে আবার চেষ্টা করুন।') };
+    }
+    const updated = { ...currentUser, password: '', mustChangePin: false };
+    setCurrentUser(updated);
+    setUsers((prev) => prev.map((u) => (u.id === updated.id ? { ...u, password: '', mustChangePin: false } : u)));
+    addAuditEntry('USER_PIN_CHANGED', L(`AFO ${currentUser.fullName} changed their PIN`, `AFO ${currentUser.fullName} তাঁর PIN পরিবর্তন করেছেন`), currentUser.outletName);
+    showToast({ message: L('Your PIN has been changed successfully.', 'আপনার PIN সফলভাবে পরিবর্তন হয়েছে।'), type: 'success' });
+    return { success: true };
   };
 
   // Create Submission
@@ -2522,6 +2602,11 @@ if (sessionStatus.isActive) {
 
     const assignedOutlet = outlets.find((o) => o.id === data.outletId) || outlets[0];
     const generatedEmpId = data.employeeId || `EMP-BBL-${Math.floor(1000 + Math.random() * 9000)}`;
+    // Admin-assigned PIN: the create form pre-fills a random PIN (shown
+    // once to the admin); if none/invalid was supplied, generate one
+    // here and return it so the caller can show it once. No defaults.
+    const pinToSet = isValidPin(data.password) ? data.password.trim() : generateRandomPin();
+    const generatedPin = isValidPin(data.password) ? undefined : pinToSet;
 
     const newOfficer: UserProfile = {
       id: createUniqueId('USR-AFO'),
@@ -2529,7 +2614,8 @@ if (sessionStatus.isActive) {
       email: cleanEmail,
       phone: data.phone.trim(),
       username: cleanUsername,
-      password: data.password?.trim() || '1234',
+      password: '',
+      mustChangePin: true,
       avatarUrl: data.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
       outletId: assignedOutlet.id,
       outletName: assignedOutlet.name,
@@ -2549,14 +2635,14 @@ if (sessionStatus.isActive) {
     };
 
     setUsers((prev) => [newOfficer, ...prev]);
-    SupabaseService.saveUserProfile(newOfficer);
+    SupabaseService.saveUserProfile(newOfficer, { pin: pinToSet, mustChangePin: true });
     addAuditEntry(
       'AFO_CREATED_BY_ADMIN',
       L(`Admin enrolled new officer: ${newOfficer.fullName} (${newOfficer.employeeId}) at ${assignedOutlet.name}`, `অ্যাডমিন নতুন অফিসার নথিভুক্ত করেছেন: ${newOfficer.fullName} (${newOfficer.employeeId}), ${assignedOutlet.name}-এ`),
       assignedOutlet.name
     );
     showToast({ message: L(`AFO Officer ${newOfficer.fullName} registered successfully!`, `AFO অফিসার ${newOfficer.fullName} সফলভাবে নিবন্ধিত হয়েছেন!`), type: 'success' });
-    return { success: true, message: L('Officer enrolled successfully.', 'অফিসার সফলভাবে নথিভুক্ত হয়েছেন।'), user: newOfficer };
+    return { success: true, message: L('Officer enrolled successfully.', 'অফিসার সফলভাবে নথিভুক্ত হয়েছেন।'), user: newOfficer, generatedPin };
   };
 
   const deleteUser = (userId: string) => {
@@ -4326,6 +4412,7 @@ if (sessionStatus.isActive) {
         
         // User operations and aliases
         updateCurrentUserProfile,
+        changeCurrentUserPin,
         createNewSubmission,
         submitWorkData: createNewSubmission,
         updateSubmissionStatus,

@@ -714,3 +714,129 @@ create unique index if not exists idx_courier_records_serial on public.courier_r
 
 -- Courier sticky note colour
 alter table public.courier_records add column if not exists note_color text;
+
+
+-- ==============================================================================
+-- SECURITY: HASHED PINs + LOGIN LOCKOUT (applied 2026-12-31, idempotent)
+-- Existing PINs hashed as-is (admin PIN unchanged). Plaintext in `password`
+-- is intentionally NOT nulled yet; parent nulls it after code deploy.
+-- Residual until RLS step: anon/authenticated can execute set_user_pin.
+-- ==============================================================================
+-- Security step 1+2 (2026-12-31): hashed PINs + lockout. Idempotent.
+-- Admin PIN unchanged: existing plaintext is hashed as-is, plaintext NOT nulled yet.
+create extension if not exists pgcrypto with schema extensions;
+
+alter table public.user_profiles
+  add column if not exists password_hash text,
+  add column if not exists failed_attempts int not null default 0,
+  add column if not exists locked_until timestamptz,
+  add column if not exists must_change_pin boolean not null default false;
+
+-- password was NOT NULL; must be nullable so set_user_pin can clear plaintext.
+alter table public.user_profiles alter column password drop not null;
+
+-- Backfill hashes from existing plaintext (counts only are reported).
+update public.user_profiles
+set password_hash = extensions.crypt(password, extensions.gen_salt('bf'))
+where password is not null and password_hash is null;
+
+create or replace function public.verify_user_password(p_identifier text, p_password text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_id text;
+  v_hash text;
+  v_pw text;
+  v_locked timestamptz;
+  v_ok boolean;
+begin
+  if p_identifier is null or p_password is null then
+    return false;
+  end if;
+
+  select id, password_hash, password, locked_until
+    into v_id, v_hash, v_pw, v_locked
+  from public.user_profiles
+  where lower(username) = lower(p_identifier)
+     or lower(email) = lower(p_identifier)
+     or regexp_replace(phone, '[\s-]', '', 'g') = regexp_replace(p_identifier, '[\s-]', '', 'g')
+  order by case
+             when lower(username) = lower(p_identifier) then 0
+             when lower(email) = lower(p_identifier) then 1
+             else 2
+           end
+  limit 1;
+
+  if not found then
+    return false;
+  end if;
+
+  if v_locked is not null and v_locked > now() then
+    return false;
+  end if;
+
+  if v_hash is not null then
+    v_ok := (extensions.crypt(p_password, v_hash) = v_hash);
+  elsif v_pw is not null then
+    v_ok := (v_pw = p_password);
+  else
+    v_ok := false;
+  end if;
+
+  if v_ok then
+    update public.user_profiles
+    set failed_attempts = 0,
+        locked_until = null,
+        password_hash = coalesce(password_hash, extensions.crypt(p_password, extensions.gen_salt('bf')))
+    where id = v_id;
+    return true;
+  end if;
+
+  update public.user_profiles
+  set locked_until = case when coalesce(failed_attempts, 0) + 1 >= 5
+                          then now() + interval '10 minutes'
+                          else locked_until end,
+      failed_attempts = case when coalesce(failed_attempts, 0) + 1 >= 5
+                             then 0
+                             else coalesce(failed_attempts, 0) + 1 end
+  where id = v_id;
+  return false;
+end;
+$$;
+
+create or replace function public.set_user_pin(p_user_id text, p_pin text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if p_pin is null or p_pin !~ '^[0-9]{4}$' then
+    raise exception 'PIN must be exactly 4 digits' using errcode = '22023';
+  end if;
+
+  update public.user_profiles
+  set password_hash = extensions.crypt(p_pin, extensions.gen_salt('bf')),
+      password = null,
+      must_change_pin = false,
+      failed_attempts = 0,
+      locked_until = null
+  where id = p_user_id;
+
+  return found;
+end;
+$$;
+
+revoke all on function public.set_user_pin(text, text) from public;
+grant execute on function public.verify_user_password(text, text) to anon, authenticated, service_role;
+grant execute on function public.set_user_pin(text, text) to anon, authenticated, service_role;
+
+select count(*)::int as total_users,
+       count(password_hash)::int as with_hash,
+       count(password)::int as with_plaintext_remaining,
+       count(*) filter (where must_change_pin)::int as must_change_pin_count,
+       count(*) filter (where locked_until > now())::int as currently_locked
+from public.user_profiles;

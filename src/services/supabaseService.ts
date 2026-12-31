@@ -982,6 +982,59 @@ export const SupabaseService = {
     }
   },
 
+  // Set a user's PIN via RPC: the DB hashes it, nulls any plaintext
+  // password, and clears must_change_pin + lockout state. When
+  // mustChangePin is requested (admin-created / admin-reset PIN), the
+  // flag is set AFTER the RPC, because the RPC itself clears it.
+  async setUserPin(userId: string, pin: string, options?: { mustChangePin?: boolean }): Promise<boolean> {
+    if (!this.isAvailable() || !supabase) return false;
+    const cleanPin = (pin || '').trim();
+    if (!/^\d{4}$/.test(cleanPin)) return false;
+    try {
+      const { error } = await supabase.rpc('set_user_pin', {
+        p_user_id: userId,
+        p_pin: cleanPin
+      });
+      if (error) {
+        console.warn('Error setting user PIN via RPC:', error.message);
+        return false;
+      }
+      if (options?.mustChangePin) {
+        const { error: flagError } = await supabase
+          .from('user_profiles')
+          .update({ must_change_pin: true })
+          .eq('id', userId);
+        if (flagError) {
+          console.warn('PIN set, but failed to set must_change_pin:', flagError.message);
+          return false;
+        }
+      }
+      return true;
+    } catch (err) {
+      console.warn('Unexpected error setting user PIN:', err);
+      return false;
+    }
+  },
+
+  // Lockout status for the login error message. Called only after a
+  // failed verify; returns the locked_until timestamp if the account
+  // is currently locked, otherwise null.
+  async getUserLockedUntil(userId: string): Promise<string | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .select('locked_until')
+        .eq('id', userId)
+        .maybeSingle();
+      if (error || !data?.locked_until) return null;
+      return new Date(data.locked_until).getTime() > Date.now() ? data.locked_until : null;
+    } catch (err) {
+      console.warn('Error checking user lockout status:', err);
+      return null;
+    }
+  },
+
   // Fetch all initial data
   async fetchAllData() {
     if (!this.isAvailable() || !supabase) return null;
@@ -1013,7 +1066,7 @@ export const SupabaseService = {
         denominationAdjustmentsRes
       ] = await Promise.all([
         supabase.from('outlets').select('*').order('name', { ascending: true }),
-        supabase.from('user_profiles').select('id, email, username, password, full_name, phone, avatar_url, outlet_id, outlet_name, outlet_code, outlet_location, district, employee_id, designation, years_of_service, bio, blood_group, emergency_contact, supervisor_name, facebook, instagram, whatsapp, role, status, previous_outlet_ids, previous_outlet_access_revoked, needs_reset_login_notice, created_at, last_login_at, is_online, last_seen_at'),
+        supabase.from('user_profiles').select('id, email, username, must_change_pin, full_name, phone, avatar_url, outlet_id, outlet_name, outlet_code, outlet_location, district, employee_id, designation, years_of_service, bio, blood_group, emergency_contact, supervisor_name, facebook, instagram, whatsapp, role, status, previous_outlet_ids, previous_outlet_access_revoked, needs_reset_login_notice, created_at, last_login_at, is_online, last_seen_at'),
         supabase.from('admin_accounts').select('id, email, phone, username, full_name, avatar_url, is_main_admin, delegated_by, delegated_at, permissions, status, created_at, last_login_at, is_online, last_seen_at'),
         supabase.from('work_submissions').select('*').order('submitted_at', { ascending: false }),
         supabase.from('cheque_card_registry').select('*').order('created_at', { ascending: false }),
@@ -1030,7 +1083,7 @@ export const SupabaseService = {
         supabase.from('outlet_rules').select('*').order('created_at', { ascending: false }),
         supabase.from('station_mail_messages').select('*').order('created_at', { ascending: false }),
         supabase.from('station_notifications').select('*').order('created_at', { ascending: false }),
-        supabase.from('password_reset_requests').select('*').order('requested_at', { ascending: false }),
+        supabase.from('password_reset_requests').select('id, user_id, full_name, email_or_phone, outlet_id, outlet_name, outlet_code, user_note, requested_at, status, resolved_at, resolved_by, admin_note').order('requested_at', { ascending: false }),
         supabase.from('afo_transfers').select('*').order('transferred_at', { ascending: false }),
         supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(100),
                 supabase.from('portal_governance').select('*').limit(1),
@@ -1043,7 +1096,8 @@ export const SupabaseService = {
           id: u.id,
           email: u.email,
           username: u.username,
-          password: u.password,
+          password: '',
+          mustChangePin: !!u.must_change_pin,
           fullName: u.full_name,
           phone: u.phone,
           avatarUrl: u.avatar_url,
@@ -1525,15 +1579,22 @@ async saveAllAccount(record: AllAccountRecord): Promise<void> {
     }
   },
 
-  // Save/Upsert User Profile
-  async saveUserProfile(user: UserProfile) {
-    if (!this.isAvailable() || !supabase) return;
+  // Save/Upsert User Profile.
+  // The plaintext password column is NEVER written, and must_change_pin
+  // is excluded from the upsert (it is managed by set_user_pin / the
+  // flag update in setUserPin, so a stale local copy cannot clobber it).
+  // If a PIN is provided (pinOptions.pin, or a transient user.password
+  // from a PIN-set path), it is applied via the set_user_pin RPC after
+  // the profile row exists. Loaded profiles carry password: '', so
+  // ordinary profile saves never touch the PIN.
+  async saveUserProfile(user: UserProfile, pinOptions?: { pin?: string; mustChangePin?: boolean }): Promise<boolean> {
+    if (!this.isAvailable() || !supabase) return false;
+    const pinToSet = (pinOptions?.pin || user.password || '').trim() || undefined;
     try {
       const dbRow = {
         id: user.id,
         email: user.email,
         username: user.username,
-        password: user.password,
         full_name: user.fullName,
         phone: user.phone,
         avatar_url: user.avatarUrl,
@@ -1562,9 +1623,24 @@ async saveAllAccount(record: AllAccountRecord): Promise<void> {
                 is_online: user.isOnline || false,
         last_seen_at: user.lastSeenAt || new Date().toISOString()
       };
-      await supabase.from('user_profiles').upsert(dbRow);
+      const { error } = await supabase.from('user_profiles').upsert(dbRow);
+      if (error) {
+        console.warn('Error saving user profile to Supabase:', error.message);
+        return false;
+      }
+      if (pinToSet) {
+        const pinSaved = await this.setUserPin(user.id, pinToSet, { mustChangePin: pinOptions?.mustChangePin });
+        if (!pinSaved) {
+          // PIN-set callers are fire-and-forget; surface the failure
+          // instead of leaving an account whose PIN silently differs.
+          alert(L('The PIN could not be saved. Please try again, or contact the Admin to reset the PIN.', 'PIN সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন, অথবা PIN রিসেটের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।'));
+        }
+        return pinSaved;
+      }
+      return true;
     } catch (err) {
       console.warn('Error saving user profile to Supabase:', err);
+      return false;
     }
   },
     // Lightweight heartbeat - only updates last_seen_at + is_online, doesn't touch other fields
@@ -1932,7 +2008,9 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
     }
   },
 
-  // Save Password Reset Request
+  // Save Password Reset Request.
+  // Deliberately stores NO requested PIN (plaintext or otherwise):
+  // on approval the admin assigns a random PIN via set_user_pin.
   async savePasswordResetRequest(req: PasswordResetRequest) {
     if (!this.isAvailable() || !supabase) return;
     try {

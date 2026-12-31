@@ -51,6 +51,7 @@ import {
   Award
 } from 'lucide-react';
 import { UserProfile, PasswordResetRequest } from '../../types';
+import { generateRandomPin, isValidPin } from '../../utils/pin';
 
 const PRESET_AVATARS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -156,7 +157,7 @@ export const UserManagement: React.FC = () => {
   const [createFormData, setCreateFormData] = useState({
     fullName: '',
     username: '',
-    password: '1234',
+    password: '',
     phone: '01711-000000',
     email: '',
     designation: isBn ? 'সহকারী ফিল্ড অফিসার (AFO)' : 'Assistant Field Officer (AFO)',
@@ -173,7 +174,7 @@ export const UserManagement: React.FC = () => {
   // Reset Request Resolution Modal State
   const [selectedRequest, setSelectedRequest] = useState<PasswordResetRequest | null>(null);
   const [resolveUsername, setResolveUsername] = useState('');
-  const [resolvePassword, setResolvePassword] = useState('1234');
+  const [resolvePassword, setResolvePassword] = useState('');
   const [resolveAvatarUrl, setResolveAvatarUrl] = useState('');
   const [resolveAdminNote, setResolveAdminNote] = useState('');
   const [rejectReason, setRejectReason] = useState('');
@@ -410,7 +411,7 @@ export const UserManagement: React.FC = () => {
     setEditFormData({
       fullName: user.fullName || '',
       username: user.username || (user.email ? user.email.split('@')[0] : 'user'),
-      password: user.password || '1234',
+      password: '', // current PIN is hashed and never shown; blank = unchanged
       phone: user.phone || '',
       email: user.email || '',
       designation: user.designation || 'Assistant Field Officer (AFO)',
@@ -438,6 +439,11 @@ export const UserManagement: React.FC = () => {
         o.name.toLowerCase() === typedOutlet.toLowerCase() ||
         o.code.toLowerCase() === typedOutlet.toLowerCase()
     );
+
+    if (editFormData.password.trim() && !isValidPin(editFormData.password)) {
+      alert(isBn ? 'PIN ঠিক ৪ সংখ্যার হতে হবে, অথবা বর্তমান PIN রাখতে খালি রাখুন।' : 'PIN must be exactly 4 digits, or left blank to keep the current PIN.');
+      return;
+    }
 
     const targetOutletId = matchedOutlet ? matchedOutlet.id : (editFormData.outletId || editingUser.outletId);
     const targetOutletName = matchedOutlet ? matchedOutlet.name : (typedOutlet || editingUser.outletName);
@@ -468,6 +474,7 @@ export const UserManagement: React.FC = () => {
             ? {
                 ...prev,
                 ...editFormData,
+                password: '',
                 outletId: targetOutletId,
                 outletName: targetOutletName,
                 outletLocation: targetOutletLocation
@@ -492,7 +499,7 @@ export const UserManagement: React.FC = () => {
     setCreateFormData({
       fullName: '',
       username: '',
-      password: '1234',
+      password: generateRandomPin(), // shown once to admin; user must change it on first login
       phone: '01711-000000',
       email: '',
       designation: isBn ? 'সহকারী ফিল্ড অফিসার (AFO)' : 'Assistant Field Officer (AFO)',
@@ -512,6 +519,10 @@ export const UserManagement: React.FC = () => {
   const handleSaveCreateOfficer = (e: React.FormEvent) => {
     e.preventDefault();
     if (!createFormData.fullName.trim() || !createFormData.username.trim() || !createFormData.email.trim()) return;
+    if (!isValidPin(createFormData.password)) {
+      alert(isBn ? 'অনুগ্রহ করে ৪-সংখ্যার PINটি যাচাই করুন। এই PINটিই কর্মকর্তাকে একবার জানাতে হবে; প্রথম লগইনে তিনি এটি পরিবর্তন করবেন।' : 'Please check the 4-digit PIN. This PIN is shown once to share with the officer; they must change it on first login.');
+      return;
+    }
 
     const typedOutlet = createFormData.outletName.trim();
     const matchedOutlet = outlets.find(
@@ -529,7 +540,7 @@ export const UserManagement: React.FC = () => {
     const newUser = adminCreateAFO({
       fullName: createFormData.fullName.trim(),
       username: createFormData.username.trim().toLowerCase(),
-      password: createFormData.password.trim() || '1234',
+      password: createFormData.password.trim(),
       phone: createFormData.phone.trim(),
       email: createFormData.email.trim(),
       employeeId: createFormData.employeeId.trim() || `EMP-${Date.now().toString().slice(-4)}`,
@@ -554,7 +565,7 @@ export const UserManagement: React.FC = () => {
     setSelectedRequest(req);
     setIsRejecting(false);
     setResolveUsername(req.requestedUsername || (req.emailOrPhone ? req.emailOrPhone.split('@')[0] : 'user'));
-    setResolvePassword(req.requestedPassword || '1234');
+    setResolvePassword(generateRandomPin()); // shown once to admin; user must change it on login
     setResolveAvatarUrl(req.requestedAvatarUrl || PRESET_AVATARS[0]);
     setResolveAdminNote(isBn ? 'আপডেট করা ক্রেডেনশিয়ালসহ কেন্দ্রীয় অ্যাডমিন সদর দপ্তর কর্তৃক অনুমোদিত।' : 'Approved by Central Admin HQ with updated credentials.');
     setRejectReason('');
@@ -573,6 +584,10 @@ export const UserManagement: React.FC = () => {
       rejectPasswordResetRequest(selectedRequest.id, rejectReason.trim());
       setActionSuccessMsg(isBn ? `পাসওয়ার্ড রিসেট অনুরোধ #${selectedRequest.id} প্রত্যাখ্যান করা হয়েছে।` : `Password reset request #${selectedRequest.id} rejected.`);
     } else {
+      if (!isValidPin(resolvePassword)) {
+        alert(isBn ? 'অনুগ্রহ করে ৪-সংখ্যার নতুন PINটি যাচাই করুন। এই PINটিই কর্মকর্তাকে একবার জানাতে হবে।' : 'Please check the new 4-digit PIN. This PIN is shown once to share with the officer.');
+        return;
+      }
       resolvePasswordResetRequest(selectedRequest.id, {
         username: resolveUsername.trim().toLowerCase(),
         password: resolvePassword.trim(),
@@ -959,7 +974,7 @@ export const UserManagement: React.FC = () => {
                             </div>
                             <div className="font-mono text-[11px] text-slate-400 flex items-center gap-1">
                               <Lock className="w-3 h-3 text-slate-500" />
-                              <span>PIN: {user.password || '1234'}</span>
+                              <span>PIN: ••••</span>
                             </div>
                           </div>
                         </td>
@@ -1549,7 +1564,7 @@ export const UserManagement: React.FC = () => {
                     required
                     maxLength={4}
                     inputMode="numeric"
-                    placeholder="1234"
+                    placeholder="••••"
                     value={createFormData.password}
                     onChange={(e) => setCreateFormData((prev) => ({ ...prev, password: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) }))}
                     className={`w-full px-3 py-2 rounded-xl border font-mono font-bold tracking-widest focus:outline-none ${
@@ -1845,15 +1860,14 @@ export const UserManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? '৪-সংখ্যার পাসওয়ার্ড / PIN *' : '4-Digit Password / PIN *'}</label>
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{isBn ? 'নতুন ৪-সংখ্যার PIN (খালি রাখলে বর্তমান PIN থাকবে)' : 'New 4-Digit PIN (blank keeps current PIN)'}</label>
                   <input
                     type="text"
-                    required
                     maxLength={4}
                     inputMode="numeric"
                     value={editFormData.password}
                     onChange={(e) => setEditFormData((prev) => ({ ...prev, password: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) }))}
-                    placeholder={isBn ? '৪টি সংখ্যা' : '4 digits'}
+                    placeholder="••••"
                     className={`w-full px-3 py-2 rounded-xl border font-mono font-bold tracking-widest focus:outline-none ${
                       isDark
                         ? 'bg-slate-950/80 border-slate-700 text-emerald-400 focus:border-emerald-500'
@@ -2465,7 +2479,7 @@ export const UserManagement: React.FC = () => {
                       <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">{isBn ? 'স্টেশন PIN' : 'Station PIN'}</span>
                         <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400 tracking-widest">
-                          {selectedUser.password || '1234'}
+                          ••••
                         </span>
                       </div>
 

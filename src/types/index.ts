@@ -51,7 +51,13 @@ export interface UserProfile {
   id: string;
   email: string;
   username?: string;
+  // Transient only: never populated from the database and never stored
+  // in plaintext. A PIN being set is passed to the set_user_pin RPC
+  // (which hashes it); loaded profiles always carry password: ''.
   password?: string;
+  // True when an admin created/reset this account's PIN; the user is
+  // forced to choose a new PIN after logging in.
+  mustChangePin?: boolean;
   fullName: string;
   phone: string;
   avatarUrl: string;
@@ -95,7 +101,8 @@ export interface PasswordResetRequest {
   outletCode?: string;
   userNote?: string;
   requestedUsername?: string;
-  requestedPassword?: string;
+  // NOTE: no requestedPassword field — a requested PIN is never stored
+  // in plaintext. Admin assigns a random PIN on approval instead.
   requestedAvatarUrl?: string;
   requestedAt: string;
   status: 'PENDING' | 'RESOLVED' | 'REJECTED' | 'CANCELLED';

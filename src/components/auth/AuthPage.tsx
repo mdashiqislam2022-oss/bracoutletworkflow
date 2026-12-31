@@ -943,6 +943,7 @@ export const AuthPage: React.FC = () => {
       'No registered AFO account found with these credentials. Please check or sign up.': 'এই তথ্য দিয়ে কোনো নিবন্ধিত AFO অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে যাচাই করুন বা সাইন আপ করুন।',
       'Your account has been temporarily suspended by BRAC Bank Operations.': 'BRAC ব্যাংক অপারেশনস দ্বারা আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে।',
       'Incorrect password. Please verify your 4-digit password and try again.': 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।',
+      'Please choose a 4-digit PIN for your account.': 'অনুগ্রহ করে আপনার অ্যাকাউন্টের জন্য ৪-সংখ্যার একটি PIN বেছে নিন।',
       'Please enter a valid Gmail / Email address.': 'অনুগ্রহ করে একটি সঠিক Gmail / ইমেইল ঠিকানা লিখুন।',
       'Please enter your full name.': 'অনুগ্রহ করে আপনার পুরো নাম লিখুন।',
       'Please enter your mobile phone number.': 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।',
@@ -952,6 +953,10 @@ export const AuthPage: React.FC = () => {
       'This Admin access has been revoked or suspended.': 'এই অ্যাডমিন প্রবেশাধিকার বাতিল বা স্থগিত করা হয়েছে।'
     };
     if (exact[msg]) return exact[msg];
+    const accountLocked = msg.match(/^Account locked due to too many failed attempts\. Please try again after (.+)\.$/);
+    if (accountLocked) {
+      return `অনেকবার ভুল চেষ্টার কারণে অ্যাকাউন্টটি লক হয়ে গেছে। অনুগ্রহ করে ${accountLocked[1]}-এর পরে আবার চেষ্টা করুন।`;
+    }
     const alreadyLoggedIn = msg.match(/^Already logged in: (.+), this (?:AFO|Admin) account is currently active on another browser\/tab\. Please log out there first\.$/);
     if (alreadyLoggedIn) {
       return `ইতিমধ্যে লগইন করা আছে: ${alreadyLoggedIn[1]}, এই অ্যাকাউন্টটি বর্তমানে অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে প্রথমে সেখান থেকে লগআউট করুন।`;

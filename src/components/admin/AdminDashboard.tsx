@@ -24,7 +24,6 @@ import {
   ExternalLink,
   ChevronRight,
   Eye,
-  EyeOff,
   Filter,
   CheckCircle2,
   Sparkles,
@@ -249,7 +248,6 @@ export const AdminDashboard: React.FC = () => {
   // Selected User Modal for In-Depth Inspector
   const [inspectingUser, setInspectingUser] = useState<UserProfile | null>(null);
   const [inspectorTab, setInspectorTab] = useState<'OVERVIEW' | 'SUBMISSIONS' | 'SECURITY' | 'COMMUNICATION'>('OVERVIEW');
-  const [showPasswordInModal, setShowPasswordInModal] = useState(false);
 
   // Quick edit inside modal
   const [isEditingInModal, setIsEditingInModal] = useState(false);
@@ -357,10 +355,9 @@ export const AdminDashboard: React.FC = () => {
   const handleOpenInspectUser = (user: UserProfile) => {
     setInspectingUser(user);
     setInspectorTab('OVERVIEW');
-    setShowPasswordInModal(false);
     setIsEditingInModal(false);
     setEditUsername(user.username || (user.email ? user.email.split('@')[0] : 'user'));
-    setEditPassword(user.password || '1234');
+    setEditPassword(''); // current PIN is hashed and never shown; blank = unchanged
     setEditPhone(user.phone || '');
     setEditOutletId(user.outletId || safeOutlets[0]?.id || '');
   };
@@ -372,7 +369,7 @@ export const AdminDashboard: React.FC = () => {
     
     adminUpdateUserProfile(inspectingUser.id, {
       username: editUsername.trim().toLowerCase(),
-      password: editPassword.trim(),
+      password: editPassword.trim() || undefined,
       phone: editPhone.trim(),
       outletId: editOutletId,
       outletName: targetOutlet ? targetOutlet.name : inspectingUser.outletName,
@@ -382,7 +379,7 @@ export const AdminDashboard: React.FC = () => {
     const updatedUser: UserProfile = {
       ...inspectingUser,
       username: editUsername.trim().toLowerCase(),
-      password: editPassword.trim(),
+      password: '',
       phone: editPhone.trim(),
       outletId: editOutletId,
       outletName: targetOutlet ? targetOutlet.name : inspectingUser.outletName,
@@ -1420,11 +1417,14 @@ export const AdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="font-bold text-slate-400 block mb-1">{isBn ? 'পাসওয়ার্ড / ৪-সংখ্যার PIN' : 'Password / 4-Digit PIN'}</label>
+                          <label className="font-bold text-slate-400 block mb-1">{isBn ? 'নতুন ৪-সংখ্যার PIN (খালি রাখলে বর্তমান PIN থাকবে)' : 'New 4-Digit PIN (blank keeps current PIN)'}</label>
                           <input
                             type="text"
+                            maxLength={4}
+                            inputMode="numeric"
+                            placeholder="••••"
                             value={editPassword}
-                            onChange={(e) => setEditPassword(e.target.value)}
+                            onChange={(e) => setEditPassword(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
                             className={`w-full px-3 py-2 rounded-xl border text-xs font-bold font-mono ${
                               isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
                             }`}
@@ -1489,16 +1489,7 @@ export const AdminDashboard: React.FC = () => {
                         <div className="space-y-1">
                           <span className="text-slate-400 text-[10px] block">{isBn ? 'পাসওয়ার্ড / PIN:' : 'Password / PIN:'}</span>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold">
-                              {showPasswordInModal ? (inspectingUser.password || '1234') : '••••••••'}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setShowPasswordInModal(!showPasswordInModal)}
-                              className="text-slate-400 hover:text-slate-200"
-                            >
-                              {showPasswordInModal ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                            </button>
+                            <span className="font-mono font-bold">••••</span>
                           </div>
                         </div>
                       </div>

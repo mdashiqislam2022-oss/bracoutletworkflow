@@ -4,6 +4,7 @@ import { AuthPage } from './components/auth/AuthPage';
 import { Header } from './components/common/Header';
 import { Sidebar } from './components/common/Sidebar';
 import { Toast } from './components/common/Toast';
+import { MustChangePinModal } from './components/common/MustChangePinModal';
 
 // User views
 import { UserDashboard } from './components/user/UserDashboard';
@@ -134,7 +135,10 @@ const MainLayout: React.FC = () => {
       isDark ? 'bg-[#0B0F17]' : 'bg-[#ECEFF2]'
     }`}>
       <Toast />
-      
+
+      {/* Forced PIN change when an admin created/reset the user's PIN */}
+      <MustChangePinModal />
+
       {/* Universal Add Entry (Cheque vs Card) Modal */}
       <ChequeCardModal
         isOpen={isAddEntryModalOpen}
