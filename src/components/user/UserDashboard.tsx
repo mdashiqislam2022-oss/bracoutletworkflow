@@ -1350,28 +1350,72 @@ export const UserDashboard: React.FC = () => {
               <MoreVertical className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-3 flex items-center gap-5">
-            <div className="relative w-28 h-28 shrink-0">
-              <svg role="img" className="w-28 h-28 -rotate-90" viewBox="0 0 36 36"
+          <div className="mt-2 flex flex-col items-center">
+            <div className="relative h-44 w-44 shrink-0">
+              {/* soft glass halo behind the ring */}
+              <div aria-hidden="true" className="absolute inset-3 rounded-full"
+                style={{ background: isDark ? 'radial-gradient(circle, rgba(45,212,191,0.14) 0%, rgba(45,212,191,0) 70%)' : 'radial-gradient(circle, rgba(45,212,191,0.20) 0%, rgba(45,212,191,0) 70%)' }} />
+              <svg role="img" className="relative h-44 w-44 -rotate-90" viewBox="0 0 120 120"
                 aria-label={isBn ? `চেক বই ${chequePct}%, ডেবিট কার্ড ${cardPct}%, লোন ${loanPct}%` : `Cheques ${chequePct}%, Cards ${cardPct}%, Loans ${loanPct}%`}>
-                <circle cx="18" cy="18" r="14" fill="none" stroke={isDark ? '#134E4A' : '#E3F0EB'} strokeWidth="4.5" />
-                {chequePct > 0 && <circle cx="18" cy="18" r="14" fill="none" stroke="#0F766E" strokeWidth="4.5" strokeDasharray={`${chequePct}, 100`} strokeLinecap="round" className="animate-donut-segment transition-all duration-700" />}
-                {cardPct > 0 && <circle cx="18" cy="18" r="14" fill="none" stroke="#2DD4BF" strokeWidth="4.5" strokeDasharray={`${cardPct}, 100`} strokeDashoffset={`-${chequePct}`} strokeLinecap="round" className="animate-donut-segment transition-all duration-700" />}
-                {loanPct > 0 && <circle cx="18" cy="18" r="14" fill="none" stroke="#5E9C94" strokeWidth="4.5" strokeDasharray={`${loanPct}, 100`} strokeDashoffset={`-${chequePct + cardPct}`} strokeLinecap="round" className="animate-donut-segment transition-all duration-700" />}
+                <defs>
+                  <linearGradient id="cat-cheque" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#2DD4BF" /><stop offset="55%" stopColor="#10B981" /><stop offset="100%" stopColor="#0F766E" />
+                  </linearGradient>
+                  <linearGradient id="cat-card" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#6EE7B7" /><stop offset="55%" stopColor="#2DD4BF" /><stop offset="100%" stopColor="#0891B2" />
+                  </linearGradient>
+                  <linearGradient id="cat-loan" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#A7D8CE" /><stop offset="100%" stopColor="#5E9C94" />
+                  </linearGradient>
+                  <linearGradient id="cat-track" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor={isDark ? '#16403C' : '#FFFFFF'} />
+                    <stop offset="55%" stopColor={isDark ? '#0E332F' : '#E7EFEA'} />
+                    <stop offset="100%" stopColor={isDark ? '#0A2724' : '#DCE8E1'} />
+                  </linearGradient>
+                  <filter id="cat-inner-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#0B3B39" floodOpacity={isDark ? '0.55' : '0.22'} />
+                  </filter>
+                </defs>
+                {/* glass track with soft inner shadow */}
+                <circle cx="60" cy="60" r="47" fill="none" stroke="url(#cat-track)" strokeWidth="17" filter="url(#cat-inner-shadow)" />
+                <circle cx="60" cy="60" r="55.5" fill="none" stroke={isDark ? 'rgba(45,212,191,0.10)' : 'rgba(11,59,57,0.05)'} strokeWidth="1" />
+                <circle cx="60" cy="60" r="38.5" fill="none" stroke={isDark ? 'rgba(45,212,191,0.10)' : 'rgba(11,59,57,0.05)'} strokeWidth="1" />
+                {/* small dots around the track */}
+                {Array.from({ length: 12 }).map((_, i) => {
+                  const a = (i / 12) * Math.PI * 2;
+                  return <circle key={i} cx={60 + 47 * Math.cos(a)} cy={60 + 47 * Math.sin(a)} r="1.15"
+                    fill={isDark ? 'rgba(204,251,241,0.35)' : 'rgba(11,59,57,0.22)'} aria-hidden="true" />;
+                })}
+                {chequePct > 0 && <circle cx="60" cy="60" r="47" pathLength={100} fill="none" stroke="url(#cat-cheque)" strokeWidth="17"
+                  strokeDasharray={`${Math.max(chequePct - 1.4, 0.5)}, 100`} strokeLinecap="round"
+                  className="animate-donut-segment transition-all duration-700"
+                  style={{ filter: 'drop-shadow(0 4px 10px rgba(16,185,129,0.45))' }} />}
+                {cardPct > 0 && <circle cx="60" cy="60" r="47" pathLength={100} fill="none" stroke="url(#cat-card)" strokeWidth="17"
+                  strokeDasharray={`${Math.max(cardPct - 1.4, 0.5)}, 100`} strokeDashoffset={`-${chequePct}`} strokeLinecap="round"
+                  className="animate-donut-segment transition-all duration-700"
+                  style={{ animationDelay: '0.45s', filter: 'drop-shadow(0 4px 10px rgba(45,212,191,0.45))' }} />}
+                {loanPct > 0 && <circle cx="60" cy="60" r="47" pathLength={100} fill="none" stroke="url(#cat-loan)" strokeWidth="17"
+                  strokeDasharray={`${Math.max(loanPct - 1.4, 0.5)}, 100`} strokeDashoffset={`-${chequePct + cardPct}`} strokeLinecap="round"
+                  className="animate-donut-segment transition-all duration-700"
+                  style={{ animationDelay: '0.6s', filter: 'drop-shadow(0 4px 8px rgba(94,156,148,0.40))' }} />}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
-                <span style={fontTitle} className="text-xl font-bold tabular-nums leading-5">{totalCheques + totalCards + totalLoans}</span>
-                <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">{isBn ? 'রেজিস্ট্রি' : 'Registry'}</span>
+                <span style={fontTitle} className="text-[34px] font-bold tabular-nums leading-none">
+                  {Math.max(chequePct, cardPct, loanPct)}<span className="text-lg align-top">%</span>
+                </span>
+                <span className="mt-1.5 text-[11px] font-extrabold tabular-nums text-slate-400">
+                  {totalCheques + totalCards + totalLoans} {isBn ? 'রেজিস্ট্রি' : 'Registry'}
+                </span>
               </div>
             </div>
-            <div className="space-y-2.5 text-xs font-bold min-w-0">
+            <div className="mt-1 w-full space-y-2 text-xs font-bold">
               {[
-                { color: '#0F766E', label: isBn ? 'চেক বই' : 'Cheques', pct: chequePct, n: totalCheques },
-                { color: '#2DD4BF', label: isBn ? 'ডেবিট কার্ড' : 'Cards', pct: cardPct, n: totalCards },
-                { color: '#5E9C94', label: isBn ? 'লোন ফাইল' : 'Loans', pct: loanPct, n: totalLoans }
+                { color: 'linear-gradient(135deg,#2DD4BF,#0F766E)', label: isBn ? 'চেক বই' : 'Cheques', pct: chequePct, n: totalCheques },
+                { color: 'linear-gradient(135deg,#6EE7B7,#0891B2)', label: isBn ? 'ডেবিট কার্ড' : 'Cards', pct: cardPct, n: totalCards },
+                { color: 'linear-gradient(135deg,#A7D8CE,#5E9C94)', label: isBn ? 'লোন ফাইল' : 'Loans', pct: loanPct, n: totalLoans }
               ].map((r) => (
                 <div key={r.label} className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: r.color }} aria-hidden="true" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden="true" />
                   <span className="truncate">{r.label}</span>
                   <span className="ml-auto tabular-nums text-slate-400">{r.n} · {r.pct}%</span>
                 </div>
