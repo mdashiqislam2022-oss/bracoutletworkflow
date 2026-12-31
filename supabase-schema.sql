@@ -840,3 +840,15 @@ select count(*)::int as total_users,
        count(*) filter (where must_change_pin)::int as must_change_pin_count,
        count(*) filter (where locked_until > now())::int as currently_locked
 from public.user_profiles;
+
+-- ==============================================================================
+-- Security step 3 (2026-12-31): real database lock (RLS).
+-- Stage A (APPLIED live, backward compatible): auth_user_id linking on
+-- user_profiles/admin_accounts, is_admin/is_main_admin/my_* helpers,
+-- ensure_user_auth, resolve_login, provision_user_auth, signup_user,
+-- request_password_reset RPCs, secured set_user_pin, guard triggers.
+-- Full SQL: security/step3-stage-a.sql
+-- Stage B (RUN ONLY AFTER Step 3 code deploy): drop USING(true) policies,
+-- outlet/role-scoped policies, anon grant revocation, column protection,
+-- storage policies, realtime identity tables removed.
+-- Full SQL: security/step3-stage-b.sql ; rollback: security/step3-rollback.sql

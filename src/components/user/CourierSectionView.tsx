@@ -854,7 +854,10 @@ export const CourierSectionView: React.FC = () => {
       ? await supabase.from('courier_records').update(payload).eq('id', editingId)
       : await supabase.from('courier_records').insert({
           id: `courier-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-          ...payload
+          ...payload,
+          // Always stamp the insert with the logged-in user's outlet
+          // (row-level security scopes courier records by outlet).
+          outlet_id: currentUser?.outletId || payload.outlet_id
         });
 
     setIsSaving(false);
@@ -906,7 +909,12 @@ export const CourierSectionView: React.FC = () => {
     const record = undoRecord;
     setUndoRecord(null);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const { error } = await supabase.from('courier_records').insert(record);
+    const { error } = await supabase.from('courier_records').insert({
+      ...record,
+      // Always stamp the insert with the logged-in user's outlet
+      // (row-level security scopes courier records by outlet).
+      outlet_id: currentUser?.outletId || record.outlet_id
+    });
     if (error) {
       showToast({ message: error.message, type: 'error' });
       return;

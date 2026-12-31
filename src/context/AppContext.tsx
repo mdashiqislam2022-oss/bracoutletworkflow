@@ -51,7 +51,8 @@ import {
   mapDbToNote,
   mapDbToRule,
   mapDbToSupporting,
-  mapDbToOutlet
+  mapDbToOutlet,
+  mapDbToAllAccount
 } from '../services/supabaseService';
 import { supabase } from '../lib/supabase';
 import { generateRandomPin, isValidPin } from '../utils/pin';
@@ -304,7 +305,7 @@ export interface AppContextType {
     outletName?: string;
     outletCode?: string;
     userNote?: string;
-  }) => { success: boolean; requestId: string; message: string };
+  }) => Promise<{ success: boolean; requestId: string; message: string }>;
   resolvePasswordResetRequest: (
     requestId: string,
     updates: {
@@ -336,21 +337,14 @@ export interface AppContextType {
   loginUser: (usernameOrEmail: string, password?: string) => Promise<{ success: boolean; needsSignup?: boolean; message?: string }>;
   loginUserByEmail: (email: string) => Promise<{ success: boolean; needsSignup?: boolean; message?: string }>;
   loginWithGoogle: (email: string) => Promise<{ success: boolean; needsSignup?: boolean; message?: string }>;
-    signUpUser: (data: { email: string; fullName: string; phone: string; outletId?: string; outletName?: string; outletCode?: string; district?: string; username?: string; password?: string; avatarUrl?: string; autoLogin?: boolean }) => { success: boolean; message?: string; user?: UserProfile };
-  signupWithGoogle: (data: { email: string; fullName: string; phone: string; outletId?: string; outletName?: string; outletCode?: string; username?: string; password?: string; avatarUrl?: string; autoLogin?: boolean }) => { success: boolean; message?: string; user?: UserProfile };
-  resetUserCredentials: (
-    identifier: string,
-    data: { newPassword: string; newUsername?: string; avatarUrl?: string } | string
-  ) => { success: boolean; message?: string; username?: string };
-  resetAdminCredentials: (
-    identifier: string,
-    data: { newPassword: string; newUsername?: string; avatarUrl?: string } | string
-  ) => { success: boolean; message?: string; username?: string };
+    signUpUser: (data: { email: string; fullName: string; phone: string; outletId?: string; outletName?: string; outletCode?: string; district?: string; username?: string; password?: string; avatarUrl?: string; autoLogin?: boolean }) => Promise<{ success: boolean; message?: string; user?: UserProfile }>;
+  signupWithGoogle: (data: { email: string; fullName: string; phone: string; outletId?: string; outletName?: string; outletCode?: string; username?: string; password?: string; avatarUrl?: string; autoLogin?: boolean }) => Promise<{ success: boolean; message?: string; user?: UserProfile }>;
+  // Routes the unified login form: 'admin' identifiers try the admin
+  // login first. Backed by the resolve_login RPC (no local admins list
+  // is loaded before login anymore).
+  resolveLoginIdentifier: (identifier: string) => Promise<{ kind: 'admin' | 'user' | null; auth_email?: string | null; username?: string | null; status?: string | null; locked_until?: string | null } | null>;
     loginAdminByPin: (username?: string, pin?: string) => Promise<{ success: boolean; message?: string }>;
-  loginAdminWithPin: (username?: string, pin?: string) => { success: boolean; message?: string };
-  loginAdminDirectly: () => { success: boolean; message?: string };
-  setupFirstTimeAdmin: (data: { email: string; fullName: string; username: string; pin: string }) => { success: boolean; message?: string };
-  setupAdminWithPin: (data: { email: string; fullName: string; username: string; pin: string }) => { success: boolean; message?: string };
+  loginAdminWithPin: (username?: string, pin?: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   
   // User operations
@@ -618,74 +612,19 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     setEditingChequeCardEntry(null);
   };
 
-  // 1. Initial Load & Real-Time Sync from Supabase Cloud Database
+  // 1. Initial Load: public outlets only. No user/admin/business data
+  // is fetched before login (Security Step 3); the full dataset loads
+  // after a successful login via fetchAllData() + applyCloudData().
   useEffect(() => {
     let isMounted = true;
 
-    const loadCloudData = async () => {
+    const loadPublicData = async () => {
       if (SupabaseService.isAvailable()) {
         try {
-          const cloudData = await SupabaseService.fetchAllData();
-          if (cloudData && isMounted) {
-            if (cloudData.outlets) setOutlets(cloudData.outlets);
-            if (cloudData.users) setUsers(cloudData.users);
-            if (cloudData.admins) setAdmins(cloudData.admins);
-            if (cloudData.submissions) setSubmissions(cloudData.submissions);
-            if (cloudData.chequeCardEntries) setChequeCardEntries(cloudData.chequeCardEntries);
-            if (cloudData.loanRecords) setLoanRecords(cloudData.loanRecords);
-                        if (cloudData.customerAccounts) setCustomerAccounts(cloudData.customerAccounts);
-
-            if (cloudData.allAccounts) {
-              const accountsWithSignatures = await Promise.all(
-                cloudData.allAccounts.map(async (account) => {
-                  if (!account.signaturePath) return account;
-
-                  const signatureUrl =
-                    await SupabaseService.getAccountSignatureUrl(
-                      account.signaturePath
-                    );
-
-                  return {
-                    ...account,
-                    signatureDataUrl: signatureUrl || undefined
-                  };
-                })
-              );
-
-              setAllAccounts(accountsWithSignatures);
-            }
-
-            if (cloudData.segregationRecords) setSegregationRecords(cloudData.segregationRecords);
-            if (cloudData.motherAmounts) setMotherAmounts(cloudData.motherAmounts);
-            if (cloudData.supportingRecords) setSupportingRecords(cloudData.supportingRecords);
-            if (cloudData.outletTransfers && cloudData.outletTransfers.length) setOutletTransfers(cloudData.outletTransfers);
-            if (cloudData.outletVaults && cloudData.outletVaults.length) setOutletVaults(cloudData.outletVaults);
-            if (cloudData.notes && cloudData.notes.length) setNotes(cloudData.notes);
-            if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
-            if (cloudData.cashTransfers && cloudData.cashTransfers.length) setCashTransfers(cloudData.cashTransfers);
-            if (cloudData.mailMessages) setMailMessages(cloudData.mailMessages);
-            if (cloudData.notifications) setNotifications(cloudData.notifications);
-            if (cloudData.passwordResetRequests) setPasswordResetRequests(cloudData.passwordResetRequests);
-            if (cloudData.afoTransfers) setAfoTransfers(cloudData.afoTransfers);
-            if (cloudData.auditLogs) setAuditLogs(cloudData.auditLogs);
-            if (cloudData.governanceSettings) setGovernanceSettings(cloudData.governanceSettings);
-            if (cloudData.denominationAdjustments) setDenominationAdjustments(cloudData.denominationAdjustments);
-
-            // Restore admin login session after refresh (if a valid Supabase Auth session exists)
-            if (SupabaseService.isAvailable() && supabase) {
-              const { data: sessionData } = await supabase.auth.getSession();
-              const sessionEmail = sessionData?.session?.user?.email;
-              if (sessionEmail && cloudData.admins) {
-                const restoredAdmin = cloudData.admins.find(
-                  (a: AdminAccount) => a.email.toLowerCase() === sessionEmail.toLowerCase()
-                );
-                if (restoredAdmin && isMounted) {
-                  setCurrentAdmin(restoredAdmin);
-                  setAuthMode('ADMIN');
-                }
-              }
-            }
-                    }
+          const publicData = await SupabaseService.fetchPublicData();
+          if (publicData?.outlets && isMounted) {
+            setOutlets(publicData.outlets);
+          }
         } catch (err) {
           console.warn('Supabase initial fetch error:', err);
         } finally {
@@ -694,9 +633,18 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       }
     };
 
-    loadCloudData();
+    loadPublicData();
 
-    // Supabase Real-Time Listeners
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Real-Time Sync from Supabase Cloud Database: subscribed only while
+  // logged in, never on the public login screen.
+  useEffect(() => {
+    if (authMode === 'NONE') return;
+
     const unsubscribe = SupabaseService.subscribeToChanges({
       onChequeCardChange: (payload) => {
         if (payload.eventType === 'INSERT' && payload.new) {
@@ -913,10 +861,9 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     });
 
     return () => {
-      isMounted = false;
       unsubscribe();
     };
-  }, []);
+  }, [authMode]);
     // Real-time Outlet Sync: Admin AFO ke onno outlet e transfer korle, AFO er nijer active session e shathe shathe update hobe
   useEffect(() => {
     if (!currentUser) return;
@@ -933,6 +880,8 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
 } catch {
   // Ignore sessionStorage errors.
 }
+      void signOutAuth();
+      clearSensitiveData();
       setCurrentUser(null);
       setAuthMode('NONE');
       setActiveNavTab('dashboard');
@@ -1096,6 +1045,106 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     setAuditLogs((prev) => [newLog, ...prev]);
   };
 
+  // Applies a full post-login cloud dataset (fetchAllData result) to
+  // local state. Shared by the user and admin login flows; nothing
+  // here runs before login anymore.
+  const applyCloudData = async (cloudData: any) => {
+    if (!cloudData) return;
+    if (cloudData.outlets) setOutlets(cloudData.outlets);
+    if (cloudData.users) setUsers(cloudData.users);
+    if (cloudData.admins) setAdmins(cloudData.admins);
+    if (cloudData.submissions) setSubmissions(cloudData.submissions);
+    if (cloudData.chequeCardEntries) setChequeCardEntries(cloudData.chequeCardEntries);
+    if (cloudData.loanRecords) setLoanRecords(cloudData.loanRecords);
+    if (cloudData.customerAccounts) setCustomerAccounts(cloudData.customerAccounts);
+
+    if (cloudData.allAccounts) {
+      const accountsWithSignatures = await Promise.all(
+        cloudData.allAccounts.map(async (account: any) => {
+          if (!account.signaturePath) return account;
+
+          const signatureUrl =
+            await SupabaseService.getAccountSignatureUrl(
+              account.signaturePath
+            );
+
+          return {
+            ...account,
+            signatureDataUrl: signatureUrl || undefined
+          };
+        })
+      );
+
+      setAllAccounts(accountsWithSignatures);
+    }
+
+    if (cloudData.segregationRecords) setSegregationRecords(cloudData.segregationRecords);
+    if (cloudData.motherAmounts) setMotherAmounts(cloudData.motherAmounts);
+    if (cloudData.supportingRecords) setSupportingRecords(cloudData.supportingRecords);
+    if (cloudData.outletTransfers && cloudData.outletTransfers.length) setOutletTransfers(cloudData.outletTransfers);
+    if (cloudData.outletVaults && cloudData.outletVaults.length) setOutletVaults(cloudData.outletVaults);
+    if (cloudData.notes && cloudData.notes.length) setNotes(cloudData.notes);
+    if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
+    if (cloudData.cashTransfers && cloudData.cashTransfers.length) setCashTransfers(cloudData.cashTransfers);
+    if (cloudData.mailMessages) setMailMessages(cloudData.mailMessages);
+    if (cloudData.notifications) setNotifications(cloudData.notifications);
+    if (cloudData.passwordResetRequests) setPasswordResetRequests(cloudData.passwordResetRequests);
+    if (cloudData.afoTransfers) setAfoTransfers(cloudData.afoTransfers);
+    if (cloudData.auditLogs) setAuditLogs(cloudData.auditLogs);
+    if (cloudData.governanceSettings) setGovernanceSettings(cloudData.governanceSettings);
+    if (cloudData.denominationAdjustments) setDenominationAdjustments(cloudData.denominationAdjustments);
+  };
+
+  // Converts a 4-digit PIN into the actual password stored in Supabase Auth (keeps the 4-digit PIN UX unchanged)
+  const derivePinPassword = (username: string, pin: string) => `Bank-${username}-${pin}!Key`;
+
+  // Ends the Supabase Auth session (best effort). Used on logout and
+  // whenever a login is rejected after Auth sign-in already succeeded
+  // (suspended account, another active session, ...).
+  const signOutAuth = async () => {
+    try {
+      await supabase?.auth.signOut();
+    } catch {
+      // Ignore sign-out errors; local state is cleared regardless.
+    }
+  };
+
+  // Clears every sensitive in-memory dataset, keeping only the public
+  // outlets list the login/signup screens need.
+  const clearSensitiveData = () => {
+    setUsers([]);
+    setAdmins([]);
+    setDeletedOutlets([]);
+    setSubmissions([]);
+    setAuditLogs([]);
+    setMailMessages([]);
+    setNotifications([]);
+    setChequeCardEntries([]);
+    setLoanRecords([]);
+    setCustomerAccounts([]);
+    setAllAccounts([]);
+    setSegregationRecords([]);
+    setSupportingRecords([]);
+    setMotherAmounts([]);
+    setOutletTransfers([]);
+    setOutletVaults([]);
+    setCashTransfers([]);
+    setNotes([]);
+    setRules([]);
+    setPasswordResetRequests([]);
+    setGovernanceSettings(defaultGovernanceSettings);
+    setDenominationAdjustments([]);
+    setAfoTransfers([]);
+  };
+
+  // Routes the unified login form via the resolve_login RPC: only
+  // 'admin' identifiers attempt the admin login first.
+  const resolveLoginIdentifier = async (identifier: string) => {
+    const cleanIdentifier = (identifier || '').trim();
+    if (!cleanIdentifier) return null;
+    return SupabaseService.resolveLogin(cleanIdentifier);
+  };
+
   // User Credential Login (Username / Gmail and Password)
    const loginUserWithCredentials = async (usernameOrEmail: string, password?: string) => {
      const rawIdentifier = (usernameOrEmail || '').trim(); const cleanIdentifier = rawIdentifier.toLowerCase();
@@ -1103,44 +1152,92 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       return { success: false, message: L('Please enter your username or Gmail address.', 'অনুগ্রহ করে আপনার ইউজারনেম বা Gmail ঠিকানা লিখুন।') };
     }
 
-    const existingUser = users.find(
-      (u) =>
-        (u.username && u.username === rawIdentifier) ||
-        u.email.toLowerCase() === cleanIdentifier ||
-        u.phone.replace(/[\s-]/g, '') === cleanIdentifier.replace(/[\s-]/g, '')
-    );
+    // A PIN is always required — there is no empty-password login.
+    const cleanPassword = (password || '').trim();
+    if (!cleanPassword) {
+      return { success: false, message: L('Please enter your 4-digit password.', 'অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড লিখুন।') };
+    }
 
-    if (!existingUser) {
-      return { 
-        success: false, 
-        needsSignup: true, 
-        message: L('No registered AFO account found with these credentials. Please check or sign up.', 'এই তথ্য দিয়ে কোনো নিবন্ধিত AFO অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে যাচাই করুন বা সাইন আপ করুন।') 
+    // Verify the PIN server-side via the provision_user_auth RPC
+    // (hash + lockout in the DB; never trust any client-side password
+    // field) and provision/update this user's Supabase Auth login.
+    // No user data is loaded before this succeeds.
+    const provision = await SupabaseService.provisionUserAuth(rawIdentifier, cleanPassword);
+
+    if (!provision || !provision.ok) {
+      if (provision?.locked_until && new Date(provision.locked_until).getTime() > Date.now()) {
+        const unlockTime = new Date(provision.locked_until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        return {
+          success: false,
+          message: L(`Account locked due to too many failed attempts. Please try again after ${unlockTime}.`, `অনেকবার ভুল চেষ্টার কারণে অ্যাকাউন্টটি লক হয়ে গেছে। অনুগ্রহ করে ${unlockTime}-এর পরে আবার চেষ্টা করুন।`)
+        };
+      }
+      if (provision?.status === 'SUSPENDED' || provision?.code === 'suspended') {
+        showToast({ message: L('Access Suspended: Contact Head Office Administrator.', 'অ্যাক্সেস স্থগিত: হেড অফিস অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।'), type: 'error' });
+        return { success: false, message: L('Your account has been temporarily suspended by BRAC Bank Operations.', 'BRAC ব্যাংক অপারেশনস আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করেছে।') };
+      }
+      if (provision?.code === 'not_found' || provision?.code === 'user_not_found' || provision?.code === 'no_user' || provision?.code === 'not_registered') {
+        return {
+          success: false,
+          needsSignup: true,
+          message: L('No registered AFO account found with these credentials. Please check or sign up.', 'এই তথ্য দিয়ে কোনো নিবন্ধিত AFO অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে যাচাই করুন বা সাইন আপ করুন।')
+        };
+      }
+      return {
+        success: false,
+        message: L('Incorrect password. Please verify your 4-digit password and try again.', 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।')
       };
     }
 
-        if (existingUser.status === 'SUSPENDED') {
-      showToast({ message: L('Access Suspended: Contact Head Office Administrator.', 'অ্যাক্সেস স্থগিত: হেড অফিস অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।'), type: 'error' });
-      return { success: false, message: L('Your account has been temporarily suspended by BRAC Bank Operations.', 'BRAC ব্যাংক অপারেশনস আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করেছে।') };
+    const provisionedUsername = (provision.username || '').trim().toLowerCase();
+    if (!provision.auth_email || !provisionedUsername) {
+      return {
+        success: false,
+        message: L('Incorrect password. Please verify your 4-digit password and try again.', 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।')
+      };
     }
 
-       // Verify password server-side via RPC (hash + lockout in the DB;
-      // never trust any client-side password field)
-    if (password) {
-      const isValid = await SupabaseService.verifyUserPassword(rawIdentifier, password);
-      if (!isValid) {
-        const lockedUntil = await SupabaseService.getUserLockedUntil(existingUser.id);
-        if (lockedUntil) {
-          const unlockTime = new Date(lockedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          return {
-            success: false,
-            message: L(`Account locked due to too many failed attempts. Please try again after ${unlockTime}.`, `অনেকবার ভুল চেষ্টার কারণে অ্যাকাউন্টটি লক হয়ে গেছে। অনুগ্রহ করে ${unlockTime}-এর পরে আবার চেষ্টা করুন।`)
-          };
-        }
-        return {
-          success: false,
-          message: L('Incorrect password. Please verify your 4-digit password and try again.', 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।')
-        };
-      }
+    // Sign in to Supabase Auth with the synthetic auth email and the
+    // derived password the RPC just provisioned.
+    const authResult = await SupabaseService.signInWithAuth(
+      provision.auth_email,
+      derivePinPassword(provisionedUsername, cleanPassword)
+    );
+    if (!authResult.success) {
+      return {
+        success: false,
+        message: L('Incorrect password. Please verify your 4-digit password and try again.', 'ভুল পাসওয়ার্ড। অনুগ্রহ করে আপনার ৪-সংখ্যার পাসওয়ার্ড যাচাই করে আবার চেষ্টা করুন।')
+      };
+    }
+
+    // Authenticated: now load the full dataset and find this user.
+    const cloudData = await SupabaseService.fetchAllData();
+    if (cloudData) {
+      await applyCloudData(cloudData);
+    }
+
+    const existingUser = (cloudData?.users || []).find(
+      (u: any) =>
+        (provision.user_id && u.id === provision.user_id) ||
+        (u.username && u.username.toLowerCase() === provisionedUsername) ||
+        (u.email && u.email.toLowerCase() === cleanIdentifier)
+    );
+
+    if (!existingUser) {
+      await signOutAuth();
+      clearSensitiveData();
+      return {
+        success: false,
+        needsSignup: true,
+        message: L('No registered AFO account found with these credentials. Please check or sign up.', 'এই তথ্য দিয়ে কোনো নিবন্ধিত AFO অ্যাকাউন্ট পাওয়া যায়নি। অনুগ্রহ করে যাচাই করুন বা সাইন আপ করুন।')
+      };
+    }
+
+    if (existingUser.status === 'SUSPENDED') {
+      await signOutAuth();
+      clearSensitiveData();
+      showToast({ message: L('Access Suspended: Contact Head Office Administrator.', 'অ্যাক্সেস স্থগিত: হেড অফিস অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।'), type: 'error' });
+      return { success: false, message: L('Your account has been temporarily suspended by BRAC Bank Operations.', 'BRAC ব্যাংক অপারেশনস আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করেছে।') };
     }
 
       // Same browser tab hard-refresh check.
@@ -1164,6 +1261,8 @@ if (isSameTabAfterRefresh) {
 const sessionStatus = await SupabaseService.checkUserActiveSession(existingUser.id);
 
 if (sessionStatus.isActive) {
+  await signOutAuth();
+  clearSensitiveData();
   return {
     success: false,
     message: L(`Already logged in: ${existingUser.fullName}, this AFO account is currently active on another browser/tab. Please log out there first.`, `ইতিমধ্যে লগইন করা আছে: ${existingUser.fullName}, এই AFO অ্যাকাউন্টটি অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে আগে সেখান থেকে লগআউট করুন।`)
@@ -1226,7 +1325,7 @@ if (sessionStatus.isActive) {
   };
 
   // User Sign Up with comprehensive details (Outlet, Name, Mobile, Gmail, Username, Password, OutletCode)
-    const signUpUser = ({
+    const signUpUser = async ({
     email,
     fullName,
     phone,
@@ -1266,212 +1365,145 @@ if (sessionStatus.isActive) {
       return { success: false, message: L('Please enter your mobile phone number.', 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।') };
     }
 
-    // Check if user already exists
-    const existingUser = users.find((u) => u.email.toLowerCase() === cleanEmail);
-    
-    // Determine outlet by typed name or ID
-    const typedOutletName = (outletName || '').trim();
-    let outlet = outlets.find((o) => o.id === outletId || (typedOutletName && o.name.toLowerCase() === typedOutletName.toLowerCase()));
-    
-    if (!outlet && typedOutletName) {
-      // Create dynamic outlet object for user
-      const newOutletId = `OUT-${Date.now()}`;
-      outlet = {
-        id: newOutletId,
-        code: outletCode || `OUT-${Math.floor(100 + Math.random() * 900)}`,
-        name: typedOutletName,
-        district: 'Dhaka',
-        division: 'Dhaka',
-        zone: 'Operations Division',
-        managerName: 'Branch Manager',
-        managerPhone: '+880 1700-000000',
-        contactEmail: 'outlet@bracbank.com',
-        address: `${typedOutletName}, BRAC Bank Agent Banking`,
-        isActive: true
-      };
-      setOutlets((prev) => [outlet!, ...prev]);
-      SupabaseService.saveOutlet(outlet);
-    } else if (!outlet) {
-      outlet = outlets[0];
-    }
-
-    if (existingUser) {
-      // If user is trying to register under their old revoked station
-      if (existingUser.previousOutletIds?.some((prevId) => prevId === outlet!.id)) {
-        return {
-          success: false,
-          message: L(`Station Access Restricted: You have been transferred from "${outlet!.name}". You cannot register for your former outlet. Please select your assigned station: "${existingUser.outletName}".`, `স্টেশন অ্যাক্সেস সীমাবদ্ধ: আপনাকে "${outlet!.name}" থেকে বদলি করা হয়েছে। আপনি আপনার আগের আউটলেটে নিবন্ধন করতে পারবেন না। অনুগ্রহ করে আপনার নির্ধারিত স্টেশন নির্বাচন করুন: "${existingUser.outletName}"।`)
-        };
-      }
-
-      // If user was transferred and is activating under their new assigned station
-      if (existingUser.outletId === outlet!.id || existingUser.previousOutletAccessRevoked) {
-        const assignedOutlet = outlets.find((o) => o.id === existingUser.outletId) || outlet!;
-        const updatedUser: UserProfile = {
-          ...existingUser,
-          outletId: assignedOutlet.id,
-          outletName: assignedOutlet.name,
-          outletCode: assignedOutlet.code,
-          username: cleanUsername || existingUser.username,
-          password: '',
-          mustChangePin: isValidPin(password) ? false : existingUser.mustChangePin,
-          fullName: fullName.trim() || existingUser.fullName,
-          phone: phone.trim() || existingUser.phone,
-          avatarUrl: avatarUrl || existingUser.avatarUrl,
-          previousOutletAccessRevoked: false,
-          lastLoginAt: new Date().toISOString()
-        };
-
-        setUsers((prev) => prev.map((u) => (u.id === existingUser.id ? updatedUser : u)));
-        // User-chosen PIN (if supplied) is hashed via set_user_pin;
-        // without one, the existing PIN is left untouched. No defaults.
-        SupabaseService.saveUserProfile(updatedUser, isValidPin(password) ? { pin: password.trim() } : undefined);
-
-        if (autoLogin) {
-          setCurrentUser(updatedUser);
-          setCurrentAdmin(null);
-          setAuthMode('USER');
-          setActiveNavTab('dashboard');
-        }
-
-        addAuditEntry('USER_SIGNUP', L(`Transferred AFO ${updatedUser.fullName} activated new station credentials for ${assignedOutlet.name}`, `বদলিকৃত AFO ${updatedUser.fullName} ${assignedOutlet.name}-এর জন্য নতুন স্টেশন তথ্য সক্রিয় করেছেন`), assignedOutlet.name);
-        showToast({ message: L(`Station credentials activated for ${assignedOutlet.name}!`, `${assignedOutlet.name}-এর জন্য স্টেশন তথ্য সক্রিয় হয়েছে!`), type: 'success' });
-        return { success: true, user: updatedUser, message: L('Station credentials registered successfully.', 'স্টেশন তথ্য সফলভাবে নিবন্ধিত হয়েছে।') };
-      }
-
-      return { success: false, message: L('An account with this email address already exists. Please login.', 'এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।') };
-    }
-
-    if (cleanUsername && users.some((u) => u.username && u.username.toLowerCase() === cleanUsername)) {
-      return { success: false, message: L('This username is already taken. Please choose another username.', 'এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য ইউজারনেম বেছে নিন।') };
-    }
-
     if (!isValidPin(password)) {
       return { success: false, message: L('Please choose a 4-digit PIN for your account.', 'অনুগ্রহ করে আপনার অ্যাকাউন্টের জন্য ৪-সংখ্যার একটি PIN বেছে নিন।') };
     }
+    const cleanPin = password.trim();
 
-    const finalOutletCode = outletCode || outlet.code || 'BBL-OUT-101';
+    // Determine outlet by typed name or ID from the public outlets
+    // list. An unmatched typed outlet is created/assigned server-side
+    // by the signup_user RPC (no direct outlet insert from the client).
+    const typedOutletName = (outletName || '').trim();
+    const matchedOutlet = outlets.find((o) => o.id === outletId || (typedOutletName && o.name.toLowerCase() === typedOutletName.toLowerCase()));
+    const outlet = matchedOutlet || (!typedOutletName ? outlets[0] : undefined);
+
+    const result = await SupabaseService.signupUserRpc({
+      email: cleanEmail,
+      full_name: fullName.trim(),
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      username: cleanUsername,
+      pin: cleanPin,
+      password: cleanPin,
+      outlet_id: outlet?.id || outletId || null,
+      outletId: outlet?.id || outletId || null,
+      outlet_name: typedOutletName || outlet?.name || null,
+      outletName: typedOutletName || outlet?.name || null,
+      outlet_code: outletCode || outlet?.code || null,
+      outletCode: outletCode || outlet?.code || null,
+      district: district || null,
+      avatar_url: avatarUrl || null,
+      avatarUrl: avatarUrl || null
+    });
+
+    if (!result || !result.ok) {
+      if (result?.code === 'email_exists') {
+        return { success: false, message: L('An account with this email address already exists. Please login.', 'এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।') };
+      }
+      if (result?.code === 'username_taken') {
+        return { success: false, message: L('This username is already taken. Please choose another username.', 'এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য ইউজারনেম বেছে নিন।') };
+      }
+      if (result?.code === 'station_restricted') {
+        const formerOutletName = typedOutletName || outlet?.name || '';
+        const assignedOutletName = result.outlet_name || formerOutletName;
+        return {
+          success: false,
+          message: L(`Station Access Restricted: You have been transferred from "${formerOutletName}". You cannot register for your former outlet. Please select your assigned station: "${assignedOutletName}".`, `স্টেশন অ্যাক্সেস সীমাবদ্ধ: আপনাকে "${formerOutletName}" থেকে বদলি করা হয়েছে। আপনি আপনার আগের আউটলেটে নিবন্ধন করতে পারবেন না। অনুগ্রহ করে আপনার নির্ধারিত স্টেশন নির্বাচন করুন: "${assignedOutletName}"।`)
+        };
+      }
+      return { success: false, message: L('Signup failed. Please check the details entered.', 'সাইন আপ ব্যর্থ হয়েছে। অনুগ্রহ করে লেখা তথ্যগুলো যাচাই করুন।') };
+    }
+
+    const isReactivated = result.code === 'reactivated';
+    const finalOutletId = result.outlet_id || outlet?.id || '';
+    const finalOutletName = result.outlet_name || outlet?.name || typedOutletName;
+    const finalOutletCode = result.outlet_code || outletCode || outlet?.code || 'BBL-OUT-101';
     const generatedEmployeeId = `BBL-AFO-${Math.floor(10000 + Math.random() * 90000)}`;
 
+    // If the RPC assigned an outlet that is not in the public list
+    // yet, add it locally so the UI can show it right away.
+    if (finalOutletId && !outlets.some((o) => o.id === finalOutletId)) {
+      const assignedOutlet: BRACBankOutlet = {
+        id: finalOutletId,
+        code: finalOutletCode,
+        name: finalOutletName,
+        district: district || outlet?.district || 'Dhaka',
+        division: outlet?.division || 'Dhaka',
+        zone: outlet?.zone || 'Operations Division',
+        managerName: outlet?.managerName || 'Branch Manager',
+        contactNumber: outlet?.contactNumber || '+880 1700-000000',
+        address: outlet?.address || `${finalOutletName}, BRAC Bank Agent Banking`,
+        isActive: true
+      };
+      setOutlets((prev) => [assignedOutlet, ...prev.filter((o) => o.id !== assignedOutlet.id)]);
+    }
+
     const newUser: UserProfile = {
-      id: createUniqueId('USR-AFO'),
+      id: result.user_id || createUniqueId('USR-AFO'),
       email: cleanEmail,
-      username: cleanUsername,
+      username: result.username || cleanUsername,
       password: '',
       mustChangePin: false,
       fullName: fullName.trim(),
       phone: phone.trim(),
       avatarUrl: avatarUrl || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-            outletId: outlet.id,
-      outletName: outlet.name,
+      outletId: finalOutletId,
+      outletName: finalOutletName,
       outletCode: finalOutletCode,
-      outletLocation: outlet.address,
+      outletLocation: outlet?.address || '',
       district: district || '',
-      employeeId: generatedEmployeeId,
+      employeeId: result.employee_id || generatedEmployeeId,
       designation: 'Assistant Field Officer (AFO)',
       yearsOfService: 0.1,
-      bio: `Assistant Field Officer stationed at ${outlet.name} (${finalOutletCode}). Dedicated to customer KYC validation, card dispatches, and cheque book records.`,
+      bio: `Assistant Field Officer stationed at ${finalOutletName} (${finalOutletCode}). Dedicated to customer KYC validation, card dispatches, and cheque book records.`,
       bloodGroup: 'B+',
       emergencyContact: '+880 1700-000000 (Family)',
-      supervisorName: outlet.managerName,
+      supervisorName: outlet?.managerName || 'Branch Manager',
       role: 'USER',
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
       lastLoginAt: new Date().toISOString()
     };
 
-    setUsers((prev) => [newUser, ...prev]);
-    SupabaseService.saveUserProfile(newUser, { pin: password.trim() });
+    setUsers((prev) => [newUser, ...prev.filter((u) => u.id !== newUser.id)]);
+
+    if (isReactivated) {
+      addAuditEntry('USER_SIGNUP', L(`Transferred AFO ${newUser.fullName} activated new station credentials for ${finalOutletName}`, `বদলিকৃত AFO ${newUser.fullName} ${finalOutletName}-এর জন্য নতুন স্টেশন তথ্য সক্রিয় করেছেন`), finalOutletName);
+      showToast({ message: L(`Station credentials activated for ${finalOutletName}!`, `${finalOutletName}-এর জন্য স্টেশন তথ্য সক্রিয় হয়েছে!`), type: 'success' });
+    } else {
+      addAuditEntry('USER_SIGNUP', L(`New AFO registered: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}) assigned to ${finalOutletName}`, `নতুন AFO নিবন্ধিত: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}), ${finalOutletName}-এ নিযুক্ত`), finalOutletName);
+
+      try {
+        confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
+      } catch {
+        // safe fallback
+      }
+
+      showToast({ message: L(`Account created successfully! Welcome, ${newUser.fullName}.`, `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! স্বাগতম, ${newUser.fullName}।`), type: 'success' });
+    }
 
     if (autoLogin) {
-      setCurrentUser(newUser);
-      setCurrentAdmin(null);
-      setAuthMode('USER');
-      setActiveNavTab('dashboard');
-    }
-
-    addAuditEntry('USER_SIGNUP', L(`New AFO registered: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}) assigned to ${outlet.name}`, `নতুন AFO নিবন্ধিত: ${newUser.fullName} (@${newUser.username}, ${newUser.employeeId}), ${outlet.name}-এ নিযুক্ত`), outlet.name);
-    
-    try {
-      confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
-    } catch {
-      // safe fallback
-    }
-
-    showToast({ message: L(`Account created successfully! Welcome, ${newUser.fullName}.`, `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! স্বাগতম, ${newUser.fullName}।`), type: 'success' });
-    return { success: true, user: newUser };
-  };
-
-  // Reset User Credentials (Password / Username / Avatar Recovery)
-  const resetUserCredentials = (
-    identifier: string,
-    data: { newPassword: string; newUsername?: string; avatarUrl?: string } | string
-  ) => {
-    const cleanId = (identifier || '').trim().toLowerCase();
-    const cleanDigitsId = cleanId.replace(/[\s-+()]/g, '');
-
-    const userIndex = users.findIndex(
-      (u) =>
-        (u.username && u.username.toLowerCase() === cleanId) ||
-        u.email.toLowerCase() === cleanId ||
-        (u.phone && u.phone.replace(/[\s-+()]/g, '') === cleanDigitsId)
-    );
-
-    if (userIndex === -1) {
-      return {
-        success: false,
-        message: L('No registered user found matching this Gmail or Phone number.', 'এই Gmail বা ফোন নম্বরের সাথে মিলে এমন কোনো নিবন্ধিত ব্যবহারকারী পাওয়া যায়নি।')
-      };
-    }
-
-    const matchedUser = users[userIndex];
-    const newPass = typeof data === 'string' ? data : data.newPassword;
-    const requestedUsername = typeof data === 'object' && data.newUsername ? data.newUsername.trim().toLowerCase() : matchedUser.username;
-    const requestedAvatar = typeof data === 'object' && data.avatarUrl ? data.avatarUrl : matchedUser.avatarUrl;
-
-    // Check if new username conflicts with another user
-    if (requestedUsername && requestedUsername !== matchedUser.username) {
-      const usernameExists = users.some((u, idx) => idx !== userIndex && u.username?.toLowerCase() === requestedUsername);
-      if (usernameExists) {
+      const loginResult = await loginUserWithCredentials(cleanEmail, cleanPin);
+      if (!loginResult.success) {
         return {
-          success: false,
-          message: L(`The username "${requestedUsername}" is already in use by another account. Please choose a different username.`, `"${requestedUsername}" ইউজারনেমটি অন্য একটি অ্যাকাউন্টে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য ইউজারনেম বেছে নিন।`)
+          success: true,
+          user: newUser,
+          message: loginResult.message || (isReactivated ? L('Station credentials registered successfully.', 'স্টেশন তথ্য সফলভাবে নিবন্ধিত হয়েছে।') : undefined)
         };
       }
     }
 
-    if (!isValidPin(newPass)) {
-      return {
-        success: false,
-        message: L('Please choose a 4-digit PIN.', 'অনুগ্রহ করে ৪-সংখ্যার একটি PIN বেছে নিন।')
-      };
-    }
-
-    const updatedUser: UserProfile = {
-      ...matchedUser,
-      username: requestedUsername || matchedUser.username,
-      password: '',
-      mustChangePin: false,
-      avatarUrl: requestedAvatar || matchedUser.avatarUrl
-    };
-
-    const newUsers = [...users];
-    newUsers[userIndex] = updatedUser;
-    setUsers(newUsers);
-    SupabaseService.saveUserProfile(updatedUser, { pin: newPass.trim() });
-
-    addAuditEntry('USER_PASSWORD_RESET', L(`Profile credentials updated for AFO ${matchedUser.fullName} (@${updatedUser.username})`, `AFO ${matchedUser.fullName}-এর প্রোফাইল তথ্য আপডেট হয়েছে (@${updatedUser.username})`));
-    showToast({ message: L(`Credentials updated successfully for ${matchedUser.fullName}. You can now login.`, `${matchedUser.fullName}-এর তথ্য সফলভাবে আপডেট হয়েছে। এখন আপনি লগইন করতে পারবেন।`), type: 'success' });
-
     return {
       success: true,
-      username: updatedUser.username || matchedUser.email,
-      message: L('Account updated successfully! Your username is: ', 'অ্যাকাউন্ট সফলভাবে আপডেট হয়েছে! আপনার ইউজারনেম: ') + (updatedUser.username || matchedUser.email)
+      user: newUser,
+      message: isReactivated ? L('Station credentials registered successfully.', 'স্টেশন তথ্য সফলভাবে নিবন্ধিত হয়েছে।') : undefined
     };
   };
 
-  // User submits a password reset request directly to Central Admin
-  const requestPasswordResetFromAdmin = (data: {
+  // User submits a password reset request directly to Central Admin.
+  // Recorded server-side via the request_password_reset RPC (which
+  // also notifies the admin); no direct notification insert here.
+  const requestPasswordResetFromAdmin = async (data: {
     fullName: string;
     emailOrPhone: string;
     outletId?: string;
@@ -1482,7 +1514,8 @@ if (sessionStatus.isActive) {
     const cleanEmailOrPhone = (data.emailOrPhone || '').trim();
     const cleanName = (data.fullName || '').trim();
 
-    // Find if user already exists
+    // Find if user already exists (only possible while logged in;
+    // before login the server matches the account instead)
     const cleanSearch = cleanEmailOrPhone.toLowerCase();
     const cleanDigits = cleanEmailOrPhone.replace(/[\s-+()]/g, '');
     const matchedUser = users.find(
@@ -1492,31 +1525,55 @@ if (sessionStatus.isActive) {
         (u.phone && u.phone.replace(/[\s-+()]/g, '') === cleanDigits)
     );
 
-    const newRequest: PasswordResetRequest = {
-      id: createUniqueId('REQ-RST'),
+    const requestFields = {
       userId: matchedUser?.id,
       fullName: cleanName || matchedUser?.fullName || 'Station Officer',
       emailOrPhone: cleanEmailOrPhone,
-      outletId: data.outletId || matchedUser?.outletId || outlets[0].id,
-      outletName: data.outletName || matchedUser?.outletName || outlets[0].name,
+      outletId: data.outletId || matchedUser?.outletId || outlets[0]?.id,
+      outletName: data.outletName || matchedUser?.outletName || outlets[0]?.name,
       outletCode: data.outletCode || matchedUser?.outletCode || 'BBL-OUT-101',
-      userNote: data.userNote || L('User forgot password/username and requested reset from Central Admin.', 'ব্যবহারকারী পাসওয়ার্ড/ইউজারনেম ভুলে গেছেন এবং সেন্ট্রাল অ্যাডমিনের কাছে রিসেটের অনুরোধ করেছেন।'),
+      userNote: data.userNote || L('User forgot password/username and requested reset from Central Admin.', 'ব্যবহারকারী পাসওয়ার্ড/ইউজারনেম ভুলে গেছেন এবং সেন্ট্রাল অ্যাডমিনের কাছে রিসেটের অনুরোধ করেছেন।')
+    };
+
+    const result = await SupabaseService.requestPasswordResetRpc({
+      user_id: requestFields.userId || null,
+      userId: requestFields.userId || null,
+      full_name: requestFields.fullName,
+      fullName: requestFields.fullName,
+      email_or_phone: requestFields.emailOrPhone,
+      emailOrPhone: requestFields.emailOrPhone,
+      outlet_id: requestFields.outletId || null,
+      outletId: requestFields.outletId || null,
+      outlet_name: requestFields.outletName || null,
+      outletName: requestFields.outletName || null,
+      outlet_code: requestFields.outletCode || null,
+      outletCode: requestFields.outletCode || null,
+      user_note: requestFields.userNote,
+      userNote: requestFields.userNote
+    });
+
+    if (!result || !result.ok) {
+      return {
+        success: false,
+        requestId: '',
+        message: L('Could not submit reset request.', 'রিসেট অনুরোধ জমা দেওয়া যায়নি।')
+      };
+    }
+
+    const newRequest: PasswordResetRequest = {
+      id: result.request_id || createUniqueId('REQ-RST'),
+      userId: requestFields.userId,
+      fullName: requestFields.fullName,
+      emailOrPhone: requestFields.emailOrPhone,
+      outletId: requestFields.outletId,
+      outletName: requestFields.outletName,
+      outletCode: requestFields.outletCode,
+      userNote: requestFields.userNote,
       requestedAt: new Date().toISOString(),
       status: 'PENDING'
     };
 
-    setPasswordResetRequests((prev) => [newRequest, ...prev]);
-    SupabaseService.savePasswordResetRequest(newRequest);
-
-    // Send a station notification to Admin ONLY (will not appear in user notification list)
-    sendNotificationNote({
-      title: L(`🔑 Password Reset Request: ${newRequest.fullName}`, `🔑 পাসওয়ার্ড রিসেট অনুরোধ: ${newRequest.fullName}`),
-      message: L(`${newRequest.fullName} (${newRequest.emailOrPhone}, Outlet: ${newRequest.outletName}) submitted a password reset request. Note: ${newRequest.userNote}`, `${newRequest.fullName} (${newRequest.emailOrPhone}, আউটলেট: ${newRequest.outletName}) পাসওয়ার্ড রিসেটের অনুরোধ জমা দিয়েছেন। নোট: ${newRequest.userNote}`),
-      type: 'ALERT',
-      priority: 'HIGH',
-      targetAudience: 'ADMIN_ONLY',
-      linkTab: 'users'
-    });
+    setPasswordResetRequests((prev) => [newRequest, ...prev.filter((r) => r.id !== newRequest.id)]);
 
     addAuditEntry(
       'PASSWORD_RESET_REQUESTED',
@@ -1775,136 +1832,40 @@ if (sessionStatus.isActive) {
     return { success: true, message: L('User profile updated successfully.', 'ব্যবহারকারীর প্রোফাইল সফলভাবে আপডেট হয়েছে।') };
   };
 
-  // Reset Admin Credentials (Password / Username / Avatar)
-  const resetAdminCredentials = (
-    identifier: string,
-    data: { newPassword: string; newUsername?: string; avatarUrl?: string } | string
-  ) => {
-    const cleanId = (identifier || '').trim().toLowerCase();
-    const cleanDigitsId = cleanId.replace(/[\s-+()]/g, '');
-
-    const adminIndex = admins.findIndex(
-      (a) =>
-        a.username.toLowerCase() === cleanId ||
-        a.email.toLowerCase() === cleanId ||
-        (a.phone && a.phone.replace(/[\s-+()]/g, '') === cleanDigitsId)
-    );
-
-    if (adminIndex === -1 && cleanId !== 'admin' && !cleanId.includes('admin')) {
-      return {
-        success: false,
-        message: L('No admin account found matching this Gmail or Phone number.', 'এই Gmail বা ফোন নম্বরের সাথে মিলে এমন কোনো অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।')
-      };
-    }
-
-    const defaultMasterAdmin: AdminAccount = {
-      id: 'ADM-CENTRAL-001',
-      email: 'central.admin@bracbank.com',
-      username: 'admin',
-      pinHash: '2525',
-      password: '2525',
-      fullName: 'Master Administrator',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      isMainAdmin: true,
-      permissions: ['VIEW_ALL', 'MANAGE_USERS', 'DELEGATE_ADMINS', 'EXPORT_DATA', 'MODIFY_OUTLETS', 'AUDIT_LOGS', 'SYSTEM_CONFIG'],
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString(),
-      lastLoginAt: new Date().toISOString()
-    };
-
-    const targetIndex = adminIndex !== -1 ? adminIndex : 0;
-    const targetAdmin = admins[targetIndex] || defaultMasterAdmin;
-    const newPass = typeof data === 'string' ? data : data.newPassword;
-    const requestedUsername = typeof data === 'object' && data.newUsername ? data.newUsername.trim().toLowerCase() : targetAdmin.username;
-    const requestedAvatar = typeof data === 'object' && data.avatarUrl ? data.avatarUrl : targetAdmin.avatarUrl;
-
-    const updatedAdmin: AdminAccount = {
-      ...targetAdmin,
-      username: requestedUsername || targetAdmin.username,
-      password: newPass,
-      pinHash: newPass,
-      avatarUrl: requestedAvatar || targetAdmin.avatarUrl
-    };
-
-    const newAdmins = [...admins];
-    if (adminIndex !== -1) {
-      newAdmins[targetIndex] = updatedAdmin;
-    } else {
-      newAdmins.push(updatedAdmin);
-    }
-    setAdmins(newAdmins);
-    SupabaseService.saveAdminAccount(updatedAdmin);
-
-    addAuditEntry('ADMIN_PASSWORD_RESET', L(`Admin credentials updated for ${targetAdmin.fullName} (@${updatedAdmin.username})`, `${targetAdmin.fullName}-এর অ্যাডমিন তথ্য আপডেট হয়েছে (@${updatedAdmin.username})`));
-    showToast({ message: L(`Admin credentials updated successfully. Username: ${updatedAdmin.username}`, `অ্যাডমিন তথ্য সফলভাবে আপডেট হয়েছে। ইউজারনেম: ${updatedAdmin.username}`), type: 'success' });
-
-    return {
-      success: true,
-      username: updatedAdmin.username,
-      message: L(`Admin credentials updated successfully! Username: ${updatedAdmin.username}`, `অ্যাডমিন তথ্য সফলভাবে আপডেট হয়েছে! ইউজারনেম: ${updatedAdmin.username}`)
-    };
-  };
-
-  // Direct 1-Click Admin Login (Protected)
-  const loginAdminDirectly = () => {
-    const defaultMasterAdmin: AdminAccount = {
-      id: 'ADM-CENTRAL-001',
-      email: 'central.admin@bracbank.com',
-      username: 'admin',
-      pinHash: '2525',
-      password: '2525',
-      fullName: 'Master Administrator',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      isMainAdmin: true,
-      permissions: ['VIEW_ALL', 'MANAGE_USERS', 'DELEGATE_ADMINS', 'EXPORT_DATA', 'MODIFY_OUTLETS', 'AUDIT_LOGS', 'SYSTEM_CONFIG'],
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString(),
-      lastLoginAt: new Date().toISOString()
-    };
-
-    const admin = admins[0] || defaultMasterAdmin;
-    const updatedAdmin = {
-      ...admin,
-      lastLoginAt: new Date().toISOString()
-    };
-
-    SupabaseService.saveAdminAccount(updatedAdmin);
-
-    setAdmins((prev) => {
-      const exists = prev.some((a) => a.id === updatedAdmin.id);
-      return exists ? prev.map((a) => (a.id === updatedAdmin.id ? updatedAdmin : a)) : [updatedAdmin, ...prev];
-    });
-    setCurrentAdmin(updatedAdmin);
-    setCurrentUser(null);
-    setAuthMode('ADMIN');
-    setActiveNavTab('dashboard');
-    addAuditEntry('ADMIN_LOGIN_SUCCESS', L(`Admin ${admin.fullName} logged into Master Control Center`, `অ্যাডমিন ${admin.fullName} মাস্টার কন্ট্রোল সেন্টারে লগইন করেছেন`));
-    showToast({ message: L(`Authenticated as ${admin.fullName} (Master Administrator)`, `${admin.fullName} হিসেবে যাচাই সম্পন্ন (মাস্টার অ্যাডমিনিস্ট্রেটর)`), type: 'success' });
-    return { success: true };
-  };
-
-    // Converts a 4-digit PIN into the actual password stored in Supabase Auth (keeps the 4-digit PIN UX unchanged)
-  const derivePinPassword = (username: string, pin: string) => `Bank-${username}-${pin}!Key`;
-
   // Admin PIN / Password Login (verified via Supabase Auth)
     const loginAdminByPin = async (username?: string, pin?: string) => {
     const cleanUser = (username || '').trim().toLowerCase();
     const cleanPin = (pin || '').trim();
 
-    // Find the admin record by username (password is now verified by Supabase Auth below)
-    const matchingAdmin = admins.find((a) => a.username.toLowerCase() === cleanUser);
+    // Resolve the admin's Supabase Auth email via the resolve_login
+    // RPC (no admins list is loaded before login). Fall back to the
+    // in-memory admins list if it is already loaded (e.g. re-login
+    // within the same page session).
+    let authEmail: string | null = null;
+    let resolvedUsername = cleanUser;
+    const resolved = await SupabaseService.resolveLogin(cleanUser);
+    if (resolved?.kind === 'admin' && resolved.auth_email) {
+      authEmail = resolved.auth_email;
+      resolvedUsername = (resolved.username || cleanUser).trim().toLowerCase();
+    } else {
+      const matchingAdmin = admins.find((a) => a.username.toLowerCase() === cleanUser);
+      if (matchingAdmin) {
+        authEmail = matchingAdmin.email;
+        resolvedUsername = matchingAdmin.username.toLowerCase();
+      }
+    }
 
-    if (!matchingAdmin) {
+    if (!authEmail) {
       addAuditEntry('ADMIN_AUTH_FAILED', L(`Failed admin login attempt with user: "${username}"`, `ব্যর্থ অ্যাডমিন লগইন চেষ্টা, ব্যবহারকারী: "${username}"`));
-      return { 
-        success: false, 
-        message: L('Invalid admin credentials. Access denied.', 'ভুল অ্যাডমিন তথ্য। অ্যাক্সেস অস্বীকার করা হয়েছে।') 
+      return {
+        success: false,
+        message: L('Invalid admin credentials. Access denied.', 'ভুল অ্যাডমিন তথ্য। অ্যাক্সেস অস্বীকার করা হয়েছে।')
       };
     }
 
     // Real security check: verify the password against Supabase Auth (not local plain-text data)
-       const derivedPassword = derivePinPassword(matchingAdmin.username.toLowerCase(), cleanPin);
-    const authResult = await SupabaseService.signInWithAuth(matchingAdmin.email, derivedPassword);
+       const derivedPassword = derivePinPassword(resolvedUsername, cleanPin);
+    const authResult = await SupabaseService.signInWithAuth(authEmail, derivedPassword);
     if (!authResult.success) {
       addAuditEntry('ADMIN_AUTH_FAILED', L(`Failed admin login attempt with user: "${username}"`, `ব্যর্থ অ্যাডমিন লগইন চেষ্টা, ব্যবহারকারী: "${username}"`));
       return {
@@ -1913,9 +1874,31 @@ if (sessionStatus.isActive) {
       };
     }
 
-    const admin = matchingAdmin;
+    // Authenticated: now load the full dataset and find this admin.
+    const cloudData = await SupabaseService.fetchAllData();
+    if (cloudData) {
+      await applyCloudData(cloudData);
+    }
+
+    const admin = (cloudData?.admins || []).find(
+      (a: any) =>
+        (a.username && a.username.toLowerCase() === resolvedUsername) ||
+        (a.email && authEmail && a.email.toLowerCase() === authEmail.toLowerCase())
+    ) || admins.find((a) => a.username.toLowerCase() === resolvedUsername);
+
+    if (!admin) {
+      await signOutAuth();
+      clearSensitiveData();
+      addAuditEntry('ADMIN_AUTH_FAILED', L(`Failed admin login attempt with user: "${username}"`, `ব্যর্থ অ্যাডমিন লগইন চেষ্টা, ব্যবহারকারী: "${username}"`));
+      return {
+        success: false,
+        message: L('Invalid admin credentials. Access denied.', 'ভুল অ্যাডমিন তথ্য। অ্যাক্সেস অস্বীকার করা হয়েছে।')
+      };
+    }
 
        if (admin.status === 'SUSPENDED') {
+      await signOutAuth();
+      clearSensitiveData();
       return { success: false, message: L('This Admin access has been revoked or suspended.', 'এই অ্যাডমিন অ্যাক্সেস বাতিল বা স্থগিত করা হয়েছে।') };
     }
 
@@ -1935,6 +1918,8 @@ if (sessionStatus.isActive) {
     // Real-time Single-Session Check: another browser/tab still active হলে login block
     const adminSessionStatus = await SupabaseService.checkAdminActiveSession(admin.id);
     if (adminSessionStatus.isActive) {
+      await signOutAuth();
+      clearSensitiveData();
       return {
         success: false,
         message: L(`Already logged in: ${admin.fullName}, this Admin account is currently active on another browser/tab. Please log out there first.`, `ইতিমধ্যে লগইন করা আছে: ${admin.fullName}, এই অ্যাডমিন অ্যাকাউন্টটি অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে আগে সেখান থেকে লগআউট করুন।`)
@@ -1967,75 +1952,29 @@ if (sessionStatus.isActive) {
     return { success: true };
   };
 
-  // First time Admin setup
-  const setupFirstTimeAdmin = ({
-    email,
-    fullName,
-    username,
-    pin
-  }: {
-    email: string;
-    fullName: string;
-    username: string;
-    pin: string;
-  }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanUsername = username.trim().toLowerCase();
-
-    if (admins.some((a) => a.username.toLowerCase() === cleanUsername)) {
-      return { success: false, message: L('Username is already taken. Choose another username.', 'ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অন্য ইউজারনেম বেছে নিন।') };
-    }
-
-    const newAdmin: AdminAccount = {
-      id: createUniqueId('ADM'),
-      email: cleanEmail,
-      username: cleanUsername,
-      pinHash: pin,
-      fullName: fullName.trim(),
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      isMainAdmin: admins.length === 0,
-      permissions: ['VIEW_ALL', 'MANAGE_USERS', 'DELEGATE_ADMINS', 'EXPORT_DATA', 'MODIFY_OUTLETS', 'AUDIT_LOGS', 'SYSTEM_CONFIG'],
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString(),
-      lastLoginAt: new Date().toISOString()
-    };
-
-    setAdmins((prev) => [newAdmin, ...prev]);
-    setCurrentAdmin(newAdmin);
-    setCurrentUser(null);
-    setAuthMode('ADMIN');
-    setActiveNavTab('dashboard');
-    addAuditEntry('ADMIN_SETUP', L(`New Admin configured: ${newAdmin.fullName} (@${newAdmin.username})`, `নতুন অ্যাডমিন সেটআপ হয়েছে: ${newAdmin.fullName} (@${newAdmin.username})`));
-    showToast({ message: L(`Admin security setup complete! Welcome ${newAdmin.fullName}`, `অ্যাডমিন সিকিউরিটি সেটআপ সম্পন্ন! স্বাগতম ${newAdmin.fullName}`), type: 'success' });
-    return { success: true };
-  };
-
-    const logout = () => {
-          try {
-      if (currentUser) {
-        sessionStorage.removeItem('brac_afo_active_user_id');
-      }
+    const logout = async () => {
+    try {
+      sessionStorage.removeItem('brac_afo_active_user_id');
+      sessionStorage.removeItem('brac_admin_active_id');
     } catch {
       // Ignore sessionStorage errors.
     }
-      
+
+    // Mark presence offline while the Auth session is still valid,
+    // then always sign out of Supabase Auth (user and admin alike).
     if (currentUser) {
       addAuditEntry('USER_LOGOUT', L(`AFO ${currentUser.fullName} logged out.`, `AFO ${currentUser.fullName} লগআউট করেছেন।`));
       const offlineUser = { ...currentUser, isOnline: false };
-      setUsers((prev) => prev.map((u) => (u.id === offlineUser.id ? offlineUser : u)));
-      SupabaseService.saveUserProfile(offlineUser);
-        } else if (currentAdmin) {
+      await SupabaseService.saveUserProfile(offlineUser);
+    } else if (currentAdmin) {
       addAuditEntry('ADMIN_LOGOUT', L(`Admin ${currentAdmin.fullName} logged out.`, `অ্যাডমিন ${currentAdmin.fullName} লগআউট করেছেন।`));
-      SupabaseService.setAdminOffline(currentAdmin.id);
-      try {
-        sessionStorage.removeItem('brac_admin_active_id');
-      } catch {
-        // Ignore sessionStorage errors.
-      }
-      if (supabase) {
-        supabase.auth.signOut().catch(() => {});
-      }
+      await SupabaseService.setAdminOffline(currentAdmin.id);
     }
+    await signOutAuth();
+
+    // Clear every sensitive dataset; only the public outlets list
+    // stays for the login/signup screens.
+    clearSensitiveData();
     setCurrentUser(null);
     setCurrentAdmin(null);
     setAuthMode('NONE');
@@ -4401,13 +4340,9 @@ if (sessionStatus.isActive) {
         loginWithGoogle: loginUserByEmail,
         signUpUser,
         signupWithGoogle: signUpUser,
-        resetUserCredentials,
-        resetAdminCredentials,
+        resolveLoginIdentifier,
         loginAdminByPin,
         loginAdminWithPin: loginAdminByPin,
-        loginAdminDirectly,
-        setupFirstTimeAdmin,
-        setupAdminWithPin: setupFirstTimeAdmin,
         logout,
         
         // User operations and aliases

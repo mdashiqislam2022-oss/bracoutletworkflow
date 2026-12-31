@@ -759,8 +759,8 @@ export const AuthPage: React.FC = () => {
     signUpUser,
     loginAdminByPin,
         requestPasswordResetFromAdmin,
+    resolveLoginIdentifier,
     outlets,
-    admins,
     userPreferences,
     isCloudDataLoaded
   } = useApp();
@@ -1009,13 +1009,13 @@ export const AuthPage: React.FC = () => {
     setIsLoggingIn(true);
 
         setTimeout(async () => {
-      // Only attempt admin verification when the identifier matches an
-      // admin username (incl. delegated admins) — normal users never
-      // trigger an admin attempt or audit entry.
-      const matchesAdmin = (admins || []).some(
-        (a: any) => a.username && a.username.toLowerCase() === cleanId.toLowerCase()
-      );
-      if (matchesAdmin) {
+      // Only attempt admin verification when the identifier resolves
+      // to an admin account (incl. delegated admins) — normal users
+      // never trigger an admin attempt or audit entry. Resolution is
+      // server-side via the resolve_login RPC; no admins list is
+      // loaded before login.
+      const resolved = await resolveLoginIdentifier(cleanId);
+      if (resolved?.kind === 'admin') {
         const adminRes = await loginAdminByPin(cleanId, cleanPass);
         if (adminRes.success) {
           persistRemembered(cleanId, cleanPass, rememberMe);
@@ -1100,8 +1100,8 @@ export const AuthPage: React.FC = () => {
 
     setIsSigningUp(true);
 
-    setTimeout(() => {
-            const res = signUpUser({
+    setTimeout(async () => {
+            const res = await signUpUser({
         outletName: signupOutletName.trim(),
         outletCode: signupOutletCode.trim(),
         district: signupDistrict,
@@ -1146,7 +1146,7 @@ export const AuthPage: React.FC = () => {
   };
 
   // Handle Simplified Password Reset Request to Admin (Single Note Submission)
-  const handleSubmitResetRequestToAdmin = (e: React.FormEvent) => {
+  const handleSubmitResetRequestToAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -1157,7 +1157,7 @@ export const AuthPage: React.FC = () => {
       return;
     }
 
-    const res = requestPasswordResetFromAdmin({
+    const res = await requestPasswordResetFromAdmin({
       fullName: 'Field Officer (AFO)',
       emailOrPhone: loginIdentifier.trim() || 'Outlet User',
       userNote: cleanNote

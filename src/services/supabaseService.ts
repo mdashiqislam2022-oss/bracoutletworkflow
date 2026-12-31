@@ -34,6 +34,59 @@ export const setSupabaseServiceLanguage = (language: string) => {
   serviceLanguage = language === 'bn' ? 'bn' : 'en';
 };
 const L = (en: string, bn: string): string => (serviceLanguage === 'bn' ? bn : en);
+
+// Current Supabase Auth access token, tracked for the presence beacons
+// below (they fire outside the supabase-js client, e.g. on tab close,
+// so they cannot read the session themselves). Null when signed out;
+// the beacons then fall back to the anon key.
+let currentAccessToken: string | null = null;
+if (supabase) {
+  supabase.auth
+    .getSession()
+    .then(({ data }) => {
+      currentAccessToken = data.session?.access_token || null;
+    })
+    .catch(() => {});
+  supabase.auth.onAuthStateChange((_event, session) => {
+    currentAccessToken = session?.access_token || null;
+  });
+}
+
+// Result shapes of the security-definer auth RPCs (Security Step 3).
+// These are the only pre-login database calls the client makes.
+export interface ResolveLoginResult {
+  kind: 'admin' | 'user' | null;
+  auth_email?: string | null;
+  username?: string | null;
+  status?: string | null;
+  locked_until?: string | null;
+}
+
+export interface ProvisionUserAuthResult {
+  ok: boolean;
+  code?: string | null;
+  auth_email?: string | null;
+  user_id?: string | null;
+  username?: string | null;
+  status?: string | null;
+  locked_until?: string | null;
+}
+
+export interface SignupUserResult {
+  ok: boolean;
+  code?: 'created' | 'reactivated' | 'email_exists' | 'username_taken' | 'station_restricted' | 'invalid' | string | null;
+  user_id?: string | null;
+  outlet_id?: string | null;
+  outlet_name?: string | null;
+  outlet_code?: string | null;
+  username?: string | null;
+  employee_id?: string | null;
+}
+
+export interface RequestPasswordResetResult {
+  ok: boolean;
+  request_id?: string | null;
+}
 /**
  * Maps database snake_case or JSON record to TypeScript ChequeCardEntry
  */
@@ -1035,7 +1088,104 @@ export const SupabaseService = {
     }
   },
 
-  // Fetch all initial data
+  // Public pre-login data: outlets only, with the minimal columns the
+  // login/signup screens need. Everything else is fetched after login
+  // via fetchAllData(), once a Supabase Auth session exists.
+  async fetchPublicData(): Promise<{ outlets: BRACBankOutlet[] } | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('outlets')
+        .select('id, code, name, district, division, zone, manager_name, address, is_active, is_suspended, is_deleted, status')
+        .order('name', { ascending: true });
+      if (error) {
+        console.warn('Supabase public outlets fetch error:', error.message);
+        return null;
+      }
+      return { outlets: (data || []).map(mapDbToOutlet) };
+    } catch (err) {
+      console.warn('Supabase public fetch error:', err);
+      return null;
+    }
+  },
+
+  // Resolve a login identifier (username / email / phone) to its kind
+  // and Supabase Auth email via the resolve_login RPC. No credentials
+  // are checked here; this only routes the unified login form.
+  async resolveLogin(identifier: string): Promise<ResolveLoginResult | null> {
+    if (!this.isAvailable() || !supabase || !(identifier || '').trim()) return null;
+    try {
+      const { data, error } = await supabase.rpc('resolve_login', {
+        p_identifier: identifier.trim()
+      });
+      if (error) {
+        console.warn('Error resolving login identifier:', error.message);
+        return null;
+      }
+      return (data as ResolveLoginResult) || null;
+    } catch (err) {
+      console.warn('Unexpected error resolving login identifier:', err);
+      return null;
+    }
+  },
+
+  // Verify a user's PIN (hash + lockout in the DB) and provision/update
+  // their Supabase Auth login via the provision_user_auth RPC. On
+  // success the caller signs in with the returned auth_email and the
+  // derived password Bank-<lower username>-<pin>!Key.
+  async provisionUserAuth(identifier: string, pin: string): Promise<ProvisionUserAuthResult | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      const { data, error } = await supabase.rpc('provision_user_auth', {
+        p_identifier: (identifier || '').trim(),
+        p_pin: (pin || '').trim()
+      });
+      if (error) {
+        console.warn('Error provisioning user auth:', error.message);
+        return null;
+      }
+      return (data as ProvisionUserAuthResult) || null;
+    } catch (err) {
+      console.warn('Unexpected error provisioning user auth:', err);
+      return null;
+    }
+  },
+
+  // Self-registration via the signup_user RPC (creates or reactivates
+  // the profile and its outlet assignment server-side).
+  async signupUserRpc(payload: Record<string, any>): Promise<SignupUserResult | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      const { data, error } = await supabase.rpc('signup_user', { p: payload });
+      if (error) {
+        console.warn('Error signing up user via RPC:', error.message);
+        return null;
+      }
+      return (data as SignupUserResult) || null;
+    } catch (err) {
+      console.warn('Unexpected error signing up user:', err);
+      return null;
+    }
+  },
+
+  // Password-reset request via the request_password_reset RPC (the
+  // server records the request and notifies the admin).
+  async requestPasswordResetRpc(payload: Record<string, any>): Promise<RequestPasswordResetResult | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      const { data, error } = await supabase.rpc('request_password_reset', { p: payload });
+      if (error) {
+        console.warn('Error requesting password reset via RPC:', error.message);
+        return null;
+      }
+      return (data as RequestPasswordResetResult) || null;
+    } catch (err) {
+      console.warn('Unexpected error requesting password reset:', err);
+      return null;
+    }
+  },
+
+  // Fetch all initial data (post-login only)
   async fetchAllData() {
     if (!this.isAvailable() || !supabase) return null;
 
@@ -1797,7 +1947,7 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
         headers: {
           'Content-Type': 'application/json',
           apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
+          Authorization: `Bearer ${currentAccessToken || supabaseAnonKey}`,
           Prefer: 'return=minimal'
         },
         body: JSON.stringify({ is_online: false })
@@ -1865,7 +2015,7 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
         headers: {
           'Content-Type': 'application/json',
           apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
+          Authorization: `Bearer ${currentAccessToken || supabaseAnonKey}`,
           Prefer: 'return=minimal'
         },
         body: JSON.stringify({ is_online: false })
@@ -1885,7 +2035,10 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
     }
   },
 
-  // Save/Upsert Admin Account
+  // Save/Upsert Admin Account.
+  // Credential columns (pin_hash / password) are NEVER written: admin
+  // authentication lives in Supabase Auth, so a stale or forged local
+  // copy cannot overwrite it.
   async saveAdminAccount(admin: AdminAccount) {
     if (!this.isAvailable() || !supabase) return;
     try {
@@ -1894,8 +2047,6 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
         email: admin.email,
         phone: admin.phone,
         username: admin.username,
-        pin_hash: admin.pinHash,
-        password: admin.password,
         full_name: admin.fullName,
         avatar_url: admin.avatarUrl,
         is_main_admin: admin.isMainAdmin,
