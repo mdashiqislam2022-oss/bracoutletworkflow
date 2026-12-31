@@ -47,28 +47,65 @@ export const Sidebar: React.FC = () => {
   const userItemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pill, setPill] = useState<{ top: number; height: number; left: number; width: number } | null>(null);
   const [pillReady, setPillReady] = useState(false);
+  // During sidebar collapse/expand the pill must track the resizing layout
+  // instantly, otherwise it lags at the old (small) width like a blob.
+  const [pillResizing, setPillResizing] = useState(false);
+  const prevOpenRef = useRef(isSidebarOpen);
 
   const measurePill = () => {
     const nav = userNavRef.current;
     const btn = userItemRefs.current[activeNavTab];
     if (!nav || !btn) { setPill(null); return; }
-    const navRect = nav.getBoundingClientRect();
-    const btnRect = btn.getBoundingClientRect();
-    const bleed = isSidebarOpen ? 12 : 6;
+    // offset* values are layout-based (unaffected by transforms) and the
+    // nav is the buttons' offsetParent, so they are already nav-relative.
+    const bleed = isSidebarOpen ? 12 : 6; // aside horizontal padding
+    const left = isSidebarOpen ? 0 : btn.offsetLeft;
     const next = {
-      top: btnRect.top - navRect.top,
-      height: btnRect.height,
-      left: isSidebarOpen ? 0 : btnRect.left - navRect.left,
-      width: isSidebarOpen ? navRect.width + bleed : navRect.width - (btnRect.left - navRect.left) + bleed,
+      top: btn.offsetTop,
+      height: btn.offsetHeight,
+      left,
+      // Always span the full item width and bleed flush to the right edge.
+      width: Math.max(btn.offsetWidth, nav.clientWidth - left) + bleed,
     };
     setPill((prev) => (prev && Math.abs(prev.top - next.top) < 0.5 && Math.abs(prev.height - next.height) < 0.5 && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.width - next.width) < 0.5 ? prev : next));
   };
+  const measureRef = useRef(measurePill);
+  measureRef.current = measurePill;
 
   useLayoutEffect(() => { measurePill(); });
+
   useEffect(() => {
-    const raf = requestAnimationFrame(() => setPillReady(true));
-    window.addEventListener('resize', measurePill);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measurePill); };
+    if (prevOpenRef.current !== isSidebarOpen) {
+      prevOpenRef.current = isSidebarOpen;
+      setPillResizing(true);
+      // Re-measure through the 300ms width transition and once it settles.
+      const timers = [0, 60, 150, 320, 500].map((ms) =>
+        window.setTimeout(() => { measureRef.current(); if (ms >= 320) setPillResizing(false); }, ms)
+      );
+      return () => timers.forEach((t) => window.clearTimeout(t));
+    }
+  }, [isSidebarOpen]);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => { measureRef.current(); setPillReady(true); });
+    const onResize = () => measureRef.current();
+    window.addEventListener('resize', onResize);
+    // Recalc on every layout change: collapse/expand animation frames,
+    // font loading, language switch, window resize.
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && userNavRef.current) {
+      ro = new ResizeObserver(onResize);
+      ro.observe(userNavRef.current);
+      (Object.values(userItemRefs.current) as (HTMLButtonElement | null)[]).forEach((el) => { if (el) ro!.observe(el); });
+    }
+    if (document.fonts?.ready) document.fonts.ready.then(onResize).catch(() => {});
+    const settle = window.setTimeout(onResize, 600);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+      window.clearTimeout(settle);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -168,7 +205,7 @@ export const Sidebar: React.FC = () => {
             </div>
           )}
           <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            onClick={() => { setPillResizing(true); setIsSidebarOpen(!isSidebarOpen); }}
             title={isSidebarOpen ? (currentLang === 'bn' ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)' : 'Collapse Sidebar (Icons only)') : (currentLang === 'bn' ? 'সাইডবার প্রসারিত করুন (নাম দেখান)' : 'Expand Sidebar (Show names)')}
             aria-label={isSidebarOpen ? (currentLang === 'bn' ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)' : 'Collapse Sidebar (Icons only)') : (currentLang === 'bn' ? 'সাইডবার প্রসারিত করুন (নাম দেখান)' : 'Expand Sidebar (Show names)')}
                         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:outline-none ${
@@ -270,8 +307,8 @@ export const Sidebar: React.FC = () => {
                   height: pill.height,
                   width: pill.width,
                   transform: `translate(${pill.left}px, ${pill.top}px)`,
-                  transition: pillReady && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'transform 450ms cubic-bezier(0.22,1.2,0.36,1), width 300ms cubic-bezier(0.22,1,0.36,1), height 300ms ease'
+                  transition: pillReady && !pillResizing && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'transform 450ms cubic-bezier(0.22,1.2,0.36,1)'
                     : 'none',
                   willChange: 'transform',
                 }}
