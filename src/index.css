@@ -334,19 +334,21 @@ input[type='number'] {
    page returns by flipping over the top binding and landing in front,
    like a calendar page turning forward. */
 @keyframes calendar-tear-off {
-  0% { transform: translate(0, 0) rotate(0deg) rotateX(0deg) rotateY(0deg) skewX(0deg) scale(1); opacity: 1; filter: brightness(1) blur(0) drop-shadow(0 6px 8px rgba(0,0,0,0.25)); }
-  8% { transform: translate(1px, -4px) rotate(-1deg) rotateX(14deg) rotateY(-5deg) skewX(-0.8deg) scale(1); opacity: 1; filter: brightness(1.03) blur(0) drop-shadow(-2px 11px 10px rgba(0,0,0,0.30)); }
-  16% { transform: translate(6px, -2px) rotate(2.5deg) rotateX(28deg) rotateY(-17deg) skewX(-2deg) scale(1); opacity: 1; filter: brightness(0.96) blur(0) drop-shadow(-6px 17px 14px rgba(0,0,0,0.33)); }
-  26% { transform: translate(-8px, 18px) rotate(-5deg) rotateX(-8deg) rotateY(20deg) skewX(1.6deg) scale(0.995); opacity: 1; filter: brightness(1.06) blur(0) drop-shadow(5px 21px 15px rgba(0,0,0,0.30)); }
-  38% { transform: translate(13px, 48px) rotate(6.5deg) rotateX(20deg) rotateY(-26deg) skewX(-1.8deg) scale(0.99); opacity: 1; filter: brightness(0.94) blur(0) drop-shadow(-7px 25px 17px rgba(0,0,0,0.27)); }
-  50% { transform: translate(-15px, 82px) rotate(-8deg) rotateX(-16deg) rotateY(24deg) skewX(1.4deg) scale(0.985); opacity: 0.96; filter: brightness(1.05) blur(0) drop-shadow(7px 27px 18px rgba(0,0,0,0.24)); }
-  62% { transform: translate(12px, 118px) rotate(7deg) rotateX(17deg) rotateY(-21deg) skewX(-1.2deg) scale(0.978); opacity: 0.82; filter: brightness(0.97) blur(0.4px) drop-shadow(-5px 29px 19px rgba(0,0,0,0.20)); }
-  74% { transform: translate(-10px, 152px) rotate(-5.5deg) rotateX(-12deg) rotateY(16deg) skewX(1deg) scale(0.97); opacity: 0.58; filter: brightness(1.02) blur(0.9px) drop-shadow(4px 30px 20px rgba(0,0,0,0.15)); }
-  86% { transform: translate(7px, 184px) rotate(4deg) rotateX(9deg) rotateY(-11deg) skewX(-0.6deg) scale(0.962); opacity: 0.30; filter: brightness(1) blur(1.5px) drop-shadow(-2px 31px 21px rgba(0,0,0,0.09)); }
-  100% { transform: translate(-3px, 214px) rotate(-2deg) rotateX(-4deg) rotateY(6deg) skewX(0deg) scale(0.955); opacity: 0; filter: brightness(1) blur(2.2px) drop-shadow(0 32px 22px rgba(0,0,0,0)); }
+  /* corner peel: bottom-right corner lifts and curls first */
+  0% { transform-origin: 88% 94%; transform: translate(0,0) rotate(0deg) rotateX(0deg) rotateY(0deg) skewX(0deg) scale(1); opacity:1; filter:brightness(1) blur(0) drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+  10% { transform-origin: 88% 94%; transform: translate(-3px,-7px) rotate(-4deg) rotateX(22deg) rotateY(-18deg) skewX(-2deg) scale(1.01); opacity:1; filter:brightness(1.04) blur(0) drop-shadow(-8px 14px 12px rgba(0,0,0,.32)); }
+  20% { transform-origin: 70% 60%; transform: translate(4px,-12px) rotate(3deg) rotateX(34deg) rotateY(-28deg) skewX(-3deg) scale(1.01); opacity:1; filter:brightness(.95) blur(0) drop-shadow(-10px 20px 16px rgba(0,0,0,.34)); }
+  /* tears free diagonally, then elegant flutter fall */
+  32% { transform-origin: 50% 50%; transform: translate(-14px,16px) rotate(-7deg) rotateX(-10deg) rotateY(24deg) skewX(2deg) scale(.995); opacity:1; filter:brightness(1.07) blur(0) drop-shadow(7px 24px 17px rgba(0,0,0,.30)); }
+  45% { transform: translate(16px,52px) rotate(8deg) rotateX(24deg) rotateY(-30deg) skewX(-2deg) scale(.99); opacity:1; filter:brightness(.93) blur(0) drop-shadow(-9px 28px 19px rgba(0,0,0,.27)); }
+  58% { transform: translate(-18px,92px) rotate(-9deg) rotateX(-18deg) rotateY(27deg) skewX(1.6deg) scale(.984); opacity:.95; filter:brightness(1.06) blur(0) drop-shadow(8px 30px 20px rgba(0,0,0,.23)); }
+  70% { transform: translate(14px,132px) rotate(7.5deg) rotateX(19deg) rotateY(-24deg) skewX(-1.3deg) scale(.977); opacity:.78; filter:brightness(.97) blur(.5px) drop-shadow(-6px 31px 21px rgba(0,0,0,.18)); }
+  82% { transform: translate(-11px,168px) rotate(-6deg) rotateX(-13deg) rotateY(18deg) skewX(1deg) scale(.969); opacity:.48; filter:brightness(1.03) blur(1.1px) drop-shadow(5px 32px 22px rgba(0,0,0,.12)); }
+  92% { transform: translate(6px,198px) rotate(4deg) rotateX(9deg) rotateY(-12deg) skewX(-.6deg) scale(.96); opacity:.20; filter:brightness(1) blur(1.8px) drop-shadow(-2px 33px 23px rgba(0,0,0,.06)); }
+  100% { transform: translate(-3px,224px) rotate(-2deg) rotateX(-4deg) rotateY(7deg) skewX(0deg) scale(.952); opacity:0; filter:brightness(1) blur(2.6px) drop-shadow(0 34px 24px rgba(0,0,0,0)); }
 }
 .animate-calendar-tear {
-  animation: calendar-tear-off 1.45s cubic-bezier(0.37, 0.55, 0.45, 1) forwards;
+  animation: calendar-tear-off 1.6s cubic-bezier(0.33, 0.6, 0.4, 1) forwards;
   transform-style: preserve-3d;
   will-change: transform, opacity, filter;
 }
@@ -357,7 +359,7 @@ input[type='number'] {
   100% { opacity: 0; }
 }
 .animate-calendar-stub {
-  animation: calendar-stub-fade 1.45s ease-out forwards;
+  animation: calendar-stub-fade 1.6s ease-out forwards;
 }
 /* Return flip: the page starts folded up over the top binding (back of
    the paper facing us), swings forward over the top toward the viewer

@@ -48,7 +48,7 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const addDays = (d: Date, n: number) => { const c = new Date(d); c.setDate(c.getDate() + n); return c; };
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: boolean }> = ({ date, isBn, curl = 0, torn = false }) => {
+const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: boolean; peel?: number }> = ({ date, isBn, curl = 0, torn = false, peel = 0 }) => {
   const holiday = date.getDay() === 5 || date.getDay() === 6; // Fri / Sat
   const locale = isBn ? 'bn-BD' : 'en-GB';
   const monthYear = date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
@@ -83,6 +83,11 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
           {weekday}{holiday ? (isBn ? ' • ছুটির দিন' : ' • Holiday') : ''}
         </span>
       </div>
+      {/* diagonal peel shading: light rolls across the paper as the
+          bottom-right corner lifts and curls during drag / tear */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] transition-opacity duration-200"
+        style={{ opacity: Math.max(peel, torn ? 0.85 : 0),
+          background: `linear-gradient(${118 + peel * 40}deg, transparent ${58 - peel * 34}%, rgba(11,59,57,${0.10 + peel * 0.16}) ${72 - peel * 26}%, rgba(255,255,255,0.75) ${82 - peel * 20}%, rgba(214,205,182,0.9) 100%)` }} />
       {/* curled bottom-right corner, like a page about to be turned */}
       <span
         aria-hidden="true"
@@ -143,7 +148,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       setDrag({ x: 0, y: 0 });
       setPhase('idle');
       if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
-    }, 1450);
+    }, 1600);
   };
 
   // Real-time: watch for midnight, then auto tear to the new date.
@@ -165,7 +170,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
 
   const progress = Math.min(1, Math.max(0, (Math.abs(drag.x) + Math.max(0, -drag.y)) / 95));
   const topTransform = phase === 'dragging'
-    ? `translate(${drag.x * 0.75}px, ${drag.y * 0.55}px) rotate(${drag.x * 0.06 - progress * 7}deg) rotateX(${progress * 20}deg) rotateY(${-progress * 14}deg) skewX(${-progress * 3}deg)`
+    ? `translate(${drag.x * 0.7}px, ${drag.y * 0.5 - progress * 6}px) rotate(${drag.x * 0.05 - progress * 9}deg) rotateX(${progress * 26}deg) rotateY(${-progress * 22}deg) skewX(${-progress * 4}deg) scale(${1 + progress * 0.02})`
     : undefined;
 
   return (
@@ -218,12 +223,12 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
           className={`absolute inset-0 ${phase === 'tearing' ? 'animate-calendar-tear' : ''}`}
           style={{
             transform: topTransform,
-            transformOrigin: '18% 8%',
+            transformOrigin: phase === 'dragging' ? '88% 94%' : '88% 94%',
             transition: phase === 'idle' ? 'transform 0.35s cubic-bezier(0.22,1,0.36,1)' : undefined,
             filter: progress > 0 ? `drop-shadow(${-progress * 14}px ${progress * 16}px ${progress * 14}px rgba(0,0,0,0.35))` : undefined,
           }}
         >
-          <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} />
+          <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} peel={phase === 'dragging' ? progress : 0} />
         </div>
         {/* returning real-date page flips over the top binding and lands
             in front, like a calendar page turning forward (two-sided:
