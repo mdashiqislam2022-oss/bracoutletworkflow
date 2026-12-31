@@ -122,36 +122,47 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    appearance comes a fresh random 30s–1min after the previous
    one finishes (sometimes ~30s, sometimes up to a minute). */
 const PANDA_ANIMATION_MS = 11000;
-const CalendarPandaPeek: React.FC = () => {
+const CalendarPandaPeek: React.FC<{ summonSignal: number }> = ({ summonSignal }) => {
   const [visible, setVisible] = useState(false);
+  const [runId, setRunId] = useState(0);
+  const showTimerRef = useRef(0);
+  const hideTimerRef = useRef(0);
+
+  const scheduleNext = () => {
+    window.clearTimeout(showTimerRef.current);
+    const delay = 30000 + Math.random() * 30000; // random 30s–60s
+    showTimerRef.current = window.setTimeout(showPanda, delay);
+  };
+  const showPanda = () => {
+    window.clearTimeout(showTimerRef.current);
+    window.clearTimeout(hideTimerRef.current);
+    setRunId((id) => id + 1); // remount so the one-shot animation restarts
+    setVisible(true);
+    hideTimerRef.current = window.setTimeout(() => {
+      setVisible(false);
+      scheduleNext();
+    }, PANDA_ANIMATION_MS);
+  };
 
   useEffect(() => {
-    let showTimer = 0;
-    let hideTimer = 0;
-    let cancelled = false;
-    const scheduleNext = () => {
-      const delay = 30000 + Math.random() * 30000; // random 30s–60s
-      showTimer = window.setTimeout(() => {
-        if (cancelled) return;
-        setVisible(true);
-        hideTimer = window.setTimeout(() => {
-          if (cancelled) return;
-          setVisible(false);
-          scheduleNext();
-        }, PANDA_ANIMATION_MS);
-      }, delay);
-    };
     scheduleNext();
     return () => {
-      cancelled = true;
-      window.clearTimeout(showTimer);
-      window.clearTimeout(hideTimer);
+      window.clearTimeout(showTimerRef.current);
+      window.clearTimeout(hideTimerRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Small panda button: summon immediately and reset the random timer
+  // (the next automatic visit is scheduled after this one finishes).
+  useEffect(() => {
+    if (summonSignal > 0) showPanda();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summonSignal]);
 
   if (!visible) return null;
   return (
-    <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
+    <svg key={runId} aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
       <defs>
         <radialGradient id="calendar-panda-contact" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#062B29" stopOpacity="0.13" />
@@ -223,6 +234,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
   const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [hoverCurl, setHoverCurl] = useState(false);
+  const [pandaSummon, setPandaSummon] = useState(0);
   const dragRef = useRef<{ startX: number; startY: number; dx: number; dy: number; pointerId: number } | null>(null);
   const timersRef = useRef<number[]>([]);
   const baseRef = useRef(baseDate);
@@ -288,6 +300,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
 
   return (
     <div className="mt-4 flex items-end gap-2.5">
+      <div className="relative shrink-0">
       <div
         role="button"
         tabIndex={0}
@@ -321,7 +334,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek />}
+        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -372,6 +385,29 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
           ))}
           <span className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
         </div>
+      </div>
+      {!reducedMotion && (
+        <button
+          type="button"
+          onClick={() => setPandaSummon((n) => n + 1)}
+          aria-label={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
+          title={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
+          className="absolute -bottom-2 -left-2 z-40 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[16px] w-[16px]">
+            <circle cx="6" cy="6" r="3.4" fill="#262626" />
+            <circle cx="18" cy="6" r="3.4" fill="#262626" />
+            <ellipse cx="12" cy="13" rx="8" ry="7.4" fill="#FFFFFF" />
+            <ellipse cx="8.6" cy="12.2" rx="2.2" ry="2.9" fill="#262626" transform="rotate(-15 8.6 12.2)" />
+            <ellipse cx="15.4" cy="12.2" rx="2.2" ry="2.9" fill="#262626" transform="rotate(15 15.4 12.2)" />
+            <circle cx="8.6" cy="12.2" r="1" fill="#FFFFFF" />
+            <circle cx="15.4" cy="12.2" r="1" fill="#FFFFFF" />
+            <ellipse cx="12" cy="15.4" rx="1.5" ry="1.05" fill="#262626" />
+            <ellipse cx="6.2" cy="15.8" rx="1.5" ry="1" fill="#FDA4AF" opacity="0.9" />
+            <ellipse cx="17.8" cy="15.8" rx="1.5" ry="1" fill="#FDA4AF" opacity="0.9" />
+          </svg>
+        </button>
+      )}
       </div>
       <p className="hidden pb-1 text-[11px] font-semibold leading-snug text-teal-100/70 sm:block">
         {isBn ? 'পাতা টেনে ছিঁড়ে' : 'Drag the page'}
