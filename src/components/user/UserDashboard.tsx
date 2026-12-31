@@ -1396,9 +1396,11 @@ export const UserDashboard: React.FC = () => {
                     <feComposite operator="in" in="color" in2="inverse" result="shadow" />
                     <feComposite operator="over" in="shadow" in2="SourceGraphic" />
                   </filter>
-                  <filter id="cat-arc-shadow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feDropShadow dx="0" dy="5" stdDeviation="7" floodColor="#00C95C" floodOpacity="0.35" />
-                  </filter>
+                  {/* clip the arc strictly to the ring band so no colour
+                      can bleed/spread outside the circle */}
+                  <clipPath id="cat-ring-clip">
+                    <path clipRule="evenodd" d="M100,5 a95,95 0 1,0 0.001,0 M100,39 a61,61 0 1,1 -0.001,0" />
+                  </clipPath>
                 </defs>
                 {/* light grey/white glass track with soft inner shadow */}
                 <circle cx="100" cy="100" r="78" fill="none" stroke="url(#cat-track)" strokeWidth="34" filter="url(#cat-track-inset)" />
@@ -1414,7 +1416,7 @@ export const UserDashboard: React.FC = () => {
                     strokeDasharray={`${largestCategoryPct}, 100`} strokeLinecap="round"
                     transform="rotate(-90 100 100)"
                     className="animate-donut-segment transition-all duration-700"
-                    filter="url(#cat-arc-shadow)" />
+                    clipPath="url(#cat-ring-clip)" />
                 )}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden="true">
