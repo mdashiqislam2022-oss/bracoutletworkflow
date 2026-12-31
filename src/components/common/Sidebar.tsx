@@ -113,8 +113,8 @@ export const Sidebar: React.FC = () => {
             ? 'bg-gradient-to-b from-[#0c1426] via-[#09101f] to-[#070b16] text-white border-emerald-500/25 shadow-[0_15px_40px_rgba(0,0,0,0.65)] ring-1 ring-emerald-500/10'
             : 'bg-white/95 text-slate-900 border-slate-200/90 shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur-md'
           : isDark
-            ? 'bg-[#0A2A28]/95 text-white border-[#0F766E]/35 shadow-[0_10px_30px_rgba(0,0,0,0.35)]'
-            : 'bg-[#FBFAF7]/95 text-[#0B3B39] border-[#0F766E]/15 shadow-[0_10px_30px_rgba(11,59,57,0.06)] backdrop-blur-md'
+            ? 'bg-gradient-to-b from-[#1E3A8A] via-[#1D4ED8] to-[#172554] text-white border-blue-300/30 shadow-[0_18px_40px_rgba(30,64,175,0.45)] ring-1 ring-blue-300/20'
+            : 'bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] text-white border-blue-300/40 shadow-[0_18px_40px_rgba(37,99,235,0.35)] ring-1 ring-blue-200/30'
       }`}
     >
       {/* Top Section: Header Badge + Toggle Button + Navigation Items */}
@@ -133,7 +133,7 @@ export const Sidebar: React.FC = () => {
                   {currentLang === 'bn' ? 'HQ অ্যাডমিন' : 'HQ ADMIN'}
                 </span>
               ) : (
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-[#2DD4BF]/70' : 'text-[#0F766E]'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider text-blue-100/90`}>
                   {currentLang === 'bn' ? 'ব্যবহারকারী মেনু' : 'User Menu'}
                 </span>
               )}
@@ -148,15 +148,13 @@ export const Sidebar: React.FC = () => {
                 ? isDark
                   ? 'bg-slate-800/80 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 hover:border-emerald-400 shadow-sm'
                   : 'bg-slate-100 hover:bg-slate-200 text-emerald-700 border border-emerald-300/60 shadow-2xs'
-                : isDark
-                  ? 'bg-[#0F766E]/15 hover:bg-[#0F766E]/25 text-[#2DD4BF] border border-[#0F766E]/40'
-                  : 'bg-white hover:bg-[#0F766E]/5 text-[#0F766E] border border-[#0F766E]/20 shadow-2xs'
+                : 'bg-white/15 hover:bg-white/25 text-white border border-white/30 shadow-sm'
             }`}
           >
             {isSidebarOpen ? (
-              <PanelLeftClose className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]')}`} />
+              <PanelLeftClose className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : 'text-white'}`} />
             ) : (
-              <PanelLeftOpen className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]')}`} />
+              <PanelLeftOpen className={`w-4 h-4 transition-transform duration-300 ${isAdmin ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : 'text-white'}`} />
             )}
           </button>
         </div>
@@ -239,7 +237,7 @@ export const Sidebar: React.FC = () => {
               <div key={group.section} className="flex flex-col gap-1.5 w-full">
                 {isSidebarOpen && (
                   <span className={`px-3 text-[9px] font-bold uppercase tracking-widest ${
-                    isDark ? 'text-[#2DD4BF]/50' : 'text-[#0F766E]/60'
+                    'text-blue-100/65'
                   }`}>
                     {group.section}
                   </span>
@@ -274,36 +272,28 @@ export const Sidebar: React.FC = () => {
                         isSidebarOpen
                           ? `w-full gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-semibold text-left ${
                               isActive
-                                ? 'relative z-10 translate-x-1.5 bg-white text-[#0B3B39] shadow-[0_8px_20px_rgba(11,59,57,0.18)] ring-1 ring-[#0F766E]/25 font-bold'
+                                ? 'relative z-10 translate-x-2 bg-white text-[#1E3A8A] shadow-[0_10px_24px_rgba(15,23,42,0.28)] ring-1 ring-white font-bold rounded-l-2xl rounded-r-full'
                                 : isDashboard
-                                  ? isDark
-                                    ? 'bg-[#2DD4BF]/10 text-[#2DD4BF] border border-[#2DD4BF]/25 hover:bg-[#2DD4BF]/15 font-bold shadow-xs'
-                                    : 'bg-[#0F766E]/10 text-[#0B3B39] border border-[#0F766E]/25 hover:bg-[#0F766E]/15 font-bold shadow-2xs'
-                                  : isDark
-                                    ? 'text-slate-400 hover:text-white hover:bg-[#0F766E]/20'
-                                    : 'text-[#40514E] hover:text-[#0B3B39] hover:bg-[#0F766E]/10'
+                                  ? 'bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
+                                  : 'text-blue-50/90 hover:text-white hover:bg-white/15'
                           }`
                           : `w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full justify-center ${
                               isActive
-                                ? 'relative z-10 translate-x-1 bg-white text-[#0B3B39] shadow-[0_8px_20px_rgba(11,59,57,0.20)] ring-1 ring-[#0F766E]/25'
+                                ? 'relative z-10 translate-x-1 bg-white text-[#1E3A8A] shadow-[0_10px_24px_rgba(15,23,42,0.28)] ring-1 ring-white'
                                 : isDashboard
-                                  ? isDark
-                                    ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/30 hover:bg-[#2DD4BF]/20 shadow-xs'
-                                    : 'bg-[#0F766E]/10 text-[#0F766E] border border-[#0F766E]/25 hover:bg-[#0F766E]/15 shadow-2xs'
-                                  : isDark
-                                    ? 'text-slate-400 hover:text-white hover:bg-[#0F766E]/20'
-                                    : 'text-[#647E7B] hover:text-[#0B3B39] hover:bg-[#0F766E]/10'
+                                  ? 'bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
+                                  : 'text-blue-50/90 hover:text-white hover:bg-white/15'
                           }`
                       }`}
                     >
                       <Icon
-                        style={{ color: isActive ? '#0B3B39' : (item as any).color }}
+                        style={{ color: isActive ? '#1D4ED8' : '#FFFFFF' }}
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
                         <span className="truncate whitespace-nowrap transition-all duration-300 ease-out flex-1 text-left">{item.label}</span>
                       )}
-                      {isDisabled && <Lock className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
+                      {isDisabled && <Lock className="w-3.5 h-3.5 shrink-0 text-blue-100/80" />}
                     </button>
                   );
                 })}
@@ -317,7 +307,7 @@ export const Sidebar: React.FC = () => {
       <div className={`flex flex-col w-full gap-1 pt-2 border-t mt-auto ${
         isAdmin
           ? isDark ? 'border-slate-800/80' : 'border-slate-200'
-          : isDark ? 'border-[#0F766E]/30' : 'border-[#0F766E]/15'
+          : 'border-white/20'
       }`}>
         {/* Support Button (Strictly OMITTED for Admin, Present for User) */}
         {!isAdmin ? (
@@ -328,24 +318,20 @@ export const Sidebar: React.FC = () => {
             className={`flex items-center transition-all cursor-pointer group ${
               isSidebarOpen
                 ? `w-full gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-left ${
-                    isDark
-                      ? 'bg-[#2DD4BF]/10 text-[#2DD4BF] hover:bg-[#2DD4BF]/15 border border-[#2DD4BF]/25 shadow-2xs'
-                      : 'bg-[#0F766E]/10 text-[#0B3B39] hover:bg-[#0F766E]/15 border border-[#0F766E]/20 shadow-2xs'
+'bg-white/15 text-white hover:bg-white/20 border border-white/25 shadow-2xs'
                   }`
                 : `w-8 h-8 mx-auto rounded-xl justify-center ${
-                    isDark
-                      ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] hover:bg-[#2DD4BF]/20 border border-[#2DD4BF]/30'
-                      : 'bg-[#0F766E]/10 text-[#0F766E] hover:bg-[#0F766E]/15 border border-[#0F766E]/25 shadow-2xs'
+'bg-white/15 text-white hover:bg-white/20 border border-white/25 shadow-2xs'
                   }`
             }`}
           >
-            <Headphones className={`w-3.5 h-3.5 shrink-0 group-hover:scale-110 transition-transform ${isDark ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
+            <Headphones className={`w-3.5 h-3.5 shrink-0 group-hover:scale-110 transition-transform text-white`} />
             {isSidebarOpen && (
               <div className="flex items-center justify-between w-full min-w-0">
                 <span className="truncate whitespace-nowrap">
                   {currentLang === 'bn' ? 'সাপোর্ট' : 'Support'}
                 </span>
-                <span className={`text-[8px] font-medium px-1.5 py-0.2 rounded ${isDark ? 'bg-[#2DD4BF]/15 text-[#2DD4BF]' : 'bg-[#0F766E]/10 text-[#0F766E]'}`}>
+                <span className={`text-[8px] font-medium px-1.5 py-0.2 rounded bg-white/20 text-white`}>
                   {currentLang === 'bn' ? 'সাহায্য' : 'Help'}
                 </span>
               </div>
@@ -373,23 +359,21 @@ export const Sidebar: React.FC = () => {
           <div className={`flex items-center mt-1 ${
             isSidebarOpen
               ? `gap-2 px-2.5 py-2 rounded-xl ${
-                  isDark ? 'bg-[#0F766E]/15 border border-[#0F766E]/30' : 'bg-[#0F766E]/5 border border-[#0F766E]/15'
+                  'bg-white/12 border border-white/20'
                 }`
               : 'justify-center py-1'
           }`}>
             <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${
-              isDark
-                ? 'bg-gradient-to-br from-[#0F766E] to-[#14B8A6] text-white border border-[#2DD4BF]/40'
-                : 'bg-gradient-to-br from-[#0B3B39] to-[#0F766E] text-white border border-[#0F766E]/40'
+'bg-white text-[#1D4ED8] border border-white/60 shadow-sm'
             }`}>
               {(currentUser.fullName || '?').trim().charAt(0).toUpperCase()}
             </div>
             {isSidebarOpen && (
               <div className="flex flex-col min-w-0 leading-tight">
-                <span className={`text-[11px] font-bold truncate ${isDark ? 'text-slate-100' : 'text-[#0B3B39]'}`}>
+                <span className={`text-[11px] font-bold truncate text-white`}>
                   {currentUser.fullName}
                 </span>
-                <span className={`text-[9px] truncate ${isDark ? 'text-[#2DD4BF]/70' : 'text-[#0F766E]'}`}>
+                <span className={`text-[9px] truncate text-blue-100/85`}>
                   {currentUser.outletName}
                 </span>
               </div>
@@ -400,13 +384,13 @@ export const Sidebar: React.FC = () => {
         {/* Subtle Developer Attribution Watermark */}
         {isSidebarOpen ? (
           <div className="px-1 text-center opacity-30 hover:opacity-70 transition-opacity mt-1">
-            <span className="text-[8px] font-medium tracking-tight text-slate-400 dark:text-slate-500 select-none block">
+            <span className={`text-[8px] font-medium tracking-tight select-none block ${isAdmin ? "text-slate-400 dark:text-slate-500" : "text-blue-100/80"}`}>
               {currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}
             </span>
           </div>
         ) : (
           <div className="text-center opacity-30 hover:opacity-70 transition-opacity mt-1" title={currentLang === 'bn' ? 'ডেভেলপ করেছেন Ashiq' : 'Developed by Ashiq'}>
-            <span className="text-[7px] font-mono text-slate-400 dark:text-slate-600 select-none">
+            <span className={`text-[7px] font-mono select-none ${isAdmin ? "text-slate-400 dark:text-slate-600" : "text-blue-100/80"}`}>
               Ashiq
             </span>
           </div>
