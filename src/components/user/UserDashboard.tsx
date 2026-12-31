@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { playCardSwipeSound } from '../../lib/cardSwipeSound';
 import { WorkSubmission, ChequeCardEntry, LoanAccountRecord, ChequeBookRecord, DebitCardRecord } from '../../types';
 import { ReceiptModal } from './ReceiptModal';
 import { t } from '../../utils/translations';
@@ -871,6 +872,7 @@ export const UserDashboard: React.FC = () => {
                         setAutoRotateReset((v) => v + 1);
                         if (Math.abs(d.dx) > 8) suppressClickRef.current = Date.now();
                         if (Math.abs(d.dx) > 90) {
+                          playCardSwipeSound(d.dx > 0 ? 1 : -1, 1);
                           setDragX(d.dx);
                           setFlyingCard(i);
                           window.setTimeout(() => {
@@ -886,7 +888,7 @@ export const UserDashboard: React.FC = () => {
                       onClick={() => {
                         setAutoRotateReset((v) => v + 1);
                         if (Date.now() - suppressClickRef.current < 350) return;
-                        if (depth !== 0) { setFrontCard(i); return; }
+                        if (depth !== 0) { playCardSwipeSound(1, 0.55); setFrontCard(i); return; }
                         if (!enabled) { addToast(isBn ? 'এই সেকশনটি অ্যাডমিন বন্ধ রেখেছেন' : 'This section has been disabled by Admin', 'error'); return; }
                         goSection(card.id);
                       }}
@@ -970,7 +972,7 @@ export const UserDashboard: React.FC = () => {
               </div>
               <div className="mt-1 flex items-center justify-center gap-2">
                 {[0,1,2,3].map((i) => (
-                  <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => { setFrontCard(i); setAutoRotateReset((v) => v + 1); }}
+                  <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => { if (i !== frontCard) playCardSwipeSound(1, 0.55); setFrontCard(i); setAutoRotateReset((v) => v + 1); }}
                     className={`rounded-full transition-all duration-500 cursor-pointer ${frontCard === i ? 'w-6 h-2 bg-[#2DD4BF]' : 'w-2 h-2 bg-white/35 hover:bg-white/60'}`} />
                 ))}
                 <span className="ml-2 text-[11px] font-semibold text-teal-100/75">{isBn ? 'কার্ড টেনে সরান' : 'Drag a card'}</span>
