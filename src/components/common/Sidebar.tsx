@@ -178,8 +178,8 @@ export const Sidebar: React.FC = () => {
             ? 'bg-gradient-to-b from-[#0c1426] via-[#09101f] to-[#070b16] text-white border-emerald-500/25 shadow-[0_15px_40px_rgba(0,0,0,0.65)] ring-1 ring-emerald-500/10'
             : 'bg-white/95 text-slate-900 border-slate-200/90 shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur-md'
           : isDark
-            ? 'bg-gradient-to-b from-[#08302D] via-[#0E4A45] to-[#0B5E52] text-white border-transparent shadow-[0_18px_40px_rgba(11,59,57,0.45)]'
-            : 'bg-gradient-to-b from-[#0E4A45] via-[#0B5E52] to-[#0F766E] text-white border-transparent shadow-[0_18px_40px_rgba(15,118,110,0.35)]'
+            ? 'bg-gradient-to-b from-[#08302D] via-[#0E4A45] to-[#0B5E52] text-white border-transparent shadow-none'
+            : 'bg-gradient-to-b from-[#0E4A45] via-[#0B5E52] to-[#0F766E] text-white border-transparent shadow-none'
       }`}
     >
       {/* Top Section: Header Badge + Toggle Button + Navigation Items */}
@@ -301,7 +301,7 @@ export const Sidebar: React.FC = () => {
             {pill && (
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none ${isDark ? 'bg-white' : 'bg-[#F7F9FB]'}`}
+                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none ${isDark ? 'bg-[#131B2A]' : 'bg-[#F7F9FB]'}`}
                 style={{
                   top: 0,
                   height: pill.height,
@@ -361,14 +361,14 @@ export const Sidebar: React.FC = () => {
                         isSidebarOpen
                           ? `gap-2.5 px-3 py-2.5 text-xs font-semibold text-left ${
                               isActive
-                                ? 'w-full text-[#0B3B39] font-bold rounded-l-full rounded-r-none'
+                                ? `w-full ${isDark ? 'text-teal-50' : 'text-[#0B3B39]'} font-bold rounded-l-full rounded-r-none`
                                 : isDashboard
                                   ? 'w-full rounded-2xl bg-white/15 text-white border border-white/25 hover:bg-white/20 font-bold shadow-xs'
                                   : 'w-full rounded-2xl text-teal-50/90 hover:text-white hover:bg-white/15'
                           }`
                           : `w-9 h-9 sm:w-10 sm:h-10 justify-center ${
                               isActive
-                                ? 'ml-auto text-[#0B3B39] rounded-l-full rounded-r-none'
+                                ? `ml-auto ${isDark ? 'text-teal-50' : 'text-[#0B3B39]'} rounded-l-full rounded-r-none`
                                 : isDashboard
                                   ? 'mx-auto rounded-full bg-white/15 text-white border border-white/25 hover:bg-white/20 shadow-xs'
                                   : 'mx-auto rounded-full text-teal-50/90 hover:text-white hover:bg-white/15'
@@ -376,7 +376,7 @@ export const Sidebar: React.FC = () => {
                       }`}
                     >
                       <Icon
-                        style={{ color: isActive ? '#0F766E' : '#FFFFFF' }}
+                        style={{ color: isActive ? (isDark ? '#2DD4BF' : '#0F766E') : '#FFFFFF' }}
                         className="w-4 h-4 shrink-0 transition-colors"
                       />
                       {isSidebarOpen && (
