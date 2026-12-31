@@ -1,346 +1,388 @@
 import DOMPurify from 'dompurify';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RichTextEditor } from '../common/RichTextEditor';
 import { CustomDatePicker } from '../common/CustomDatePicker';
 import {
-  StickyNote,
-  ShieldCheck,
-  Plus,
-  Trash2,
-  X,
-  Calendar,
-  Copy,
-  Pencil
+  StickyNote, ShieldCheck, Plus, Trash2, X, Calendar, Copy, Pencil,
+  Search, Pin, Archive, LayoutGrid, List, Files, RotateCcw, Eye,
+  Sparkles, Hash, Check
 } from 'lucide-react';
+
+type ColorKey = 'teal' | 'amber' | 'rose' | 'sky' | 'violet' | 'mint';
+const COLORS: Record<ColorKey, { dot: string; bar: string; chip: string; bn: string; en: string }> = {
+  teal:   { dot: 'bg-teal-500',    bar: 'from-teal-500 to-emerald-400',   chip: 'bg-teal-500/10 text-teal-700 dark:text-teal-300',       bn: 'টিল',    en: 'Teal' },
+  amber:  { dot: 'bg-amber-400',   bar: 'from-amber-400 to-yellow-300',   chip: 'bg-amber-400/15 text-amber-700 dark:text-amber-300',    bn: 'হলুদ',   en: 'Amber' },
+  rose:   { dot: 'bg-rose-400',    bar: 'from-rose-400 to-pink-300',      chip: 'bg-rose-400/10 text-rose-600 dark:text-rose-300',       bn: 'গোলাপি', en: 'Rose' },
+  sky:    { dot: 'bg-sky-400',     bar: 'from-sky-400 to-cyan-300',       chip: 'bg-sky-400/10 text-sky-700 dark:text-sky-300',          bn: 'আকাশি',  en: 'Sky' },
+  violet: { dot: 'bg-violet-400',  bar: 'from-violet-400 to-purple-300',  chip: 'bg-violet-400/10 text-violet-700 dark:text-violet-300', bn: 'বেগুনি', en: 'Violet' },
+  mint:   { dot: 'bg-emerald-400', bar: 'from-emerald-400 to-lime-300',   chip: 'bg-emerald-400/10 text-emerald-700 dark:text-emerald-300', bn: 'সবুজ', en: 'Mint' },
+};
+const COLOR_KEYS = Object.keys(COLORS) as ColorKey[];
+
+interface Prefs { pinned: string[]; archived: string[]; colors: Record<string, ColorKey>; view: 'grid' | 'list'; sort: 'newest' | 'oldest' | 'title'; }
+
+const stripHtml = (html: string) => {
+  const el = document.createElement('div');
+  el.innerHTML = DOMPurify.sanitize(html || '');
+  return (el.textContent || '').replace(/\s+/g, ' ').trim();
+};
+const wordCount = (html: string) => { const t = stripHtml(html); return t ? t.split(' ').length : 0; };
 
 export const NoteAndRuleView: React.FC = () => {
   const { currentUser, notes, rules, addNote, updateNote, deleteNote, showToast, userPreferences } = useApp();
-    const isDark = userPreferences.theme === 'dark';
+  const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
+  const L = (bn: string, en: string) => (isBn ? bn : en);
 
   const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
-  const inputBg = isDark
-    ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100'
-    : 'bg-white border-[#DDE7E2] text-slate-900';
+  const inputBg = isDark ? 'bg-[#0A2422] border-[#2C4A47] text-slate-100' : 'bg-white border-[#DDE7E2] text-slate-900';
+  const muted = isDark ? 'text-slate-400' : 'text-slate-500';
+
+  const storageKey = `note-prefs-${currentUser?.id || 'guest'}`;
+  const [prefs, setPrefs] = useState<Prefs>(() => {
+    try { const raw = localStorage.getItem(storageKey); if (raw) return { pinned: [], archived: [], colors: {}, view: 'grid', sort: 'newest', ...JSON.parse(raw) }; } catch { /* ignore */ }
+    return { pinned: [], archived: [], colors: {}, view: 'grid', sort: 'newest' };
+  });
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch { /* ignore */ } }, [prefs, storageKey]);
 
   const [activeTab, setActiveTab] = useState<'NOTE' | 'RULES'>('NOTE');
   const [showAddForm, setShowAddForm] = useState(false);
   const [title, setTitle] = useState('');
   const [contentHtml, setContentHtml] = useState('');
   const [noteDate, setNoteDate] = useState(new Date().toISOString().slice(0, 10));
-      const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [formColor, setFormColor] = useState<ColorKey>('teal');
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [viewNoteId, setViewNoteId] = useState<string | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [colorFilter, setColorFilter] = useState<ColorKey | 'all' | 'pinned'>('all');
+  const [showArchived, setShowArchived] = useState(false);
 
-  const myNotes = useMemo(() => {
-    return notes
-      .filter((n) => !currentUser || n.userId === currentUser.id)
-      .sort((a, b) => new Date(b.noteDate).getTime() - new Date(a.noteDate).getTime());
-  }, [notes, currentUser]);
+  const colorOf = (id: string): ColorKey => prefs.colors[id] || 'teal';
+
+  const myNotes = useMemo(() => notes.filter((n) => !currentUser || n.userId === currentUser.id), [notes, currentUser]);
+
+  const visibleNotes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = myNotes.filter((n) => (showArchived ? prefs.archived.includes(n.id) : !prefs.archived.includes(n.id)));
+    if (colorFilter === 'pinned') list = list.filter((n) => prefs.pinned.includes(n.id));
+    else if (colorFilter !== 'all') list = list.filter((n) => colorOf(n.id) === colorFilter);
+    if (q) list = list.filter((n) => n.title.toLowerCase().includes(q) || stripHtml(n.contentHtml).toLowerCase().includes(q));
+    const sorted = [...list].sort((a, b) => {
+      if (prefs.sort === 'title') return a.title.localeCompare(b.title);
+      const d = new Date(a.noteDate).getTime() - new Date(b.noteDate).getTime();
+      return prefs.sort === 'oldest' ? d : -d;
+    });
+    // pinned first (stable)
+    return [...sorted.filter((n) => prefs.pinned.includes(n.id)), ...sorted.filter((n) => !prefs.pinned.includes(n.id))];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myNotes, query, colorFilter, showArchived, prefs]);
 
   const myRules = useMemo(() => {
+    const q = query.trim().toLowerCase();
     return rules
       .filter((r) => currentUser && r.outletIds.includes(currentUser.outletId))
+      .filter((r) => !q || r.title.toLowerCase().includes(q) || stripHtml(r.contentHtml).toLowerCase().includes(q))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [rules, currentUser]);
+  }, [rules, currentUser, query]);
 
-    const handleSaveNote = () => {
+  const toggleIn = (key: 'pinned' | 'archived', id: string) =>
+    setPrefs((p) => ({ ...p, [key]: p[key].includes(id) ? p[key].filter((x) => x !== id) : [...p[key], id] }));
+
+  const handleSaveNote = () => {
     if (!title.trim() || !contentHtml.trim()) return;
     if (editingNoteId) {
       updateNote(editingNoteId, { title: title.trim(), contentHtml, noteDate });
+      setPrefs((p) => ({ ...p, colors: { ...p.colors, [editingNoteId]: formColor } }));
     } else {
-      addNote({ title: title.trim(), contentHtml, noteDate });
+      const rec = addNote({ title: title.trim(), contentHtml, noteDate });
+      if (rec?.id) setPrefs((p) => ({ ...p, colors: { ...p.colors, [rec.id]: formColor } }));
     }
-    setTitle('');
-    setContentHtml('');
-    setNoteDate(new Date().toISOString().slice(0, 10));
-    setShowAddForm(false);
-    setEditingNoteId(null);
+    setTitle(''); setContentHtml(''); setNoteDate(new Date().toISOString().slice(0, 10));
+    setShowAddForm(false); setEditingNoteId(null); setFormColor('teal');
   };
 
   const handleEditNote = (n: (typeof myNotes)[number]) => {
-    setEditingNoteId(n.id);
-    setTitle(n.title);
-    setContentHtml(n.contentHtml);
-    setNoteDate(n.noteDate);
-    setShowAddForm(true);
+    setEditingNoteId(n.id); setTitle(n.title); setContentHtml(n.contentHtml);
+    setNoteDate(n.noteDate); setFormColor(colorOf(n.id)); setShowAddForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleCopyNote = (n: (typeof myNotes)[number]) => {
-    const plainText = n.contentHtml.replace(/<[^>]*>/g, '');
-    navigator.clipboard.writeText(`${n.title}\n\n${plainText}`);
-        showToast({
-      message: isBn
-        ? 'নোট ক্লিপবোর্ডে কপি হয়েছে!'
-        : 'Note copied to clipboard!',
-      type: 'success'
-    });
+  const handleCopyNote = async (n: (typeof myNotes)[number]) => {
+    try { await navigator.clipboard.writeText(`${n.title}\n\n${stripHtml(n.contentHtml)}`); showToast({ message: L('নোট কপি হয়েছে!', 'Note copied!'), type: 'success' }); }
+    catch { showToast({ message: L('কপি করা যায়নি', 'Copy failed'), type: 'error' }); }
   };
 
-   const formatDate = (dateStr: string) => {
+  const handleDuplicate = (n: (typeof myNotes)[number]) => {
+    const rec = addNote({ title: `${n.title} (${L('কপি', 'Copy')})`, contentHtml: n.contentHtml, noteDate: n.noteDate });
+    if (rec?.id) setPrefs((p) => ({ ...p, colors: { ...p.colors, [rec.id]: colorOf(n.id) } }));
+    showToast({ message: L('নোটের কপি তৈরি হয়েছে', 'Note duplicated'), type: 'success' });
+  };
+
+  const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
-
     if (isNaN(d.getTime())) return dateStr;
-
-    return d.toLocaleDateString(
-      isBn ? 'bn-BD' : 'en-US',
-      {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }
-    );
+    return d.toLocaleDateString(isBn ? 'bn-BD' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
   };
+
+  const stats = [
+    { label: L('মোট নোট', 'Total Notes'), value: myNotes.filter((n) => !prefs.archived.includes(n.id)).length },
+    { label: L('পিন করা', 'Pinned'), value: myNotes.filter((n) => prefs.pinned.includes(n.id)).length },
+    { label: L('আর্কাইভ', 'Archived'), value: myNotes.filter((n) => prefs.archived.includes(n.id)).length },
+    { label: L('নিয়মাবলি', 'Rules'), value: myRules.length },
+  ];
+
+  const iconBtn = 'p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-500/10 transition';
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      <div className={`rounded-2xl border p-4 md:p-5 ${cardBg}`}>
-        {/* Header with Tab Switcher */}
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-          <h2 className={`font-bold text-lg flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-            {activeTab === 'NOTE' ? <StickyNote size={20} className="text-teal-600" /> : <ShieldCheck size={20} className="text-teal-600" />}
-                       {activeTab === 'NOTE'
-              ? (isBn ? 'আমার নোটসমূহ' : 'My Notes')
-              : (isBn ? 'আউটলেটের নিয়মাবলি' : 'Outlet Rules')}
-          </h2>
-
-          <div className={`flex items-center gap-1 p-1 rounded-xl ${isDark ? 'bg-[#0A2422]' : 'bg-[#E8F4F1]'}`}>
-            <button
-              onClick={() => setActiveTab('NOTE')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                activeTab === 'NOTE'
-                  ? `${isDark ? 'bg-[#122E2B] text-slate-100' : 'bg-white text-slate-900'} shadow-sm`
-                  : 'text-slate-400'
-              }`}
-            >
-                            {isBn ? 'নোট' : 'Note'}
-            </button>
-            <button
-              onClick={() => setActiveTab('RULES')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                activeTab === 'RULES'
-                  ? `${isDark ? 'bg-[#122E2B] text-slate-100' : 'bg-white text-slate-900'} shadow-sm`
-                  : 'text-slate-400'
-              }`}
-            >
-                             {isBn ? 'নিয়মাবলি' : 'Rules'}
-            </button>
+    <div className="space-y-4 md:space-y-5 animate-tab-fade" style={{ fontFamily: "'Manrope','Hind Siliguri','Noto Sans Bengali',sans-serif" }}>
+      {/* Hero header */}
+      <div className="relative overflow-hidden rounded-3xl p-5 md:p-6 text-white shadow-lg shadow-teal-900/20"
+        style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0F766E 100%)' }}>
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-teal-300/20 blur-2xl" />
+        <div className="pointer-events-none absolute -left-8 -bottom-20 h-44 w-44 rounded-full bg-emerald-300/15 blur-2xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-teal-100/80">
+              <Sparkles size={13} /> {L('আউটলেট নোটবুক', 'Outlet Notebook')}
+            </div>
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight" style={{ fontFamily: "'Sora','Hind Siliguri',sans-serif" }}>
+              {activeTab === 'NOTE' ? L('আমার নোটসমূহ', 'My Notes') : L('আউটলেটের নিয়মাবলি', 'Outlet Rules')}
+            </h2>
+            <p className="mt-1 text-sm text-teal-50/85">{L('গুরুত্বপূর্ণ তথ্য, কন্টাক্ট আর নিয়ম — সব এক জায়গায়।', 'Important info, contacts and rules — all in one place.')}</p>
+          </div>
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-white/15 backdrop-blur border border-white/20">
+            {(['NOTE', 'RULES'] as const).map((t) => (
+              <button key={t} onClick={() => setActiveTab(t)}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${activeTab === t ? 'bg-white text-[#0B3B39] shadow' : 'text-white/85 hover:bg-white/10'}`}>
+                {t === 'NOTE' ? <StickyNote size={14} /> : <ShieldCheck size={14} />}
+                {t === 'NOTE' ? L('নোট', 'Notes') : L('নিয়মাবলি', 'Rules')}
+              </button>
+            ))}
           </div>
         </div>
-
-        {/* ===================== NOTE TAB ===================== */}
-        {activeTab === 'NOTE' && (
-          <>
-            {!showAddForm && (
-              <button
-                onClick={() => setShowAddForm(true)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-bold mb-4"
-              >
-                               <Plus size={14} />
-                {isBn ? 'নতুন নোট যোগ করুন' : 'Add Note'}
-              </button>
-            )}
-
-                        {showAddForm && (
-              <div className={`rounded-xl border p-3 mb-4 space-y-3 ${inputBg}`}>
-                <div className="flex items-center justify-between">
-                                   <span className="text-xs font-bold">
-                    {editingNoteId
-                      ? (isBn ? 'নোট সম্পাদনা করুন' : 'Edit Note')
-                      : (isBn ? 'নতুন নোট' : 'New Note')}
-                  </span>
-                  <button
-                    onClick={() => {
-                      setShowAddForm(false);
-                      setEditingNoteId(null);
-                      setTitle('');
-                      setContentHtml('');
-                    }}
-                    className="text-slate-400"
-                    title={isBn ? 'বন্ধ করুন' : 'Close'}
-                    aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
-                  >
-                    <X size={15} />
-                  </button>
-                </div>
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                                   placeholder={isBn ? 'নোটের শিরোনাম' : 'Note title'}
-                  className={`w-full rounded-lg border px-3 py-2 text-sm ${inputBg}`}
-                />
-                               <div className="max-w-[220px]">
-                                  <CustomDatePicker
-                    value={noteDate}
-                    onChange={setNoteDate}
-                    label={isBn ? 'নোটের তারিখ' : 'Note Date'}
-                    isDark={isDark}
-                  />
-                </div>
-                <RichTextEditor
-                  value={contentHtml}
-                  onChange={setContentHtml}
-                                   placeholder={
-                    isBn
-                      ? 'এখানে আপনার নোট লিখুন...'
-                      : 'Write your note here...'
-                  }
-                  isDark={isDark}
-                />
-                               <button
-                  onClick={handleSaveNote}
-                  disabled={!title.trim() || !contentHtml.trim()}
-                  className="w-full py-2 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-sm font-bold disabled:opacity-40"
-                >
-                                    {editingNoteId
-                    ? (isBn ? 'নোট আপডেট করুন' : 'Update Note')
-                    : (isBn ? 'নোট সংরক্ষণ করুন' : 'Save Note')}
-                </button>
-              </div>
-            )}
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {myNotes.length === 0 && (
-                               <div className="col-span-full text-sm text-slate-500 text-center py-10">
-                  {isBn
-                    ? 'এখনো কোনো নোট নেই। প্রথম নোটটি যোগ করুন।'
-                    : 'No notes yet. Add your first note above.'}
-                </div>
-              )}
-              {myNotes.map((n) => (
-                <div
-                  key={n.id}
-                  onClick={() => setViewNoteId(n.id)}
-                  className={`rounded-xl border p-3 cursor-pointer transition-all duration-200 hover:scale-[1.03] hover:shadow-lg ${inputBg}`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold truncate">{n.title}</div>
-                      <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                        <Calendar size={11} /> {formatDate(n.noteDate)}
-                      </div>
-                    </div>
-                                       <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleCopyNote(n); }}
-                        className="text-slate-400 hover:text-teal-600"
-                                              title={isBn ? 'নোট কপি করুন' : 'Copy note'}
-                      >
-                        <Copy size={14} />
-                      </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleEditNote(n); }}
-                        className="text-slate-400 hover:text-teal-700"
-                                               title={isBn ? 'নোট সম্পাদনা করুন' : 'Edit note'}
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setDeleteTargetId(n.id); }}
-                        className="text-rose-500"
-                                               title={isBn ? 'নোট মুছে ফেলুন' : 'Delete note'}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    className="text-sm mt-2 leading-relaxed break-words line-clamp-4"
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }}
-                  />
-                </div>
-              ))}
+        <div className="relative mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-2xl bg-white/12 backdrop-blur border border-white/20 px-4 py-3" style={{ background: 'rgba(255,255,255,0.12)' }}>
+              <div className="text-xl font-extrabold tabular-nums">{s.value}</div>
+              <div className="text-[11px] font-bold text-teal-50/80">{s.label}</div>
             </div>
-          </>
-        )}
+          ))}
+        </div>
+      </div>
 
-        {/* ===================== RULES TAB (Read-only) ===================== */}
-        {activeTab === 'RULES' && (
-          <div className="space-y-3">
-            {myRules.length === 0 && (
-                           <div className="text-sm text-slate-500 text-center py-10">
-                {isBn
-                  ? 'আপনার আউটলেটের জন্য এখনো কোনো নিয়ম নির্ধারণ করা হয়নি।'
-                  : 'No rules have been set for your outlet yet.'}
+      {/* Toolbar */}
+      <div className={`rounded-3xl border p-3.5 md:p-4 ${cardBg} shadow-sm`}>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder={activeTab === 'NOTE' ? L('নোট খুঁজুন… (শিরোনাম বা লেখা)', 'Search notes… (title or text)') : L('নিয়ম খুঁজুন…', 'Search rules…')}
+              className={`w-full rounded-2xl border py-2.5 pl-10 pr-9 text-sm outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition ${inputBg}`} />
+            {query && <button onClick={() => setQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label={L('মুছুন', 'Clear')}><X size={15} /></button>}
+          </div>
+          {activeTab === 'NOTE' && (
+            <>
+              <select value={prefs.sort} onChange={(e) => setPrefs((p) => ({ ...p, sort: e.target.value as Prefs['sort'] }))}
+                className={`rounded-2xl border px-3 py-2.5 text-xs font-bold outline-none cursor-pointer ${inputBg}`} aria-label={L('সাজান', 'Sort')}>
+                <option value="newest">{L('নতুন আগে', 'Newest first')}</option>
+                <option value="oldest">{L('পুরনো আগে', 'Oldest first')}</option>
+                <option value="title">{L('শিরোনাম (A–Z)', 'Title (A–Z)')}</option>
+              </select>
+              <div className={`flex p-1 rounded-2xl border ${inputBg}`}>
+                <button onClick={() => setPrefs((p) => ({ ...p, view: 'grid' }))} aria-label={L('গ্রিড ভিউ', 'Grid view')}
+                  className={`p-2 rounded-xl transition ${prefs.view === 'grid' ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow' : 'text-slate-400'}`}><LayoutGrid size={15} /></button>
+                <button onClick={() => setPrefs((p) => ({ ...p, view: 'list' }))} aria-label={L('লিস্ট ভিউ', 'List view')}
+                  className={`p-2 rounded-xl transition ${prefs.view === 'list' ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow' : 'text-slate-400'}`}><List size={15} /></button>
               </div>
-            )}
-            {myRules.map((r) => (
-              <div key={r.id} className={`rounded-xl border p-3 ${inputBg}`}>
-                <div className="flex items-center justify-between flex-wrap gap-1">
-                  <div className="text-sm font-bold">{r.title}</div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-600/10 text-teal-700">
-                    {r.sector}
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                  <Calendar size={11} /> {formatDate(r.ruleDate)}
-                </div>
-                <div
-                  className="text-sm mt-2 leading-relaxed break-words"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(r.contentHtml || '') }}
-                />
-              </div>
+              <button onClick={() => { setShowAddForm((v) => !v); setEditingNoteId(null); }}
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-extrabold shadow-md shadow-teal-900/25 hover:shadow-lg hover:-translate-y-px transition-all">
+                <Plus size={15} /> {L('নতুন নোট', 'Add Note')}
+              </button>
+            </>
+          )}
+        </div>
+        {activeTab === 'NOTE' && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <button onClick={() => { setColorFilter('all'); setShowArchived(false); }}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold transition ${colorFilter === 'all' && !showArchived ? 'bg-[#0B3B39] text-white' : `${isDark ? 'bg-white/5' : 'bg-slate-100'} ${muted}`}`}>{L('সব', 'All')}</button>
+            <button onClick={() => { setColorFilter('pinned'); setShowArchived(false); }}
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition ${colorFilter === 'pinned' && !showArchived ? 'bg-[#0B3B39] text-white' : `${isDark ? 'bg-white/5' : 'bg-slate-100'} ${muted}`}`}><Pin size={11} /> {L('পিন করা', 'Pinned')}</button>
+            {COLOR_KEYS.map((c) => (
+              <button key={c} onClick={() => { setColorFilter(c); setShowArchived(false); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition ${colorFilter === c && !showArchived ? 'bg-[#0B3B39] text-white' : `${isDark ? 'bg-white/5' : 'bg-slate-100'} ${muted}`}`}>
+                <span className={`h-2.5 w-2.5 rounded-full ${COLORS[c].dot}`} /> {L(COLORS[c].bn, COLORS[c].en)}
+              </button>
             ))}
+            <button onClick={() => setShowArchived((v) => !v)}
+              className={`ml-auto flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition ${showArchived ? 'bg-amber-500 text-white' : `${isDark ? 'bg-white/5' : 'bg-slate-100'} ${muted}`}`}>
+              <Archive size={11} /> {L('আর্কাইভ', 'Archived')} ({myNotes.filter((n) => prefs.archived.includes(n.id)).length})
+            </button>
           </div>
         )}
       </div>
 
-            {/* View Note Modal */}
+      {/* Editor */}
+      {activeTab === 'NOTE' && showAddForm && (
+        <div className={`rounded-3xl border p-4 md:p-5 space-y-3.5 ${cardBg} shadow-md animate-tab-fade`}>
+          <div className="flex items-center justify-between">
+            <span className={`text-sm font-extrabold flex items-center gap-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+              <span className={`h-3 w-3 rounded-full ${COLORS[formColor].dot}`} />
+              {editingNoteId ? L('নোট সম্পাদনা করুন', 'Edit Note') : L('নতুন নোট', 'New Note')}
+            </span>
+            <button onClick={() => { setShowAddForm(false); setEditingNoteId(null); setTitle(''); setContentHtml(''); }} className={iconBtn} aria-label={L('বন্ধ করুন', 'Close')}><X size={16} /></button>
+          </div>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={L('নোটের শিরোনাম', 'Note title')}
+            className={`w-full rounded-2xl border px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition ${inputBg}`} />
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="w-[220px]"><CustomDatePicker value={noteDate} onChange={setNoteDate} label={L('নোটের তারিখ', 'Note Date')} isDark={isDark} /></div>
+            <div>
+              <div className={`text-[11px] font-extrabold mb-1.5 ${muted}`}>{L('রঙের ট্যাগ', 'Color tag')}</div>
+              <div className="flex gap-1.5">
+                {COLOR_KEYS.map((c) => (
+                  <button key={c} onClick={() => setFormColor(c)} title={L(COLORS[c].bn, COLORS[c].en)} aria-label={L(COLORS[c].bn, COLORS[c].en)}
+                    className={`h-7 w-7 rounded-full ${COLORS[c].dot} flex items-center justify-center text-white transition-transform hover:scale-110 ${formColor === c ? 'ring-2 ring-offset-2 ring-teal-600 scale-110' : ''}`}>
+                    {formColor === c && <Check size={13} />}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={`ml-auto text-[11px] font-bold ${muted} flex items-center gap-1`}><Hash size={12} /> {wordCount(contentHtml)} {L('শব্দ', 'words')}</div>
+          </div>
+          <RichTextEditor value={contentHtml} onChange={setContentHtml} placeholder={L('এখানে আপনার নোট লিখুন...', 'Write your note here...')} isDark={isDark} />
+          <button onClick={handleSaveNote} disabled={!title.trim() || !contentHtml.trim()}
+            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-sm font-extrabold shadow-md shadow-teal-900/25 disabled:opacity-40 hover:shadow-lg transition">
+            {editingNoteId ? L('নোট আপডেট করুন', 'Update Note') : L('নোট সংরক্ষণ করুন', 'Save Note')}
+          </button>
+        </div>
+      )}
+
+      {/* Notes */}
+      {activeTab === 'NOTE' && (
+        visibleNotes.length === 0 ? (
+          <div className={`rounded-3xl border border-dashed p-12 text-center ${cardBg}`}>
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-600"><StickyNote size={26} /></div>
+            <div className={`font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+              {showArchived ? L('আর্কাইভ খালি', 'Archive is empty') : query ? L('কোনো নোট মেলেনি', 'No matching notes') : L('এখনো কোনো নোট নেই', 'No notes yet')}
+            </div>
+            <p className={`mt-1 text-sm ${muted}`}>{query ? L('অন্য শব্দ দিয়ে খুঁজে দেখুন।', 'Try a different search.') : L('উপরের “নতুন নোট” বাটনে প্রথম নোটটি যোগ করুন।', 'Add your first note with the button above.')}</p>
+          </div>
+        ) : (
+          <div className={prefs.view === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-3'}>
+            {visibleNotes.map((n, idx) => {
+              const c = COLORS[colorOf(n.id)];
+              const pinned = prefs.pinned.includes(n.id);
+              return (
+                <article key={n.id} onClick={() => setViewNoteId(n.id)}
+                  className={`group relative overflow-hidden rounded-3xl border cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-900/10 animate-dashboard-card ${cardBg} ${prefs.view === 'list' ? 'flex' : ''}`}
+                  style={{ animationDelay: `${Math.min(idx, 8) * 60}ms` }}>
+                  <div className={`bg-gradient-to-r ${c.bar} ${prefs.view === 'list' ? 'w-1.5 shrink-0' : 'h-1.5'}`} style={prefs.view === 'list' ? { backgroundImage: undefined } : undefined} />
+                  <div className="flex-1 min-w-0 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className={`font-extrabold truncate flex items-center gap-1.5 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                          {pinned && <Pin size={13} className="text-teal-600 shrink-0 fill-teal-600" />}{n.title}
+                        </h3>
+                        <div className={`text-[11px] flex items-center gap-1 mt-1 ${muted}`}><Calendar size={11} /> {formatDate(n.noteDate)}</div>
+                      </div>
+                      <div className="flex items-center shrink-0 opacity-70 group-hover:opacity-100 transition" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => toggleIn('pinned', n.id)} className={`${iconBtn} ${pinned ? 'text-teal-600' : ''}`} title={pinned ? L('পিন খুলুন', 'Unpin') : L('পিন করুন', 'Pin')}><Pin size={14} className={pinned ? 'fill-teal-600' : ''} /></button>
+                        <button onClick={() => handleCopyNote(n)} className={iconBtn} title={L('কপি করুন', 'Copy')}><Copy size={14} /></button>
+                        <button onClick={() => handleDuplicate(n)} className={iconBtn} title={L('ডুপ্লিকেট করুন', 'Duplicate')}><Files size={14} /></button>
+                        <button onClick={() => handleEditNote(n)} className={iconBtn} title={L('সম্পাদনা করুন', 'Edit')}><Pencil size={14} /></button>
+                        <button onClick={() => toggleIn('archived', n.id)} className={iconBtn} title={showArchived ? L('ফিরিয়ে আনুন', 'Restore') : L('আর্কাইভ করুন', 'Archive')}>
+                          {showArchived ? <RotateCcw size={14} /> : <Archive size={14} />}
+                        </button>
+                        <button onClick={() => setDeleteTargetId(n.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title={L('মুছে ফেলুন', 'Delete')}><Trash2 size={14} /></button>
+                      </div>
+                    </div>
+                    <div className={`text-sm mt-2.5 leading-relaxed break-words ${prefs.view === 'grid' ? 'line-clamp-4' : 'line-clamp-2'} ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }} />
+                    <div className="mt-3 flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.chip}`}>{L(c.bn, c.en)}</span>
+                      <span className={`text-[11px] font-bold ${muted} flex items-center gap-1`}><Hash size={11} /> {wordCount(n.contentHtml)} {L('শব্দ', 'words')}</span>
+                      <span className="ml-auto text-[11px] font-extrabold text-teal-600 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition"><Eye size={12} /> {L('দেখুন', 'View')}</span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )
+      )}
+
+      {/* Rules */}
+      {activeTab === 'RULES' && (
+        myRules.length === 0 ? (
+          <div className={`rounded-3xl border border-dashed p-12 text-center ${cardBg}`}>
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-600"><ShieldCheck size={26} /></div>
+            <div className={`font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{L('কোনো নিয়ম পাওয়া যায়নি', 'No rules found')}</div>
+            <p className={`mt-1 text-sm ${muted}`}>{L('আপনার আউটলেটের জন্য এখনো কোনো নিয়ম নির্ধারণ করা হয়নি।', 'No rules have been set for your outlet yet.')}</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {myRules.map((r, idx) => (
+              <article key={r.id} className={`relative overflow-hidden rounded-3xl border p-4 md:p-5 shadow-sm animate-dashboard-card ${cardBg}`} style={{ animationDelay: `${Math.min(idx, 8) * 60}ms` }}>
+                <div className="absolute left-0 top-0 h-full w-1.5 bg-gradient-to-b from-teal-500 to-emerald-400" />
+                <div className="flex items-center justify-between flex-wrap gap-2 pl-2">
+                  <h3 className={`font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{r.title}</h3>
+                  <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-teal-600/10 text-teal-700 dark:text-teal-300">{r.sector}</span>
+                </div>
+                <div className={`text-[11px] flex items-center gap-1 mt-1 pl-2 ${muted}`}><Calendar size={11} /> {formatDate(r.ruleDate)}</div>
+                <div className={`text-sm mt-2.5 leading-relaxed break-words pl-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(r.contentHtml || '') }} />
+              </article>
+            ))}
+          </div>
+        )
+      )}
+
+      {/* Preview modal */}
       {viewNoteId && (() => {
         const n = myNotes.find((x) => x.id === viewNoteId);
         if (!n) return null;
+        const c = COLORS[colorOf(n.id)];
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-            <div className={`rounded-2xl border p-5 max-w-lg w-full max-h-[80vh] overflow-y-auto ${cardBg}`}>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div>
-                  <h3 className={`font-bold text-base ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{n.title}</h3>
-                  <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                    <Calendar size={11} /> {formatDate(n.noteDate)}
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm px-4" onClick={() => setViewNoteId(null)}>
+            <div className={`relative overflow-hidden rounded-3xl border max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
+              <div className={`h-2 bg-gradient-to-r ${c.bar}`} />
+              <div className="p-5 md:p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className={`font-extrabold text-lg leading-snug ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{n.title}</h3>
+                    <div className={`text-[11px] flex flex-wrap items-center gap-2 mt-1.5 ${muted}`}>
+                      <span className="flex items-center gap-1"><Calendar size={11} /> {formatDate(n.noteDate)}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.chip}`}>{L(c.bn, c.en)}</span>
+                      <span className="flex items-center gap-1"><Hash size={11} /> {wordCount(n.contentHtml)} {L('শব্দ', 'words')}</span>
+                    </div>
                   </div>
+                  <button onClick={() => setViewNoteId(null)} className={iconBtn} aria-label={L('বন্ধ করুন', 'Close')}><X size={18} /></button>
                 </div>
-                <button onClick={() => setViewNoteId(null)} className="text-slate-400" title={isBn ? 'বন্ধ করুন' : 'Close'} aria-label={isBn ? 'বন্ধ করুন' : 'Close'}>
-                  <X size={18} />
-                </button>
+                <div className={`text-sm leading-relaxed break-words mt-4 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }} />
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <button onClick={() => handleCopyNote(n)} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600/10 text-teal-700 dark:text-teal-300 text-xs font-extrabold hover:bg-teal-600/20 transition"><Copy size={13} /> {L('কপি', 'Copy')}</button>
+                  <button onClick={() => toggleIn('pinned', n.id)} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600/10 text-teal-700 dark:text-teal-300 text-xs font-extrabold hover:bg-teal-600/20 transition"><Pin size={13} /> {prefs.pinned.includes(n.id) ? L('পিন খুলুন', 'Unpin') : L('পিন করুন', 'Pin')}</button>
+                  <button onClick={() => { setViewNoteId(null); handleEditNote(n); }} className="ml-auto flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-xs font-extrabold shadow hover:shadow-lg transition"><Pencil size={13} /> {L('সম্পাদনা', 'Edit')}</button>
+                </div>
               </div>
-              <div
-                className="text-sm leading-relaxed break-words mt-3"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.contentHtml || '') }}
-              />
             </div>
           </div>
         );
       })()}
 
-      {/* Delete Confirmation Popup */}
+      {/* Delete confirm */}
       {deleteTargetId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className={`rounded-2xl border p-5 max-w-sm w-full ${cardBg}`}>
-                     <h3 className={`font-bold text-sm mb-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-              {isBn ? 'এই নোটটি মুছে ফেলবেন?' : 'Delete this note?'}
-            </h3>
-                       <p className="text-xs text-slate-500 mb-4">
-              {isBn
-                ? 'এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না। আপনি কি নিশ্চিত যে নোটটি মুছে ফেলতে চান?'
-                : 'This action cannot be undone. Are you sure you want to delete this note?'}
-            </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setDeleteTargetId(null)}>
+          <div className={`rounded-3xl border p-6 max-w-sm w-full shadow-2xl animate-tab-fade ${cardBg}`} onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500"><Trash2 size={22} /></div>
+            <h3 className={`font-extrabold text-center ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{L('এই নোটটি মুছে ফেলবেন?', 'Delete this note?')}</h3>
+            <p className={`text-xs text-center mt-1.5 mb-5 ${muted}`}>{L('এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না। চাইলে আর্কাইভ করে রাখতে পারেন।', 'This cannot be undone. You can archive it instead.')}</p>
             <div className="flex gap-2">
-              <button
-                onClick={() => setDeleteTargetId(null)}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold ${inputBg}`}
-              >
-                                {isBn ? 'না, রেখে দিন' : 'No, Keep it'}
-              </button>
-              <button
-                onClick={() => {
-                  deleteNote(deleteTargetId);
-                  setDeleteTargetId(null);
-                }}
-                className="flex-1 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold"
-              >
-                               {isBn ? 'হ্যাঁ, মুছে ফেলুন' : 'Yes, Delete'}
-              </button>
+              <button onClick={() => setDeleteTargetId(null)} className={`flex-1 py-2.5 rounded-2xl border text-xs font-extrabold ${inputBg}`}>{L('না, রেখে দিন', 'No, Keep it')}</button>
+              <button onClick={() => { deleteNote(deleteTargetId); setDeleteTargetId(null); setViewNoteId(null); }}
+                className="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow transition">{L('হ্যাঁ, মুছে ফেলুন', 'Yes, Delete')}</button>
             </div>
           </div>
         </div>
