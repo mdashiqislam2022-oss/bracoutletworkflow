@@ -335,7 +335,7 @@ input[type='number'] {
    delayed opacity fade. Transform + opacity only — no animated
    filter/blur/drop-shadow, so the whole flight stays on the GPU
    compositor. The real-date page returns by flipping over the top
-   binding. */
+   binding; it returns sliding up with a soft settle. */
 @keyframes calendar-tear-off {
   from { transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg) rotateY(0deg) scale(1); }
   to { transform: translate3d(118px, 288px, 0) rotate(-17deg) rotateX(16deg) rotateY(-14deg) scale(0.82); }
@@ -362,45 +362,23 @@ input[type='number'] {
 .animate-calendar-stub {
   animation: calendar-stub-fade 1.6s ease-out forwards;
 }
-/* Return flip: the page starts folded up over the top binding (back of
-   the paper facing us), swings forward over the top toward the viewer
-   under gravity, slaps down in front with a small overshoot bounce and
-   settles flat. No fading — it is a real page turn. */
-@keyframes calendar-return-flip {
-  0% { transform: rotateX(174deg) rotateZ(1.6deg); }
-  14% { transform: rotateX(160deg) rotateZ(1.2deg); }
-  34% { transform: rotateX(124deg) rotateZ(0.6deg); }
-  52% { transform: rotateX(84deg) rotateZ(0deg); }
-  68% { transform: rotateX(42deg) rotateZ(-0.4deg); }
-  80% { transform: rotateX(12deg) rotateZ(-0.2deg); }
-  88% { transform: rotateX(-4.5deg) rotateZ(0deg); }
-  94% { transform: rotateX(2.2deg) rotateZ(0deg); }
-  100% { transform: rotateX(0deg) rotateZ(0deg); }
+/* Return: the real-date page slides up from below, fades in and
+   settles softly with a tiny overshoot. Elegant, no flip. */
+@keyframes calendar-return-in {
+  0% { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.955) rotate(-1.2deg); }
+  55% { opacity: 1; }
+  72% { transform: translate3d(0, -3px, 0) scale(1.012) rotate(0.3deg); }
+  88% { transform: translate3d(0, 1.5px, 0) scale(0.998) rotate(0deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 .animate-calendar-return {
-  animation: calendar-return-flip 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-/* Shading lives on the two faces, not the flipping wrapper: a filter on
-   the wrapper would flatten its preserve-3d and break the two-sided page. */
-@keyframes calendar-return-shade {
-  0% { filter: brightness(0.92) drop-shadow(0 -12px 16px rgba(0,0,0,0.28)); }
-  34% { filter: brightness(0.97) drop-shadow(0 2px 15px rgba(0,0,0,0.30)); }
-  52% { filter: brightness(1.02) drop-shadow(0 15px 17px rgba(0,0,0,0.32)); }
-  68% { filter: brightness(1.05) drop-shadow(0 13px 14px rgba(0,0,0,0.28)); }
-  88% { filter: brightness(1) drop-shadow(0 5px 7px rgba(0,0,0,0.22)); }
-  100% { filter: brightness(1) drop-shadow(0 6px 8px rgba(0,0,0,0.20)); }
-}
-.animate-calendar-return-face {
-  animation: calendar-return-shade 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
-  will-change: filter;
+  animation: calendar-return-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-calendar-tear,
   .animate-calendar-stub,
-  .animate-calendar-return,
-  .animate-calendar-return-face {
+  .animate-calendar-return {
     animation: none !important;
   }
 }

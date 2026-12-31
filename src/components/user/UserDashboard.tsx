@@ -48,7 +48,7 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const addDays = (d: Date, n: number) => { const c = new Date(d); c.setDate(c.getDate() + n); return c; };
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: boolean; peel?: number }> = ({ date, isBn, curl = 0, torn = false, peel = 0 }) => {
+const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: boolean; peel?: number; showStrip?: boolean }> = ({ date, isBn, curl = 0, torn = false, peel = 0, showStrip = true }) => {
   const holiday = date.getDay() === 5 || date.getDay() === 6; // Fri / Sat
   const locale = isBn ? 'bn-BD' : 'en-GB';
   const monthYear = date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
@@ -58,15 +58,20 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
   return (
     <div
       className="absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-white via-[#FFFEFA] to-[#F1EFE6] text-[#0B3B39] shadow-[0_18px_30px_-14px_rgba(0,0,0,0.55)] ring-1 ring-black/10"
-      style={torn ? { clipPath: 'polygon(0 18%,4% 15.5%,8% 19%,13% 16%,18% 20%,23% 15.5%,28% 18.5%,33% 16.5%,38% 20%,43% 15.5%,48% 18%,53% 16%,58% 19.5%,63% 15.5%,68% 18.5%,73% 16%,78% 20%,83% 15.5%,88% 18%,93% 16.5%,97% 19%,100% 16%,100% 100%,0 100%)' } : undefined}
+      style={torn ? { clipPath: 'polygon(0 16.5%,4% 14.5%,8% 17.5%,13% 15%,18% 18%,23% 14.5%,28% 17%,33% 15.5%,38% 18%,43% 14.5%,48% 16.5%,53% 15%,58% 17.5%,63% 14.5%,68% 17%,73% 15%,78% 18%,83% 14.5%,88% 16.5%,93% 15.5%,97% 17.5%,100% 15%,100% 100%,0 100%)' } : undefined}
     >
-      {/* top binding strip with holes */}
-      <div className={`relative flex h-[15px] items-center justify-center gap-3.5 ${holiday ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="h-[5px] w-[5px] rounded-full bg-[#062B29] shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.35)]" />
-        ))}
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
-      </div>
+      {/* top binding strip with holes (hidden on pages inside the
+          tear calendar, where a fixed strip stays on the calendar) */}
+      {showStrip ? (
+        <div className={`relative flex h-[15px] items-center justify-center gap-3.5 ${holiday ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-[5px] w-[5px] rounded-full bg-[#062B29] shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.35)]" />
+          ))}
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
+        </div>
+      ) : (
+        <div aria-hidden="true" className="h-[15px]" />
+      )}
       {torn && (
         <span aria-hidden="true" className="absolute inset-x-0 top-[14px] z-10 h-[7px] bg-gradient-to-b from-[#FFFDF4] to-[#E8E2CF]"
           style={{ clipPath: 'polygon(0 0,4% 55%,8% 10%,13% 70%,18% 15%,23% 80%,28% 25%,33% 65%,38% 10%,43% 75%,48% 30%,53% 60%,58% 5%,63% 80%,68% 25%,73% 65%,78% 10%,83% 75%,88% 30%,93% 60%,97% 15%,100% 55%,100% 100%,0 100%)' }} />
@@ -129,7 +134,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       if (sameDay(baseRef.current, realRef.current)) return;
       if (reducedMotion) { setBaseDate(realRef.current); return; }
       setPhase('returning');
-      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 950);
+      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 720);
     }, 3000);
   };
 
@@ -212,7 +217,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
         {/* next date underneath */}
-        <CalendarPage date={addDays(baseDate, 1)} isBn={isBn} />
+        <CalendarPage date={addDays(baseDate, 1)} isBn={isBn} showStrip={false} />
         {/* torn perforation stub left on the binding while the page rips away */}
         {phase === 'tearing' && (
           <span aria-hidden="true" className="animate-calendar-stub absolute inset-x-[3px] top-[13px] z-[5] h-[9px] bg-gradient-to-b from-white to-[#EDE9DA]"
@@ -231,7 +236,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
           {/* two-sided page: as it peels up and folds back over the
               binding, the blank paper back faces us */}
           <div className="absolute inset-0 [backface-visibility:hidden]" style={{ transformStyle: 'preserve-3d' }}>
-            <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} peel={phase === 'dragging' ? progress : 0} />
+            <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing' || (phase === 'dragging' && progress > 0.12)} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} peel={phase === 'dragging' ? progress : 0} showStrip={false} />
           </div>
           <div
             aria-hidden="true"
@@ -243,25 +248,21 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
             <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent" />
           </div>
         </div>
-        {/* returning real-date page flips over the top binding and lands
-            in front, like a calendar page turning forward (two-sided:
-            blank paper back while folded up, date face as it lands) */}
+        {/* returning real-date page slides up from below with a soft
+            settle (no flip) */}
         {phase === 'returning' && (
-          <div className="animate-calendar-return absolute inset-0" style={{ transformOrigin: '50% 10%' }}>
-            <div className="animate-calendar-return-face absolute inset-0 [backface-visibility:hidden]">
-              <CalendarPage date={realToday} isBn={isBn} />
-            </div>
-            <div
-              aria-hidden="true"
-              className="animate-calendar-return-face absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-[#EFEAD9] via-[#F7F3E6] to-[#E3DCC6] ring-1 ring-black/10 [backface-visibility:hidden]"
-              style={{ transform: 'rotateX(180deg)' }}
-            >
-              <span className="absolute inset-x-3 top-3 border-t border-dashed border-[#0B3B39]/15" />
-              <span className="absolute inset-x-3 top-1/2 border-t border-[#0B3B39]/[0.06]" />
-              <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent" />
-            </div>
+          <div className="animate-calendar-return absolute inset-0 z-10">
+            <CalendarPage date={realToday} isBn={isBn} showStrip={false} />
           </div>
         )}
+        {/* fixed binding strip: always stays on the calendar, never
+            tears away with the page */}
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 z-[35] flex h-[15px] items-center justify-center gap-3.5 rounded-t-[11px] ${((phase === 'returning' ? realToday : baseDate).getDay() === 5 || (phase === 'returning' ? realToday : baseDate).getDay() === 6) ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-[5px] w-[5px] rounded-full bg-[#062B29] shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.35)]" />
+          ))}
+          <span className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
+        </div>
       </div>
       <p className="hidden pb-1 text-[11px] font-semibold leading-snug text-teal-100/70 sm:block">
         {isBn ? 'পাতা টেনে ছিঁড়ে' : 'Drag the page'}
