@@ -54,25 +54,25 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number }> = ({ 
   const monthYear = date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   const weekday = date.toLocaleDateString(locale, { weekday: 'long' });
   const dayNum = new Intl.NumberFormat(isBn ? 'bn-BD' : 'en-US', { useGrouping: false }).format(date.getDate());
-  const curlSize = 26 + curl * 34;
+  const curlSize = 17 + curl * 23;
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[14px] bg-gradient-to-b from-white via-[#FFFEFA] to-[#F1EFE6] text-[#0B3B39] shadow-[0_18px_30px_-14px_rgba(0,0,0,0.55)] ring-1 ring-black/10">
+    <div className="absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-white via-[#FFFEFA] to-[#F1EFE6] text-[#0B3B39] shadow-[0_18px_30px_-14px_rgba(0,0,0,0.55)] ring-1 ring-black/10">
       {/* top binding strip with holes */}
-      <div className={`relative flex h-[22px] items-center justify-center gap-5 ${holiday ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
+      <div className={`relative flex h-[15px] items-center justify-center gap-3.5 ${holiday ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#991B1B]' : 'bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#0B3B39]'}`}>
         {[0, 1, 2].map((i) => (
-          <span key={i} className="h-[7px] w-[7px] rounded-full bg-[#062B29] shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.35)]" />
+          <span key={i} className="h-[5px] w-[5px] rounded-full bg-[#062B29] shadow-[inset_0_1px_2px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.35)]" />
         ))}
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
       </div>
-      <div className="flex flex-col items-center px-2 pt-1.5 text-center">
-        <span className={`text-[10px] font-extrabold uppercase tracking-[0.14em] ${holiday ? 'text-red-600' : 'text-[#0F766E]'}`}>{monthYear}</span>
+      <div className="flex flex-col items-center px-1.5 pt-1 text-center">
+        <span className={`text-[8px] font-extrabold uppercase tracking-[0.12em] ${holiday ? 'text-red-600' : 'text-[#0F766E]'}`}>{monthYear}</span>
         <span
           style={{ fontFamily: "'Sora', 'Hind Siliguri', sans-serif" }}
-          className={`leading-none font-extrabold tabular-nums text-[58px] ${holiday ? 'text-red-600' : 'text-[#0B3B39]'}`}
+          className={`leading-none font-extrabold tabular-nums text-[40px] ${holiday ? 'text-red-600' : 'text-[#0B3B39]'}`}
         >
           {dayNum}
         </span>
-        <span className={`mt-0.5 text-[11px] font-bold ${holiday ? 'text-red-500' : 'text-slate-500'}`}>
+        <span className={`text-[9px] font-bold leading-tight ${holiday ? 'text-red-500' : 'text-slate-500'}`}>
           {weekday}{holiday ? (isBn ? ' • ছুটির দিন' : ' • Holiday') : ''}
         </span>
       </div>
@@ -136,7 +136,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       setDrag({ x: 0, y: 0 });
       setPhase('idle');
       if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
-    }, 660);
+    }, 960);
   };
 
   // Real-time: watch for midnight, then auto tear to the new date.
@@ -158,17 +158,17 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
 
   const progress = Math.min(1, Math.max(0, (Math.abs(drag.x) + Math.max(0, -drag.y)) / 95));
   const topTransform = phase === 'dragging'
-    ? `translate(${drag.x * 0.75}px, ${drag.y * 0.55}px) rotate(${drag.x * 0.06 - progress * 7}deg)`
+    ? `translate(${drag.x * 0.75}px, ${drag.y * 0.55}px) rotate(${drag.x * 0.06 - progress * 7}deg) rotateX(${progress * 20}deg) rotateY(${-progress * 14}deg) skewX(${-progress * 3}deg)`
     : undefined;
 
   return (
-    <div className="mt-5 flex items-end gap-3">
+    <div className="mt-4 flex items-end gap-2.5">
       <div
         role="button"
         tabIndex={0}
         aria-label={isBn ? 'ক্যালেন্ডার — পাতা টেনে ছিঁড়ে পরের তারিখ দেখুন' : 'Calendar — drag to tear the page and see the next date'}
         title={isBn ? 'পাতা টেনে ছিঁড়ুন' : 'Drag to tear the page'}
-        className="relative h-[136px] w-[118px] shrink-0 cursor-grab touch-none select-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] rounded-[14px]"
+        className="relative h-[97px] w-[84px] shrink-0 cursor-grab touch-none select-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] rounded-[11px]"
         onMouseEnter={() => setHoverCurl(true)}
         onMouseLeave={() => setHoverCurl(false)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tearOff(); } }}
@@ -194,12 +194,18 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
           else { setDrag({ x: 0, y: 0 }); setPhase('idle'); }
         }}
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
+        style={{ perspective: '520px' }}
       >
         {/* stacked pages underneath */}
-        <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[14px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
-        <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[14px] bg-[#F5F2E8] ring-1 ring-black/10" />
+        <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
+        <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
         {/* next date underneath */}
         <CalendarPage date={addDays(baseDate, 1)} isBn={isBn} />
+        {/* torn perforation stub left on the binding while the page rips away */}
+        {phase === 'tearing' && (
+          <span aria-hidden="true" className="animate-calendar-stub absolute inset-x-[3px] top-[13px] z-[5] h-[9px] bg-gradient-to-b from-white to-[#EDE9DA]"
+            style={{ clipPath: 'polygon(0 0,100% 0,100% 35%,96% 90%,92% 40%,87% 100%,82% 45%,77% 85%,72% 35%,67% 95%,62% 40%,57% 80%,52% 30%,47% 90%,42% 45%,37% 100%,32% 40%,27% 85%,22% 35%,17% 95%,12% 45%,7% 80%,3% 40%,0 85%)' }} />
+        )}
         {/* current page (draggable / tearing) */}
         <div
           className={`absolute inset-0 ${phase === 'tearing' ? 'animate-calendar-tear' : ''}`}
