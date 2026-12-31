@@ -110,13 +110,24 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
 };
 
 /* Login panda walking out from behind the calendar: emerges on
-   visible stepping feet with a body bob, leans its body/shoulder
-   against the calendar's right side (arms relaxed, NOT on the
-   calendar), smiles, stays leaning ~4s, straightens up, then
+   visible stepping feet with a body bob, steps in front of the
+   calendar's right corner and leans its body/shoulder against it
+   (the corner tucked behind the panda, arms relaxed and NOT on
+   the calendar), smiles, stays leaning ~4s, straightens up, then
    walks back behind. Decorative only. */
 const CalendarPandaPeek: React.FC = () => (
   <>
-    <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] z-0 h-[108px] w-[140px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
+    <svg aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]">
+      <defs>
+        <radialGradient id="calendar-panda-contact" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#062B29" stopOpacity="0.34" />
+          <stop offset="62%" stopColor="#062B29" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#062B29" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* soft contact shadow cast onto the calendar corner the
+          panda leans against (only visible once it steps in front) */}
+      <ellipse cx="81" cy="70" rx="14" ry="31" fill="url(#calendar-panda-contact)" transform="rotate(-8 81 70)" />
       {/* legs + feet, stepping while walking */}
       <g className="animate-calendar-panda-leg-left">
         <path d="M96 84 L94 98" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
@@ -131,11 +142,12 @@ const CalendarPandaPeek: React.FC = () => (
       {/* body */}
       <ellipse cx="105" cy="76" rx="23" ry="17" fill="#262626" />
       <ellipse cx="107" cy="79" rx="13" ry="11" fill="#FFFFFF" />
-      {/* both arms relaxed at its sides — neither touches the calendar;
-          the lean comes from the body/shoulder against its side */}
+      {/* both arms relaxed — neither rests on the calendar; the
+          near arm folds softly across the belly so the lean reads
+          from the shoulder/body pressed to the calendar corner */}
       <path d="M124 66 C130 74 130 82 126 88" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" />
-      <path d="M90 65 C85 72 86 80 92 86" fill="none" stroke="#262626" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M90 67 C87 73 88 79 92 84" fill="none" stroke="#3D3D3D" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
+      <path d="M92 64 C89 73 93 81 101 85" fill="none" stroke="#262626" strokeWidth="10.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M92 66 C90 73 94 79 100 83" fill="none" stroke="#3D3D3D" strokeWidth="3.6" strokeLinecap="round" opacity="0.6" />
       {/* ears */}
       <circle cx="86" cy="18" r="9.5" fill="#262626" />
       <circle cx="88" cy="20" r="4" fill="#F9A8B8" />
