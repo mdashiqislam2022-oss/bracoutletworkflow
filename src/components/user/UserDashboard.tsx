@@ -107,6 +107,41 @@ export const UserDashboard: React.FC = () => {
   const [flyingCard, setFlyingCard] = useState<number | null>(null);
   const dragRef = useRef<{ startX: number; dx: number; pointerId: number } | null>(null);
   const suppressClickRef = useRef(0);
+  const [stackHover, setStackHover] = useState(false);
+  const [cardPointerDown, setCardPointerDown] = useState(false);
+  const [autoRotateReset, setAutoRotateReset] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Auto-rotate stacked cards every 5s (same fly-away animation as drag swipe).
+  // Paused while hovering / dragging / a card is flying; timer resets after
+  // any manual drag or click (frontCard / autoRotateReset changes re-arm it).
+  const autoFlyTimeoutRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (autoFlyTimeoutRef.current !== null) window.clearTimeout(autoFlyTimeoutRef.current);
+  }, []);
+  useEffect(() => {
+    if (prefersReducedMotion || stackHover || cardPointerDown || dragX !== null || flyingCard !== null) return;
+    const timer = window.setTimeout(() => {
+      setDragX(120);
+      setFlyingCard(frontCard);
+      autoFlyTimeoutRef.current = window.setTimeout(() => {
+        setFrontCard((frontCard + 1) % 4);
+        setFlyingCard(null);
+        setDragX(null);
+        autoFlyTimeoutRef.current = null;
+      }, 420);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [frontCard, stackHover, cardPointerDown, dragX, flyingCard, autoRotateReset, prefersReducedMotion]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -740,7 +775,11 @@ export const UserDashboard: React.FC = () => {
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
-            <div className="relative w-full sm:w-[400px] shrink-0">
+            <div
+              className="relative w-full sm:w-[400px] shrink-0"
+              onMouseEnter={() => setStackHover(true)}
+              onMouseLeave={() => setStackHover(false)}
+            >
               <div className="relative h-[292px] sm:h-[306px]" role="group" aria-label={isBn ? 'গুরুত্বপূর্ণ সেকশনের কার্ড' : 'Important section cards'}>
                 {[
                   {
@@ -814,6 +853,7 @@ export const UserDashboard: React.FC = () => {
                       onMouseLeave={() => setHoverCard(null)}
                       onPointerDown={(e) => {
                         if (depth !== 0 || flyingCard !== null) return;
+                        setCardPointerDown(true);
                         dragRef.current = { startX: e.clientX, dx: 0, pointerId: e.pointerId };
                         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
                       }}
@@ -827,6 +867,8 @@ export const UserDashboard: React.FC = () => {
                         const d = dragRef.current;
                         if (!d || d.pointerId !== e.pointerId) return;
                         dragRef.current = null;
+                        setCardPointerDown(false);
+                        setAutoRotateReset((v) => v + 1);
                         if (Math.abs(d.dx) > 8) suppressClickRef.current = Date.now();
                         if (Math.abs(d.dx) > 90) {
                           setDragX(d.dx);
@@ -840,8 +882,9 @@ export const UserDashboard: React.FC = () => {
                           setDragX(null);
                         }
                       }}
-                      onPointerCancel={() => { dragRef.current = null; setDragX(null); }}
+                      onPointerCancel={() => { dragRef.current = null; setDragX(null); setCardPointerDown(false); setAutoRotateReset((v) => v + 1); }}
                       onClick={() => {
+                        setAutoRotateReset((v) => v + 1);
                         if (Date.now() - suppressClickRef.current < 350) return;
                         if (depth !== 0) { setFrontCard(i); return; }
                         if (!enabled) { addToast(isBn ? 'এই সেকশনটি অ্যাডমিন বন্ধ রেখেছেন' : 'This section has been disabled by Admin', 'error'); return; }
@@ -927,7 +970,7 @@ export const UserDashboard: React.FC = () => {
               </div>
               <div className="mt-1 flex items-center justify-center gap-2">
                 {[0,1,2,3].map((i) => (
-                  <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => setFrontCard(i)}
+                  <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => { setFrontCard(i); setAutoRotateReset((v) => v + 1); }}
                     className={`rounded-full transition-all duration-500 cursor-pointer ${frontCard === i ? 'w-6 h-2 bg-[#2DD4BF]' : 'w-2 h-2 bg-white/35 hover:bg-white/60'}`} />
                 ))}
                 <span className="ml-2 text-[11px] font-semibold text-teal-100/75">{isBn ? 'কার্ড টেনে সরান' : 'Drag a card'}</span>
