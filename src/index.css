@@ -328,47 +328,76 @@ input[type='number'] {
 .animate-weekly-bubble {
   animation: weekly-bubble-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-/* Dashboard tear-off calendar: page rips from the top perforation, then
-   flutters side to side as it falls downward like paper in the air.
-   The real-date page returns by fading in place inside the calendar. */
+/* Dashboard tear-off calendar: the page peels from the top perforation,
+   tears free, then flutters side to side as it falls like paper in the
+   air, fading out and vanishing while it is still falling. The real-date
+   page returns by flipping over the top binding and landing in front,
+   like a calendar page turning forward. */
 @keyframes calendar-tear-off {
-  0% { transform: translate(0, 0) rotate(0deg) rotateX(0deg) rotateY(0deg) skewX(0deg); opacity: 1; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25)); }
-  10% { transform: translate(2px, -5px) rotate(-1.5deg) rotateX(16deg) rotateY(-6deg) skewX(-1deg); opacity: 1; filter: drop-shadow(-3px 12px 10px rgba(0,0,0,0.32)); }
-  20% { transform: translate(9px, 3px) rotate(3.5deg) rotateX(30deg) rotateY(-20deg) skewX(-2.5deg); opacity: 1; filter: drop-shadow(-7px 18px 14px rgba(0,0,0,0.34)); }
-  34% { transform: translate(-15px, 36px) rotate(-7deg) rotateX(-20deg) rotateY(26deg) skewX(2deg); opacity: 1; filter: drop-shadow(6px 22px 16px rgba(0,0,0,0.30)); }
-  48% { transform: translate(17px, 72px) rotate(8deg) rotateX(22deg) rotateY(-28deg) skewX(-2deg); opacity: 0.98; filter: drop-shadow(-7px 26px 18px rgba(0,0,0,0.27)); }
-  62% { transform: translate(-19px, 108px) rotate(-10deg) rotateX(-16deg) rotateY(22deg) skewX(1.5deg); opacity: 0.92; filter: drop-shadow(7px 28px 19px rgba(0,0,0,0.23)); }
-  76% { transform: translate(15px, 146px) rotate(9deg) rotateX(18deg) rotateY(-20deg) skewX(-1.5deg); opacity: 0.68; filter: drop-shadow(-5px 30px 20px rgba(0,0,0,0.18)); }
-  89% { transform: translate(-9px, 182px) rotate(-6deg) rotateX(-10deg) rotateY(14deg); opacity: 0.34; filter: drop-shadow(3px 32px 21px rgba(0,0,0,0.12)); }
-  100% { transform: translate(5px, 216px) rotate(3deg) rotateX(6deg) rotateY(-8deg); opacity: 0; filter: drop-shadow(0 34px 22px rgba(0,0,0,0)); }
+  0% { transform: translate(0, 0) rotate(0deg) rotateX(0deg) rotateY(0deg) skewX(0deg) scale(1); opacity: 1; filter: brightness(1) blur(0) drop-shadow(0 6px 8px rgba(0,0,0,0.25)); }
+  8% { transform: translate(1px, -4px) rotate(-1deg) rotateX(14deg) rotateY(-5deg) skewX(-0.8deg) scale(1); opacity: 1; filter: brightness(1.03) blur(0) drop-shadow(-2px 11px 10px rgba(0,0,0,0.30)); }
+  16% { transform: translate(6px, -2px) rotate(2.5deg) rotateX(28deg) rotateY(-17deg) skewX(-2deg) scale(1); opacity: 1; filter: brightness(0.96) blur(0) drop-shadow(-6px 17px 14px rgba(0,0,0,0.33)); }
+  26% { transform: translate(-8px, 18px) rotate(-5deg) rotateX(-8deg) rotateY(20deg) skewX(1.6deg) scale(0.995); opacity: 1; filter: brightness(1.06) blur(0) drop-shadow(5px 21px 15px rgba(0,0,0,0.30)); }
+  38% { transform: translate(13px, 48px) rotate(6.5deg) rotateX(20deg) rotateY(-26deg) skewX(-1.8deg) scale(0.99); opacity: 1; filter: brightness(0.94) blur(0) drop-shadow(-7px 25px 17px rgba(0,0,0,0.27)); }
+  50% { transform: translate(-15px, 82px) rotate(-8deg) rotateX(-16deg) rotateY(24deg) skewX(1.4deg) scale(0.985); opacity: 0.96; filter: brightness(1.05) blur(0) drop-shadow(7px 27px 18px rgba(0,0,0,0.24)); }
+  62% { transform: translate(12px, 118px) rotate(7deg) rotateX(17deg) rotateY(-21deg) skewX(-1.2deg) scale(0.978); opacity: 0.82; filter: brightness(0.97) blur(0.4px) drop-shadow(-5px 29px 19px rgba(0,0,0,0.20)); }
+  74% { transform: translate(-10px, 152px) rotate(-5.5deg) rotateX(-12deg) rotateY(16deg) skewX(1deg) scale(0.97); opacity: 0.58; filter: brightness(1.02) blur(0.9px) drop-shadow(4px 30px 20px rgba(0,0,0,0.15)); }
+  86% { transform: translate(7px, 184px) rotate(4deg) rotateX(9deg) rotateY(-11deg) skewX(-0.6deg) scale(0.962); opacity: 0.30; filter: brightness(1) blur(1.5px) drop-shadow(-2px 31px 21px rgba(0,0,0,0.09)); }
+  100% { transform: translate(-3px, 214px) rotate(-2deg) rotateX(-4deg) rotateY(6deg) skewX(0deg) scale(0.955); opacity: 0; filter: brightness(1) blur(2.2px) drop-shadow(0 32px 22px rgba(0,0,0,0)); }
 }
 .animate-calendar-tear {
-  animation: calendar-tear-off 1.25s cubic-bezier(0.33, 0.55, 0.45, 1) forwards;
+  animation: calendar-tear-off 1.45s cubic-bezier(0.37, 0.55, 0.45, 1) forwards;
   transform-style: preserve-3d;
   will-change: transform, opacity, filter;
 }
 @keyframes calendar-stub-fade {
   0% { opacity: 0; transform: translateY(-2px); }
-  12% { opacity: 1; transform: translateY(0); }
-  78% { opacity: 1; }
+  10% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; }
   100% { opacity: 0; }
 }
 .animate-calendar-stub {
-  animation: calendar-stub-fade 1.25s ease-out forwards;
+  animation: calendar-stub-fade 1.45s ease-out forwards;
 }
-@keyframes calendar-return-in {
-  0% { transform: translateY(3px) scale(0.955); opacity: 0; filter: blur(3px) drop-shadow(0 4px 6px rgba(0,0,0,0.12)); }
-  55% { transform: translateY(0) scale(1.008); opacity: 0.85; filter: blur(0.6px) drop-shadow(0 6px 8px rgba(0,0,0,0.20)); }
-  100% { transform: translateY(0) scale(1); opacity: 1; filter: blur(0) drop-shadow(0 6px 8px rgba(0,0,0,0.22)); }
+/* Return flip: the page starts folded up over the top binding (back of
+   the paper facing us), swings forward over the top toward the viewer
+   under gravity, slaps down in front with a small overshoot bounce and
+   settles flat. No fading — it is a real page turn. */
+@keyframes calendar-return-flip {
+  0% { transform: rotateX(174deg) rotateZ(1.6deg); }
+  14% { transform: rotateX(160deg) rotateZ(1.2deg); }
+  34% { transform: rotateX(124deg) rotateZ(0.6deg); }
+  52% { transform: rotateX(84deg) rotateZ(0deg); }
+  68% { transform: rotateX(42deg) rotateZ(-0.4deg); }
+  80% { transform: rotateX(12deg) rotateZ(-0.2deg); }
+  88% { transform: rotateX(-4.5deg) rotateZ(0deg); }
+  94% { transform: rotateX(2.2deg) rotateZ(0deg); }
+  100% { transform: rotateX(0deg) rotateZ(0deg); }
 }
 .animate-calendar-return {
-  animation: calendar-return-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity, filter;
+  animation: calendar-return-flip 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+/* Shading lives on the two faces, not the flipping wrapper: a filter on
+   the wrapper would flatten its preserve-3d and break the two-sided page. */
+@keyframes calendar-return-shade {
+  0% { filter: brightness(0.92) drop-shadow(0 -12px 16px rgba(0,0,0,0.28)); }
+  34% { filter: brightness(0.97) drop-shadow(0 2px 15px rgba(0,0,0,0.30)); }
+  52% { filter: brightness(1.02) drop-shadow(0 15px 17px rgba(0,0,0,0.32)); }
+  68% { filter: brightness(1.05) drop-shadow(0 13px 14px rgba(0,0,0,0.28)); }
+  88% { filter: brightness(1) drop-shadow(0 5px 7px rgba(0,0,0,0.22)); }
+  100% { filter: brightness(1) drop-shadow(0 6px 8px rgba(0,0,0,0.20)); }
+}
+.animate-calendar-return-face {
+  animation: calendar-return-shade 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+  will-change: filter;
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-calendar-tear,
   .animate-calendar-stub,
-  .animate-calendar-return {
+  .animate-calendar-return,
+  .animate-calendar-return-face {
     animation: none !important;
   }
 }

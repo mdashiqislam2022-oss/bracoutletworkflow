@@ -124,7 +124,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       if (sameDay(baseRef.current, realRef.current)) return;
       if (reducedMotion) { setBaseDate(realRef.current); return; }
       setPhase('returning');
-      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 560);
+      later(() => { setBaseDate(realRef.current); setPhase('idle'); }, 950);
     }, 3000);
   };
 
@@ -143,7 +143,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
       setDrag({ x: 0, y: 0 });
       setPhase('idle');
       if (!auto && !sameDay(next, realRef.current)) scheduleReturn();
-    }, 1250);
+    }, 1450);
   };
 
   // Real-time: watch for midnight, then auto tear to the new date.
@@ -175,7 +175,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         tabIndex={0}
         aria-label={isBn ? 'ক্যালেন্ডার — পাতা টেনে ছিঁড়ে পরের তারিখ দেখুন' : 'Calendar — drag to tear the page and see the next date'}
         title={isBn ? 'পাতা টেনে ছিঁড়ুন' : 'Drag to tear the page'}
-        className="relative h-[97px] w-[84px] shrink-0 cursor-grab touch-none select-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] rounded-[11px]"
+        className="relative z-20 h-[97px] w-[84px] shrink-0 cursor-grab touch-none select-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] rounded-[11px]"
         onMouseEnter={() => setHoverCurl(true)}
         onMouseLeave={() => setHoverCurl(false)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tearOff(); } }}
@@ -225,10 +225,23 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         >
           <CalendarPage date={baseDate} isBn={isBn} torn={phase === 'tearing'} curl={hoverCurl || phase === 'dragging' ? Math.max(0.45, progress) : progress} />
         </div>
-        {/* returning real-date page fades in place inside the calendar */}
+        {/* returning real-date page flips over the top binding and lands
+            in front, like a calendar page turning forward (two-sided:
+            blank paper back while folded up, date face as it lands) */}
         {phase === 'returning' && (
-          <div className="animate-calendar-return absolute inset-0" style={{ transformOrigin: '50% 50%' }}>
-            <CalendarPage date={realToday} isBn={isBn} />
+          <div className="animate-calendar-return absolute inset-0" style={{ transformOrigin: '50% 10%' }}>
+            <div className="animate-calendar-return-face absolute inset-0 [backface-visibility:hidden]">
+              <CalendarPage date={realToday} isBn={isBn} />
+            </div>
+            <div
+              aria-hidden="true"
+              className="animate-calendar-return-face absolute inset-0 overflow-hidden rounded-[11px] bg-gradient-to-b from-[#EFEAD9] via-[#F7F3E6] to-[#E3DCC6] ring-1 ring-black/10 [backface-visibility:hidden]"
+              style={{ transform: 'rotateX(180deg)' }}
+            >
+              <span className="absolute inset-x-3 top-3 border-t border-dashed border-[#0B3B39]/15" />
+              <span className="absolute inset-x-3 top-1/2 border-t border-[#0B3B39]/[0.06]" />
+              <span className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent" />
+            </div>
           </div>
         )}
       </div>
