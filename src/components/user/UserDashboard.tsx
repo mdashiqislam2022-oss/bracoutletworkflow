@@ -1135,186 +1135,7 @@ export const UserDashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* ============ 2. KPI STAT CARDS ============ */}
-      <section aria-label={isBn ? 'মূল সূচক' : 'Key indicators'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {[
-          {
-            icon: Layers, delay: 60,
-            label: isBn ? 'মোট কার্যক্রম' : 'Total Operations',
-            value: String(grandTotal),
-            sub: isBn ? `এই মাসে ${thisMonthCount}টি • গত মাসে ${lastMonthCount}টি` : `${thisMonthCount} this month • ${lastMonthCount} last month`,
-            trend: trendPct
-          },
-          {
-            icon: PackageCheck, delay: 120,
-            label: isBn ? 'ডেলিভারি সম্পন্ন' : 'Delivered / Settled',
-            value: `${deliveredRatio}%`,
-            sub: isBn ? `${totalDelivered}টি সম্পন্ন • ${awaitingDelivery}টি অপেক্ষায়` : `${totalDelivered} completed • ${awaitingDelivery} awaiting`,
-            trend: null as number | null
-          },
-          {
-            icon: Banknote, delay: 180,
-            label: isBn ? 'লোন পোর্টফোলিও' : 'Loan Portfolio',
-            value: fmtMoney(totalLoanSanctioned),
-            sub: isBn ? `${activeLoans.length}টি চালু • EMI ${fmtMoney(totalMonthlyEmi)}/মাস` : `${activeLoans.length} active • EMI ${fmtMoney(totalMonthlyEmi)}/mo`,
-            trend: null as number | null
-          },
-          {
-            icon: ClipboardList, delay: 240,
-            label: isBn ? 'বাকি কাজ' : 'Pending Tasks',
-            value: String(pendingTasksTotal),
-            sub: isBn ? `কুরিয়ার ${courierStats.pending} • সাপোর্টিং ${supportingPending.length} • ওভারডিউ লোন ${overdueLoans.length}` : `Courier ${courierStats.pending} • Supporting ${supportingPending.length} • Overdue loans ${overdueLoans.length}`,
-            trend: null as number | null
-          }
-        ].map((k) => (
-          <div key={k.label} style={{ animationDelay: `${k.delay}ms` }}
-            className={`animate-dashboard-card rounded-3xl border p-5 transition-all duration-300 hover:-translate-y-1 ${cardBase}`}>
-            <div className="flex items-center justify-between">
-              <span className={`w-10 h-10 rounded-2xl flex items-center justify-center ${isDark ? 'bg-teal-400/10 text-[#2DD4BF] border border-teal-400/20' : 'bg-[#E6F4F0] text-[#0F766E]'}`}>
-                <k.icon className="w-5 h-5" aria-hidden="true" />
-              </span>
-              {k.trend !== null && (
-                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                  k.trend >= 0 ? 'bg-teal-500/12 text-[#0F766E] dark:text-[#2DD4BF]' : 'bg-red-500/10 text-red-600 dark:text-red-300'
-                }`}>
-                  <TrendingUp className={`w-3 h-3 ${k.trend < 0 ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  {k.trend >= 0 ? '+' : ''}{k.trend}%
-                </span>
-              )}
-            </div>
-            <div style={fontTitle} className="mt-3 text-[28px] leading-8 font-bold tabular-nums tracking-tight">{k.value}</div>
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{k.label}</div>
-            <div className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{k.sub}</div>
-          </div>
-        ))}
-      </section>
-
-      {/* ============ 3. IMPORTANT PREVIEWS ============ */}
-      <div className="flex items-end justify-between px-1 pt-1">
-        <div>
-          <h2 style={fontTitle} className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-            {isBn ? 'গুরুত্বপূর্ণ প্রিভিউ' : 'Important Previews'}
-          </h2>
-          <p className="text-xs font-semibold text-slate-400">
-            {isBn ? 'কার্ডে ক্লিক করলে সরাসরি সেই সেকশনে যাবেন' : 'Tap a card to open that section'}
-          </p>
-        </div>
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
-          {currentUser.outletName}
-        </span>
-      </div>
-
-      <section aria-label={isBn ? 'সেকশন প্রিভিউ' : 'Section previews'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <PreviewCard
-          featured delay={60} icon={Truck} sectionId="courier_section"
-          title={isBn ? 'কুরিয়ার সেকশন' : 'Courier Section'}
-          headline={courierStats.loaded ? String(courierStats.pending) : '—'}
-          headlineLabel={isBn ? 'পেন্ডিং ফাইল' : 'pending files'}
-          rows={[
-            { label: isBn ? 'পেন্ডিং' : 'Pending', value: String(courierStats.pending) },
-            { label: isBn ? 'পাঠানো হয়েছে' : 'Sent', value: String(courierStats.sent) },
-            { label: isBn ? 'ওভারডিউ (৭+ দিন)' : 'Overdue (7+ days)', value: String(courierStats.overdue), alert: courierStats.overdue > 0 }
-          ]}
-        />
-        <PreviewCard
-          delay={120} icon={BookOpen} sectionId="cheque_cards"
-          title={isBn ? 'চেক বই' : 'Cheque Books'}
-          headline={String(totalCheques)} headlineLabel={isBn ? 'টি বই' : 'books'}
-          rows={[
-            { label: isBn ? 'ইন-স্টক' : 'In Stock', value: String(chequesInStock) },
-            { label: isBn ? 'ডেলিভার্ড' : 'Delivered', value: String(chequesDelivered) }
-          ]}
-        />
-        <PreviewCard
-          delay={180} icon={CreditCard} sectionId="cheque_cards"
-          title={isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
-          headline={String(totalCards)} headlineLabel={isBn ? 'টি কার্ড' : 'cards'}
-          rows={[
-            { label: isBn ? 'ইন-স্টক' : 'In Stock', value: String(cardsInStock) },
-            { label: isBn ? 'ডেলিভার্ড' : 'Delivered', value: String(cardsDelivered) }
-          ]}
-        />
-        <PreviewCard
-          delay={240} icon={Banknote} sectionId="loan_accounts"
-          title={isBn ? 'লোন ফাইল' : 'Loan Files'}
-          headline={String(totalLoans)} headlineLabel={isBn ? 'টি ফাইল' : 'files'}
-          rows={[
-            { label: isBn ? 'চালু' : 'Active', value: String(activeLoans.length) },
-            { label: isBn ? 'ওভারডিউ' : 'Overdue', value: String(overdueLoans.length), alert: overdueLoans.length > 0 }
-          ]}
-        />
-        <PreviewCard
-          delay={300} icon={HandCoins} sectionId="supporting"
-          title={isBn ? 'সাপোর্টিং' : 'Supporting'}
-          headline={String(supportingPending.length)} headlineLabel={isBn ? 'পেন্ডিং' : 'pending'}
-          rows={[
-            { label: isBn ? 'বাকি টাকা' : 'Outstanding', value: fmtMoney(supportingPendingAmt) },
-            { label: isBn ? 'আদায় হয়েছে' : 'Recovered', value: String(supportingRecovered) }
-          ]}
-        />
-        <PreviewCard
-          delay={360} icon={Wallet} sectionId="cash_transfer"
-          title={isBn ? 'ক্যাশ' : 'Cash'}
-          headline={latestMother ? fmtMoney(latestMother.amount) : '—'}
-          headlineLabel={isBn ? 'মাদার অ্যামাউন্ট' : 'mother amount'}
-          rows={[
-            { label: isBn ? 'ভল্ট' : 'Vault', value: latestVault ? fmtMoney(latestVault.amount) : '—' },
-            { label: isBn ? 'আমার ট্রান্সফার' : 'My Transfers', value: `${myCashTransfers.length} • ${fmtMoney(cashTransferTotal)}` }
-          ]}
-        />
-        <PreviewCard
-          delay={420} icon={ScrollText} sectionId="note_rule"
-          title={isBn ? 'নোটিশ ও নিয়ম' : 'Notices & Rules'}
-          headline={String(unreadNotices)} headlineLabel={isBn ? 'অপঠিত' : 'unread'}
-          rows={[
-            { label: isBn ? 'নোট' : 'Notes', value: String(outletNotes.length) },
-            { label: isBn ? 'নিয়ম/সার্কুলার' : 'Rules', value: String(outletRules.length) }
-          ]}
-        />
-        {/* Pending tasks — attention list, scrolls to records */}
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedStatusFilter('ACTIVE');
-            document.getElementById('dashboard-records')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}
-          style={{ animationDelay: '480ms', background: 'linear-gradient(135deg,#0B3B39,#0F766E)' }}
-          className="animate-dashboard-card text-left rounded-3xl border p-5 text-white cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-[0_24px_48px_-24px_rgba(11,59,57,0.55)] border-[#0F766E]/40"
-          aria-label={isBn ? `বাকি কাজ ${pendingTasksTotal}টি — রেকর্ডে যান` : `${pendingTasksTotal} pending tasks — go to records`}
-        >
-            <span className="flex items-start justify-between">
-              <span className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-[#99F6E4]" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#99F6E4]">{isBn ? 'বাকি কাজ' : 'Pending Tasks'}</span>
-                  <span className="flex items-baseline gap-1.5">
-                    <span style={fontTitle} className="text-[26px] leading-8 font-bold tabular-nums">{pendingTasksTotal}</span>
-                    <span className="text-[11px] font-semibold text-teal-100/70">{isBn ? 'টি কাজ বাকি' : 'to attend'}</span>
-                  </span>
-                </span>
-              </span>
-              <ArrowUpRight className="w-4 h-4 text-[#99F6E4]" aria-hidden="true" />
-            </span>
-            <span className="mt-4 grid grid-cols-2 gap-2">
-              {[
-                { label: isBn ? 'কুরিয়ার পেন্ডিং' : 'Courier', value: courierStats.pending, alert: courierStats.overdue > 0 },
-                { label: isBn ? 'ডেলিভারি বাকি' : 'Delivery Due', value: awaitingDelivery, alert: false },
-                { label: isBn ? 'সাপোর্টিং বাকি' : 'Supporting', value: supportingPending.length, alert: false },
-                { label: isBn ? 'ওভারডিউ লোন' : 'Overdue Loans', value: overdueLoans.length, alert: overdueLoans.length > 0 }
-              ].map((r) => (
-                <span key={r.label} className="rounded-2xl bg-white/[0.09] border border-white/10 px-3 py-2">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-100/60">{r.label}</span>
-                  <span className={`block text-sm font-extrabold tabular-nums ${r.alert ? 'text-red-200' : ''}`}>{r.value}</span>
-                </span>
-              ))}
-            </span>
-        </button>
-      </section>
-
-      {/* ============ 4. CHARTS ROW ============ */}
+      {/* ============ 2. CHARTS ROW ============ */}
       <section aria-label={isBn ? 'বিশ্লেষণ চার্ট' : 'Analytics charts'} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Activity area chart */}
         <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
@@ -1419,7 +1240,7 @@ export const UserDashboard: React.FC = () => {
             })}
           </div>
           <p className="mt-3 text-[11px] font-semibold text-slate-400">
-            {isBn ? 'বারে ক্লিক করলে নিচের টেবিল সেই দিন অনুযায়ী ফিল্টার হবে।' : 'Click a bar to filter the records table by that day.'}
+            {isBn ? 'বারে ক্লিক করলে সেই দিনের হিসাব দেখাবে।' : 'Click a bar to see that day\'s figures.'}
           </p>
         </div>
 
@@ -1476,7 +1297,7 @@ export const UserDashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* ============ 5. LOAN PORTFOLIO BAND ============ */}
+      {/* ============ 3. LOAN PORTFOLIO BAND ============ */}
       <section aria-label={isBn ? 'লোন পোর্টফোলিও সারাংশ' : 'Loan portfolio summary'}
         style={{ animationDelay: '180ms' }}
         className={`animate-dashboard-card rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
@@ -1515,254 +1336,181 @@ export const UserDashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* ============ 6. UNIFIED RECORDS TABLE ============ */}
-      <div
-        id="dashboard-records" style={{ animationDelay: '240ms' }}
-        role="region"
-        aria-label={isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations and Unified Records'}
-        className={`rounded-3xl p-5 sm:p-6 border animate-dashboard-card scroll-mt-32 ${cardBase}`}
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-          <div>
-            <h3 style={fontTitle} className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
-              {isBn ? 'আউটলেট সামগ্রিক রেকর্ড ও রেজিস্ট্রি বিবরণী' : 'Outlet Operations & Unified Records'}
-            </h3>
-            <p className="text-xs text-slate-400">
-              {currentUser.outletName} • {isBn ? `${unifiedRows.length}টি রেকর্ডের মধ্যে ${filteredTableRows.length}টি দেখানো হচ্ছে` : `${filteredTableRows.length} of ${unifiedRows.length} records displayed`}
-              {selectedWeekday !== null && (isBn ? ` • ফিল্টার: ${weekdaysList[selectedWeekday].bnName}বার` : ` • Filtered: ${weekdaysList[selectedWeekday].name}`)}
-            </p>
-          </div>
-
-          {/* Filter Pills across Categories */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="tablist" aria-label={isBn ? 'রেকর্ড ক্যাটাগরি ফিল্টার' : 'Record category filters'}>
-            <button
-              role="tab"
-              aria-selected={activeTableTab === 'ALL'}
-              aria-label={isBn ? `সকল ${unifiedRows.length}টি রেকর্ড দেখান` : `Show all ${unifiedRows.length} records`}
-              onClick={() => setActiveTableTab('ALL')}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activeTableTab === 'ALL'
-                  ? isDark
-                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
-                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
-                  : isDark
-                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
-                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
-              }`}
-            >
-              {isBn ? 'সকল' : 'All'} ({unifiedRows.length})
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTableTab === 'CHEQUE'}
-              aria-label={isBn ? `${totalCheques}টি চেক রেকর্ড দেখান` : `Show ${totalCheques} cheque records`}
-              onClick={() => setActiveTableTab('CHEQUE')}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activeTableTab === 'CHEQUE'
-                  ? isDark
-                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
-                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
-                  : isDark
-                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
-                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
-              }`}
-            >
-              {isBn ? 'চেক বই' : 'Cheques'} ({totalCheques})
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTableTab === 'CARD'}
-              aria-label={isBn ? `${totalCards}টি ডেবিট কার্ড রেকর্ড দেখান` : `Show ${totalCards} debit card records`}
-              onClick={() => setActiveTableTab('CARD')}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activeTableTab === 'CARD'
-                  ? isDark
-                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
-                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
-                  : isDark
-                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
-                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
-              }`}
-            >
-              {isBn ? 'কার্ড' : 'Cards'} ({totalCards})
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTableTab === 'LOAN'}
-              aria-label={isBn ? `${totalLoans}টি লোন ফাইল রেকর্ড দেখান` : `Show ${totalLoans} loan file records`}
-              onClick={() => setActiveTableTab('LOAN')}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activeTableTab === 'LOAN'
-                  ? isDark
-                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
-                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
-                  : isDark
-                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
-                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
-              }`}
-            >
-              {isBn ? 'লোন ফাইল' : 'Loans'} ({totalLoans})
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTableTab === 'SUBMISSION'}
-              aria-label={isBn ? `${totalSubmissions}টি সাবমিশন রেকর্ড দেখান` : `Show ${totalSubmissions} submission records`}
-              onClick={() => setActiveTableTab('SUBMISSION')}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activeTableTab === 'SUBMISSION'
-                  ? isDark
-                    ? 'bg-[#99F6E4] text-[#0B3B39] shadow-sm'
-                    : 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-sm'
-                  : isDark
-                  ? 'bg-[#0E3A37] text-slate-300 hover:bg-[#134E4A]'
-                  : 'bg-[#EEF7F2] text-slate-600 hover:bg-[#DCEFEA]'
-              }`}
-            >
-              {isBn ? 'সাবমিশন' : 'Submissions'} ({totalSubmissions})
-            </button>
-          </div>
-        </div>
-
-        {/* Unified Table Content */}
-        {filteredTableRows.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 space-y-2">
-            <BookOpen className="w-8 h-8 mx-auto stroke-1 text-slate-400" aria-hidden="true" />
-            <p className="text-xs font-medium">
-              {isBn ? 'ফিল্টার অনুযায়ী কোন রেকর্ড পাওয়া যায়নি।' : 'No records match the active filter criteria.'}
-            </p>
-            {hasActiveCustomFilters && (
-              <button
-                onClick={() => {
-                  setActiveTableTab('ALL');
-                  setSelectedStatusFilter('ALL');
-                  setSelectedWeekday(null);
-                  setDateRange('ALL');
-                  setSearchTerm('');
-                }}
-                className="text-xs font-bold text-teal-600 dark:text-teal-400 underline cursor-pointer"
-              >
-                {isBn ? 'সকল ফিল্টার রিসেট করুন' : 'Clear all filters'}
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs tabular-nums" aria-label={isBn ? 'অপারেশনাল রেকর্ডস টেবিল' : 'Operational records summary table'}>
-              <thead>
-                <tr className={`border-b text-slate-400 font-bold uppercase tracking-wider text-[10px] ${
-                  isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10'
+      {/* ============ 4. KPI STAT CARDS ============ */}
+      <section aria-label={isBn ? 'মূল সূচক' : 'Key indicators'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {[
+          {
+            icon: Layers, delay: 60,
+            label: isBn ? 'মোট কার্যক্রম' : 'Total Operations',
+            value: String(grandTotal),
+            sub: isBn ? `এই মাসে ${thisMonthCount}টি • গত মাসে ${lastMonthCount}টি` : `${thisMonthCount} this month • ${lastMonthCount} last month`,
+            trend: trendPct
+          },
+          {
+            icon: PackageCheck, delay: 120,
+            label: isBn ? 'ডেলিভারি সম্পন্ন' : 'Delivered / Settled',
+            value: `${deliveredRatio}%`,
+            sub: isBn ? `${totalDelivered}টি সম্পন্ন • ${awaitingDelivery}টি অপেক্ষায়` : `${totalDelivered} completed • ${awaitingDelivery} awaiting`,
+            trend: null as number | null
+          },
+          {
+            icon: Banknote, delay: 180,
+            label: isBn ? 'লোন পোর্টফোলিও' : 'Loan Portfolio',
+            value: fmtMoney(totalLoanSanctioned),
+            sub: isBn ? `${activeLoans.length}টি চালু • EMI ${fmtMoney(totalMonthlyEmi)}/মাস` : `${activeLoans.length} active • EMI ${fmtMoney(totalMonthlyEmi)}/mo`,
+            trend: null as number | null
+          },
+          {
+            icon: ClipboardList, delay: 240,
+            label: isBn ? 'বাকি কাজ' : 'Pending Tasks',
+            value: String(pendingTasksTotal),
+            sub: isBn ? `কুরিয়ার ${courierStats.pending} • সাপোর্টিং ${supportingPending.length} • ওভারডিউ লোন ${overdueLoans.length}` : `Courier ${courierStats.pending} • Supporting ${supportingPending.length} • Overdue loans ${overdueLoans.length}`,
+            trend: null as number | null
+          }
+        ].map((k) => (
+          <div key={k.label} style={{ animationDelay: `${k.delay}ms` }}
+            className={`animate-dashboard-card rounded-3xl border p-5 transition-all duration-300 hover:-translate-y-1 ${cardBase}`}>
+            <div className="flex items-center justify-between">
+              <span className={`w-10 h-10 rounded-2xl flex items-center justify-center ${isDark ? 'bg-teal-400/10 text-[#2DD4BF] border border-teal-400/20' : 'bg-[#E6F4F0] text-[#0F766E]'}`}>
+                <k.icon className="w-5 h-5" aria-hidden="true" />
+              </span>
+              {k.trend !== null && (
+                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                  k.trend >= 0 ? 'bg-teal-500/12 text-[#0F766E] dark:text-[#2DD4BF]' : 'bg-red-500/10 text-red-600 dark:text-red-300'
                 }`}>
-                  <th scope="col" className="pb-3">{isBn ? 'ক্যাটাগরি' : 'Type'}</th>
-                  <th scope="col" className="pb-3">{isBn ? 'গ্রাহক / অ্যাকাউন্ট টাইটেল' : 'Customer / Account Title'}</th>
-                  <th scope="col" className="pb-3">{isBn ? 'অ্যাকাউন্ট / কার্ড / লোন নং' : 'Account / Card / Loan No'}</th>
-                  <th scope="col" className="pb-3">{isBn ? 'বিবরণ' : 'Category Details'}</th>
-                  <th scope="col" className="pb-3">{isBn ? 'স্ট্যাটাস' : 'Status'}</th>
-                  <th scope="col" className="pb-3">{isBn ? 'তারিখ' : 'Date'}</th>
-                  <th scope="col" className="pb-3 text-right">{isBn ? 'অ্যাকশন' : 'Action'}</th>
-                </tr>
-              </thead>
-              <tbody className={`divide-y ${isDark ? 'divide-teal-800/40' : 'divide-[#0B3B39]/5'}`}>
-                {filteredTableRows.slice(0, 15).map((row) => (
-                  <tr key={row.id} className="hover:bg-teal-700/5 transition-colors">
-                    <td className="py-3">
-                      <span 
-                        aria-label={isBn ? `ক্যাটাগরি: ${bnType(row.type)}` : `Category: ${row.type}`}
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
-                        row.type === 'CHEQUE'
-                          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
-                          : row.type === 'CARD'
-                          ? 'bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#5EEAD4]'
-                          : row.type === 'LOAN'
-                          ? 'bg-[#0B3B39]/10 dark:bg-teal-400/15 text-[#0B3B39] dark:text-teal-200'
-                          : 'bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2]'
-                      }`}>
-                        {row.type === 'CHEQUE' ? <BookOpen className="w-3 h-3" aria-hidden="true" /> : row.type === 'CARD' ? <CreditCard className="w-3 h-3" aria-hidden="true" /> : row.type === 'LOAN' ? <Banknote className="w-3 h-3" aria-hidden="true" /> : <FileText className="w-3 h-3" aria-hidden="true" />}
-                        <span>{bnType(row.type)}</span>
-                      </span>
-                    </td>
-                    <td className="py-3 font-semibold">
-                      <span className="flex items-center gap-2.5">
-                        <span aria-hidden="true" className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-[10px] font-extrabold ${isDark ? 'bg-teal-400/10 text-[#2DD4BF] border border-teal-400/20' : 'bg-[#E6F4F0] text-[#0F766E]'}`}>
-                          {row.title.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="text-[#0B3B39] dark:text-white block truncate">{row.title}</span>
-                          <span className="text-[10px] text-slate-400 font-normal block truncate">{row.subTitle}</span>
-                        </span>
-                      </span>
-                    </td>
-                    <td className="py-3 font-mono font-bold text-slate-700 dark:text-slate-300">
-                      {row.accountOrId}
-                    </td>
-                    <td className="py-3 text-slate-500">
-                      {row.categoryText}
-                    </td>
-                    <td className="py-3">
-                      <span 
-                        role="status"
-                        aria-label={isBn ? `স্ট্যাটাস: ${row.statusText}` : `Status: ${row.statusText}`}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black ${
-                        row.statusType === 'DELIVERED'
-                          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
-                          : row.statusType === 'ACTIVE'
-                          ? 'bg-[#5E9C94]/15 text-[#38665F] dark:text-[#99C9C2]'
-                          : row.statusType === 'OVERDUE'
-                          ? 'bg-red-500/10 text-red-700 dark:text-red-300'
-                          : 'bg-[#E7E5E0] dark:bg-[#0E3A37] text-slate-700 dark:text-slate-300'
-                      }`}>
-                        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
-                        {row.statusText}
-                      </span>
-                    </td>
-                    <td className="py-3 text-slate-400 font-mono text-[11px]">
-                      {row.dateText}
-                    </td>
-                    <td className="py-3 text-right">
-                      {row.type === 'SUBMISSION' ? (
-                        <button
-                          onClick={() => setActiveSlip(row.rawItem)}
-                          aria-label={isBn ? `${row.title}-এর রসিদ দেখুন` : `View receipt for ${row.title}`}
-                          className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
-                            isDark 
-                              ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white' 
-                              : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
-                          }`}
-                        >
-                          {langText.viewReceipt}
-                        </button>
-                      ) : row.type === 'LOAN' ? (
-                        <button
-                          onClick={() => goSection('loan_accounts')}
-                          aria-label={isBn ? `${row.title}-এর লোন অ্যাকাউন্টের বিস্তারিত দেখুন` : `View loan account details for ${row.title}`}
-                          className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
-                            isDark 
-                              ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white' 
-                              : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
-                          }`}
-                        >
-                          {isBn ? 'লোন বিস্তারিত' : 'View Loan'}
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => goSection('cheque_cards')}
-                          aria-label={isBn ? `${row.title}-এর রেজিস্ট্রি এন্ট্রি দেখুন` : `View registry entry for ${row.title}`}
-                          className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
-                            isDark 
-                              ? 'bg-[#0E3A37] hover:bg-[#134E4A] border-teal-800/60 text-white' 
-                              : 'bg-[#FFFEFA] hover:bg-[#EEF7F2] border-[#0B3B39]/10 text-[#0E4A45]'
-                          }`}
-                        >
-                          {isBn ? 'রেজিস্ট্রি দেখুন' : 'View Item'}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  <TrendingUp className={`w-3 h-3 ${k.trend < 0 ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  {k.trend >= 0 ? '+' : ''}{k.trend}%
+                </span>
+              )}
+            </div>
+            <div style={fontTitle} className="mt-3 text-[28px] leading-8 font-bold tabular-nums tracking-tight">{k.value}</div>
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{k.label}</div>
+            <div className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{k.sub}</div>
           </div>
-        )}
+        ))}
+      </section>
+
+      {/* ============ 5. IMPORTANT PREVIEWS ============ */}
+      <div className="flex items-end justify-between px-1 pt-1">
+        <div>
+          <h2 style={fontTitle} className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
+            {isBn ? 'গুরুত্বপূর্ণ প্রিভিউ' : 'Important Previews'}
+          </h2>
+          <p className="text-xs font-semibold text-slate-400">
+            {isBn ? 'কার্ডে ক্লিক করলে সরাসরি সেই সেকশনে যাবেন' : 'Tap a card to open that section'}
+          </p>
+        </div>
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
+          {currentUser.outletName}
+        </span>
       </div>
+
+      <section aria-label={isBn ? 'সেকশন প্রিভিউ' : 'Section previews'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <PreviewCard
+          featured delay={60} icon={Truck} sectionId="courier_section"
+          title={isBn ? 'কুরিয়ার সেকশন' : 'Courier Section'}
+          headline={courierStats.loaded ? String(courierStats.pending) : '—'}
+          headlineLabel={isBn ? 'পেন্ডিং ফাইল' : 'pending files'}
+          rows={[
+            { label: isBn ? 'পেন্ডিং' : 'Pending', value: String(courierStats.pending) },
+            { label: isBn ? 'পাঠানো হয়েছে' : 'Sent', value: String(courierStats.sent) },
+            { label: isBn ? 'ওভারডিউ (৭+ দিন)' : 'Overdue (7+ days)', value: String(courierStats.overdue), alert: courierStats.overdue > 0 }
+          ]}
+        />
+        <PreviewCard
+          delay={120} icon={BookOpen} sectionId="cheque_cards"
+          title={isBn ? 'চেক বই' : 'Cheque Books'}
+          headline={String(totalCheques)} headlineLabel={isBn ? 'টি বই' : 'books'}
+          rows={[
+            { label: isBn ? 'ইন-স্টক' : 'In Stock', value: String(chequesInStock) },
+            { label: isBn ? 'ডেলিভার্ড' : 'Delivered', value: String(chequesDelivered) }
+          ]}
+        />
+        <PreviewCard
+          delay={180} icon={CreditCard} sectionId="cheque_cards"
+          title={isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
+          headline={String(totalCards)} headlineLabel={isBn ? 'টি কার্ড' : 'cards'}
+          rows={[
+            { label: isBn ? 'ইন-স্টক' : 'In Stock', value: String(cardsInStock) },
+            { label: isBn ? 'ডেলিভার্ড' : 'Delivered', value: String(cardsDelivered) }
+          ]}
+        />
+        <PreviewCard
+          delay={240} icon={Banknote} sectionId="loan_accounts"
+          title={isBn ? 'লোন ফাইল' : 'Loan Files'}
+          headline={String(totalLoans)} headlineLabel={isBn ? 'টি ফাইল' : 'files'}
+          rows={[
+            { label: isBn ? 'চালু' : 'Active', value: String(activeLoans.length) },
+            { label: isBn ? 'ওভারডিউ' : 'Overdue', value: String(overdueLoans.length), alert: overdueLoans.length > 0 }
+          ]}
+        />
+        <PreviewCard
+          delay={300} icon={HandCoins} sectionId="supporting"
+          title={isBn ? 'সাপোর্টিং' : 'Supporting'}
+          headline={String(supportingPending.length)} headlineLabel={isBn ? 'পেন্ডিং' : 'pending'}
+          rows={[
+            { label: isBn ? 'বাকি টাকা' : 'Outstanding', value: fmtMoney(supportingPendingAmt) },
+            { label: isBn ? 'আদায় হয়েছে' : 'Recovered', value: String(supportingRecovered) }
+          ]}
+        />
+        <PreviewCard
+          delay={360} icon={Wallet} sectionId="cash_transfer"
+          title={isBn ? 'ক্যাশ' : 'Cash'}
+          headline={latestMother ? fmtMoney(latestMother.amount) : '—'}
+          headlineLabel={isBn ? 'মাদার অ্যামাউন্ট' : 'mother amount'}
+          rows={[
+            { label: isBn ? 'ভল্ট' : 'Vault', value: latestVault ? fmtMoney(latestVault.amount) : '—' },
+            { label: isBn ? 'আমার ট্রান্সফার' : 'My Transfers', value: `${myCashTransfers.length} • ${fmtMoney(cashTransferTotal)}` }
+          ]}
+        />
+        <PreviewCard
+          delay={420} icon={ScrollText} sectionId="note_rule"
+          title={isBn ? 'নোটিশ ও নিয়ম' : 'Notices & Rules'}
+          headline={String(unreadNotices)} headlineLabel={isBn ? 'অপঠিত' : 'unread'}
+          rows={[
+            { label: isBn ? 'নোট' : 'Notes', value: String(outletNotes.length) },
+            { label: isBn ? 'নিয়ম/সার্কুলার' : 'Rules', value: String(outletRules.length) }
+          ]}
+        />
+        {/* Pending tasks — attention list, opens Courier Section */}
+        <button
+          type="button"
+          onClick={() => goSection('courier_section')}
+          style={{ animationDelay: '480ms', background: 'linear-gradient(135deg,#0B3B39,#0F766E)' }}
+          className="animate-dashboard-card text-left rounded-3xl border p-5 text-white cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-[0_24px_48px_-24px_rgba(11,59,57,0.55)] border-[#0F766E]/40"
+          aria-label={isBn ? `বাকি কাজ ${pendingTasksTotal}টি — কুরিয়ার সেকশনে যান` : `${pendingTasksTotal} pending tasks — go to Courier Section`}
+        >
+            <span className="flex items-start justify-between">
+              <span className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center">
+                  <Bell className="w-5 h-5 text-[#99F6E4]" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#99F6E4]">{isBn ? 'বাকি কাজ' : 'Pending Tasks'}</span>
+                  <span className="flex items-baseline gap-1.5">
+                    <span style={fontTitle} className="text-[26px] leading-8 font-bold tabular-nums">{pendingTasksTotal}</span>
+                    <span className="text-[11px] font-semibold text-teal-100/70">{isBn ? 'টি কাজ বাকি' : 'to attend'}</span>
+                  </span>
+                </span>
+              </span>
+              <ArrowUpRight className="w-4 h-4 text-[#99F6E4]" aria-hidden="true" />
+            </span>
+            <span className="mt-4 grid grid-cols-2 gap-2">
+              {[
+                { label: isBn ? 'কুরিয়ার পেন্ডিং' : 'Courier', value: courierStats.pending, alert: courierStats.overdue > 0 },
+                { label: isBn ? 'ডেলিভারি বাকি' : 'Delivery Due', value: awaitingDelivery, alert: false },
+                { label: isBn ? 'সাপোর্টিং বাকি' : 'Supporting', value: supportingPending.length, alert: false },
+                { label: isBn ? 'ওভারডিউ লোন' : 'Overdue Loans', value: overdueLoans.length, alert: overdueLoans.length > 0 }
+              ].map((r) => (
+                <span key={r.label} className="rounded-2xl bg-white/[0.09] border border-white/10 px-3 py-2">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-100/60">{r.label}</span>
+                  <span className={`block text-sm font-extrabold tabular-nums ${r.alert ? 'text-red-200' : ''}`}>{r.value}</span>
+                </span>
+              ))}
+            </span>
+        </button>
+      </section>
 
       {/* Filter & Station Scope Modal */}
       {isFilterModalOpen && (
