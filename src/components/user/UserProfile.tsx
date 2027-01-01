@@ -991,22 +991,22 @@ export const UserProfileView: React.FC = () => {
                   )}
                 </div>
                 <div className="w-[128px] shrink-0 relative">
-                  <span className={`flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${isDark ? 'text-indigo-200' : 'text-indigo-600'}`}>
+                  <span className={`flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${isDark ? 'text-teal-200' : 'text-teal-700'}`}>
                     <CalendarRange className="w-3.5 h-3.5" />{isBn ? 'বছর বেছে নিন' : 'Select Year'}
                   </span>
                   <button type="button" onClick={() => setOpenHolidayDropdown(openHolidayDropdown === 'year' ? null : 'year')}
                     aria-haspopup="listbox" aria-expanded={openHolidayDropdown === 'year'}
-                    className="w-full flex items-center gap-2 pl-2 pr-3 py-2 rounded-2xl text-white text-xs font-extrabold cursor-pointer shadow-md shadow-indigo-600/25 transition hover:brightness-110 hover:-translate-y-px active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-indigo-400/60 bg-gradient-to-r from-[#1D4ED8] via-[#4F46E5] to-[#7C3AED]">
+                    className="w-full flex items-center gap-2 pl-2 pr-3 py-2 rounded-2xl text-white text-xs font-extrabold cursor-pointer shadow-md shadow-teal-900/15 transition hover:brightness-110 hover:-translate-y-px active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-teal-400/60 bg-gradient-to-r from-[#0B3B39] via-[#0E5A52] to-[#0F766E]">
                     <span className="w-7 h-7 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center shrink-0"><CalendarRange className="w-4 h-4" /></span>
                     <span className="flex-1 text-left tabular-nums">{num(holidayYear)}</span>
                     <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-300 ${openHolidayDropdown === 'year' ? 'rotate-180' : ''}`} />
                   </button>
                   {openHolidayDropdown === 'year' && (
-                    <div role="listbox" className={`holiday-dropdown-pop absolute right-0 top-[calc(100%+8px)] z-20 w-[228px] max-w-[82vw] rounded-[20px] border p-2 shadow-2xl ${isDark ? 'bg-[#173B37] border-[#2C4A47] shadow-black/40' : 'bg-white border-indigo-100 shadow-indigo-900/15'}`}>
+                    <div role="listbox" className={`holiday-dropdown-pop absolute right-0 top-[calc(100%+8px)] z-20 w-[228px] max-w-[82vw] rounded-[20px] border p-2 shadow-2xl ${isDark ? 'bg-[#173B37] border-[#2C4A47] shadow-black/40' : 'bg-white border-teal-100 shadow-teal-900/15'}`}>
                       <div className="grid grid-cols-3 gap-1.5">
                         {holidayYearOptions.map((y) => (
                           <button key={y} type="button" onClick={() => { setHolidayYear(y); setOpenHolidayDropdown(null); }}
-                            className={`px-2 py-2.5 rounded-2xl cursor-pointer transition hover:-translate-y-px active:scale-[.97] ${holidayYear === y ? 'bg-gradient-to-br from-[#1D4ED8] via-[#4F46E5] to-[#7C3AED] text-white shadow-md' : isDark ? 'bg-white/5 text-slate-200 hover:bg-white/10' : 'bg-indigo-50/80 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800'}`}>
+                            className={`px-2 py-2.5 rounded-2xl cursor-pointer transition hover:-translate-y-px active:scale-[.97] ${holidayYear === y ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-md' : isDark ? 'bg-white/5 text-slate-200 hover:bg-white/10' : 'bg-[#F4FAF8] text-slate-700 hover:bg-teal-50 hover:text-teal-800'}`}>
                             <span className="block text-xs font-extrabold tabular-nums leading-none">{num(y)}</span>
                             <span className={`block mt-1 text-[8px] font-bold leading-none ${holidayYear === y ? 'text-white/85' : 'text-slate-400'}`}>{y <= 2027 ? (isBn ? 'অফিসিয়াল' : 'Official') : (isBn ? 'আনুমানিক' : 'Estimated')}</span>
                           </button>
@@ -1020,7 +1020,7 @@ export const UserProfileView: React.FC = () => {
               <div className="relative z-[1] mt-3 flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-[10px] font-extrabold shadow-sm">
                   {holidayMonth ? `${monthName(holidayMonth)} ${num(holidayYear)}` : (isBn ? `${num(holidayYear)} সালের সব ছুটি` : `All holidays of ${holidayYear}`)}
-                  {' • '}{isBn ? `${num(filteredHolidays.length)}টি ছুটি, মোট ${num(filteredHolidayDays)} দিন (শুক্র-শনিবারসহ)` : `${filteredHolidays.length} holidays, ${filteredHolidayDays} days (incl. Fri-Sat)`}
+                  {' • '}{isBn ? `${num(filteredHolidays.length)}টি ছুটি, মোট ${num(filteredHolidayDays)} দিন` : `${filteredHolidays.length} holidays, ${filteredHolidayDays} days`}
                 </span>
                 {(holidayMonth !== 0 || holidayYear !== thisYear) && (
                   <button type="button" onClick={() => { setHolidayMonth(0); setHolidayYear(thisYear); setOpenHolidayDropdown(null); }}
@@ -1052,10 +1052,10 @@ export const UserProfileView: React.FC = () => {
                 const passed = end ? end < todayStart : false;
                 const ongoing = !passed && (parseDay(h.from) || todayStart) <= todayStart;
                 return (
-                  <div key={`${h.from}-${h.en}`} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${ongoing ? 'border-emerald-400 bg-emerald-500/10' : h.weekend ? (isDark ? 'bg-amber-500/10 border-amber-500/25' : 'bg-amber-50/80 border-amber-100') : isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'} ${passed ? 'opacity-55' : ''}`}>
-                    <span className={`w-11 h-11 rounded-2xl flex flex-col items-center justify-center shrink-0 text-white shadow-sm bg-gradient-to-br ${passed ? 'from-slate-400 to-slate-500' : h.weekend ? 'from-amber-500 to-orange-500' : 'from-teal-600 to-emerald-500'}`}>
-                      <span className="text-sm font-extrabold leading-none">{num(Number(h.from.slice(8, 10)))}</span>
-                      <span className="text-[8px] font-bold uppercase">{parseDay(h.from)?.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'short' })}</span>
+                  <div key={`${h.from}-${h.en}`} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${ongoing ? 'border-emerald-400 bg-emerald-500/10' : h.weekend ? (isDark ? 'bg-violet-500/10 border-violet-400/25' : 'bg-violet-50/80 border-violet-100') : isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'} ${passed ? 'opacity-55' : ''}`}>
+                    <span className={`w-11 h-11 rounded-2xl flex flex-col items-center justify-center shrink-0 text-white shadow-sm bg-gradient-to-br ${passed ? 'from-slate-400 to-slate-500' : h.weekend ? 'from-[#4338CA] via-[#6D28D9] to-[#9333EA] shadow-md shadow-violet-600/30 ring-1 ring-white/40' : 'from-teal-600 to-emerald-500'}`}>
+                      <span className="text-[15px] font-extrabold leading-none drop-shadow-sm">{num(Number(h.from.slice(8, 10)))}</span>
+                      <span className="mt-0.5 text-[9px] font-extrabold uppercase tracking-wider drop-shadow-sm">{parseDay(h.from)?.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'short' })}</span>
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-extrabold truncate">{isBn ? h.bn : h.en}</p>
