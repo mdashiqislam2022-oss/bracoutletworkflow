@@ -33,6 +33,8 @@ import {
    X,
     MessageSquareText,
   MessageCircle,
+  FileText,
+  Braces,
   Eye,
   EyeOff
 } from 'lucide-react';
@@ -41,6 +43,7 @@ import { DestructionModal } from './DestructionModal';
 import { PrintableSlipSection } from './PrintableSlipSection';
 import { ValidityCrossBanner } from './ValidityCrossBanner';
 import { generateChequeCardCSVContent, downloadCSVFile, getDaysInVault, generatePendingSmsText } from '../../utils/chequeCardCsvExport';
+import { CustomDatePicker } from '../common/CustomDatePicker';
 import { generateWhatsAppMessage, generateReminderMessage, toWhatsAppNumber } from '../../utils/whatsappMessage';
 
 export type RegistryFilterType =
@@ -126,8 +129,32 @@ export const ChequeCardRegistryView: React.FC = () => {
   const [destroyedViewDate, setDestroyedViewDate] = useState<Date>(new Date());
   const destroyedPickerRef = useRef<HTMLDivElement>(null);
 
-  // Export dropdown state
-  const [isExportDropdownOpen, setIsExportDropdownOpen] = useState<boolean>(false);
+  // Export popup state
+  const [isExportPopupOpen, setIsExportPopupOpen] = useState<boolean>(false);
+  const [isExportPopupClosing, setIsExportPopupClosing] = useState<boolean>(false);
+  const [exportScope, setExportScope] = useState<'FILTERED' | 'ALL'>('FILTERED');
+  const [exportType, setExportType] = useState<'ALL' | 'CHEQUE' | 'CARD'>('ALL');
+  const [exportStatus, setExportStatus] = useState<'ALL' | 'RECEIVED' | 'DELIVERED_TO_CUSTOMER' | 'DESTROYED_EXPIRED' | 'RETURNED' | 'VALIDITY_CROSS'>('ALL');
+  const [exportDateMode, setExportDateMode] = useState<'ALL' | 'SINGLE' | 'RANGE'>('ALL');
+  const [exportDateBasis, setExportDateBasis] = useState<'RECEIVED' | 'DELIVERED' | 'DESTROYED'>('RECEIVED');
+  const [exportSingleDate, setExportSingleDate] = useState<string>('');
+  const [exportFromDate, setExportFromDate] = useState<string>('');
+  const [exportToDate, setExportToDate] = useState<string>('');
+  const [exportRangeStep, setExportRangeStep] = useState<'FROM' | 'TO'>('FROM');
+  const [exportSearch, setExportSearch] = useState<string>('');
+
+  const closeExportPopup = () => {
+    if (isExportPopupClosing) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIsExportPopupOpen(false);
+      return;
+    }
+    setIsExportPopupClosing(true);
+    window.setTimeout(() => {
+      setIsExportPopupOpen(false);
+      setIsExportPopupClosing(false);
+    }, 210);
+  };
     const [isSmsPopupOpen, setIsSmsPopupOpen] = useState<boolean>(false);
   const [isSmsPopupClosing, setIsSmsPopupClosing] = useState<boolean>(false);
   const [smsText, setSmsText] = useState('');
@@ -228,7 +255,6 @@ export const ChequeCardRegistryView: React.FC = () => {
     });
     window.location.href = `sms:${waNumber}?body=${encodeURIComponent(text)}`;
   };
-  const exportDropdownRef = useRef<HTMLDivElement>(null);
 
   // Click outside listener for date picker & export dropdowns
   useEffect(() => {
@@ -244,9 +270,6 @@ export const ChequeCardRegistryView: React.FC = () => {
       }
       if (deliveryPickerRef.current && !deliveryPickerRef.current.contains(e.target as Node)) {
         setIsDeliveryPickerOpen(false);
-      }
-      if (exportDropdownRef.current && !exportDropdownRef.current.contains(e.target as Node)) {
-        setIsExportDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -447,6 +470,136 @@ export const ChequeCardRegistryView: React.FC = () => {
     });
   }, [chequeCardEntries, activeFilter, searchQuery, intakeFilterDate, deliveredFilterDate, destroyedFilterDate]);
 
+
+  // ---- Export popup: filtered source (specific item via search, or bulk via filters) ----
+  const exportEntries = useMemo(() => {
+    const base = exportScope === 'ALL' ? chequeCardEntries : filteredEntries;
+    const q = exportSearch.trim().toLowerCase();
+    const dateOf = (e: ChequeCardEntry) =>
+      exportDateBasis === 'DELIVERED'
+        ? (e.deliveredAt || '').slice(0, 10)
+        : exportDateBasis === 'DESTROYED'
+          ? (e.destroyedAt || '')
+          : e.receivedDate;
+    return base.filter((e) => {
+      if (exportType !== 'ALL' && e.type !== exportType) return false;
+      if (exportStatus === 'VALIDITY_CROSS') {
+        if (!(e.status === 'RECEIVED' && getDaysInVault(e.receivedDate) >= 90)) return false;
+      } else if (exportStatus !== 'ALL' && e.status !== exportStatus) return false;
+      if (exportDateMode === 'SINGLE' && exportSingleDate) {
+        if (dateOf(e) !== exportSingleDate) return false;
+      }
+      if (exportDateMode === 'RANGE' && (exportFromDate || exportToDate)) {
+        const d = dateOf(e);
+        if (!d) return false;
+        const lo = exportFromDate && exportToDate ? (exportFromDate < exportToDate ? exportFromDate : exportToDate) : (exportFromDate || exportToDate);
+        const hi = exportFromDate && exportToDate ? (exportFromDate < exportToDate ? exportToDate : exportFromDate) : (exportToDate || exportFromDate);
+        if (d < lo || d > hi) return false;
+      }
+      if (q) {
+        const name = (e.type === 'CHEQUE' ? e.accountTitle : e.cardName).toLowerCase();
+        const cch = e.type === 'CHEQUE' ? `${e.startCchNumber} ${e.endCchNumber}`.toLowerCase() : '';
+        if (!(name.includes(q) || e.accountNumber.toLowerCase().includes(q) || e.mobileNumber.toLowerCase().includes(q) || cch.includes(q))) return false;
+      }
+      return true;
+    });
+  }, [chequeCardEntries, filteredEntries, exportScope, exportType, exportStatus, exportDateMode, exportDateBasis, exportSingleDate, exportFromDate, exportToDate, exportSearch]);
+
+  const exportStatusLabel = (e: ChequeCardEntry) =>
+    e.status === 'DELIVERED_TO_CUSTOMER' ? (isBn ? 'ডেলিভার্ড' : 'Delivered')
+    : e.status === 'DESTROYED_EXPIRED' ? (isBn ? 'ধ্বংসকৃত' : 'Destroyed')
+    : e.status === 'RETURNED' ? (isBn ? 'ফেরত' : 'Returned')
+    : getDaysInVault(e.receivedDate) >= 90 ? (isBn ? 'পেন্ডিং (৯০+ দিন)' : 'Pending (90+ days)')
+    : (isBn ? 'পেন্ডিং' : 'Pending');
+
+  const EXPORT_HEADERS = isBn
+    ? ['ক্রম', 'ধরন', 'নাম / অ্যাকাউন্ট টাইটেল', 'অ্যাকাউন্ট নম্বর', 'মোবাইল', 'বিবরণ', 'গ্রহণের তারিখ', 'ডেলিভারির তারিখ', 'ধ্বংসের তারিখ', 'ভল্টে দিন', 'স্ট্যাটাস', 'আউটলেট', 'কর্মকর্তা', 'নোট']
+    : ['SL', 'Type', 'Name / Account Title', 'Account Number', 'Mobile', 'Details', 'Received Date', 'Delivery Date', 'Destroyed Date', 'Days in Vault', 'Status', 'Outlet', 'Officer', 'Notes'];
+
+  const exportRows = () => exportEntries.map((e, i) => [
+    String(i + 1),
+    e.type === 'CHEQUE' ? (isBn ? 'চেক বই' : 'Cheque Book') : (isBn ? 'ডেবিট কার্ড' : 'Debit Card'),
+    e.type === 'CHEQUE' ? e.accountTitle : e.cardName,
+    e.accountNumber,
+    e.mobileNumber,
+    e.type === 'CHEQUE' ? `${e.leafCount} ${isBn ? 'পাতা' : 'leaves'} (CCH: ${e.startCchNumber} - ${e.endCchNumber})` : (e.cardType || 'VISA Debit Card'),
+    e.receivedDate,
+    (e.deliveredAt || '').slice(0, 10),
+    e.destroyedAt || '',
+    String(getDaysInVault(e.receivedDate, e.status === 'DELIVERED_TO_CUSTOMER' ? e.deliveredAt : undefined)),
+    exportStatusLabel(e),
+    e.outletName || '',
+    e.userName || '',
+    e.notes || ''
+  ]);
+
+  const handleExportFormat = (format: 'excel' | 'csv' | 'pdf' | 'word' | 'txt' | 'json') => {
+    if (exportEntries.length === 0) return;
+    const datePart = exportDateMode === 'RANGE' && (exportFromDate || exportToDate)
+      ? `-${exportFromDate || exportToDate}-to-${exportToDate || exportFromDate}`
+      : exportDateMode === 'SINGLE' && exportSingleDate ? `-${exportSingleDate}` : `-${todayStr}`;
+    const base = `cheque-card-export${datePart}`;
+    const downloadBlob = (content: BlobPart, type: string, filename: string) => {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    };
+    const escapeHtml = (v: string) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const buildTableHtml = (forPrint = false) => {
+      const head = EXPORT_HEADERS.map((h) => `<th style="border:1px solid #cbd5e1;background:#ecfdf5;color:#065f46;padding:8px 10px;text-align:left;font-size:12px;">${escapeHtml(h)}</th>`).join('');
+      const body = exportRows().map((row, i) => `<tr>${row.map((cell) => `<td style="border:1px solid #e2e8f0;padding:7px 10px;font-size:12px;${i % 2 ? 'background:#f8fafc;' : ''}">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+      const title = isBn ? `চেক বই ও ডেবিট কার্ড — ${currentUser?.outletName || 'আউটলেট'}` : `Cheque Books & Debit Cards — ${currentUser?.outletName || 'Outlet'}`;
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;${forPrint ? 'margin:28px;' : ''}"><h2 style="margin:0 0 4px;color:#065f46;">${escapeHtml(title)}</h2><p style="margin:0 0 14px;font-size:12px;color:#64748b;">${isBn ? `তৈরি: ${todayStr} • মোট রেকর্ড: ${exportEntries.length}` : `Generated: ${todayStr} • Total records: ${exportEntries.length}`}</p><table style="border-collapse:collapse;width:100%;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></body></html>`;
+    };
+    if (format === 'csv') {
+      const csvContent = generateChequeCardCSVContent(exportEntries, {
+        outletName: currentUser?.outletName || '',
+        outletCode: (currentUser as any)?.outletCode || '',
+        outletLocation: currentUser?.outletLocation,
+        officerName: currentUser?.fullName || '',
+        officerId: currentUser?.employeeId || '',
+        officerPhone: currentUser?.phone || '',
+        reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - চেক বই ও ডেবিট কার্ড রেজিস্ট্রি রিপোর্ট' : 'BRAC BANK PLC - CHEQUE BOOK & DEBIT CARD REGISTRY REPORT',
+        filterScopeName: exportScope === 'ALL' ? (isBn ? 'সকল রেকর্ড' : 'All Records') : getFilterScopeName()
+      });
+      downloadCSVFile(csvContent, `${base}.csv`);
+    } else if (format === 'excel') {
+      downloadBlob('\ufeff' + buildTableHtml(), 'application/vnd.ms-excel;charset=utf-8;', `${base}.xls`);
+    } else if (format === 'word') {
+      downloadBlob('\ufeff' + buildTableHtml(), 'application/msword;charset=utf-8;', `${base}.doc`);
+    } else if (format === 'txt') {
+      const text = [
+        isBn ? `চেক বই ও ডেবিট কার্ড — ${currentUser?.outletName || 'আউটলেট'}` : `Cheque Books & Debit Cards — ${currentUser?.outletName || 'Outlet'}`,
+        isBn ? `তৈরি: ${todayStr} | মোট রেকর্ড: ${exportEntries.length}` : `Generated: ${todayStr} | Total records: ${exportEntries.length}`,
+        '='.repeat(72),
+        ...exportRows().map((row) => EXPORT_HEADERS.map((h, i) => `${h}: ${row[i] || '-'}`).join('\n')).join(`\n${'-'.repeat(72)}\n`)
+      ].join('\n');
+      downloadBlob(text, 'text/plain;charset=utf-8;', `${base}.txt`);
+    } else if (format === 'json') {
+      const safe = exportEntries.map((e) => {
+        const { ...rest } = e as any;
+        delete rest.cardNumber; delete rest.ccv;
+        return rest;
+      });
+      downloadBlob(JSON.stringify(safe, null, 2), 'application/json;charset=utf-8;', `${base}.json`);
+    } else if (format === 'pdf') {
+      const win = window.open('', '_blank');
+      if (!win) {
+        setToast({ message: isBn ? 'PDF খুলতে ব্রাউজারের পপআপ অনুমতি দিন।' : 'Please allow popups to open the PDF view.', type: 'error' });
+        return;
+      }
+      win.document.write(buildTableHtml(true) + '<script>window.onload=function(){setTimeout(function(){window.print();},250);};</' + 'script>');
+      win.document.close();
+    }
+    setToast({
+      message: isBn ? `ডাউনলোড সম্পন্ন! মোট ${exportEntries.length}টি রেকর্ড।` : `Download complete! ${exportEntries.length} record(s).`,
+      type: 'success'
+    });
+    closeExportPopup();
+  };
+
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
@@ -570,66 +723,6 @@ export const ChequeCardRegistryView: React.FC = () => {
     }
   };
 
-  // Full/Default CSV Export with comprehensive categorization & summary
-  const exportToCSV = () => {
-    const itemsToExport = (activeFilter !== 'ALL' || searchQuery.trim()) ? filteredEntries : chequeCardEntries;
-    if (itemsToExport.length === 0) {
-      setToast({
-        message: isBn ? 'এক্সপোর্ট করার মতো কোন ডাটা পাওয়া যায়নি।' : 'No records found matching current criteria to export.',
-        type: 'info'
-      });
-      return;
-    }
-
-    const csvContent = generateChequeCardCSVContent(itemsToExport, {
-      outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
-      outletCode: (currentUser as any)?.outletCode || 'SME-1029',
-      outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
-      officerId: currentUser?.employeeId || 'AFO-001',
-      officerPhone: currentUser?.phone || '',
-      reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - চেক বই ও ডেবিট কার্ড মাস্টার রেজিস্ট্রি রিপোর্ট' : 'BRAC BANK PLC - CHEQUE BOOK & DEBIT CARD ASSET REGISTRY REPORT',
-      filterScopeName: getFilterScopeName() + (searchQuery.trim() ? (isBn ? ` (অনুসন্ধান: "${searchQuery}")` : ` (Search: "${searchQuery}")`) : '')
-    });
-
-    const fileSuffix = activeFilter !== 'ALL' ? activeFilter.toLowerCase() : 'master';
-    downloadCSVFile(csvContent, `BRAC_Outlet_Cheque_Card_${fileSuffix}_${todayStr}.csv`);
-    setToast({
-      message: isBn ? `CSV রিপোর্ট ডাউনলোড সম্পন্ন! মোট ${itemsToExport.length} টি রেকর্ড ক্যাটাগরি ও তারিখসহ সংরক্ষিত হয়েছে।` : `CSV Report downloaded successfully with categorized summary (${itemsToExport.length} items)!`,
-      type: 'success'
-    });
-    setIsExportDropdownOpen(false);
-  };
-
-  // Dedicated Master Export (All Items unconditionally)
-  const exportAllMasterCSV = () => {
-    if (chequeCardEntries.length === 0) {
-      setToast({
-        message: isBn ? 'এক্সপোর্ট করার মতো কোন ডাটা নেই।' : 'No records available in database to export.',
-        type: 'info'
-      });
-      return;
-    }
-
-    const csvContent = generateChequeCardCSVContent(chequeCardEntries, {
-      outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
-      outletCode: (currentUser as any)?.outletCode || 'SME-1029',
-      outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
-      officerId: currentUser?.employeeId || 'AFO-001',
-      officerPhone: currentUser?.phone || '',
-      reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - সম্পূর্ণ চেক বই ও ডেবিট কার্ড মাস্টার রেজিস্ট্রি' : 'BRAC BANK PLC - COMPLETE CHEQUE BOOK & DEBIT CARD MASTER REGISTRY',
-      filterScopeName: isBn ? 'সম্পূর্ণ স্টেশন ইনভেন্টরি (অল রেকর্ডস)' : 'Complete Station Inventory (All Recorded Assets)'
-    });
-
-    downloadCSVFile(csvContent, `BRAC_Bank_Complete_Cheque_Card_Master_${todayStr}.csv`);
-    setToast({
-      message: isBn ? `মাস্টার CSV রিপোর্ট ডাউনলোড সম্পন্ন! মোট ${chequeCardEntries.length} টি রেকর্ড ক্যাটাগরি ও সামারিসহ সংরক্ষিত হয়েছে।` : `Complete Master CSV downloaded! Total ${chequeCardEntries.length} records categorized.`,
-      type: 'success'
-    });
-    setIsExportDropdownOpen(false);
-  };
-
   // Dedicated Pending Details CSV Generator (User Request)
   const exportPendingDetailsCSV = () => {
     const pendingItems = chequeCardEntries.filter((e) => e.status === 'RECEIVED');
@@ -659,39 +752,6 @@ export const ChequeCardRegistryView: React.FC = () => {
         : `Pending Details CSV generated! Downloaded report of ${pendingItems.length} pending vault items with complete categorized details.`,
       type: 'success'
     });
-    setIsExportDropdownOpen(false);
-  };
-
-  // Dedicated Delivered Items CSV Generator
-  const exportDeliveredDetailsCSV = () => {
-    const deliveredItems = chequeCardEntries.filter((e) => e.status === 'DELIVERED_TO_CUSTOMER');
-    if (deliveredItems.length === 0) {
-      setToast({
-        message: isBn ? 'কোন বিতরণকৃত চেক বা কার্ড পাওয়া যায়নি।' : 'No delivered records found to export.',
-        type: 'info'
-      });
-      return;
-    }
-
-    const csvContent = generateChequeCardCSVContent(deliveredItems, {
-      outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
-      outletCode: (currentUser as any)?.outletCode || 'SME-1029',
-      outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
-      officerId: currentUser?.employeeId || 'AFO-001',
-      officerPhone: currentUser?.phone || '',
-      reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - সফলভাবে বিতরণকৃত চেক ও ডেবিট কার্ড রিপোর্ট' : 'BRAC BANK PLC - DELIVERED CHEQUE & DEBIT CARD DISPATCH REPORT',
-      filterScopeName: isBn ? 'গ্রাহকদের নিকট সফলভাবে বিতরণকৃত রেকর্ড' : 'Successfully Delivered Customer Records'
-    });
-
-    downloadCSVFile(csvContent, `BRAC_Bank_Delivered_Cheque_Card_Details_${todayStr}.csv`);
-    setToast({
-      message: isBn
-        ? `ডেলিভার্ড আইটেম CSV রিপোর্ট ডাউনলোড সম্পন্ন! (${deliveredItems.length} টি রেকর্ড)`
-        : `Delivered Items CSV report downloaded successfully! (${deliveredItems.length} records)`,
-      type: 'success'
-    });
-    setIsExportDropdownOpen(false);
   };
 
   // Helper calendar renderer
@@ -967,117 +1027,22 @@ export const ChequeCardRegistryView: React.FC = () => {
               <span>{isBn ? 'SMS তৈরি করুন' : 'SMS Generate'}</span>
             </button>
 
-            {/* Export CSV Dropdown Group */}
-            <div className="relative" ref={exportDropdownRef}>
-              <div className="inline-flex rounded-2xl shadow-2xs">
-                <button
-                  id="export-csv-btn"
-                  onClick={exportToCSV}
-                  title={isBn ? 'ক্যাটাগরি সামারিসহ বিস্তারিত CSV রিপোর্ট ডাউনলোড করুন' : 'Download Categorized CSV Report (With Full Summary & Customer Details)'}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-l-2xl text-xs font-bold border-y border-l transition-all cursor-pointer ${
-                    isDark
-                      ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                      : 'bg-white hover:bg-[#F4FAF8] border-slate-200/90 text-slate-700'
-                  }`}
-                >
-                  <Download className="w-3.5 h-3.5 text-teal-500" />
-                  <span>{isBn ? 'CSV এক্সপোর্ট' : 'Export CSV'}</span>
-                </button>
-                <button
-                  id="export-options-toggle-btn"
-                  type="button"
-                  onClick={() => setIsExportDropdownOpen(!isExportDropdownOpen)}
-                  title={isBn ? 'এক্সপোর্ট অপশন ও রিপোর্ট নির্বাচন করুন' : 'Select Export Options & Custom Reports'}
-                  className={`px-2 py-2 rounded-r-2xl text-xs font-bold border transition-all cursor-pointer ${
-                    isDark
-                      ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                      : 'bg-white hover:bg-[#F4FAF8] border-slate-200/90 text-slate-600'
-                  }`}
-                >
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isExportDropdownOpen ? 'rotate-180' : ''}`} />
-                </button>
-              </div>
-
-              {/* Export Options Dropdown Menu */}
-              {isExportDropdownOpen && (
-                <div
-                  className={`absolute left-0 sm:right-0 sm:left-auto top-full mt-2 w-72 rounded-2xl border shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 ${
-                    isDark ? 'bg-[#0F3330] border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'
-                  }`}
-                >
-                  <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                      {isBn ? 'কাস্টম CSV রিপোর্ট ডাউনলোড' : 'Categorized CSV Reports'}
-                    </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      {isBn ? 'সকল রিপোর্টে কাস্টমার নাম, মোবাইল, একাউন্ট নং ও তারিখ অন্তর্ভুক্ত' : 'Includes summary counts, customer details, dates & status'}
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={exportAllMasterCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-left cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Layers className="w-3.5 h-3.5 text-teal-500" />
-                        <div>
-                          <p className="font-bold">{isBn ? 'সম্পূর্ণ মাস্টার রেজিস্ট্রি' : 'Master Registry (All)'}</p>
-                          <p className="text-[10px] text-slate-400">{chequeCardEntries.length} {isBn ? 'টি রেকর্ড' : 'total recorded items'}</p>
-                        </div>
-                      </div>
-                      <Download className="w-3 h-3 opacity-60" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={exportToCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-left cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Filter className="w-3.5 h-3.5 text-teal-500" />
-                        <div>
-                          <p className="font-bold">{isBn ? 'বর্তমান ফিল্টার্ড ভিউ' : 'Current Filtered View'}</p>
-                          <p className="text-[10px] text-slate-400">{filteredEntries.length} {isBn ? 'টি ফিল্টার্ড রেকর্ড' : 'matched items'}</p>
-                        </div>
-                      </div>
-                      <Download className="w-3 h-3 opacity-60" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={exportPendingDetailsCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 transition-colors text-left cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 text-amber-500" />
-                        <div>
-                          <p className="font-bold">{isBn ? 'পেন্ডিং ভল্ট আইটেমস' : 'Pending Vault Items'}</p>
-                          <p className="text-[10px] text-slate-400">{totalPending} {isBn ? 'টি ভল্ট রেকর্ড' : 'in-vault uncollected'}</p>
-                        </div>
-                      </div>
-                      <Download className="w-3 h-3 opacity-60" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={exportDeliveredDetailsCSV}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold hover:bg-teal-500/10 hover:text-teal-600 dark:hover:text-teal-400 transition-colors text-left cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-500" />
-                        <div>
-                          <p className="font-bold">{isBn ? 'বিতরণকৃত আইটেমস' : 'Delivered Items'}</p>
-                          <p className="text-[10px] text-slate-400">{totalDelivered} {isBn ? 'টি ডেলিভার্ড রেকর্ড' : 'dispatched to customers'}</p>
-                        </div>
-                      </div>
-                      <Download className="w-3 h-3 opacity-60" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Export Button */}
+            <button
+              id="export-btn"
+              type="button"
+              onClick={() => { setIsExportPopupClosing(false); setIsExportPopupOpen(true); }}
+              title={isBn ? 'তারিখ ও ফিল্টার বেছে সব ফরম্যাটে ডাউনলোড করুন' : 'Download in any format with date & filters'}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all cursor-pointer hover:-translate-y-px active:scale-[0.98] ${
+                isDark
+                  ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  : 'bg-white hover:bg-[#F4FAF8] border-slate-200/90 text-slate-700 shadow-2xs'
+              }`}
+            >
+              <Download className="w-3.5 h-3.5 text-teal-500" />
+              <span>{isBn ? 'এক্সপোর্ট' : 'Export'}</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+            </button>
 
             {/* Pending Details Generate Button (User Request) */}
             <button
@@ -2441,6 +2406,186 @@ export const ChequeCardRegistryView: React.FC = () => {
               <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(smsText)}`, '_blank', 'noopener,noreferrer')} className="flex-1 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"><MessageCircle className="w-4 h-4" />WhatsApp</button>
               <button onClick={handleCopySms} className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all">{smsCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{smsCopied ? (isBn ? 'কপি হয়েছে!' : 'Copied!') : (isBn ? 'কপি করুন' : 'Copy Message')}</button>
               <button onClick={closeSmsPopup} className={`px-4 py-2.5 rounded-full border text-xs font-bold cursor-pointer ${isDark ? 'border-slate-600 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}>{isBn ? 'বন্ধ' : 'Close'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Export Popup */}
+      {isExportPopupOpen && (
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 ${isExportPopupClosing ? 'export-backdrop-closing' : 'export-backdrop'}`} onClick={closeExportPopup}>
+          <style>{`
+            @keyframes export-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes export-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes export-panel-in {
+              0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+              60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+              100% { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes export-panel-out {
+              from { opacity: 1; transform: translateY(0) scale(1); }
+              to { opacity: 0; transform: translateY(14px) scale(0.96); }
+            }
+            .export-backdrop { animation: export-backdrop-in 0.22s ease-out both; }
+            .export-backdrop-closing { animation: export-backdrop-out 0.21s ease-in both; }
+            .export-panel { animation: export-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+            .export-panel-closing { animation: export-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+            @media (prefers-reduced-motion: reduce) {
+              .export-backdrop, .export-backdrop-closing, .export-panel, .export-panel-closing { animation-duration: 0.01s; }
+            }
+          `}</style>
+          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-lg max-h-[92vh] flex flex-col rounded-[26px] border shadow-2xl ${isExportPopupClosing ? 'export-panel-closing' : 'export-panel'} ${isDark ? 'bg-[#16202F] border-slate-700' : 'bg-white border-slate-200'}`}>
+            <div className="relative bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 text-white overflow-hidden shrink-0 rounded-t-[26px]">
+              <div className="absolute -right-8 -top-10 w-32 h-32 rounded-full bg-white/10" />
+              <div className="absolute right-16 -bottom-12 w-24 h-24 rounded-full bg-white/10" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0"><Download className="w-5 h-5" /></div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-emerald-100">{isBn ? 'ডাউনলোড' : 'Download'}</p>
+                    <h3 className="text-base font-black leading-tight">{isBn ? 'এক্সপোর্ট' : 'Export'}</h3>
+                    <p className="text-[11px] text-emerald-50/90 mt-0.5">{currentUser?.outletName || ''}</p>
+                  </div>
+                </div>
+                <button onClick={closeExportPopup} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer"><X className="w-4 h-4" /></button>
+              </div>
+              <div className="relative flex flex-wrap gap-1.5 mt-3">
+                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📌 {isBn ? 'ডাউনলোড হবে' : 'Will download'}: {exportEntries.length}{isBn ? 'টি' : ''}</span>
+                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📘 {isBn ? 'চেক বই' : 'Cheque'}: {exportEntries.filter((e) => e.type === 'CHEQUE').length}</span>
+                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">💳 {isBn ? 'কার্ড' : 'Card'}: {exportEntries.filter((e) => e.type === 'CARD').length}</span>
+              </div>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-4">
+              {/* Scope */}
+              <div>
+                <p className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{isBn ? 'কোন রেকর্ড' : 'Which records'}</p>
+                <div className={`grid grid-cols-2 gap-1 p-1 rounded-full border ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-100/80 border-slate-200'}`}>
+                  {([
+                    { id: 'FILTERED', label: isBn ? `পেজে দেখানো (${filteredEntries.length})` : `Shown on page (${filteredEntries.length})` },
+                    { id: 'ALL', label: isBn ? `সব রেকর্ড (${chequeCardEntries.length})` : `All records (${chequeCardEntries.length})` }
+                  ] as const).map((m) => (
+                    <button key={m.id} type="button" onClick={() => setExportScope(m.id)} className={`py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer transition-all ${exportScope === m.id ? 'bg-emerald-600 text-white shadow-sm' : isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-white'}`}>{m.label}</button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Search specific item */}
+              <div className={`flex items-center gap-2 px-3 py-2 rounded-2xl border ${isDark ? 'bg-[#0B2422] border-slate-700' : 'bg-[#F4FAF8] border-slate-200'}`}>
+                <Search className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+                <input value={exportSearch} onChange={(e) => setExportSearch(e.target.value)} placeholder={isBn ? 'নির্দিষ্ট আইটেম খুঁজুন — নাম / অ্যাকাউন্ট / মোবাইল' : 'Find a specific item — name / account / mobile'} className={`flex-1 bg-transparent outline-none text-xs font-semibold ${isDark ? 'text-slate-100 placeholder:text-slate-500' : 'text-slate-800 placeholder:text-slate-400'}`} />
+                {exportSearch && <button type="button" onClick={() => setExportSearch('')} className="cursor-pointer"><X className="w-3.5 h-3.5 text-slate-400" /></button>}
+              </div>
+
+              {/* Type + Status */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <p className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{isBn ? 'ধরন' : 'Type'}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([
+                      { id: 'ALL', label: isBn ? 'সব' : 'All' },
+                      { id: 'CHEQUE', label: isBn ? '📘 চেক বই' : '📘 Cheque' },
+                      { id: 'CARD', label: isBn ? '💳 কার্ড' : '💳 Card' }
+                    ] as const).map((m) => (
+                      <button key={m.id} type="button" onClick={() => setExportType(m.id)} className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer transition-all ${exportType === m.id ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{m.label}</button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{isBn ? 'স্ট্যাটাস' : 'Status'}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([
+                      { id: 'ALL', label: isBn ? 'সব' : 'All' },
+                      { id: 'RECEIVED', label: isBn ? 'পেন্ডিং' : 'Pending' },
+                      { id: 'DELIVERED_TO_CUSTOMER', label: isBn ? 'ডেলিভার্ড' : 'Delivered' },
+                      { id: 'VALIDITY_CROSS', label: isBn ? '৯০+ দিন' : '90+ days' },
+                      { id: 'DESTROYED_EXPIRED', label: isBn ? 'ধ্বংসকৃত' : 'Destroyed' },
+                      { id: 'RETURNED', label: isBn ? 'ফেরত' : 'Returned' }
+                    ] as const).map((m) => (
+                      <button key={m.id} type="button" onClick={() => setExportStatus(m.id)} className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer transition-all ${exportStatus === m.id ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{m.label}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Date */}
+              <div>
+                <p className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{isBn ? 'তারিখ অনুযায়ী (ঐচ্ছিক)' : 'By date (optional)'}</p>
+                <div className={`grid grid-cols-3 gap-1 p-1 rounded-full border mb-2 ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-100/80 border-slate-200'}`}>
+                  {([
+                    { id: 'ALL', label: isBn ? 'সব তারিখ' : 'All dates' },
+                    { id: 'SINGLE', label: isBn ? 'একটি তারিখ' : 'Single Date' },
+                    { id: 'RANGE', label: isBn ? 'তারিখের রেঞ্জ' : 'Date Range' }
+                  ] as const).map((m) => (
+                    <button key={m.id} type="button" onClick={() => { setExportDateMode(m.id); setExportRangeStep('FROM'); }} className={`py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer transition-all ${exportDateMode === m.id ? 'bg-emerald-600 text-white shadow-sm' : isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-white'}`}>{m.label}</button>
+                  ))}
+                </div>
+                {exportDateMode !== 'ALL' && (
+                  <>
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {([
+                        { id: 'RECEIVED', label: isBn ? 'গ্রহণের তারিখ' : 'Received date' },
+                        { id: 'DELIVERED', label: isBn ? 'ডেলিভারির তারিখ' : 'Delivery date' },
+                        { id: 'DESTROYED', label: isBn ? 'ধ্বংসের তারিখ' : 'Destroyed date' }
+                      ] as const).map((m) => (
+                        <button key={m.id} type="button" onClick={() => setExportDateBasis(m.id)} className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer transition-all ${exportDateBasis === m.id ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : isDark ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-600'}`}>{m.label}</button>
+                      ))}
+                    </div>
+                    {exportDateMode === 'RANGE' && (
+                      <div className="flex items-center gap-1.5 mb-2">
+                        {([
+                          { id: 'FROM', label: isBn ? 'থেকে' : 'From', value: exportFromDate },
+                          { id: 'TO', label: isBn ? 'পর্যন্ত' : 'To', value: exportToDate }
+                        ] as const).map((step) => (
+                          <button key={step.id} type="button" onClick={() => setExportRangeStep(step.id)} className={`flex-1 px-2 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer truncate ${exportRangeStep === step.id ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : isDark ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-600'}`}>{step.label}: {step.value || '—'}</button>
+                        ))}
+                      </div>
+                    )}
+                    <CustomDatePicker
+                      value={exportDateMode === 'SINGLE' ? exportSingleDate : exportRangeStep === 'FROM' ? exportFromDate : exportToDate}
+                      onChange={(d) => {
+                        if (exportDateMode === 'SINGLE') setExportSingleDate(d);
+                        else if (exportRangeStep === 'FROM') { setExportFromDate(d); setExportRangeStep('TO'); }
+                        else setExportToDate(d);
+                      }}
+                      label={exportDateMode === 'SINGLE' ? (isBn ? 'তারিখ বেছে নিন' : 'Pick a date') : exportRangeStep === 'FROM' ? (isBn ? 'শুরুর তারিখ বেছে নিন' : 'Pick start date') : (isBn ? 'শেষের তারিখ বেছে নিন' : 'Pick end date')}
+                      isDark={isDark}
+                    />
+                  </>
+                )}
+              </div>
+
+              {/* Formats */}
+              <div>
+                <p className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{isBn ? 'ফাইল ফরম্যাট বেছে নিন' : 'Choose file format'}</p>
+                {exportEntries.length === 0 && (
+                  <p className="text-[11px] font-semibold text-rose-500 mb-2">{isBn ? 'এই ফিল্টারে কোনো রেকর্ড নেই — ফিল্টার বদলে দেখুন।' : 'No records match these filters — try changing them.'}</p>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    { id: 'excel', label: 'Excel', ext: '.xls', icon: FileSpreadsheet, color: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' },
+                    { id: 'csv', label: 'CSV', ext: '.csv', icon: FileText, color: 'text-teal-500 bg-teal-50 dark:bg-teal-500/10' },
+                    { id: 'pdf', label: 'PDF', ext: '.pdf', icon: Printer, color: 'text-rose-500 bg-rose-50 dark:bg-rose-500/10' },
+                    { id: 'word', label: 'Word', ext: '.doc', icon: FileText, color: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10' },
+                    { id: 'txt', label: isBn ? 'টেক্সট' : 'Text', ext: '.txt', icon: FileText, color: 'text-slate-500 bg-slate-100 dark:bg-slate-800' },
+                    { id: 'json', label: 'JSON', ext: '.json', icon: Braces, color: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10' }
+                  ] as const).map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button key={item.id} type="button" disabled={exportEntries.length === 0} onClick={() => handleExportFormat(item.id)} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border text-left transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:-translate-y-px hover:shadow-sm active:scale-[0.98] ${isDark ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-50'}`}>
+                        <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.color}`}><Icon className="w-4 h-4" /></span>
+                        <span className={`flex-1 text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>{item.label}</span>
+                        <span className={`text-[10px] font-mono ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{item.ext}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className={`flex items-center justify-between gap-2 px-4 py-3.5 border-t shrink-0 rounded-b-[26px] ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+              <p className={`text-[11px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{isBn ? `মোট ${exportEntries.length}টি রেকর্ড ডাউনলোড হবে` : `${exportEntries.length} record(s) will download`}</p>
+              <button onClick={closeExportPopup} className={`px-4 py-2.5 rounded-full border text-xs font-bold cursor-pointer ${isDark ? 'border-slate-600 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}>{isBn ? 'বন্ধ' : 'Close'}</button>
             </div>
           </div>
         </div>
