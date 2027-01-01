@@ -36,7 +36,8 @@ import {
   FileText,
   Braces,
   Eye,
-  EyeOff
+  EyeOff,
+  Undo2
 } from 'lucide-react';
 import { ChequeCardEntry, ChequeBookRecord, DebitCardRecord } from '../../types';
 import { DestructionModal } from './DestructionModal';
@@ -68,6 +69,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     updateChequeCardStatus,
     updateChequeCardEntry,
     deleteChequeCardEntry,
+    restoreChequeCardEntry,
     openAddEntryModal,
     openEditEntryModal,
     userPreferences,
@@ -87,6 +89,21 @@ export const ChequeCardRegistryView: React.FC = () => {
 
   // Delete Confirmation Modal state
   const [deletingEntry, setDeletingEntry] = useState<ChequeCardEntry | null>(null);
+  const [undoEntry, setUndoEntry] = useState<ChequeCardEntry | null>(null);
+  const [undoSeconds, setUndoSeconds] = useState(10);
+  const undoTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!undoEntry) return;
+    const interval = window.setInterval(() => {
+      setUndoSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [undoEntry]);
+
+  useEffect(() => () => {
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+  }, []);
 
      // Delivery prompt modal state
   const [deliveryDatePromptId, setDeliveryDatePromptId] = useState<string | null>(null);
@@ -693,9 +710,27 @@ export const ChequeCardRegistryView: React.FC = () => {
 
   const handleConfirmDelete = () => {
     if (!deletingEntry) return;
-    deleteChequeCardEntry(deletingEntry.id);
-    setToast({ message: isBn ? `রেকর্ড মুছে ফেলা হয়েছে: ${deletingEntry.accountNumber}` : `Record deleted: ${deletingEntry.accountNumber}`, type: 'success' });
+    const deleted = deletingEntry;
+    deleteChequeCardEntry(deleted.id);
     setDeletingEntry(null);
+    setUndoEntry(deleted);
+    setUndoSeconds(10);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = window.setTimeout(() => setUndoEntry(null), 10000);
+  };
+
+  const handleUndoDelete = () => {
+    if (!undoEntry) return;
+    const entry = undoEntry;
+    setUndoEntry(null);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    restoreChequeCardEntry(entry);
+    setToast({ message: isBn ? 'রেকর্ডটি ফিরিয়ে আনা হয়েছে।' : 'Record restored.', type: 'success' });
+  };
+
+  const dismissUndo = () => {
+    setUndoEntry(null);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   };
 
   const handlePrintSlip = () => {
@@ -2058,7 +2093,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  {isBn ? 'স্থায়ীভাবে মুছে ফেলা নিশ্চিত করুন?' : 'Confirm Permanent Delete?'}
+                  {isBn ? 'মুছে ফেলা নিশ্চিত করুন?' : 'Confirm Delete?'}
                 </h3>
                 <p className="text-[11px] font-semibold text-slate-500">{isBn ? 'স্টেশন ভল্ট থেকে রেকর্ড সরানো' : 'Record removal from station vault'}</p>
               </div>
@@ -2084,7 +2119,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             </div>
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
-              {isBn ? 'আপনি কি নিশ্চিতভাবে এই চালানের এন্ট্রিটি স্থায়ীভাবে মুছে ফেলতে চান? এই কাজটি আর ফেরানো যাবে না।' : 'Are you sure you want to permanently delete this consignment entry? This action cannot be undone.'}
+              {isBn ? 'আপনি কি নিশ্চিতভাবে এই চালানের এন্ট্রিটি মুছে ফেলতে চান? মুছার পর ১০ সেকেন্ডের মধ্যে ফিরিয়ে আনা যাবে।' : 'Are you sure you want to delete this consignment entry? You can undo within 10 seconds after deleting.'}
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -2738,6 +2773,44 @@ export const ChequeCardRegistryView: React.FC = () => {
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+            {/* Undo delete bar */}
+      {undoEntry && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md no-print">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-2xl shadow-teal-600/40 border border-white/25">
+            <div className="flex items-center gap-3 px-4 py-3">
+              <span className="shrink-0 w-10 h-10 rounded-full bg-white text-teal-700 flex items-center justify-center text-sm font-black shadow-inner">
+                {undoSeconds}s
+              </span>
+              <span className="flex-1 min-w-0 text-sm font-extrabold leading-snug drop-shadow-sm truncate">
+                {isBn ? 'রেকর্ডটি মুছে ফেলা হয়েছে' : 'Record deleted'} — {undoEntry.type === 'CHEQUE' ? undoEntry.accountTitle : undoEntry.cardName}
+              </span>
+              <button
+                type="button"
+                onClick={dismissUndo}
+                className="shrink-0 p-1.5 rounded-full text-white/90 hover:bg-white/20 cursor-pointer"
+                title={isBn ? 'বন্ধ করুন' : 'Dismiss'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleUndoDelete}
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-black text-teal-800 bg-white hover:bg-teal-50 shadow-md cursor-pointer transition-all active:scale-[0.98] whitespace-nowrap"
+              >
+                <Undo2 className="w-4 h-4" />
+                {isBn ? 'ফিরিয়ে আনুন' : 'Undo'}
+              </button>
+            </div>
+            <div className="h-1 bg-white/25">
+              <div
+                className="h-full bg-white transition-all duration-1000 ease-linear"
+                style={{ width: `${(undoSeconds / 10) * 100}%` }}
+              />
             </div>
           </div>
         </div>

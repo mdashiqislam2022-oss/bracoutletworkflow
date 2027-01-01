@@ -119,6 +119,7 @@ export interface AppContextType {
     extraFields?: Record<string, any>
   ) => void;
   deleteChequeCardEntry: (id: string) => void;
+  restoreChequeCardEntry: (entry: ChequeCardEntry) => void;
 
   // Loan Account Registry
   loanRecords: LoanAccountRecord[];
@@ -3278,7 +3279,11 @@ if (sessionStatus.isActive) {
   const deleteChequeCardEntry = (id: string) => {
     setChequeCardEntries((prev) => prev.filter((item) => item.id !== id));
     SupabaseService.deleteChequeCardEntry(id);
-    showToast({ message: L('Entry removed from registry.', 'এন্ট্রি রেজিস্ট্রি থেকে সরানো হয়েছে।'), type: 'info' });
+  };
+
+  const restoreChequeCardEntry = (entry: ChequeCardEntry) => {
+    setChequeCardEntries((prev) => (prev.some((item) => item.id === entry.id) ? prev : [entry, ...prev]));
+    SupabaseService.saveChequeCardEntry(entry);
   };
 
   // Loan Account CRUD Operations
@@ -4324,6 +4329,7 @@ if (sessionStatus.isActive) {
         updateChequeCardEntry,
         updateChequeCardStatus,
         deleteChequeCardEntry,
+        restoreChequeCardEntry,
 
         // Loan Account Registry
         loanRecords: scopedLoanRecords,
