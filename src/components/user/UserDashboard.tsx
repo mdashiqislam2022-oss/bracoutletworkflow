@@ -126,44 +126,128 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    - a scarf in winter (Dec–Jan), an umbrella in the rainy
      season (Jun–Aug).
    Timing: instead of a fixed CSS loop, a JS timer mounts the
-   one-shot 13s animation at a random interval — the panda first
-   appears 30s–1min after the dashboard loads, and each later
-   appearance comes a fresh random 30s–1min after the previous
-   one finishes (sometimes ~30s, sometimes up to a minute). */
+   one-shot 13s animation — first a welcome visit by the user's
+   name shortly after the dashboard opens, then later visits at
+   a fresh random 30s–1min after the previous one finishes.
+   Bubble messages rotate by context: time-of-day greeting,
+   holiday / festive / month-start wishes, courier pending or
+   all-done congratulations, unread notices, Thursday weekly
+   sent summary, a break reminder after a long session, rainy
+   season umbrella advice, birthday (only if a birth date is
+   present on the user record), and occasional fun lines. */
 const PANDA_ANIMATION_MS = 13000;
 type PandaProp = 'none' | 'flower' | 'balloon';
-const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean; courierPending: number }> = ({ summonSignal, isBn, courierPending }) => {
+type PandaMessageKind = 'welcome' | 'birthday' | 'festive' | 'holiday' | 'monthStart'
+  | 'sleepy' | 'notice' | 'pending' | 'congrats' | 'weekly' | 'break'
+  | 'rain' | 'fun' | 'askWork' | 'timeGreeting';
+interface CalendarPandaProps {
+  summonSignal: number;
+  isBn: boolean;
+  courierPending: number;
+  courierLoaded: boolean;
+  sentThisWeek: number;
+  unreadNotices: number;
+  userName: string;
+  birthDate?: string;
+}
+const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
+  const { summonSignal, isBn } = props;
   const [visible, setVisible] = useState(false);
   const [runId, setRunId] = useState(0);
   const [sleepy, setSleepy] = useState(false);
   const [prop, setProp] = useState<PandaProp>('none');
-  const [askWork, setAskWork] = useState(false);
-  const [workNews, setWorkNews] = useState(false);
-  const pendingRef = useRef(courierPending);
-  pendingRef.current = courierPending;
+  const [messageKind, setMessageKind] = useState<PandaMessageKind>('welcome');
+  const [messageData, setMessageData] = useState({ pending: 0, unread: 0, sentWeek: 0, funIndex: 0, includeName: false });
+  const propsRef = useRef(props);
+  propsRef.current = props;
   const showTimerRef = useRef(0);
   const hideTimerRef = useRef(0);
+  const mountedAtRef = useRef(Date.now());
+  const lastBreakAtRef = useRef(0);
+  const lastKindRef = useRef<PandaMessageKind | ''>('');
 
   const scheduleNext = () => {
     window.clearTimeout(showTimerRef.current);
     const delay = 30000 + Math.random() * 30000; // random 30s–60s
-    showTimerRef.current = window.setTimeout(showPanda, delay);
+    showTimerRef.current = window.setTimeout(() => showPanda(), delay);
   };
-  const showPanda = () => {
+
+  const isBirthdayToday = (now: Date) => {
+    const raw = propsRef.current.birthDate;
+    if (!raw) return false;
+    const d = new Date(raw);
+    return !isNaN(d.getTime()) && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  };
+  const isFestiveDay = (now: Date) => {
+    const month = now.getMonth();
+    const day = now.getDate();
+    const eidDates = ['2027-3-19', '2027-3-20', '2027-3-21', '2027-5-26', '2027-5-27', '2027-5-28', '2028-3-8', '2028-3-9', '2028-3-10', '2028-5-15', '2028-5-16', '2028-5-17'];
+    return eidDates.includes(`${now.getFullYear()}-${month + 1}-${day}`)
+      || (month === 0 && day === 1) || (month === 3 && day === 14)
+      || (month === 11 && (day === 16 || day === 25 || day === 31))
+      || (month === 2 && day === 26) || (month === 1 && day === 21);
+  };
+
+  const showPanda = (reason: 'welcome' | 'visit' = 'visit') => {
     window.clearTimeout(showTimerRef.current);
     window.clearTimeout(hideTimerRef.current);
     const now = new Date();
     const hour = now.getHours();
     const month = now.getMonth();
-    // Sleepy late at night, and occasionally at other times.
-    setSleepy(hour >= 23 || hour < 5 ? Math.random() < 0.75 : Math.random() < 0.18);
-    // Sometimes a flower or a balloon (not in umbrella season).
+    const day = now.getDate();
+    const weekday = now.getDay();
     const rainy = month >= 5 && month <= 7;
+    const latest = propsRef.current;
+
+    // Choose this visit's bubble message by context.
+    let kind: PandaMessageKind;
+    if (reason === 'welcome') {
+      kind = 'welcome';
+    } else if (isBirthdayToday(now)) {
+      kind = 'birthday';
+    } else if (isFestiveDay(now)) {
+      kind = 'festive';
+    } else if ((weekday === 5 || weekday === 6) && Math.random() < 0.35) {
+      kind = 'holiday';
+    } else if (day === 1 && Math.random() < 0.5) {
+      kind = 'monthStart';
+    } else {
+      const sleepyNow = hour >= 23 || hour < 5 ? Math.random() < 0.6 : Math.random() < 0.12;
+      if (sleepyNow) {
+        kind = 'sleepy';
+      } else {
+        const pool: Array<[PandaMessageKind, number]> = [['timeGreeting', 3], ['askWork', 2], ['fun', 1.5]];
+        if (latest.unreadNotices > 0) pool.push(['notice', 3]);
+        if (latest.courierLoaded && latest.courierPending > 0) pool.push(['pending', 3]);
+        if (latest.courierLoaded && latest.courierPending === 0) pool.push(['congrats', 2]);
+        if (weekday === 4) pool.push(['weekly', 3]); // Thursday weekly summary
+        if (rainy) pool.push(['rain', 2]);
+        const elapsed = Date.now() - mountedAtRef.current;
+        if (elapsed >= 30 * 60000 && Date.now() - lastBreakAtRef.current >= 30 * 60000) pool.push(['break', 4]);
+        const pick = () => {
+          let roll = Math.random() * pool.reduce((sum, [, w]) => sum + w, 0);
+          for (const [k, w] of pool) { roll -= w; if (roll <= 0) return k; }
+          return pool[pool.length - 1][0];
+        };
+        kind = pick();
+        if (kind === lastKindRef.current && pool.length > 1) kind = pick();
+      }
+    }
+    if (kind === 'break') lastBreakAtRef.current = Date.now();
+    lastKindRef.current = kind;
+    setMessageKind(kind);
+    setMessageData({
+      pending: latest.courierPending,
+      unread: latest.unreadNotices,
+      sentWeek: latest.sentThisWeek,
+      funIndex: Math.floor(Math.random() * 4),
+      includeName: Math.random() < 0.4,
+    });
+    setSleepy(kind === 'sleepy');
+    // Sometimes a flower or a balloon (not in umbrella season);
+    // a birthday visit always brings a balloon.
     const roll = Math.random();
-    setProp(rainy ? 'none' : roll < 0.3 ? 'flower' : roll < 0.52 ? 'balloon' : 'none');
-    setAskWork(Math.random() < 0.35);
-    // Sometimes bring work news: courier files still pending.
-    setWorkNews(pendingRef.current > 0 && Math.random() < 0.55);
+    setProp(rainy ? 'none' : kind === 'birthday' ? 'balloon' : roll < 0.3 ? 'flower' : roll < 0.52 ? 'balloon' : 'none');
     setRunId((id) => id + 1); // remount so the one-shot animation restarts
     setVisible(true);
     hideTimerRef.current = window.setTimeout(() => {
@@ -173,7 +257,8 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean; courier
   };
 
   useEffect(() => {
-    scheduleNext();
+    // Welcome visit shortly after the dashboard opens / login.
+    showTimerRef.current = window.setTimeout(() => showPanda('welcome'), 900);
     return () => {
       window.clearTimeout(showTimerRef.current);
       window.clearTimeout(hideTimerRef.current);
@@ -204,27 +289,52 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean; courier
   const festive = isEid || (month === 0 && day === 1) || (month === 3 && day === 14)
     || (month === 11 && (day === 16 || day === 25 || day === 31))
     || (month === 2 && day === 26) || (month === 1 && day === 21);
-  const greeting = sleepy
-    ? (isBn ? 'ঘুম পাচ্ছে…' : 'So sleepy…')
-    : isEid
-      ? (isBn ? 'ঈদ মোবারক!' : 'Eid Mubarak!')
-      : festive
-        ? ((month === 0 && day === 1) || (month === 3 && day === 14) || (month === 11 && day === 31)
-          ? (isBn ? 'শুভ নববর্ষ!' : 'Happy New Year!')
-          : (isBn ? 'শুভেচ্ছা রইল!' : 'Best wishes!'))
-        : workNews && courierPending > 0
-          ? (isBn
-            ? `${String(courierPending).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])}টা ফাইল পেন্ডিং আছে!`
-            : `${courierPending} file${courierPending === 1 ? '' : 's'} pending!`)
-          : askWork
-            ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
-          : hour < 12
-            ? (isBn ? 'শুভ সকাল!' : 'Good morning!')
-            : hour < 17
-              ? (isBn ? 'শুভ দুপুর!' : 'Good afternoon!')
-              : hour < 20
-                ? (isBn ? 'শুভ সন্ধ্যা!' : 'Good evening!')
-                : (isBn ? 'শুভ রাত্রি!' : 'Good night!');
+  const bnNum = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  const firstName = props.userName.split(/\s+/).filter(Boolean)[0] || '';
+  const timeGreeting = hour < 12
+    ? (isBn ? 'শুভ সকাল' : 'Good morning')
+    : hour < 17
+      ? (isBn ? 'শুভ দুপুর' : 'Good afternoon')
+      : hour < 20
+        ? (isBn ? 'শুভ সন্ধ্যা' : 'Good evening')
+        : (isBn ? 'শুভ রাত্রি' : 'Good night');
+  const funLines = isBn
+    ? ['আমি পান্ডা, তোমার বন্ধু!', 'হাসিখুশি থাকো!', 'তুমি দারুণ কাজ করছো!', 'একটু হাসো তো!']
+    : ["I'm Panda, your friend!", 'Keep smiling!', "You're doing great!", 'Give me a smile!'];
+  const greeting =
+    messageKind === 'welcome'
+      ? (isBn ? `স্বাগতম, ${firstName}!` : `Welcome, ${firstName}!`)
+      : messageKind === 'birthday'
+        ? (isBn ? `শুভ জন্মদিন, ${firstName}!` : `Happy birthday, ${firstName}!`)
+        : messageKind === 'sleepy'
+          ? (isBn ? 'ঘুম পাচ্ছে…' : 'So sleepy…')
+          : messageKind === 'festive'
+            ? (isEid
+              ? (isBn ? 'ঈদ মোবারক!' : 'Eid Mubarak!')
+              : (month === 0 && day === 1) || (month === 3 && day === 14) || (month === 11 && day === 31)
+                ? (isBn ? 'শুভ নববর্ষ!' : 'Happy New Year!')
+                : (isBn ? 'শুভেচ্ছা রইল!' : 'Best wishes!'))
+            : messageKind === 'holiday'
+              ? (isBn ? 'আজ ছুটির দিন!' : "It's a holiday today!")
+              : messageKind === 'monthStart'
+                ? (isBn ? 'নতুন মাস, শুভকামনা!' : 'New month, best wishes!')
+                : messageKind === 'notice'
+                  ? (isBn ? `নতুন নোটিশ এসেছে! (${bnNum(messageData.unread)}টা অপঠিত)` : `New notice! (${messageData.unread} unread)`)
+                  : messageKind === 'pending'
+                    ? (isBn ? `${bnNum(messageData.pending)}টা ফাইল পেন্ডিং আছে!` : `${messageData.pending} file${messageData.pending === 1 ? '' : 's'} pending!`)
+                    : messageKind === 'congrats'
+                      ? (isBn ? 'সব কাজ শেষ, দারুণ!' : 'All done, great job!')
+                      : messageKind === 'weekly'
+                        ? (isBn ? `এই সপ্তাহে ${bnNum(messageData.sentWeek)}টা ফাইল পাঠিয়েছ!` : `You sent ${messageData.sentWeek} file${messageData.sentWeek === 1 ? '' : 's'} this week!`)
+                        : messageKind === 'break'
+                          ? (isBn ? 'একটু বিশ্রাম নাও!' : 'Take a little break!')
+                          : messageKind === 'rain'
+                            ? (isBn ? 'বাইরে বৃষ্টি, ছাতা নিও!' : "It's raining, take an umbrella!")
+                            : messageKind === 'fun'
+                              ? funLines[messageData.funIndex % funLines.length]
+                              : messageKind === 'askWork'
+                                ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
+                                : `${timeGreeting}${messageData.includeName && firstName ? `, ${firstName}` : ''}!`;
   const holding = rainyUmbrella || prop !== 'none';
 
   return (
@@ -365,7 +475,7 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean; courier
         </g>
       </g>
       {/* festive party hat + sparkles (shape unchanged) */}
-      {festive && (
+      {(festive || messageKind === 'birthday') && (
         <g>
           <g transform="rotate(14 105 16)">
             <path d="M93 20 L117 20 L105 -12 Z" fill="url(#calendar-panda-hat)" stroke="#0B3B39" strokeWidth="0.8" strokeLinejoin="round" />
@@ -392,14 +502,14 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean; courier
       {/* speech bubble with the greeting, shown while leaning */}
       <g className="animate-calendar-panda-bubble">
         <path d="M112 -8 L122 -8 L116 2 Z" fill="#FFFFFF" />
-        <rect x={124 - Math.max(100, greeting.length * 8 + 18) / 2} y="-38" width={Math.max(100, greeting.length * 8 + 18)} height="31" rx="11" fill="#FFFFFF" stroke="#CCFBF1" strokeWidth="1.4" />
-        <text x="124" y="-18" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B3B39" fontFamily="'Manrope', 'Hind Siliguri', sans-serif">{greeting}</text>
+        <rect x={124 - Math.min(228, Math.max(100, greeting.length * 7.6 + 20)) / 2} y="-38" width={Math.min(228, Math.max(100, greeting.length * 7.6 + 20))} height="31" rx="11" fill="#FFFFFF" stroke="#CCFBF1" strokeWidth="1.4" />
+        <text x="124" y="-18" textAnchor="middle" fontSize={greeting.length > 26 ? 10.5 : 11.5} fontWeight="800" fill="#0B3B39" fontFamily="'Manrope', 'Hind Siliguri', sans-serif">{greeting}</text>
       </g>
     </svg>
   );
 };
 
-const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPending: number }> = ({ isBn, reducedMotion, courierPending }) => {
+const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string }> = ({ isBn, reducedMotion, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
   const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
   const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
@@ -505,7 +615,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} />}
+        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -721,27 +831,34 @@ export const UserDashboard: React.FC = () => {
   };
 
   // Courier preview (courier_records lives outside AppContext; scoped to this outlet)
-  const [courierStats, setCourierStats] = useState({ pending: 0, sent: 0, overdue: 0, urgent: 0, loaded: false });
+  const [courierStats, setCourierStats] = useState({ pending: 0, sent: 0, sentThisWeek: 0, overdue: 0, urgent: 0, loaded: false });
   useEffect(() => {
     let cancelled = false;
     (async () => {
       if (!isSupabaseConfigured || !supabase || !currentUser?.outletId) return;
       const { data, error } = await supabase
         .from('courier_records')
-        .select('status, courier_date, is_urgent')
+        .select('status, courier_date, sent_date, is_urgent')
         .eq('outlet_id', currentUser.outletId);
       if (cancelled || error || !data) return;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      let pending = 0, sent = 0, overdue = 0, urgent = 0;
+      let pending = 0, sent = 0, sentThisWeek = 0, overdue = 0, urgent = 0;
+      const weekStart = new Date(today);
+      weekStart.setDate(today.getDate() - today.getDay()); // Sunday start of week
       (data as any[]).forEach((r) => {
-        if ((r.status || 'PENDING') === 'SENT') { sent++; return; }
+        if ((r.status || 'PENDING') === 'SENT') {
+          sent++;
+          const sd = new Date(`${r.sent_date || r.courier_date}T00:00:00`);
+          if (!isNaN(sd.getTime()) && sd >= weekStart && sd <= today) sentThisWeek++;
+          return;
+        }
         pending++;
         if (r.is_urgent) urgent++;
         const d = new Date(`${r.courier_date}T00:00:00`);
         if (!isNaN(d.getTime()) && Math.floor((today.getTime() - d.getTime()) / 86400000) > 7) overdue++;
       });
-      setCourierStats({ pending, sent, overdue, urgent, loaded: true });
+      setCourierStats({ pending, sent, sentThisWeek, overdue, urgent, loaded: true });
     })();
     return () => { cancelled = true; };
   }, [currentUser?.outletId, refreshKey]);
@@ -1333,7 +1450,7 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               {/* Tear-off calendar in the empty area below the KPI boxes */}
-              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} courierPending={courierStats.loaded ? courierStats.pending : 0} />
+              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} />
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
