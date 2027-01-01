@@ -129,8 +129,22 @@ export const ChequeCardRegistryView: React.FC = () => {
   // Export dropdown state
   const [isExportDropdownOpen, setIsExportDropdownOpen] = useState<boolean>(false);
     const [isSmsPopupOpen, setIsSmsPopupOpen] = useState<boolean>(false);
+  const [isSmsPopupClosing, setIsSmsPopupClosing] = useState<boolean>(false);
   const [smsText, setSmsText] = useState('');
   const [smsCopied, setSmsCopied] = useState(false);
+
+  const closeSmsPopup = () => {
+    if (isSmsPopupClosing) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIsSmsPopupOpen(false);
+      return;
+    }
+    setIsSmsPopupClosing(true);
+    window.setTimeout(() => {
+      setIsSmsPopupOpen(false);
+      setIsSmsPopupClosing(false);
+    }, 210);
+  };
 
   const handleGenerateSms = () => {
     const pendingItems = chequeCardEntries.filter((e) => e.status === 'RECEIVED');
@@ -149,6 +163,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     });
     setSmsText(text);
     setSmsCopied(false);
+    setIsSmsPopupClosing(false);
     setIsSmsPopupOpen(true);
   };
 
@@ -2377,8 +2392,28 @@ export const ChequeCardRegistryView: React.FC = () => {
         </div>
       )}
             {isSmsPopupOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4" onClick={() => setIsSmsPopupOpen(false)}>
-          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-lg max-h-[92vh] flex flex-col rounded-[26px] border shadow-2xl overflow-hidden ${isDark ? 'bg-[#16202F] border-slate-700' : 'bg-white border-slate-200'}`}>
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 ${isSmsPopupClosing ? 'sms-backdrop-closing' : 'sms-backdrop'}`} onClick={closeSmsPopup}>
+          <style>{`
+            @keyframes sms-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes sms-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes sms-panel-in {
+              0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+              60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+              100% { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes sms-panel-out {
+              from { opacity: 1; transform: translateY(0) scale(1); }
+              to { opacity: 0; transform: translateY(14px) scale(0.96); }
+            }
+            .sms-backdrop { animation: sms-backdrop-in 0.22s ease-out both; }
+            .sms-backdrop-closing { animation: sms-backdrop-out 0.21s ease-in both; }
+            .sms-panel { animation: sms-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+            .sms-panel-closing { animation: sms-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+            @media (prefers-reduced-motion: reduce) {
+              .sms-backdrop, .sms-backdrop-closing, .sms-panel, .sms-panel-closing { animation-duration: 0.01s; }
+            }
+          `}</style>
+          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-lg max-h-[92vh] flex flex-col rounded-[26px] border shadow-2xl overflow-hidden ${isSmsPopupClosing ? 'sms-panel-closing' : 'sms-panel'} ${isDark ? 'bg-[#16202F] border-slate-700' : 'bg-white border-slate-200'}`}>
             <div className="relative bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 text-white overflow-hidden shrink-0">
               <div className="absolute -right-8 -top-10 w-32 h-32 rounded-full bg-white/10" />
               <div className="absolute right-16 -bottom-12 w-24 h-24 rounded-full bg-white/10" />
@@ -2391,7 +2426,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <p className="text-[11px] text-emerald-50/90 mt-0.5">{currentUser?.outletName || ''}</p>
                   </div>
                 </div>
-                <button onClick={() => setIsSmsPopupOpen(false)} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer"><X className="w-4 h-4" /></button>
+                <button onClick={closeSmsPopup} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
               <div className="relative flex flex-wrap gap-1.5 mt-3">
                 <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📌 {isBn ? 'মোট পেন্ডিং' : 'Pending'}: {pendingCheques + pendingCards}</span>
@@ -2405,7 +2440,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className={`flex items-center gap-2 px-4 py-3.5 border-t shrink-0 ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
               <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(smsText)}`, '_blank', 'noopener,noreferrer')} className="flex-1 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"><MessageCircle className="w-4 h-4" />WhatsApp</button>
               <button onClick={handleCopySms} className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all">{smsCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{smsCopied ? (isBn ? 'কপি হয়েছে!' : 'Copied!') : (isBn ? 'কপি করুন' : 'Copy Message')}</button>
-              <button onClick={() => setIsSmsPopupOpen(false)} className={`px-4 py-2.5 rounded-full border text-xs font-bold cursor-pointer ${isDark ? 'border-slate-600 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}>{isBn ? 'বন্ধ' : 'Close'}</button>
+              <button onClick={closeSmsPopup} className={`px-4 py-2.5 rounded-full border text-xs font-bold cursor-pointer ${isDark ? 'border-slate-600 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}>{isBn ? 'বন্ধ' : 'Close'}</button>
             </div>
           </div>
         </div>
