@@ -939,7 +939,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
           onClick={() => setPandaSummon((n) => n + 1)}
           aria-label={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
           title={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
-          className="absolute -bottom-7 -left-1 z-40 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+          className="absolute left-[calc(100%+10px)] top-[6px] z-40 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[16px] w-[16px]">
             <circle cx="6" cy="6" r="3.4" fill="#262626" />
