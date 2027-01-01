@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { AlertCircle, Info, X } from 'lucide-react';
+import { AlertCircle, Flame, Info, X } from 'lucide-react';
 import { playToastSound } from '../../lib/toastSound';
 
 type ToastType = 'success' | 'error' | 'info';
@@ -9,7 +9,14 @@ interface ShownToast {
   message: string;
   type: ToastType;
   key: number;
+  destroyed: boolean;
 }
+
+/** Destroyed-item toast (English or Bangla wording). */
+const isDestroyedMessage = (raw: string): boolean =>
+  /marked as Destroyed/i.test(raw) ||
+  raw.startsWith('ধ্বংস হিসেবে') ||
+  raw.includes('নষ্ট হিসেবে চিহ্নিত');
 
 const EXIT_MS = 320;
 
@@ -20,11 +27,8 @@ const shortenMessage = (raw: string, type: ToastType): string => {
   if (m.includes('ডেলিভারির তারিখসহ')) return 'ডেলিভারি হয়েছে';
   if (/^Reverted .* back to Pending/i.test(m)) return 'Back to Pending';
   if (m.includes('আবার ভল্টে পেন্ডিং')) return 'আবার পেন্ডিং হয়েছে';
-  const destroyed = m.match(/^Asset marked as Destroyed:\s*(\S+)/i);
-  if (destroyed) return `Destroyed: ${destroyed[1]}`;
-  if (m.startsWith('ধ্বংস হিসেবে')) {
-    const acct = m.match(/:\s*(\S+),/);
-    return acct ? `ধ্বংস হয়েছে: ${acct[1]}` : 'ধ্বংস হয়েছে';
+  if (isDestroyedMessage(m)) {
+    return /[\u0980-\u09FF]/.test(m) ? 'ধ্বংস হয়েছে' : 'Destroyed';
   }
   m = m
     .replace(/\bsuccessfully\b/gi, '')
@@ -64,7 +68,7 @@ export const Toast: React.FC = () => {
       }
       counterRef.current += 1;
       const type = (toastMessage.type || 'info') as ToastType;
-      setShown({ message: shortenMessage(toastMessage.message, type), type, key: counterRef.current });
+      setShown({ message: shortenMessage(toastMessage.message, type), type, key: counterRef.current, destroyed: isDestroyedMessage(toastMessage.message) });
       setLeaving(false);
       playToastSound(type, toastMessage.message);
     } else if (shown && !leaving) {
@@ -88,8 +92,15 @@ export const Toast: React.FC = () => {
 
   if (!shown) return null;
 
-  const theme =
-    shown.type === 'success'
+  const theme = shown.destroyed
+    ? {
+        shell:
+          'bg-gradient-to-r from-[#FEF2F2] via-white to-[#FECACA] text-[#7F1D1D] border-red-300/80 shadow-[0_18px_40px_-12px_rgba(220,38,38,0.5)]',
+        iconWrap: 'bg-gradient-to-br from-[#F97316] via-[#EF4444] to-[#991B1B] text-white border-white/40',
+        icon: <Flame className="toast-flame w-5 h-5" fill="currentColor" fillOpacity={0.35} />,
+        bar: 'bg-[#DC2626]',
+      }
+    : shown.type === 'success'
       ? {
           shell:
             'bg-gradient-to-r from-[#ECFDF5] via-white to-[#D1FAE5] text-[#064E3B] border-emerald-300/70 shadow-[0_18px_40px_-12px_rgba(5,150,105,0.45)]',

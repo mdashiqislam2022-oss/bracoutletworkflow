@@ -886,13 +886,24 @@ input[type='number'] {
   stroke-dashoffset: 14;
   animation: toast-check-mark-draw 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both;
 }
+@keyframes toast-flame-flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.14, 1.22) rotate(-4deg); }
+  50% { transform: scale(0.94, 1.05) rotate(3deg); }
+  75% { transform: scale(1.08, 1.18) rotate(-2deg); }
+}
+.toast-flame {
+  transform-origin: 50% 85%;
+  animation: toast-flame-flicker 0.7s ease-in-out 0.15s 3;
+  filter: drop-shadow(0 0 4px rgba(255, 180, 84, 0.9));
+}
 @keyframes toast-progress {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
 .animate-toast-progress { animation: toast-progress 4s linear both; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-toast-in, .animate-toast-out, .animate-toast-icon, .animate-toast-progress, .toast-check-circle, .toast-check-mark {
+  .animate-toast-in, .animate-toast-out, .animate-toast-icon, .animate-toast-progress, .toast-check-circle, .toast-check-mark, .toast-flame {
     animation-duration: 0.01s !important;
   }
 }
