@@ -879,3 +879,9 @@ create policy section_access_delete on public.section_access for delete to authe
   using (public.is_admin());
 alter table public.section_access replica identity full;
 -- alter publication supabase_realtime add table public.section_access;
+
+-- Profile: birthday (panda greeting), joining date, personal leaves (2027-01-01)
+alter table public.user_profiles
+  add column if not exists date_of_birth date,
+  add column if not exists joining_date date,
+  add column if not exists personal_leaves jsonb not null default '[]'::jsonb;

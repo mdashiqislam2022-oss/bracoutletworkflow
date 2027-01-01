@@ -69,6 +69,9 @@ export interface UserProfile {
   employeeId: string;
   designation: string;
   yearsOfService: number;
+  birthday?: string; // YYYY-MM-DD, used by dashboard panda greeting
+  joiningDate?: string; // YYYY-MM-DD
+  personalLeaves?: { id: string; date: string; reason?: string }[];
   bio: string;
   bloodGroup: string;
   emergencyContact: string;

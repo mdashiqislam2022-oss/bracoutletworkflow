@@ -4,10 +4,102 @@ import {
   Building2, Mail, Phone, Camera, Save, Upload, Image as ImageIcon, ExternalLink,
   MessageCircle, Instagram, Facebook, ShieldCheck, Award, BadgeCheck, MapPin,
   Droplets, Clock, User, Share2, Landmark, Copy, Check, Sparkles, Briefcase,
-  HeartPulse, CalendarDays, IdCard
+  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass
 } from 'lucide-react';
+import { CustomDatePicker } from '../common/CustomDatePicker';
 import { t } from '../../utils/translations';
 import { SupabaseService } from '../../services/supabaseService';
+
+
+// ---- Profile helpers: dates, service duration, BD bank holidays ----
+const bnDigits = (v: string | number) => String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+const parseDay = (s?: string) => {
+  if (!s) return null;
+  const d = new Date(`${String(s).slice(0, 10)}T00:00:00`);
+  return isNaN(d.getTime()) ? null : d;
+};
+const fmtDay = (s: string | undefined, isBn: boolean) => {
+  const d = parseDay(s);
+  if (!d) return isBn ? 'নির্ধারিত নয়' : 'Not Set';
+  return d.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+const durationParts = (from?: string) => {
+  const start = parseDay(from);
+  if (!start) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  if (start > now) return null;
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  let days = now.getDate() - start.getDate();
+  if (days < 0) { months -= 1; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if (months < 0) { years -= 1; months += 12; }
+  return { years, months, days, totalDays: Math.floor((now.getTime() - start.getTime()) / 86400000) };
+};
+const durationText = (from: string | undefined, isBn: boolean) => {
+  const d = durationParts(from);
+  if (!d) return '';
+  const n = (v: number) => (isBn ? bnDigits(v) : String(v));
+  const parts: string[] = [];
+  if (d.years) parts.push(isBn ? `${n(d.years)} বছর` : `${d.years} year${d.years > 1 ? 's' : ''}`);
+  if (d.months) parts.push(isBn ? `${n(d.months)} মাস` : `${d.months} month${d.months > 1 ? 's' : ''}`);
+  if (!parts.length || d.days) parts.push(isBn ? `${n(d.days)} দিন` : `${d.days} day${d.days === 1 ? '' : 's'}`);
+  return parts.join(isBn ? ' ' : ', ');
+};
+const daysToBirthday = (birthday?: string) => {
+  const b = parseDay(birthday);
+  if (!b) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  let next = new Date(now.getFullYear(), b.getMonth(), b.getDate());
+  if (next < now) next = new Date(now.getFullYear() + 1, b.getMonth(), b.getDate());
+  return Math.round((next.getTime() - now.getTime()) / 86400000);
+};
+
+type Holiday = { from: string; to?: string; en: string; bn: string; noteEn?: string; noteBn?: string };
+// Bangladesh Bank scheduled-bank holidays 2027 (SDAD Circular 25, 29 Nov 2026; total 31 days).
+// Moon-sighting dates may shift by a day. Other years: fixed-date holidays only.
+const bankHolidays = (year: number): Holiday[] => {
+  if (year === 2027) return [
+    { from: '2027-01-24', en: 'Shab-e-Barat', bn: 'শব-ই-বরাত', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-02-21', en: 'Shahid Day & International Mother Language Day', bn: 'শহিদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস' },
+    { from: '2027-03-05', en: 'Jumat-ul-Wida', bn: 'জুমাতুল বিদা' },
+    { from: '2027-03-07', en: 'Shab-e-Qadr', bn: 'শব-ই-কদর', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-03-08', to: '2027-03-12', en: 'Eid-ul-Fitr', bn: 'ঈদুল ফিতর', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-03-26', en: 'Independence & National Day', bn: 'স্বাধীনতা ও জাতীয় দিবস' },
+    { from: '2027-04-13', en: 'Chaitra Sankranti', bn: 'চৈত্র সংক্রান্তি', noteEn: 'Hill districts only', noteBn: 'শুধু পার্বত্য জেলায়' },
+    { from: '2027-04-14', en: 'Bengali New Year (Pahela Baishakh)', bn: 'পহেলা বৈশাখ' },
+    { from: '2027-05-01', en: 'May Day', bn: 'মে দিবস' },
+    { from: '2027-05-15', to: '2027-05-20', en: 'Eid-ul-Azha', bn: 'ঈদুল আজহা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-05-20', en: 'Buddha Purnima', bn: 'বুদ্ধ পূর্ণিমা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-06-16', en: 'Ashura', bn: 'আশুরা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-07-01', en: 'Bank Holiday', bn: 'ব্যাংক হলিডে' },
+    { from: '2027-08-05', en: 'July Mass Uprising Day', bn: 'জুলাই গণঅভ্যুত্থান দিবস' },
+    { from: '2027-08-15', en: 'Eid-e-Milad-un-Nabi (S)', bn: 'ঈদে মিলাদুন্নবী (সা.)', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2027-08-25', en: 'Janmashtami', bn: 'জন্মাষ্টমী' },
+    { from: '2027-10-09', to: '2027-10-10', en: 'Durga Puja (Nabami & Bijoya Dashami)', bn: 'দুর্গাপূজা (নবমী ও বিজয়া দশমী)' },
+    { from: '2027-11-07', en: 'National Revolution & Solidarity Day', bn: 'জাতীয় বিপ্লব ও সংহতি দিবস' },
+    { from: '2027-12-16', en: 'Victory Day', bn: 'বিজয় দিবস' },
+    { from: '2027-12-25', en: 'Christmas Day', bn: 'বড়দিন' },
+    { from: '2027-12-31', en: 'Bank Holiday', bn: 'ব্যাংক হলিডে' },
+  ];
+  const fixed: [string, string, string][] = [
+    ['02-21', 'Shahid Day & International Mother Language Day', 'শহিদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস'],
+    ['03-26', 'Independence & National Day', 'স্বাধীনতা ও জাতীয় দিবস'],
+    ['04-14', 'Bengali New Year (Pahela Baishakh)', 'পহেলা বৈশাখ'],
+    ['05-01', 'May Day', 'মে দিবস'],
+    ['07-01', 'Bank Holiday', 'ব্যাংক হলিডে'],
+    ['08-05', 'July Mass Uprising Day', 'জুলাই গণঅভ্যুত্থান দিবস'],
+    ['11-07', 'National Revolution & Solidarity Day', 'জাতীয় বিপ্লব ও সংহতি দিবস'],
+    ['12-16', 'Victory Day', 'বিজয় দিবস'],
+    ['12-25', 'Christmas Day', 'বড়দিন'],
+    ['12-31', 'Bank Holiday', 'ব্যাংক হলিডে'],
+  ];
+  return fixed.map(([md, en, bn]) => ({ from: `${year}-${md}`, en, bn }));
+};
+const holidayDays = (h: Holiday) => {
+  const a = parseDay(h.from); const b = parseDay(h.to || h.from);
+  if (!a || !b) return 1;
+  return Math.round((b.getTime() - a.getTime()) / 86400000) + 1;
+};
 
 export const UserProfileView: React.FC = () => {
   const { currentUser, updateCurrentUserProfile, userPreferences, outlets, showToast } = useApp();
@@ -38,8 +130,13 @@ export const UserProfileView: React.FC = () => {
     supervisorName: currentUser?.supervisorName || '',
     facebook: currentUser?.facebook || '',
     instagram: currentUser?.instagram || '',
-    whatsapp: currentUser?.whatsapp || currentUser?.phone || ''
+    whatsapp: currentUser?.whatsapp || currentUser?.phone || '',
+    birthday: currentUser?.birthday || '',
+    joiningDate: currentUser?.joiningDate || ''
   });
+  const [personalLeaves, setPersonalLeaves] = useState<{ id: string; date: string; reason?: string }[]>(currentUser?.personalLeaves || []);
+  const [newLeaveDate, setNewLeaveDate] = useState(new Date().toISOString().slice(0, 10));
+  const [newLeaveReason, setNewLeaveReason] = useState('');
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   if (!currentUser) return null;
@@ -50,11 +147,18 @@ export const UserProfileView: React.FC = () => {
   };
 
   // Personal & Official section: save only that one field, then lock it again.
-  const saveSingleField = (field: 'fullName' | 'phone' | 'emergencyContact' | 'bloodGroup' | 'yearsOfService') => {
+  const saveSingleField = (field: 'fullName' | 'phone' | 'emergencyContact' | 'bloodGroup' | 'yearsOfService' | 'birthday' | 'joiningDate') => {
     const value = formData[field];
     if ((field === 'fullName' || field === 'phone') && !String(value).trim()) {
       showToast({ message: isBn ? 'এই ঘরটি খালি রাখা যাবে না' : 'This field cannot be empty', type: 'error' });
       return;
+    }
+    if ((field === 'birthday' || field === 'joiningDate') && value) {
+      const d = parseDay(String(value));
+      if (!d || d > new Date()) {
+        showToast({ message: isBn ? 'সঠিক তারিখ দিন (ভবিষ্যতের তারিখ হবে না)' : 'Enter a valid date (not in the future)', type: 'error' });
+        return;
+      }
     }
     updateCurrentUserProfile({ [field]: value } as Partial<typeof formData>);
     lockField(field);
@@ -118,7 +222,7 @@ export const UserProfileView: React.FC = () => {
     ? formData.instagram.startsWith('http') ? formData.instagram : `https://instagram.com/${formData.instagram.replace('@', '')}`
     : '';
 
-  const completionFields = [formData.fullName, formData.phone, formData.avatarUrl, formData.bio, formData.designation, formData.bloodGroup, formData.emergencyContact, formData.whatsapp, formData.facebook, currentUser.email];
+  const completionFields = [formData.fullName, formData.phone, formData.avatarUrl, formData.bio, formData.designation, formData.bloodGroup, formData.emergencyContact, formData.whatsapp, formData.facebook, currentUser.email, formData.birthday, formData.joiningDate];
   const completion = Math.round((completionFields.filter((v) => String(v || '').trim()).length / completionFields.length) * 100);
   const notSet = isBn ? 'নির্ধারিত নয়' : 'Not Set';
 
@@ -132,7 +236,7 @@ export const UserProfileView: React.FC = () => {
   ) : (
     <span className="flex items-center gap-2">
       {savable && (
-        <button type="button" onClick={() => saveSingleField(field as 'fullName' | 'phone' | 'emergencyContact' | 'bloodGroup' | 'yearsOfService')}
+        <button type="button" onClick={() => saveSingleField(field as 'fullName' | 'phone' | 'emergencyContact' | 'bloodGroup' | 'yearsOfService' | 'birthday' | 'joiningDate')}
           className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-[10px] font-extrabold shadow-sm flex items-center gap-1 cursor-pointer transition hover:brightness-110 hover:-translate-y-px active:scale-95">
           <Save className="w-3 h-3" />{isBn ? 'সেভ করুন' : 'Save'}
         </button>
@@ -155,10 +259,147 @@ export const UserProfileView: React.FC = () => {
     { icon: IdCard, label: isBn ? 'কর্মী আইডি' : 'Employee ID', value: currentUser.employeeId || notSet, color: 'from-teal-600 to-emerald-500', copy: currentUser.employeeId },
     { icon: Building2, label: isBn ? 'আউটলেট' : 'Outlet', value: `${currentUser.outletName}${currentUser.outletCode ? ` • ${currentUser.outletCode}` : ''}`, color: 'from-sky-600 to-cyan-500' },
     { icon: Briefcase, label: isBn ? 'পদবি' : 'Designation', value: formData.designation || notSet, color: 'from-violet-600 to-purple-500' },
-    { icon: CalendarDays, label: isBn ? 'চাকরির বছর' : 'Years of Service', value: String(formData.yearsOfService ?? notSet), color: 'from-amber-500 to-orange-500' },
+    { icon: CalendarDays, label: isBn ? 'চাকরির বয়স' : 'Service Duration', value: durationText(formData.joiningDate, isBn) || String(formData.yearsOfService ?? notSet), color: 'from-amber-500 to-orange-500' },
     { icon: Droplets, label: isBn ? 'রক্তের গ্রুপ' : 'Blood Group', value: formData.bloodGroup || notSet, color: 'from-rose-500 to-pink-500' },
     { icon: ShieldCheck, label: isBn ? 'অবস্থা' : 'Status', value: isBn ? 'সক্রিয় দায়িত্বে' : 'Active On-Duty', color: 'from-emerald-600 to-green-500' },
   ];
+
+  // ---- Leave info (real BD bank-holiday calendar + own extra leaves) ----
+  const thisYear = new Date().getFullYear();
+  const holidays = bankHolidays(thisYear);
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  const holidayTotalDays = holidays.reduce((s, h) => s + holidayDays(h), 0);
+  const holidayPassedDays = holidays.reduce((s, h) => {
+    const a = parseDay(h.from); const b = parseDay(h.to || h.from);
+    if (!a || !b || a > todayStart) return s;
+    const end = b < todayStart ? b : todayStart;
+    return s + Math.round((end.getTime() - a.getTime()) / 86400000) + 1;
+  }, 0);
+  const nextHoliday = holidays.find((h) => { const b = parseDay(h.to || h.from); return b && b >= todayStart; });
+  const nextHolidayIn = nextHoliday ? Math.max(0, Math.round(((parseDay(nextHoliday.from)?.getTime() || 0) - todayStart.getTime()) / 86400000)) : null;
+  const weekendDays = (() => { let c = 0; const d = new Date(thisYear, 0, 1); while (d.getFullYear() === thisYear) { if (d.getDay() === 5 || d.getDay() === 6) c++; d.setDate(d.getDate() + 1); } return c; })();
+  const myLeavesThisYear = personalLeaves.filter((l) => String(l.date).startsWith(String(thisYear)));
+  const num = (v: number) => (isBn ? bnDigits(v) : String(v));
+
+  const saveLeaves = (next: { id: string; date: string; reason?: string }[]) => {
+    setPersonalLeaves(next);
+    updateCurrentUserProfile({ personalLeaves: next });
+  };
+  const addLeave = () => {
+    if (!parseDay(newLeaveDate)) {
+      showToast({ message: isBn ? 'ছুটির তারিখ বেছে নিন' : 'Pick a leave date', type: 'error' });
+      return;
+    }
+    if (personalLeaves.some((l) => l.date === newLeaveDate)) {
+      showToast({ message: isBn ? 'এই তারিখের ছুটি আগেই যোগ করা আছে' : 'Leave for this date is already added', type: 'error' });
+      return;
+    }
+    saveLeaves([...personalLeaves, { id: `leave-${Date.now()}`, date: newLeaveDate, reason: newLeaveReason.trim() || undefined }]
+      .sort((a, b) => b.date.localeCompare(a.date)));
+    setNewLeaveReason('');
+  };
+  const removeLeave = (id: string) => saveLeaves(personalLeaves.filter((l) => l.id !== id));
+
+  // ---- Profile ID card download (PNG image / PDF) ----
+  const drawIdCard = async (): Promise<HTMLCanvasElement> => {
+    const W = 1050, H = 660;
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#0E4A45'); grad.addColorStop(0.5, '#0B6B5E'); grad.addColorStop(1, '#0F766E');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.arc(W - 60, -40, 260, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W - 260, H + 60, 220, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 34px Manrope, Arial, sans-serif';
+    ctx.fillText('BRAC Bank — Agent Banking', 60, 92);
+    ctx.font = '600 24px Manrope, Arial, sans-serif'; ctx.fillStyle = '#BFE8DD';
+    ctx.fillText(isBn ? 'আউটলেট কর্মী পরিচয় কার্ড' : 'Outlet Employee ID Card', 60, 130);
+    // photo
+    const cx = 190, cy = 330, r = 118;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#0B3B39'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    let drewPhoto = false;
+    if (formData.avatarUrl) {
+      try {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error('img')); img.src = formData.avatarUrl; });
+        const scale = Math.max((r * 2) / img.width, (r * 2) / img.height);
+        ctx.drawImage(img, cx - (img.width * scale) / 2, cy - (img.height * scale) / 2, img.width * scale, img.height * scale);
+        drewPhoto = true;
+      } catch { drewPhoto = false; }
+    }
+    if (!drewPhoto) {
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 92px Manrope, Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText((formData.fullName || 'A').trim().charAt(0).toUpperCase(), cx, cy + 34); ctx.textAlign = 'left';
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    // details
+    const x = 370; let y = 252;
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 46px Manrope, Arial, sans-serif';
+    ctx.fillText(formData.fullName || '', x, y); y += 46;
+    ctx.font = '600 28px Manrope, Arial, sans-serif'; ctx.fillStyle = '#D7F2EA';
+    ctx.fillText(formData.designation || 'Assistant Field Officer (AFO)', x, y); y += 62;
+    const rows: [string, string][] = [
+      [isBn ? 'কর্মী আইডি' : 'Employee ID', currentUser.employeeId || '-'],
+      [isBn ? 'আউটলেট' : 'Outlet', `${currentUser.outletName}${currentUser.outletCode ? ` (${currentUser.outletCode})` : ''}`],
+      [isBn ? 'মোবাইল' : 'Mobile', formData.phone || '-'],
+      [isBn ? 'রক্তের গ্রুপ' : 'Blood Group', formData.bloodGroup || '-'],
+      ...(formData.joiningDate ? [[isBn ? 'যোগদান' : 'Joined', fmtDay(formData.joiningDate, isBn)] as [string, string]] : []),
+    ];
+    rows.forEach(([k, v]) => {
+      ctx.font = '700 24px Manrope, Arial, sans-serif'; ctx.fillStyle = '#9AD8C8';
+      ctx.fillText(k, x, y);
+      ctx.font = '700 27px Manrope, Arial, sans-serif'; ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(v, x + 210, y); y += 50;
+    });
+    ctx.font = '600 22px Manrope, Arial, sans-serif'; ctx.fillStyle = '#BFE8DD';
+    ctx.fillText('Outlet Workflow • BRAC Bank Agent Banking', 60, H - 56);
+    return canvas;
+  };
+  const downloadIdPng = async () => {
+    const canvas = await drawIdCard();
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `profile-card-${currentUser.employeeId || 'id'}.png`;
+    a.click();
+    showToast({ message: isBn ? 'প্রোফাইল কার্ড ডাউনলোড হয়েছে' : 'Profile card downloaded', type: 'success' });
+  };
+  const downloadIdPdf = async () => {
+    const canvas = await drawIdCard();
+    const jpegB64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+    const jpeg = atob(jpegB64);
+    const pageW = 595, pageH = 374; // A5-ish landscape points, card ratio 1050x660
+    const objects: string[] = [];
+    objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objects[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+    objects[3] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`;
+    objects[4] = `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n${jpeg}\nendstream`;
+    const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im1 Do Q`;
+    objects[5] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+    let pdf = '%PDF-1.4\n'; const offsets: number[] = [0];
+    for (let i = 1; i <= 5; i++) { offsets[i] = pdf.length; pdf += `${i} 0 obj\n${objects[i]}\nendobj\n`; }
+    const xref = pdf.length;
+    pdf += `xref\n0 6\n0000000000 65535 f \n`;
+    for (let i = 1; i <= 5; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    pdf += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `profile-card-${currentUser.employeeId || 'id'}.pdf`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast({ message: isBn ? 'প্রোফাইল কার্ড PDF ডাউনলোড হয়েছে' : 'Profile card PDF downloaded', type: 'success' });
+  };
+
+  const birthdayIn = daysToBirthday(formData.birthday);
+  const serviceText = durationText(formData.joiningDate, isBn);
+
 
   return (
     <div className="max-w-5xl mx-auto space-y-5 pb-4">
@@ -325,6 +566,34 @@ export const UserProfileView: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, yearsOfService: parseFloat(e.target.value) || 0 })}
                 className={`${inputCls(!unlockedFields.yearsOfService)} font-bold`} />
             </div>
+            <div>
+              <div className="flex items-center justify-between mb-1.5"><label className={`${labelCls} flex items-center gap-1.5`}><Cake className="w-3.5 h-3.5 text-pink-500" />{isBn ? 'জন্মতারিখ' : 'Date of Birth'}</label><ChangeBtn field="birthday" savable /></div>
+              {unlockedFields.birthday ? (
+                <CustomDatePicker value={formData.birthday} isDark={isDark} label="" onChange={(d) => setFormData({ ...formData, birthday: d })} />
+              ) : (
+                <input type="text" disabled value={formData.birthday ? fmtDay(formData.birthday, isBn) : ''} placeholder={isBn ? 'জন্মতারিখ দেওয়া হয়নি' : 'Birthday not set'} className={inputCls(true)} />
+              )}
+              <span className="text-[10px] text-slate-400 mt-1 block">
+                {formData.birthday
+                  ? birthdayIn === 0
+                    ? (isBn ? '🎂 আজই তোমার জন্মদিন! পান্ডা শুভেচ্ছা বলবে।' : '🎂 Today is your birthday! The panda will wish you.')
+                    : (isBn ? `🎂 জন্মদিনের আর ${num(birthdayIn || 0)} দিন বাকি — ঐদিন পান্ডা শুভেচ্ছা বলবে।` : `🎂 ${birthdayIn} days to your birthday — the panda will wish you that day.`)
+                  : (isBn ? 'জন্মতারিখ দিলে ড্যাশবোর্ড পান্ডা জন্মদিনে শুভেচ্ছা বলবে।' : 'Add it and the dashboard panda will wish you on your birthday.')}
+              </span>
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1.5"><label className={`${labelCls} flex items-center gap-1.5`}><Briefcase className="w-3.5 h-3.5 text-violet-500" />{isBn ? 'যোগদানের তারিখ' : 'Joining Date'}</label><ChangeBtn field="joiningDate" savable /></div>
+              {unlockedFields.joiningDate ? (
+                <CustomDatePicker value={formData.joiningDate} isDark={isDark} label="" onChange={(d) => setFormData({ ...formData, joiningDate: d })} />
+              ) : (
+                <input type="text" disabled value={formData.joiningDate ? fmtDay(formData.joiningDate, isBn) : ''} placeholder={isBn ? 'যোগদানের তারিখ দেওয়া হয়নি' : 'Joining date not set'} className={inputCls(true)} />
+              )}
+              <span className="text-[10px] text-slate-400 mt-1 block">
+                {serviceText
+                  ? (isBn ? `⏳ চাকরির বয়স: ${serviceText} (অটো হিসাব)` : `⏳ Service duration: ${serviceText} (auto-calculated)`)
+                  : (isBn ? 'তারিখ দিলে চাকরির বয়স অটো হিসাব হয়ে দেখাবে।' : 'Add the date and service duration is calculated automatically.')}
+              </span>
+            </div>
           </div>
         </section>
 
@@ -426,6 +695,163 @@ export const UserProfileView: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Profile ID card download */}
+      <section className={`${card} p-6 sm:p-7`}>
+        <SectionHead icon={IdCard} color="from-teal-600 to-emerald-500"
+          title={isBn ? 'প্রোফাইল কার্ড ডাউনলোড' : 'Profile Card Download'}
+          sub={isBn ? 'নিজের তথ্যসহ সুন্দর ID কার্ড ছবি (PNG) বা PDF হিসেবে ডাউনলোড করুন।' : 'Download your ID-style profile card as an image (PNG) or PDF.'} />
+        <div className="flex flex-col lg:flex-row gap-5 items-stretch">
+          <div className="relative overflow-hidden rounded-[24px] text-white shadow-lg flex-1 min-w-0" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B6B5E 55%,#0F766E 100%)' }}>
+            <div className="absolute -right-14 -top-16 w-52 h-52 rounded-full bg-white/10" />
+            <div className="absolute right-32 -bottom-24 w-44 h-44 rounded-full bg-teal-300/15" />
+            <div className="relative z-10 p-5 sm:p-6">
+              <p className="text-sm font-extrabold">BRAC Bank — Agent Banking</p>
+              <p className="text-[11px] text-teal-100 font-semibold">{isBn ? 'আউটলেট কর্মী পরিচয় কার্ড' : 'Outlet Employee ID Card'}</p>
+              <div className="mt-4 flex items-center gap-4">
+                <img src={formData.avatarUrl} alt={formData.fullName} referrerPolicy="no-referrer" className="w-20 h-20 rounded-full object-cover ring-4 ring-white/70 shadow-lg shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xl font-extrabold truncate">{formData.fullName}</p>
+                  <p className="text-xs text-teal-100 font-semibold truncate">{formData.designation}</p>
+                  <div className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 text-[11px]">
+                    <span className="text-teal-200 font-bold">{isBn ? 'কর্মী আইডি' : 'Employee ID'}</span><span className="font-bold truncate">{currentUser.employeeId || '-'}</span>
+                    <span className="text-teal-200 font-bold">{isBn ? 'আউটলেট' : 'Outlet'}</span><span className="font-bold truncate">{currentUser.outletName}{currentUser.outletCode ? ` (${currentUser.outletCode})` : ''}</span>
+                    <span className="text-teal-200 font-bold">{isBn ? 'মোবাইল' : 'Mobile'}</span><span className="font-bold truncate">{formData.phone || '-'}</span>
+                    <span className="text-teal-200 font-bold">{isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}</span><span className="font-bold">{formData.bloodGroup || '-'}</span>
+                    {formData.joiningDate && (<><span className="text-teal-200 font-bold">{isBn ? 'যোগদান' : 'Joined'}</span><span className="font-bold truncate">{fmtDay(formData.joiningDate, isBn)}</span></>)}
+                  </div>
+                </div>
+              </div>
+              <p className="mt-4 text-[10px] text-teal-100 font-semibold">Outlet Workflow • BRAC Bank Agent Banking</p>
+            </div>
+          </div>
+          <div className="flex lg:flex-col gap-3 justify-center shrink-0">
+            <button type="button" onClick={downloadIdPng}
+              className="flex-1 lg:flex-none px-6 py-3.5 rounded-full font-extrabold text-xs shadow-lg flex items-center justify-center gap-2 cursor-pointer transition hover:brightness-110 hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white">
+              <Download className="w-4 h-4" />{isBn ? 'ছবি ডাউনলোড (PNG)' : 'Download Image (PNG)'}
+            </button>
+            <button type="button" onClick={downloadIdPdf}
+              className="flex-1 lg:flex-none px-6 py-3.5 rounded-full font-extrabold text-xs shadow-lg flex items-center justify-center gap-2 cursor-pointer transition hover:brightness-110 hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-rose-600 to-red-500 text-white">
+              <Download className="w-4 h-4" />{isBn ? 'PDF ডাউনলোড' : 'Download PDF'}
+            </button>
+            <span className="hidden lg:block text-[10px] text-slate-400 text-center max-w-[190px]">{isBn ? 'কার্ডে ছবি, নাম, আইডি, আউটলেট, মোবাইল ও রক্তের গ্রুপ থাকবে।' : 'The card carries photo, name, ID, outlet, mobile and blood group.'}</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Leave info */}
+      <section className={`${card} p-6 sm:p-7`}>
+        <SectionHead icon={Sun} color="from-amber-500 to-orange-500"
+          title={isBn ? `ছুটির তথ্য — ${num(thisYear)}` : `Leave Information — ${thisYear}`}
+          sub={isBn ? 'বাংলাদেশ ব্যাংক/সরকারি ছুটির আসল ক্যালেন্ডার অনুযায়ী হিসাব, সাথে নিজের অতিরিক্ত ছুটি যোগ করার অপশন।' : 'Counted from the real Bangladesh Bank / government holiday calendar, plus your own extra leaves.'} />
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: isBn ? 'ব্যাংক/সরকারি ছুটি (বছরে)' : 'Bank/Govt Holidays (Year)', value: num(holidayTotalDays), sub: isBn ? 'দিন' : 'days', color: 'from-teal-600 to-emerald-500', icon: CalendarRange },
+            { label: isBn ? 'ছুটি পার হয়েছে' : 'Holidays Passed', value: num(holidayPassedDays), sub: isBn ? 'দিন' : 'days', color: 'from-sky-600 to-cyan-500', icon: Hourglass },
+            { label: isBn ? 'ছুটি বাকি আছে' : 'Holidays Remaining', value: num(Math.max(0, holidayTotalDays - holidayPassedDays)), sub: isBn ? 'দিন' : 'days', color: 'from-violet-600 to-purple-500', icon: PartyPopper },
+            { label: isBn ? 'আমার অতিরিক্ত ছুটি' : 'My Extra Leaves', value: num(myLeavesThisYear.length), sub: isBn ? `দিন (${num(thisYear)})` : `days (${thisYear})`, color: 'from-rose-500 to-pink-500', icon: Sun },
+          ].map((s) => (
+            <div key={s.label} className={`rounded-[22px] border p-4 transition hover:-translate-y-0.5 ${isDark ? 'bg-[#1C3A37] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
+              <span className={`w-9 h-9 rounded-2xl bg-gradient-to-br ${s.color} text-white flex items-center justify-center shadow-sm`}><s.icon className="w-4.5 h-4.5" /></span>
+              <p className="mt-2.5 text-2xl font-extrabold tabular-nums leading-none">{s.value} <span className="text-[11px] font-bold text-slate-400">{s.sub}</span></p>
+              <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">{s.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {nextHoliday && (
+          <div className="mt-4 rounded-[22px] px-5 py-4 text-white shadow-md flex flex-wrap items-center gap-3" style={{ background: 'linear-gradient(120deg,#0E4A45,#0F766E)' }}>
+            <PartyPopper className="w-6 h-6 text-amber-300 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">{isBn ? 'পরের ছুটি' : 'Next Holiday'}</p>
+              <p className="text-sm font-extrabold truncate">{isBn ? nextHoliday.bn : nextHoliday.en} • {fmtDay(nextHoliday.from, isBn)}{nextHoliday.to ? ` — ${fmtDay(nextHoliday.to, isBn)}` : ''}</p>
+            </div>
+            <span className="px-3.5 py-1.5 rounded-full bg-white text-teal-900 text-xs font-extrabold shadow">
+              {nextHolidayIn === 0 ? (isBn ? 'আজই ছুটি 🎉' : 'Holiday today 🎉') : (isBn ? `আর ${num(nextHolidayIn || 0)} দিন বাকি` : `${nextHolidayIn} days to go`)}
+            </span>
+          </div>
+        )}
+        <p className="mt-3 text-[11px] text-slate-400">
+          {isBn
+            ? `এছাড়া প্রতি শুক্র–শনিবার সাপ্তাহিক ছুটি (${num(thisYear)} সালে মোট ${num(weekendDays)} দিন)। চাঁদ দেখার উপর নির্ভরশীল ছুটির তারিখ একদিন এদিক-ওদিক হতে পারে।`
+            : `Plus weekly Fri–Sat weekends (${weekendDays} days in ${thisYear}). Moon-sighting holiday dates may shift by a day.`}
+        </p>
+
+        <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Holiday list */}
+          <div>
+            <h4 className={`text-xs font-extrabold uppercase tracking-wider mb-2.5 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{isBn ? 'ব্যাংক/সরকারি ছুটির তালিকা' : 'Bank/Govt Holiday List'}</h4>
+            <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+              {holidays.map((h) => {
+                const end = parseDay(h.to || h.from);
+                const passed = end ? end < todayStart : false;
+                const ongoing = !passed && (parseDay(h.from) || todayStart) <= todayStart;
+                return (
+                  <div key={`${h.from}-${h.en}`} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${ongoing ? 'border-emerald-400 bg-emerald-500/10' : isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'} ${passed ? 'opacity-55' : ''}`}>
+                    <span className={`w-11 h-11 rounded-2xl flex flex-col items-center justify-center shrink-0 text-white shadow-sm bg-gradient-to-br ${passed ? 'from-slate-400 to-slate-500' : 'from-teal-600 to-emerald-500'}`}>
+                      <span className="text-sm font-extrabold leading-none">{num(Number(h.from.slice(8, 10)))}</span>
+                      <span className="text-[8px] font-bold uppercase">{parseDay(h.from)?.toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'short' })}</span>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-extrabold truncate">{isBn ? h.bn : h.en}</p>
+                      <p className="text-[10px] text-slate-400 font-semibold">
+                        {fmtDay(h.from, isBn)}{h.to ? ` — ${fmtDay(h.to, isBn)}` : ''} • {isBn ? `${num(holidayDays(h))} দিন` : `${holidayDays(h)} day${holidayDays(h) > 1 ? 's' : ''}`}
+                        {(isBn ? h.noteBn : h.noteEn) ? ` • ${isBn ? h.noteBn : h.noteEn}` : ''}
+                      </p>
+                    </div>
+                    {passed
+                      ? <span className="text-[10px] font-bold text-slate-400 flex items-center gap-0.5 shrink-0"><Check className="w-3.5 h-3.5" />{isBn ? 'শেষ' : 'Done'}</span>
+                      : ongoing
+                        ? <span className="text-[10px] font-extrabold text-emerald-600 shrink-0">{isBn ? 'চলছে 🎉' : 'Now 🎉'}</span>
+                        : <span className="text-[10px] font-bold text-teal-600 shrink-0">{isBn ? `আর ${num(Math.round(((parseDay(h.from)?.getTime() || 0) - todayStart.getTime()) / 86400000))} দিন` : `in ${Math.round(((parseDay(h.from)?.getTime() || 0) - todayStart.getTime()) / 86400000)}d`}</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Own extra leaves */}
+          <div>
+            <h4 className={`text-xs font-extrabold uppercase tracking-wider mb-2.5 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{isBn ? 'আমার অতিরিক্ত ছুটি যোগ করুন' : 'Add My Extra Leave'}</h4>
+            <div className={`rounded-[22px] border p-4 ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-amber-50/70 border-amber-100'}`}>
+              <label className={`${labelCls} block mb-1.5`}>{isBn ? 'ছুটির তারিখ' : 'Leave Date'}</label>
+              <CustomDatePicker value={newLeaveDate} isDark={isDark} label="" onChange={setNewLeaveDate} />
+              <label className={`${labelCls} block mt-3 mb-1.5`}>{isBn ? 'কারণ (ঐচ্ছিক)' : 'Reason (optional)'}</label>
+              <input type="text" value={newLeaveReason} onChange={(e) => setNewLeaveReason(e.target.value)}
+                placeholder={isBn ? 'যেমন: ব্যক্তিগত কাজ, অসুস্থতা…' : 'e.g. Personal work, sickness…'}
+                className={inputCls()} />
+              <button type="button" onClick={addLeave}
+                className="mt-3.5 w-full px-5 py-3 rounded-full font-extrabold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer transition hover:brightness-110 hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+                <Plus className="w-4 h-4" />{isBn ? 'ছুটি যোগ করুন' : 'Add Leave'}
+              </button>
+            </div>
+            <div className="mt-3 space-y-2 max-h-[240px] overflow-y-auto pr-1">
+              {personalLeaves.length === 0 && (
+                <p className="text-[11px] text-slate-400 text-center py-4">{isBn ? 'এখনো কোনো অতিরিক্ত ছুটি যোগ করা হয়নি।' : 'No extra leave added yet.'}</p>
+              )}
+              {[...personalLeaves].sort((a, b) => b.date.localeCompare(a.date)).map((l) => (
+                <div key={l.id} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'}`}>
+                  <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-sm shrink-0"><Sun className="w-4 h-4" /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-extrabold">{fmtDay(l.date, isBn)}</p>
+                    {l.reason && <p className="text-[10px] text-slate-400 font-semibold truncate">{l.reason}</p>}
+                  </div>
+                  <button type="button" onClick={() => removeLeave(l.id)} title={isBn ? 'মুছে ফেলুন' : 'Remove'}
+                    className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition cursor-pointer shrink-0">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            {personalLeaves.length > 0 && (
+              <p className="mt-2.5 text-[11px] font-bold text-slate-400">
+                {isBn ? `সব মিলিয়ে অতিরিক্ত ছুটি: ${num(personalLeaves.length)} দিন` : `Total extra leaves: ${personalLeaves.length} days`}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
