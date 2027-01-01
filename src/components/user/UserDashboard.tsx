@@ -132,12 +132,15 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    one finishes (sometimes ~30s, sometimes up to a minute). */
 const PANDA_ANIMATION_MS = 13000;
 type PandaProp = 'none' | 'flower' | 'balloon';
-const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean }> = ({ summonSignal, isBn }) => {
+const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean; courierPending: number }> = ({ summonSignal, isBn, courierPending }) => {
   const [visible, setVisible] = useState(false);
   const [runId, setRunId] = useState(0);
   const [sleepy, setSleepy] = useState(false);
   const [prop, setProp] = useState<PandaProp>('none');
   const [askWork, setAskWork] = useState(false);
+  const [workNews, setWorkNews] = useState(false);
+  const pendingRef = useRef(courierPending);
+  pendingRef.current = courierPending;
   const showTimerRef = useRef(0);
   const hideTimerRef = useRef(0);
 
@@ -159,6 +162,8 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean }> = ({ 
     const roll = Math.random();
     setProp(rainy ? 'none' : roll < 0.3 ? 'flower' : roll < 0.52 ? 'balloon' : 'none');
     setAskWork(Math.random() < 0.35);
+    // Sometimes bring work news: courier files still pending.
+    setWorkNews(pendingRef.current > 0 && Math.random() < 0.55);
     setRunId((id) => id + 1); // remount so the one-shot animation restarts
     setVisible(true);
     hideTimerRef.current = window.setTimeout(() => {
@@ -207,8 +212,12 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean }> = ({ 
         ? ((month === 0 && day === 1) || (month === 3 && day === 14) || (month === 11 && day === 31)
           ? (isBn ? 'শুভ নববর্ষ!' : 'Happy New Year!')
           : (isBn ? 'শুভেচ্ছা রইল!' : 'Best wishes!'))
-        : askWork
-          ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
+        : workNews && courierPending > 0
+          ? (isBn
+            ? `${String(courierPending).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])}টা ফাইল পেন্ডিং আছে!`
+            : `${courierPending} file${courierPending === 1 ? '' : 's'} pending!`)
+          : askWork
+            ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
           : hour < 12
             ? (isBn ? 'শুভ সকাল!' : 'Good morning!')
             : hour < 17
@@ -383,14 +392,14 @@ const CalendarPandaPeek: React.FC<{ summonSignal: number; isBn: boolean }> = ({ 
       {/* speech bubble with the greeting, shown while leaning */}
       <g className="animate-calendar-panda-bubble">
         <path d="M112 -8 L122 -8 L116 2 Z" fill="#FFFFFF" />
-        <rect x="74" y="-38" width="100" height="31" rx="11" fill="#FFFFFF" stroke="#CCFBF1" strokeWidth="1.4" />
+        <rect x={124 - Math.max(100, greeting.length * 8 + 18) / 2} y="-38" width={Math.max(100, greeting.length * 8 + 18)} height="31" rx="11" fill="#FFFFFF" stroke="#CCFBF1" strokeWidth="1.4" />
         <text x="124" y="-18" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B3B39" fontFamily="'Manrope', 'Hind Siliguri', sans-serif">{greeting}</text>
       </g>
     </svg>
   );
 };
 
-const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isBn, reducedMotion }) => {
+const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPending: number }> = ({ isBn, reducedMotion, courierPending }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
   const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
   const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
@@ -496,7 +505,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} />}
+        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -554,7 +563,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean }> = ({ isB
           onClick={() => setPandaSummon((n) => n + 1)}
           aria-label={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
           title={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
-          className="absolute -bottom-2 -left-2 z-40 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+          className="absolute -bottom-7 -left-1 z-40 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[16px] w-[16px]">
             <circle cx="6" cy="6" r="3.4" fill="#262626" />
@@ -1324,7 +1333,7 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               {/* Tear-off calendar in the empty area below the KPI boxes */}
-              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} />
+              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} courierPending={courierStats.loaded ? courierStats.pending : 0} />
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
