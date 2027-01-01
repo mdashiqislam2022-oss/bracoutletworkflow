@@ -865,13 +865,34 @@ input[type='number'] {
   100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 .animate-toast-icon { animation: toast-icon-pop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) 0.08s both; }
+
+@keyframes toast-check-circle-draw {
+  from { stroke-dashoffset: 63; }
+  to { stroke-dashoffset: 0; }
+}
+.toast-check-circle {
+  stroke-dasharray: 63;
+  stroke-dashoffset: 63;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: toast-check-circle-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+}
+@keyframes toast-check-mark-draw {
+  from { stroke-dashoffset: 14; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.toast-check-mark {
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  animation: toast-check-mark-draw 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both;
+}
 @keyframes toast-progress {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
 .animate-toast-progress { animation: toast-progress 4s linear both; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-toast-in, .animate-toast-out, .animate-toast-icon, .animate-toast-progress {
+  .animate-toast-in, .animate-toast-out, .animate-toast-icon, .animate-toast-progress, .toast-check-circle, .toast-check-mark {
     animation-duration: 0.01s !important;
   }
 }
