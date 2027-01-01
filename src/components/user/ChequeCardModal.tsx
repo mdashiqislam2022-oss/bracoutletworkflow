@@ -534,7 +534,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       const textOnly = e.target.value.replace(/[0-9]/g, '');
                       setChequeForm({ ...chequeForm, accountTitle: textOnly });
                     }}
-                    placeholder={isBn ? 'যেমন: মো. রফিকুল ইসলাম / রহিম ট্রেডিং' : 'e.g. Md. Rafiqul Islam / Rahim Trading'}
+                    placeholder={isBn ? 'অ্যাকাউন্ট টাইটেল লিখুন' : 'Enter Account Title'}
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                       errors.accountTitle
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
@@ -857,7 +857,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       const textOnly = e.target.value.replace(/[0-9]/g, '').toUpperCase();
                       setCardForm({ ...cardForm, cardName: textOnly });
                     }}
-                    placeholder={isBn ? 'যেমন: তারিকুল ইসলাম চৌধুরী' : 'e.g. TARIQUL ISLAM CHOWDHURY'}
+                    placeholder={isBn ? 'কার্ডের নাম লিখুন' : 'Enter Card Name'}
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-extrabold tracking-wide uppercase focus:outline-none focus:ring-2 transition-all ${
                       errors.cardName
                         ? 'border-rose-500 ring-2 ring-rose-500/20'
