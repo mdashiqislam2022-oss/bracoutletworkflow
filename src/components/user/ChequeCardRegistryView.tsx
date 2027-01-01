@@ -1805,7 +1805,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                       {/* Mobile */}
                       <td className="py-2.5 px-2 align-top">
-                        <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1 text-[12px] font-extrabold text-slate-900 dark:text-white whitespace-nowrap tracking-wide">
                           <Phone className="w-3 h-3 text-emerald-500 shrink-0" aria-hidden="true" />
                           <span>{item.mobileNumber}</span>
                         </div>
