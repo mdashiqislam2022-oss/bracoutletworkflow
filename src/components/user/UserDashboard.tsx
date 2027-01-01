@@ -118,8 +118,10 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    arms, waves goodbye with its right hand, then walks back
    behind. Decorative only; the panda's shape never changes —
    only accessories/expressions vary per visit:
-   - sometimes sleepy (always likely late at night): closed
-     eyes, a yawn and floating "Zzz";
+   - sometimes sleepy only late at night (after 10pm): closed
+     eyes, a yawn and floating "Zzz" — never in the daytime,
+     when the bubble instead talks about work, the weather /
+     season, or other daytime topics;
    - festive hat + sparkles on Eid / New Year / Pohela Boishakh
      and other celebration dates;
    - sometimes holding a small flower or balloon in its left paw;
@@ -139,7 +141,7 @@ const PANDA_ANIMATION_MS = 13000;
 type PandaProp = 'none' | 'flower' | 'balloon';
 type PandaMessageKind = 'welcome' | 'birthday' | 'festive' | 'holiday' | 'monthStart'
   | 'sleepy' | 'notice' | 'pending' | 'congrats' | 'weekly' | 'break'
-  | 'rain' | 'fun' | 'askWork' | 'timeGreeting';
+  | 'rain' | 'weather' | 'fun' | 'askWork' | 'timeGreeting';
 interface CalendarPandaProps {
   summonSignal: number;
   isBn: boolean;
@@ -212,11 +214,13 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     } else if (day === 1 && Math.random() < 0.5) {
       kind = 'monthStart';
     } else {
-      const sleepyNow = hour >= 23 || hour < 5 ? Math.random() < 0.6 : Math.random() < 0.12;
+      // Sleepy only late at night (after 10pm until early morning);
+      // never in the daytime.
+      const sleepyNow = (hour >= 22 || hour < 5) && Math.random() < 0.6;
       if (sleepyNow) {
         kind = 'sleepy';
       } else {
-        const pool: Array<[PandaMessageKind, number]> = [['timeGreeting', 3], ['askWork', 2], ['fun', 1.5]];
+        const pool: Array<[PandaMessageKind, number]> = [['timeGreeting', 3], ['askWork', 2], ['weather', 2], ['fun', 1.5]];
         if (latest.unreadNotices > 0) pool.push(['notice', 3]);
         if (latest.courierLoaded && latest.courierPending > 0) pool.push(['pending', 3]);
         if (latest.courierLoaded && latest.courierPending === 0) pool.push(['congrats', 2]);
@@ -330,6 +334,14 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
                           ? (isBn ? 'একটু বিশ্রাম নাও!' : 'Take a little break!')
                           : messageKind === 'rain'
                             ? (isBn ? 'বাইরে বৃষ্টি, ছাতা নিও!' : "It's raining, take an umbrella!")
+                            : messageKind === 'weather'
+                              ? (month === 11 || month === 0
+                                ? (isBn ? 'শীত পড়েছে, গরম কাপড় পরো!' : "It's cold, dress warm!")
+                                : month >= 5 && month <= 7
+                                  ? (isBn ? 'বর্ষাকাল, সাবধানে চলো!' : 'Rainy season, take care!')
+                                  : month >= 2 && month <= 4
+                                    ? (isBn ? 'গরম পড়েছে, পানি খাও!' : "It's hot, drink water!")
+                                    : (isBn ? 'আজকের দিনটা সুন্দর!' : 'What a lovely day!'))
                             : messageKind === 'fun'
                               ? funLines[messageData.funIndex % funLines.length]
                               : messageKind === 'askWork'
