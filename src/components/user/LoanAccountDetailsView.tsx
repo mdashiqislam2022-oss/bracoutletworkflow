@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Landmark,
@@ -129,6 +129,20 @@ const [isOutletModalOpen, setIsOutletModalOpen] = useState(false);
   const [editingRetailAccount, setEditingRetailAccount] =
     useState<UnifiedAccount | null>(null);
   const [deletingRecord, setDeletingRecord] = useState<LoanAccountRecord | null>(null);
+
+  // Dashboard Add Entry launcher: auto-open the chosen account entry form.
+  useEffect(() => {
+    const action = sessionStorage.getItem('pending-entry-action');
+    if (action === 'loan') {
+      sessionStorage.removeItem('pending-entry-action');
+      setEditingRecord(null);
+      setIsAddModalOpen(true);
+    } else if (action === 'outlet-account') {
+      sessionStorage.removeItem('pending-entry-action');
+      setEditingRetailAccount(null);
+      setIsOutletModalOpen(true);
+    }
+  }, []);
    const [copiedId, setCopiedId] = useState<string | null>(null);
 
       const [selectedOutletAccount, setSelectedOutletAccount] =

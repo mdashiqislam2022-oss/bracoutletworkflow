@@ -53,6 +53,20 @@ export const NoteAndRuleView: React.FC = () => {
   const [contentHtml, setContentHtml] = useState('');
   const [noteDate, setNoteDate] = useState(new Date().toISOString().slice(0, 10));
   const [formColor, setFormColor] = useState<ColorKey>('teal');
+  // Dashboard Add Entry launcher: auto-open the New Note editor on arrival.
+  useEffect(() => {
+    if (sessionStorage.getItem('pending-entry-action') === 'note') {
+      sessionStorage.removeItem('pending-entry-action');
+      setActiveTab('NOTE');
+      setEditingNoteId(null);
+      setTitle('');
+      setContentHtml('');
+      setNoteDate(new Date().toISOString().slice(0, 10));
+      setFormColor('teal');
+      setShowAddForm(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [viewNoteId, setViewNoteId] = useState<string | null>(null);
   const [closingPreview, setClosingPreview] = useState(false);

@@ -766,6 +766,15 @@ export const CourierSectionView: React.FC = () => {
     setIsModalOpen(true);
   };
 
+  // Dashboard Add Entry launcher: auto-open the Add Courier form on arrival.
+  useEffect(() => {
+    if (sessionStorage.getItem('pending-entry-action') === 'courier') {
+      sessionStorage.removeItem('pending-entry-action');
+      openAddModal();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openEditModal = (r: CourierRecord) => {
     setEditingId(r.id);
     setCourierDate(r.courier_date || todayStr());

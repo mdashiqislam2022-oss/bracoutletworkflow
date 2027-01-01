@@ -13,7 +13,14 @@ import {
   ArrowLeft,
   Search,
   ChevronDown,
-  Check
+  Check,
+  Truck,
+  Landmark,
+  Calculator,
+  ArrowRightLeft,
+  Wallet,
+  StickyNote,
+  Lock
 } from 'lucide-react';
 import { ChequeLeafCount } from '../../types';
 
@@ -64,6 +71,7 @@ const CARD_TYPE_GROUPS: { group: string; items: string[] }[] = [
   }
 ];
 import { CustomDatePicker } from '../common/CustomDatePicker';
+import { isSectionEnabled } from '../../utils/sectionAccess';
 
 interface ChequeCardModalProps {
   isOpen: boolean;
@@ -83,7 +91,10 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
     updateChequeCardEntry,
     editingChequeCardEntry,
     currentUser,
-    chequeCardEntries
+    chequeCardEntries,
+    setActiveNavTab,
+    sectionAccess,
+    showToast
   } = useApp();
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
@@ -134,6 +145,21 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
       setIsClosing(false);
       onClose();
     }, 210);
+  };
+
+  // Universal entry launcher: cheque/card open right here; every other
+  // entry type jumps to its section and auto-opens its entry form there.
+  const goToEntry = (sectionId: string, action?: string) => {
+    if (!isSectionEnabled(sectionAccess, currentUser?.id, sectionId)) {
+      showToast(
+        isBn ? 'এই সেকশনটি অ্যাডমিন বন্ধ করে দিয়েছেন' : 'This section has been disabled by Admin',
+        'error'
+      );
+      return;
+    }
+    if (action) sessionStorage.setItem('pending-entry-action', action);
+    handleClose();
+    window.setTimeout(() => setActiveNavTab(sectionId), 230);
   };
 
   useEffect(() => {
@@ -459,13 +485,18 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
         .entry-backdrop-closing { animation: entry-backdrop-out 0.21s ease-in both; }
         .entry-panel { animation: entry-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
         .entry-panel-closing { animation: entry-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+        @keyframes entry-choice-in {
+          from { opacity: 0; transform: translateY(10px) scale(0.97); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .entry-choice-card { animation: entry-choice-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @media (prefers-reduced-motion: reduce) {
-          .entry-backdrop, .entry-backdrop-closing, .entry-panel, .entry-panel-closing { animation-duration: 0.01s; }
+          .entry-backdrop, .entry-backdrop-closing, .entry-panel, .entry-panel-closing, .entry-choice-card { animation-duration: 0.01s; }
         }
       `}</style>
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-lg rounded-[26px] border shadow-2xl overflow-hidden flex flex-col max-h-[92vh] ${isClosing ? 'entry-panel-closing' : 'entry-panel'} ${
+        className={`w-full ${selectedType === 'CHOICE' ? 'max-w-2xl' : 'max-w-lg'} rounded-[26px] border shadow-2xl overflow-hidden flex flex-col max-h-[92vh] ${isClosing ? 'entry-panel-closing' : 'entry-panel'} ${
           isDark
             ? 'bg-[#0F3330] border-slate-700 text-white'
             : 'bg-white border-slate-200 text-slate-900'
@@ -542,98 +573,69 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto flex-1">
-          {/* Choice Screen: Clean, Direct, High-Contrast */}
+          {/* Choice Screen: every entry type available across the site */}
           {selectedType === 'CHOICE' && (
-            <div className="space-y-4 py-2">
-              <div className="text-center pb-2">
-                <h3
-                  className={`text-sm font-black ${
-                    isDark ? 'text-white' : 'text-slate-900'
-                  }`}
-                >
-                  {isBn
-                    ? 'আপনি কোন তথ্য এন্ট্রি করতে চান?'
-                    : 'Which data do you want to enter?'}
+            <div className="space-y-4 py-1">
+              <div className="text-center pb-1">
+                <h3 className={`text-sm font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {isBn ? 'আপনি কোন তথ্য এন্ট্রি করতে চান?' : 'Which data do you want to enter?'}
                 </h3>
-                <p
-                  className={`text-xs font-semibold mt-0.5 ${
-                    isDark ? 'text-slate-300' : 'text-slate-600'
-                  }`}
-                >
+                <p className={`text-xs font-semibold mt-0.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                   {isBn
-                    ? 'নিচে চেক বই অথবা ডেবিট কার্ড সিলেক্ট করুন:'
-                    : 'Please select Cheque Book or Debit Card below:'}
+                    ? 'নিচ থেকে যেকোনো এন্ট্রি বেছে নিন — সরাসরি সেই এন্ট্রির ফর্ম খুলবে:'
+                    : 'Pick any entry below — its entry form opens directly:'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 1. Cheque Book Button */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('CHEQUE')}
-                  className={`p-5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between h-36 group ${
-                    isDark
-                      ? 'bg-slate-800/90 border-slate-700 hover:border-teal-500 hover:bg-slate-800 text-white'
-                      : 'bg-teal-50/70 border-teal-300 hover:border-teal-600 hover:bg-teal-100/70 text-slate-900 shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shadow-xs">
-                      <BookOpen className="w-5 h-5" />
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-teal-700 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                  <div>
-                    <h4
-                      className={`text-base font-black ${
-                        isDark ? 'text-white group-hover:text-teal-400' : 'text-slate-900 group-hover:text-teal-800'
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[
+                  { key: 'cheque', section: 'cheque_cards', icon: BookOpen, tile: 'from-teal-500 to-emerald-600', ring: 'hover:border-teal-500', name: isBn ? 'চেক বই এন্ট্রি' : 'Cheque Book Entry', desc: isBn ? 'নতুন চেক বই যোগ করুন' : 'Add a new cheque book', onClick: () => setSelectedType('CHEQUE') },
+                  { key: 'card', section: 'cheque_cards', icon: CreditCard, tile: 'from-indigo-500 to-violet-600', ring: 'hover:border-indigo-400', name: isBn ? 'ডেবিট কার্ড এন্ট্রি' : 'Debit Card Entry', desc: isBn ? 'নতুন ডেবিট কার্ড যোগ করুন' : 'Add a new debit card', onClick: () => setSelectedType('CARD') },
+                  { key: 'courier', section: 'courier_section', icon: Truck, tile: 'from-sky-500 to-blue-600', ring: 'hover:border-sky-400', name: isBn ? 'কুরিয়ার এন্ট্রি' : 'Courier Entry', desc: isBn ? 'কুরিয়ার ফাইল যোগ করুন' : 'Add a courier file', onClick: () => goToEntry('courier_section', 'courier') },
+                  { key: 'loan', section: 'loan_accounts', icon: Landmark, tile: 'from-emerald-500 to-teal-700', ring: 'hover:border-emerald-400', name: isBn ? 'এসএমই লোন অ্যাকাউন্ট' : 'SME Loan Account', desc: isBn ? 'নতুন লোন যোগ করুন' : 'Add a new loan', onClick: () => goToEntry('loan_accounts', 'loan') },
+                  { key: 'outlet', section: 'loan_accounts', icon: Layers, tile: 'from-cyan-500 to-sky-600', ring: 'hover:border-cyan-400', name: isBn ? 'আউটলেট অ্যাকাউন্ট' : 'Outlet Account', desc: isBn ? 'সেভিংস / কারেন্ট অ্যাকাউন্ট' : 'Savings / current account', onClick: () => goToEntry('loan_accounts', 'outlet-account') },
+                  { key: 'cash', section: 'denomination_segregation', icon: Calculator, tile: 'from-amber-500 to-orange-600', ring: 'hover:border-amber-400', name: isBn ? 'ক্যাশ কাউন্টিং এন্ট্রি' : 'Cash Counting Entry', desc: isBn ? 'নগদ জমা / উত্তোলন' : 'Cash deposit / withdraw', onClick: () => goToEntry('denomination_segregation') },
+                  { key: 'transfer', section: 'cash_transfer', icon: ArrowRightLeft, tile: 'from-violet-500 to-purple-600', ring: 'hover:border-violet-400', name: isBn ? 'ট্রান্সফার এন্ট্রি' : 'Transfer Entry', desc: isBn ? 'RTGS / মুভ মানি ট্রান্সফার' : 'RTGS / move money transfer', onClick: () => goToEntry('cash_transfer') },
+                  { key: 'supporting', section: 'supporting', icon: Wallet, tile: 'from-rose-500 to-pink-600', ring: 'hover:border-rose-400', name: isBn ? 'সাপোর্টিং এন্ট্রি' : 'Supporting Entry', desc: isBn ? 'সাপোর্টিং যোগ করুন' : 'Add supporting', onClick: () => goToEntry('supporting') },
+                  { key: 'note', section: 'note_rule', icon: StickyNote, tile: 'from-yellow-500 to-amber-600', ring: 'hover:border-yellow-400', name: isBn ? 'নতুন নোট' : 'New Note', desc: isBn ? 'নোট লিখে রাখুন' : 'Write a note', onClick: () => goToEntry('note_rule', 'note') },
+                ].map((item, idx) => {
+                  const disabled = !isSectionEnabled(sectionAccess, currentUser?.id, item.section);
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={item.onClick}
+                      style={{ animationDelay: `${idx * 45}ms` }}
+                      className={`entry-choice-card group relative p-4 rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer flex flex-col gap-2.5 ${
+                        disabled ? 'opacity-55 saturate-50 ' : 'hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] '
+                      }${item.ring} ${
+                        isDark
+                          ? 'bg-slate-800/90 border-slate-700 hover:bg-slate-800 text-white'
+                          : 'bg-white border-slate-200 hover:bg-teal-50/50 text-slate-900 shadow-sm'
                       }`}
                     >
-                      {isBn ? 'চেক বই এন্ট্রি' : 'Cheque Book Entry'}
-                    </h4>
-                    <p
-                      className={`text-xs font-bold mt-0.5 ${
-                        isDark ? 'text-teal-400' : 'text-teal-700'
-                      }`}
-                    >
-                      {isBn ? 'চেক বই এন্ট্রি করতে ক্লিক করুন' : 'Click to enter Cheque data'}
-                    </p>
-                  </div>
-                </button>
-
-                {/* 2. Debit Card Button */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('CARD')}
-                  className={`p-5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between h-36 group ${
-                    isDark
-                      ? 'bg-slate-800/90 border-slate-700 hover:border-teal-500 hover:bg-slate-800 text-white'
-                      : 'bg-teal-50/70 border-teal-300 hover:border-teal-600 hover:bg-teal-100/70 text-slate-900 shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shadow-xs">
-                      <CreditCard className="w-5 h-5" />
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-teal-700 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                  <div>
-                    <h4
-                      className={`text-base font-black ${
-                        isDark ? 'text-white group-hover:text-teal-400' : 'text-slate-900 group-hover:text-teal-800'
-                      }`}
-                    >
-                      {isBn ? 'ডেবিট কার্ড এন্ট্রি' : 'Debit Card Entry'}
-                    </h4>
-                    <p
-                      className={`text-xs font-bold mt-0.5 ${
-                        isDark ? 'text-teal-400' : 'text-teal-700'
-                      }`}
-                    >
-                      {isBn ? 'ডেবিট কার্ড এন্ট্রি করতে ক্লিক করুন' : 'Click to enter Card data'}
-                    </p>
-                  </div>
-                </button>
+                      <div className="flex items-center justify-between">
+                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.tile} text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        {disabled ? (
+                          <Lock className="w-4 h-4 text-slate-400" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 group-hover:text-teal-600 transition-all" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className={`text-[13px] font-black leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          {item.name}
+                        </h4>
+                        <p className={`text-[11px] font-semibold mt-0.5 leading-snug ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {disabled ? (isBn ? 'সেকশন বন্ধ আছে' : 'Section disabled') : item.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
