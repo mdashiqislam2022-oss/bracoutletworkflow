@@ -82,7 +82,8 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
     addDebitCardEntry,
     updateChequeCardEntry,
     editingChequeCardEntry,
-    currentUser
+    currentUser,
+    chequeCardEntries
   } = useApp();
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
@@ -118,6 +119,11 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
   const [customLeafInput, setCustomLeafInput] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [autoFillNotice, setAutoFillNotice] = useState<'CHEQUE' | 'CARD' | null>(null);
+  // Values filled automatically from a previous entry, so they can be
+  // cleared again if the typed account/mobile no longer matches.
+  const chequeAutoRef = useRef<{ account?: string; mobile?: string; title?: string }>({});
+  const cardAutoRef = useRef<{ account?: string; mobile?: string; title?: string }>({});
   const [isClosing, setIsClosing] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -186,6 +192,9 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
         });
       }
       setErrors({});
+      setAutoFillNotice(null);
+      chequeAutoRef.current = {};
+      cardAutoRef.current = {};
     }
   }, [isOpen, initialType, editingChequeCardEntry]);
 
@@ -221,6 +230,126 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
       }
       return updated;
     });
+  };
+
+  // ---- Auto-fill from existing cheque/card entries ----
+  // Typing/pasting an account number that already exists fills the mobile
+  // (and the title/name when it is still empty); typing/pasting a mobile
+  // number that already exists fills the account number. No match means
+  // completely normal manual entry.
+  const findExistingEntry = (field: 'accountNumber' | 'mobileNumber', digits: string) => {
+    if (!digits || isEditing) return undefined;
+    const max = field === 'accountNumber' ? 16 : 11;
+    const matches = (chequeCardEntries || []).filter(
+      (entry: any) => digitsOnly(entry[field] || '', max) === digits
+    );
+    if (!matches.length) return undefined;
+    return [...matches].sort((a: any, b: any) =>
+      String(b.createdAt || b.receivedDate || '').localeCompare(String(a.createdAt || a.receivedDate || ''))
+    )[0] as any;
+  };
+
+  const existingTitle = (entry: any) =>
+    String(entry?.type === 'CARD' ? entry.cardName || '' : entry?.accountTitle || '')
+      .replace(/[0-9০-৯]/g, '')
+      .trim();
+
+  const handleChequeAccountChange = (value: string) => {
+    const digits = digitsOnly(value, 16);
+    const match = findExistingEntry('accountNumber', digits);
+    setChequeForm((prev) => {
+      const next = { ...prev, accountNumber: digits };
+      if (match) {
+        const mobile = digitsOnly(match.mobileNumber || '', 11);
+        const title = existingTitle(match);
+        next.mobileNumber = mobile;
+        if (title && (!prev.accountTitle.trim() || prev.accountTitle === chequeAutoRef.current.title)) {
+          next.accountTitle = title;
+          chequeAutoRef.current.title = title;
+        }
+        chequeAutoRef.current.mobile = mobile;
+      } else {
+        if (chequeAutoRef.current.mobile && prev.mobileNumber === chequeAutoRef.current.mobile) next.mobileNumber = '';
+        if (chequeAutoRef.current.title && prev.accountTitle === chequeAutoRef.current.title) next.accountTitle = '';
+        chequeAutoRef.current = {};
+      }
+      return next;
+    });
+    setAutoFillNotice(match ? 'CHEQUE' : null);
+  };
+
+  const handleChequeMobileChange = (value: string) => {
+    const digits = digitsOnly(value, 11);
+    const match = digits.length === 11 ? findExistingEntry('mobileNumber', digits) : undefined;
+    setChequeForm((prev) => {
+      const next = { ...prev, mobileNumber: digits };
+      if (match) {
+        const account = digitsOnly(match.accountNumber || '', 16);
+        const title = existingTitle(match);
+        next.accountNumber = account;
+        if (title && (!prev.accountTitle.trim() || prev.accountTitle === chequeAutoRef.current.title)) {
+          next.accountTitle = title;
+          chequeAutoRef.current.title = title;
+        }
+        chequeAutoRef.current.account = account;
+      } else if (digits.length === 11 || !digits) {
+        if (chequeAutoRef.current.account && prev.accountNumber === chequeAutoRef.current.account) next.accountNumber = '';
+        if (chequeAutoRef.current.title && prev.accountTitle === chequeAutoRef.current.title) next.accountTitle = '';
+        chequeAutoRef.current = {};
+      }
+      return next;
+    });
+    if (match) setAutoFillNotice('CHEQUE');
+    else if (digits.length === 11 || !digits) setAutoFillNotice(null);
+  };
+
+  const handleCardAccountChange = (value: string) => {
+    const digits = digitsOnly(value, 16);
+    const match = findExistingEntry('accountNumber', digits);
+    setCardForm((prev) => {
+      const next = { ...prev, accountNumber: digits };
+      if (match) {
+        const mobile = digitsOnly(match.mobileNumber || '', 11);
+        const title = existingTitle(match).toUpperCase();
+        next.mobileNumber = mobile;
+        if (title && (!prev.cardName.trim() || prev.cardName === cardAutoRef.current.title)) {
+          next.cardName = title;
+          cardAutoRef.current.title = title;
+        }
+        cardAutoRef.current.mobile = mobile;
+      } else {
+        if (cardAutoRef.current.mobile && prev.mobileNumber === cardAutoRef.current.mobile) next.mobileNumber = '';
+        if (cardAutoRef.current.title && prev.cardName === cardAutoRef.current.title) next.cardName = '';
+        cardAutoRef.current = {};
+      }
+      return next;
+    });
+    setAutoFillNotice(match ? 'CARD' : null);
+  };
+
+  const handleCardMobileChange = (value: string) => {
+    const digits = digitsOnly(value, 11);
+    const match = digits.length === 11 ? findExistingEntry('mobileNumber', digits) : undefined;
+    setCardForm((prev) => {
+      const next = { ...prev, mobileNumber: digits };
+      if (match) {
+        const account = digitsOnly(match.accountNumber || '', 16);
+        const title = existingTitle(match).toUpperCase();
+        next.accountNumber = account;
+        if (title && (!prev.cardName.trim() || prev.cardName === cardAutoRef.current.title)) {
+          next.cardName = title;
+          cardAutoRef.current.title = title;
+        }
+        cardAutoRef.current.account = account;
+      } else if (digits.length === 11 || !digits) {
+        if (cardAutoRef.current.account && prev.accountNumber === cardAutoRef.current.account) next.accountNumber = '';
+        if (cardAutoRef.current.title && prev.cardName === cardAutoRef.current.title) next.cardName = '';
+        cardAutoRef.current = {};
+      }
+      return next;
+    });
+    if (match) setAutoFillNotice('CARD');
+    else if (digits.length === 11 || !digits) setAutoFillNotice(null);
   };
 
   const validateCheque = () => {
@@ -572,7 +701,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       inputMode="numeric"
                       value={chequeForm.accountNumber}
                       maxLength={16}
-                      onChange={(e) => setChequeForm({ ...chequeForm, accountNumber: digitsOnly(e.target.value, 16) })}
+                      onChange={(e) => handleChequeAccountChange(e.target.value)}
                       placeholder={isBn ? '16 সংখ্যার অ্যাকাউন্ট নম্বর' : '16-digit Account No'}
                       className={`w-full pl-10 pr-14 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                         errors.accountNumber
@@ -608,7 +737,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       inputMode="numeric"
                       value={chequeForm.mobileNumber}
                       maxLength={11}
-                      onChange={(e) => setChequeForm({ ...chequeForm, mobileNumber: digitsOnly(e.target.value, 11) })}
+                      onChange={(e) => handleChequeMobileChange(e.target.value)}
                       placeholder="017XXXXXXXX"
                       className={`w-full pl-10 pr-14 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                         errors.mobileNumber
@@ -624,6 +753,13 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                   {errors.mobileNumber && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.mobileNumber}</p>}
                 </div>
               </div>
+
+              {autoFillNotice === 'CHEQUE' && (
+                <p className="flex items-center gap-1.5 text-[11px] font-bold text-teal-600 dark:text-teal-300 -mt-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  {isBn ? 'আগের এন্ট্রি থেকে অটো পূরণ হয়েছে' : 'Auto-filled from a previous entry'}
+                </p>
+              )}
 
               {/* Received Date with Custom Calendar Picker & Leaf Count */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -905,7 +1041,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                     inputMode="numeric"
                     value={cardForm.accountNumber}
                     maxLength={16}
-                    onChange={(e) => setCardForm({ ...cardForm, accountNumber: digitsOnly(e.target.value, 16) })}
+                    onChange={(e) => handleCardAccountChange(e.target.value)}
                     placeholder={isBn ? 'এই কার্ডের সঙ্গে যুক্ত 16 সংখ্যার অ্যাকাউন্ট নম্বর' : '16-digit Account No linked to this Card'}
                     className={`w-full pl-10 pr-14 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                       errors.accountNumber
@@ -919,6 +1055,13 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                 </div>
                 {errors.accountNumber && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.accountNumber}</p>}
               </div>
+
+              {autoFillNotice === 'CARD' && (
+                <p className="flex items-center gap-1.5 text-[11px] font-bold text-teal-600 dark:text-teal-300 -mt-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  {isBn ? 'আগের এন্ট্রি থেকে অটো পূরণ হয়েছে' : 'Auto-filled from a previous entry'}
+                </p>
+              )}
 
               {/* Mobile Number & Received Date */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -943,7 +1086,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
                       inputMode="numeric"
                       value={cardForm.mobileNumber}
                       maxLength={11}
-                      onChange={(e) => setCardForm({ ...cardForm, mobileNumber: digitsOnly(e.target.value, 11) })}
+                      onChange={(e) => handleCardMobileChange(e.target.value)}
                       placeholder="017XXXXXXXX"
                       className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 transition-all ${
                         errors.mobileNumber
