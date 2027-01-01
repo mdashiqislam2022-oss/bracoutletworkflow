@@ -1705,6 +1705,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                           ? isDark
                             ? '[&>td]:!bg-rose-950/30 [&>td]:border-rose-900/40'
                             : '[&>td]:!bg-rose-50/80 [&>td]:border-rose-100 [&>td:first-child]:shadow-[inset_3px_0_0_#ef4444]'
+                          : isPending
+                          ? isDark
+                            ? '[&>td]:border-amber-900/40 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b] hover:[&>td]:bg-amber-950/20'
+                            : '[&>td]:border-amber-200/80 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b] hover:[&>td]:bg-amber-50/60'
                           : isDestroyed
                           ? isDark
                             ? '[&>td]:border-slate-800 opacity-90'
