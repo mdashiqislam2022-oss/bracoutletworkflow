@@ -115,6 +115,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       setIsDeletePopupClosing(false);
     }, 210);
   };
+  const [deletingRowId, setDeletingRowId] = useState<string | null>(null);
   const [undoEntry, setUndoEntry] = useState<ChequeCardEntry | null>(null);
   const [undoSeconds, setUndoSeconds] = useState(10);
   const undoTimerRef = useRef<number | null>(null);
@@ -761,12 +762,13 @@ export const ChequeCardRegistryView: React.FC = () => {
   };
 
   const handleConfirmDelete = () => {
-    if (!deletingEntry || isDeletePopupClosing) return;
+    if (!deletingEntry || isDeletePopupClosing || deletingRowId) return;
     const deleted = deletingEntry;
     const finishDelete = () => {
       deleteChequeCardEntry(deleted.id);
       setDeletingEntry(null);
       setIsDeletePopupClosing(false);
+      setDeletingRowId(null);
       setUndoEntry(deleted);
       setUndoSeconds(10);
       if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
@@ -776,8 +778,15 @@ export const ChequeCardRegistryView: React.FC = () => {
       finishDelete();
       return;
     }
+    // Popup closes first, then the row itself slides/fades/collapses away,
+    // and only then is the record removed and the Undo bar shown.
     setIsDeletePopupClosing(true);
-    window.setTimeout(finishDelete, 210);
+    window.setTimeout(() => {
+      setDeletingEntry(null);
+      setIsDeletePopupClosing(false);
+      setDeletingRowId(deleted.id);
+      window.setTimeout(finishDelete, 680);
+    }, 210);
   };
 
   const handleUndoDelete = () => {
@@ -1727,7 +1736,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <tr
                       key={`${item.id}-${idx}`}
                       id={`registry-row-${item.id}`}
-                      className={`transition-colors shadow-sm [&>td]:bg-white dark:[&>td]:bg-[#1A2333] [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl [&>td]:border-y [&>td:first-child]:border-l [&>td:last-child]:border-r ${
+                      className={`${deletingRowId === item.id ? 'registry-row-deleting' : ''} transition-colors shadow-sm [&>td]:bg-white dark:[&>td]:bg-[#1A2333] [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl [&>td]:border-y [&>td:first-child]:border-l [&>td:last-child]:border-r ${
                         isValidityCrossed
                           ? isDark
                             ? '[&>td]:!bg-rose-950/30 [&>td]:border-rose-900/40'
