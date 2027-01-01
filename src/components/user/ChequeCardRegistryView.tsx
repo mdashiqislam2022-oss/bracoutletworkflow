@@ -1741,8 +1741,8 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                       {/* Account Number */}
                       <td className="py-2.5 px-2 align-top">
-                        <div className="flex items-center gap-1 text-[11px] font-mono font-semibold break-all text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                          <span>{item.accountNumber}</span>
+                        <div className="flex items-start gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300 min-w-0">
+                          <span className="break-all leading-snug">{item.accountNumber}</span>
                           <button
                             onClick={() => handleCopy(item.accountNumber, item.id + '-acc')}
                             aria-label={isBn ? `অ্যাকাউন্ট নম্বর ${item.accountNumber} কপি করুন` : `Copy account number ${item.accountNumber}`}
@@ -1773,11 +1773,13 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                               {isBn ? 'গ্রহণের তারিখ' : 'Received Date'}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                              <Calendar className="w-3 h-3 text-emerald-500 shrink-0" />
-                              {item.receivedDate}
+                            <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                                <Calendar className="w-3 h-3 text-emerald-500 shrink-0" />
+                                {item.receivedDate}
+                              </span>
                               {item.receivedDate === todayStr && (
-                                <span className="text-[9px] font-black text-teal-600 dark:text-teal-400">{isBn ? 'আজ' : 'TODAY'}</span>
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[8.5px] leading-none font-black tracking-wide text-teal-700 dark:bg-teal-500/10 dark:border-teal-500/30 dark:text-teal-300">{isBn ? 'আজ' : 'TODAY'}</span>
                               )}
                             </span>
                           </div>
@@ -1807,7 +1809,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               <Layers className="w-2.5 h-2.5" aria-hidden="true" />
                               {(item as ChequeBookRecord).leafCount} {isBn ? 'পাতা' : 'LVS'}
                             </span>
-                            <div className="mt-1 text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            <div className="mt-1 text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 break-all leading-snug">
                               {(item as ChequeBookRecord).startCchNumber} ➔ {(item as ChequeBookRecord).endCchNumber}
                             </div>
                           </div>
@@ -1917,7 +1919,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                             </button>
                           )}
                           {/* Destroy Button for 90+ Days Expired Items (User Request) */}
-                          {(isValidityCrossed || isPending) && (
+                          {isValidityCrossed && (
                             <button
                               id={`destroy-btn-${item.id}`}
                               onClick={() => setDestroyPromptEntry(item)}
