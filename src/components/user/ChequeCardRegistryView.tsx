@@ -1133,7 +1133,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 {isBn ? 'চেক বই' : 'Cheque Books'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center shrink-0" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center" aria-hidden="true">
                 <BookOpen className="w-3.5 h-3.5" />
               </div>
             </div>
@@ -1199,7 +1199,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               <span className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 {isBn ? 'ডেবিট কার্ড' : 'Debit Cards'}
               </span>
-              <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center shrink-0" aria-hidden="true">
+              <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center" aria-hidden="true">
                 <CreditCard className="w-3.5 h-3.5" />
               </div>
             </div>
@@ -1939,8 +1939,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                       {/* Action Buttons */}
                       <td className="px-2 py-2.5 text-right align-top">
-                        <div className="ml-auto flex w-[176px] flex-col items-stretch gap-1.5">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <div className="flex items-center justify-end gap-1 flex-wrap">
                           {/* Deliver Prompt Trigger Button (if pending) */}
                           {isPending && (
                             <button
@@ -1951,7 +1950,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               }}
                               aria-label={isBn ? `${titleOrName}-কে গ্রাহকের কাছে ডেলিভার্ড হিসেবে চিহ্নিত করুন` : `Mark ${titleOrName} as delivered to customer`}
                               title={isBn ? 'গ্রাহকের কাছে ডেলিভার্ড হিসেবে চিহ্নিত করুন' : 'Mark as Delivered to Customer'}
-                              className="flex-1 h-7 justify-center px-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                              className="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1 whitespace-nowrap"
                             >
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                               <span>{isBn ? 'ডেলিভারি দিন' : 'Deliver'}</span>
@@ -1965,7 +1964,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               onClick={() => setRevertToPendingPromptEntry(item)}
                               aria-label={isBn ? `${titleOrName}-এর ডেলিভার্ড স্ট্যাটাস আবার ভল্টে পেন্ডিং অবস্থায় ফেরান` : `Revert ${titleOrName} delivered status back to pending in vault`}
                               title={isBn ? 'ডেলিভার্ড স্ট্যাটাস আবার ভল্টে পেন্ডিং অবস্থায় ফেরান' : 'Revert Delivered status back to Pending in Vault'}
-                              className="h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center"
+                              className="p-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center"
                             >
                               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -1977,7 +1976,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                               onClick={() => setDestroyPromptEntry(item)}
                               aria-label={isBn ? `${titleOrName}-এর শারীরিক ধ্বংস রেকর্ড করুন` : `Record physical destruction for ${titleOrName}`}
                               title={isBn ? 'অসংগৃহীত সম্পদের শারীরিক ধ্বংস রেকর্ড করুন (90+ দিন SOP)' : 'Record physical destruction of uncollected asset (90+ Days SOP)'}
-                              className="group flex-1 h-7 justify-center px-2 rounded-full bg-gradient-to-r from-[#B42318] via-rose-600 to-[#E5484D] text-white text-[11px] font-extrabold tracking-wide shadow-md shadow-rose-600/30 ring-1 ring-rose-300/60 transition-all duration-200 hover:-translate-y-px hover:shadow-lg hover:shadow-rose-600/40 hover:brightness-110 active:translate-y-0 active:scale-[0.98] cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                              className="group px-3 py-1.5 rounded-full bg-gradient-to-r from-[#B42318] via-rose-600 to-[#E5484D] text-white text-[11px] font-extrabold tracking-wide shadow-md shadow-rose-600/30 ring-1 ring-rose-300/60 transition-all duration-200 hover:-translate-y-px hover:shadow-lg hover:shadow-rose-600/40 hover:brightness-110 active:translate-y-0 active:scale-[0.98] cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                             >
                               <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30 transition-transform duration-200 group-hover:scale-110">
                                 <Flame className="w-3 h-3" aria-hidden="true" />
@@ -1992,24 +1991,21 @@ export const ChequeCardRegistryView: React.FC = () => {
                               onClick={() => handleRevertToPending(item)}
                               aria-label={isBn ? `ধ্বংস করা ${titleOrName} আবার ভল্টে পেন্ডিং অবস্থায় ফেরান` : `Restore destroyed item ${titleOrName} back to pending in vault`}
                               title={isBn ? 'ধ্বংস করা আইটেম আবার ভল্টে পেন্ডিং অবস্থায় ফেরান' : 'Restore Destroyed item back to Pending in Vault'}
-                              className="flex-1 h-7 justify-center px-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors cursor-pointer flex items-center gap-1"
+                              className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors cursor-pointer flex items-center gap-1"
                             >
                               <RotateCcw className="w-3 h-3" aria-hidden="true" />
                               <span>{isBn ? 'ফেরত আনুন' : 'Restore'}</span>
                             </button>
                           )}
 
-                                                   </div>
-                          {(isPending && toWhatsAppNumber(item.mobileNumber)) && (
-                          <div className="flex items-center justify-end gap-1.5">
-                          {/* WhatsApp Message Button (pending items only) */}
+                                                   {/* WhatsApp Message Button (pending items only) */}
                           {isPending && toWhatsAppNumber(item.mobileNumber) && (
                             <button
                               id={`whatsapp-btn-${item.id}`}
                               onClick={() => handleWhatsAppMessage(item)}
                               aria-label={isBn ? `${titleOrName}-কে WhatsApp বার্তা পাঠান` : `Send WhatsApp message to ${titleOrName}`}
                               title={isBn ? 'WhatsApp-এ পেন্ডিং নোটিশ পাঠান' : 'Send pending notice on WhatsApp'}
-                              className="h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 transition-colors cursor-pointer"
                             >
                               <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -2023,7 +2019,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 onClick={() => handleReminderMessage(item, 'WHATSAPP')}
                                 aria-label={isBn ? `${titleOrName}-কে WhatsApp-এ ${daysInVault} দিনের রিমাইন্ডার পাঠান` : `Send ${daysInVault} day reminder on WhatsApp to ${titleOrName}`}
                                 title={isBn ? `${daysInVault} দিন পেন্ডিং — WhatsApp রিমাইন্ডার পাঠান` : `${daysInVault} days pending - send WhatsApp reminder`}
-                                className="flex-1 h-7 px-2 justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
+                                className="px-3 py-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{isBn ? 'রিমাইন্ডার' : 'Remind'}</span>
@@ -2033,23 +2029,20 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 onClick={() => handleReminderMessage(item, 'SMS')}
                                 aria-label={isBn ? `${titleOrName}-কে SMS-এ ${daysInVault} দিনের রিমাইন্ডার পাঠান` : `Send ${daysInVault} day reminder by SMS to ${titleOrName}`}
                                 title={isBn ? `${daysInVault} দিন পেন্ডিং — SMS রিমাইন্ডার পাঠান` : `${daysInVault} days pending - send SMS reminder`}
-                                className="h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors cursor-pointer"
                               >
                                 <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                             </>
                           )}
 
-                          </div>
-                          )}
-                          <div className="flex items-center justify-end gap-1.5">
                           {/* Edit Button */}
                           <button
                             id={`edit-btn-${item.id}`}
                             onClick={() => openEditEntryModal(item)}
                             aria-label={isBn ? `${titleOrName}-এর রেকর্ড এডিট করুন` : `Edit record for ${titleOrName}`}
                             title={isBn ? 'রেকর্ড এডিট করুন' : 'Edit Record'}
-                            className={`h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                            className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
                               isDark
                                 ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
                                 : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
@@ -2064,7 +2057,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                             onClick={() => { setIsViewPopupClosing(false); setSelectedEntry(item); setShowFullCardNumber(false); }}
                             aria-label={isBn ? `${titleOrName}-এর সম্পূর্ণ ডেলিভারি বা ধ্বংসের স্লিপ দেখুন` : `View full delivery or destruction slip for ${titleOrName}`}
                             title={isBn ? 'সম্পূর্ণ ডেলিভারি/ধ্বংসের স্লিপ দেখুন ও প্রিন্ট করুন' : 'View Full Delivery/Destruction Slip & Print'}
-                            className={`h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                            className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
                               isDark
                                 ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
                                 : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
@@ -2079,11 +2072,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                             onClick={() => setDeletingEntry(item)}
                             aria-label={isBn ? `${titleOrName}-এর রেকর্ড মুছুন` : `Delete record for ${titleOrName}`}
                             title={isBn ? 'রেকর্ড মুছুন' : 'Delete Record'}
-                            className="h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-full border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
-                        </div>
                         </div>
                       </td>
                     </tr>
