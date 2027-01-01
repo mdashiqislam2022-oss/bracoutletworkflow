@@ -114,7 +114,8 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    calendar's right corner and leans its body/shoulder against it
    (the corner tucked behind the panda, arms NOT on the calendar),
    folds both arms across its belly, smiles with a small speech
-   bubble (time-of-day greeting), stays leaning ~4s, unfolds its
+   bubble (time-of-day greeting), stays leaning a random
+   5–10s, unfolds its
    arms, waves goodbye with its right hand, then walks back
    behind. Decorative only; the panda's shape never changes —
    only accessories/expressions vary per visit:
@@ -166,6 +167,7 @@ interface CalendarPandaProps {
 const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   const { summonSignal, isBn } = props;
   const [visible, setVisible] = useState(false);
+  const [leanPaused, setLeanPaused] = useState(false);
   const [runId, setRunId] = useState(0);
   const [sleepy, setSleepy] = useState(false);
   const [variant, setVariant] = useState<PandaVariant>('none');
@@ -175,6 +177,10 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   propsRef.current = props;
   const showTimerRef = useRef(0);
   const hideTimerRef = useRef(0);
+  const pauseTimerRef = useRef(0);
+  const resumeTimerRef = useRef(0);
+  const activeRef = useRef(false);
+  const lastVariantRef = useRef<PandaVariant | ''>('');
   const mountedAtRef = useRef(Date.now());
   const lastBreakAtRef = useRef(0);
   const lastKindRef = useRef<PandaMessageKind | ''>('');
@@ -202,6 +208,10 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   };
 
   const showPanda = (reason: 'welcome' | 'visit' = 'visit') => {
+    // Ignore summon/auto calls while a visit is still active; the
+    // panda must finish and hide behind the calendar first.
+    if (activeRef.current) return;
+    activeRef.current = true;
     window.clearTimeout(showTimerRef.current);
     window.clearTimeout(hideTimerRef.current);
     const now = new Date();
@@ -226,18 +236,18 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     let kind: PandaMessageKind;
     if (reason === 'welcome') {
       kind = 'welcome';
-    } else if (isBirthdayToday(now)) {
+    } else if (isBirthdayToday(now) && lastKindRef.current !== 'birthday') {
       kind = 'birthday';
-    } else if (isFestiveDay(now)) {
+    } else if (isFestiveDay(now) && lastKindRef.current !== 'festive') {
       kind = 'festive';
-    } else if ((weekday === 5 || weekday === 6) && Math.random() < 0.35) {
+    } else if ((weekday === 5 || weekday === 6) && Math.random() < 0.35 && lastKindRef.current !== 'holiday') {
       kind = 'holiday';
-    } else if (day === 1 && Math.random() < 0.5) {
+    } else if (day === 1 && Math.random() < 0.5 && lastKindRef.current !== 'monthStart') {
       kind = 'monthStart';
     } else {
       // Sleepy only late at night (after 10pm until early morning);
       // never in the daytime.
-      const sleepyNow = (hour >= 22 || hour < 5) && Math.random() < 0.6;
+      const sleepyNow = (hour >= 22 || hour < 5) && Math.random() < 0.6 && lastKindRef.current !== 'sleepy';
       if (sleepyNow) {
         kind = 'sleepy';
       } else {
@@ -251,13 +261,11 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
         if (rainy) pool.push(['rain', 2]);
         const elapsed = Date.now() - mountedAtRef.current;
         if (elapsed >= 30 * 60000 && Date.now() - lastBreakAtRef.current >= 30 * 60000) pool.push(['break', 4]);
-        const pick = () => {
-          let roll = Math.random() * pool.reduce((sum, [, w]) => sum + w, 0);
-          for (const [k, w] of pool) { roll -= w; if (roll <= 0) return k; }
-          return pool[pool.length - 1][0];
-        };
-        kind = pick();
-        if (kind === lastKindRef.current && pool.length > 1) kind = pick();
+        const freshPool = pool.filter(([k]) => k !== lastKindRef.current);
+        const choices = freshPool.length > 0 ? freshPool : pool;
+        let roll = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
+        kind = choices[choices.length - 1][0];
+        for (const [k, w] of choices) { roll -= w; if (roll <= 0) { kind = k; break; } }
       }
     }
     if (kind === 'break') lastBreakAtRef.current = Date.now();
@@ -283,9 +291,9 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     const hot = month >= 2 && month <= 4 && hour >= 11 && hour < 17;
     const afternoon = hour >= 15 && hour < 18;
     let nextVariant: PandaVariant;
-    if (kind === 'birthday') {
+    if (kind === 'birthday' && lastVariantRef.current !== 'balloon') {
       nextVariant = 'balloon';
-    } else if (victoryDay) {
+    } else if (victoryDay && lastVariantRef.current !== 'flag') {
       nextVariant = 'flag';
     } else {
       const variants: Array<[PandaVariant, number]> = kind === 'sleepy'
@@ -301,17 +309,34 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
             ...(hot ? [['icecream', 1.2] as [PandaVariant, number]] : []),
             ...(afternoon ? [['kite', 1.2] as [PandaVariant, number]] : []),
           ];
-      let roll = Math.random() * variants.reduce((sum, [, w]) => sum + w, 0);
-      nextVariant = variants[variants.length - 1][0];
-      for (const [v, w] of variants) { roll -= w; if (roll <= 0) { nextVariant = v; break; } }
+      const freshVariants = variants.filter(([v]) => v !== lastVariantRef.current);
+      const choices = freshVariants.length > 0 ? freshVariants : variants;
+      let roll = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
+      nextVariant = choices[choices.length - 1][0];
+      for (const [v, w] of choices) { roll -= w; if (roll <= 0) { nextVariant = v; break; } }
     }
+    lastVariantRef.current = nextVariant;
     setVariant(nextVariant);
     setRunId((id) => id + 1); // remount so the one-shot animation restarts
+    setLeanPaused(false);
     setVisible(true);
+    // The keyframes lean for ~3.9s (24%→54% of 13s). Pause every
+    // panda animation mid-lean for the extra time so the total
+    // leaning stay is a random 5–10s, without slowing the walk.
+    const leanMs = 5000 + Math.random() * 5000;
+    const extraMs = Math.max(0, leanMs - 3900);
+    window.clearTimeout(pauseTimerRef.current);
+    window.clearTimeout(resumeTimerRef.current);
+    pauseTimerRef.current = window.setTimeout(() => {
+      setLeanPaused(true);
+      resumeTimerRef.current = window.setTimeout(() => setLeanPaused(false), extraMs);
+    }, PANDA_ANIMATION_MS * 0.4);
     hideTimerRef.current = window.setTimeout(() => {
+      activeRef.current = false;
+      setLeanPaused(false);
       setVisible(false);
       scheduleNext();
-    }, PANDA_ANIMATION_MS);
+    }, PANDA_ANIMATION_MS + extraMs);
   };
 
   useEffect(() => {
@@ -320,12 +345,14 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     return () => {
       window.clearTimeout(showTimerRef.current);
       window.clearTimeout(hideTimerRef.current);
+      window.clearTimeout(pauseTimerRef.current);
+      window.clearTimeout(resumeTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Small panda button: summon immediately and reset the random timer
-  // (the next automatic visit is scheduled after this one finishes).
+  // Small panda button: summon immediately (ignored while the panda
+  // is already out; only works once it has hidden again).
   useEffect(() => {
     if (summonSignal > 0) showPanda();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -412,7 +439,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   const holding = rainyUmbrella || ['flower', 'balloon', 'balloonPop', 'bamboo', 'icecream', 'flag', 'kite', 'book', 'camera'].includes(variant);
 
   return (
-    <svg key={runId} aria-hidden="true" viewBox="0 0 140 108" className="animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] overflow-visible drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]">
+    <svg key={runId} aria-hidden="true" viewBox="0 0 140 108" className={`${leanPaused ? 'calendar-panda-lean-paused ' : ''}animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] overflow-visible drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]`}>
       <defs>
         <radialGradient id="calendar-panda-contact" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#062B29" stopOpacity="0.13" />

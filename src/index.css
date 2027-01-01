@@ -385,7 +385,8 @@ input[type='number'] {
    resting on top of the calendar. Once leaning it folds both
    arms across its belly (unless the left paw holds a flower /
    balloon / umbrella), smiles with a speech bubble, holds the
-   lean ~4s (24%→54%), unfolds its arms while straightening up
+   lean (24%→54% of the keyframes, held a random 5–10s total
+   by pausing mid-lean from JS), unfolds its arms while straightening up
    in place, waves goodbye with its right hand (57%→73%), then
    slips back behind the corner and walks away. Linear timing
    so the steps stay even. */
@@ -422,6 +423,22 @@ input[type='number'] {
   animation: calendar-panda-body 13s linear 1 forwards;
   transform-origin: 74% 97%;
   will-change: transform;
+}
+/* mid-lean hold: freeze the body and every part together so the
+   leaning stay stretches to a random 5–10s (JS toggles this) */
+.calendar-panda-lean-paused,
+.calendar-panda-lean-paused * {
+  animation-play-state: paused !important;
+}
+/* ambient sparkles keep drifting during the longer lean */
+.calendar-panda-lean-paused .animate-calendar-panda-float-a,
+.calendar-panda-lean-paused .animate-calendar-panda-float-b,
+.calendar-panda-lean-paused .animate-calendar-panda-float-c,
+.calendar-panda-lean-paused .animate-calendar-panda-zzz,
+.calendar-panda-lean-paused .animate-calendar-panda-stars,
+.calendar-panda-lean-paused .animate-calendar-panda-butterfly-wing,
+.calendar-panda-lean-paused .animate-calendar-panda-butterfly-wing-r {
+  animation-play-state: running !important;
 }
 /* stepping legs: swing alternately only while walking in/out,
    planted still while leaning and waving */
