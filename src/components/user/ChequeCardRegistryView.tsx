@@ -723,36 +723,6 @@ export const ChequeCardRegistryView: React.FC = () => {
     }
   };
 
-  // Dedicated Pending Details CSV Generator (User Request)
-  const exportPendingDetailsCSV = () => {
-    const pendingItems = chequeCardEntries.filter((e) => e.status === 'RECEIVED');
-    if (pendingItems.length === 0) {
-      setToast({
-        message: isBn ? 'স্টেশন ভল্টে বর্তমানে কোন পেন্ডিং আইটেম নেই।' : 'No pending items found in station vault to export.',
-        type: 'info'
-      });
-      return;
-    }
-
-    const csvContent = generateChequeCardCSVContent(pendingItems, {
-      outletName: currentUser?.outletName || 'Motijheel Commercial SME Outlet',
-      outletCode: (currentUser as any)?.outletCode || 'SME-1029',
-      outletLocation: currentUser?.outletLocation,
-      officerName: currentUser?.fullName || (isBn ? 'স্টেশন কর্মকর্তা' : 'Station Officer'),
-      officerId: currentUser?.employeeId || 'AFO-001',
-      officerPhone: currentUser?.phone || '',
-      reportTitle: isBn ? 'ব্র্যাক ব্যাংক পিএলসি - স্টেশন ভল্ট পেন্ডিং চেক ও ডেবিট কার্ড রিপোর্ট' : 'BRAC BANK PLC - STATION VAULT PENDING CHEQUE & CARD DETAILS REPORT',
-      filterScopeName: isBn ? 'স্টেশন ভল্ট পেন্ডিং / অবিতরণকৃত আইটেম সমূহ' : 'In-Station Vault Pending / Uncollected Assets'
-    });
-
-    downloadCSVFile(csvContent, `BRAC_Bank_Pending_Cheque_Card_Details_${todayStr}.csv`);
-    setToast({
-      message: isBn
-        ? `পেন্ডিং ভল্ট আইটেম CSV ডাউনলোড সম্পন্ন! মোট ${pendingItems.length} টি পেন্ডিং রেকর্ড ক্যাটাগরি, তারিখ ও কাস্টমার ডিটেইলসহ সংরক্ষিত হয়েছে।`
-        : `Pending Details CSV generated! Downloaded report of ${pendingItems.length} pending vault items with complete categorized details.`,
-      type: 'success'
-    });
-  };
 
   // Helper calendar renderer
     const renderCalendarPicker = (
@@ -1044,22 +1014,12 @@ export const ChequeCardRegistryView: React.FC = () => {
               <ChevronDown className="w-3.5 h-3.5 opacity-60" />
             </button>
 
-            {/* Pending Details Generate Button (User Request) */}
-            <button
-              id="generate-pending-csv-btn"
-              onClick={exportPendingDetailsCSV}
-              title={isBn ? 'সকল অবিতরণকৃত পেন্ডিং চেক বই ও ডেবিট কার্ডের বিস্তারিত রিপোর্ট ডাউনলোড করুন' : 'Download full CSV report of all uncollected pending cheque books and debit cards with date & customer details'}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-all cursor-pointer shadow-xs"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>{isBn ? `পেন্ডিং ডিটেইলস CSV (${totalPending})` : `Pending Details CSV (${totalPending})`}</span>
-            </button>
 
             {/* Entry Modals */}
             <button
               id="open-cheque-entry-modal-btn"
               onClick={() => openAddEntryModal('CHEQUE')}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md shadow-teal-700/25 transition-all cursor-pointer hover:-translate-y-px active:scale-[0.98]"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>{isBn ? '+ চেক এন্ট্রি' : '+ Cheque Entry'}</span>
@@ -1068,7 +1028,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <button
               id="open-card-entry-modal-btn"
               onClick={() => openAddEntryModal('CARD')}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#312E81] to-[#6D28D9] hover:from-[#3730A3] hover:to-[#7C3AED] text-white shadow-md shadow-indigo-600/25 transition-all cursor-pointer hover:-translate-y-px active:scale-[0.98]"
             >
               <CreditCard className="w-3.5 h-3.5" />
               <span>{isBn ? '+ কার্ড এন্ট্রি' : '+ Card Entry'}</span>
