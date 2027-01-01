@@ -163,6 +163,7 @@ interface CalendarPandaProps {
   unreadNotices: number;
   userName: string;
   birthDate?: string;
+  onVisibilityChange?: (visible: boolean) => void;
 }
 const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   const { summonSignal, isBn } = props;
@@ -320,6 +321,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     setRunId((id) => id + 1); // remount so the one-shot animation restarts
     setLeanPaused(false);
     setVisible(true);
+    latest.onVisibilityChange?.(true);
     // The keyframes lean for ~3.9s (24%→54% of 13s). Pause every
     // panda animation mid-lean for the extra time so the total
     // leaning stay is a random 5–10s, without slowing the walk.
@@ -335,6 +337,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
       activeRef.current = false;
       setLeanPaused(false);
       setVisible(false);
+      propsRef.current.onVisibilityChange?.(false);
       scheduleNext();
     }, PANDA_ANIMATION_MS + extraMs);
   };
@@ -782,6 +785,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [hoverCurl, setHoverCurl] = useState(false);
   const [pandaSummon, setPandaSummon] = useState(0);
+  const [pandaOut, setPandaOut] = useState(false);
   const dragRef = useRef<{ startX: number; startY: number; dx: number; dy: number; pointerId: number } | null>(null);
   const timersRef = useRef<number[]>([]);
   const baseRef = useRef(baseDate);
@@ -881,7 +885,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} />}
+        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} onVisibilityChange={setPandaOut} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -939,7 +943,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
           onClick={() => setPandaSummon((n) => n + 1)}
           aria-label={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
           title={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
-          className="absolute left-[calc(100%+10px)] top-[6px] z-40 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+          className={`absolute left-[calc(100%+10px)] top-[6px] ${pandaOut ? 'z-10' : 'z-40'} flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]`}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[16px] w-[16px]">
             <circle cx="6" cy="6" r="3.4" fill="#262626" />
