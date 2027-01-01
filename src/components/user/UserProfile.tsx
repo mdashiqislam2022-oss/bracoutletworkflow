@@ -24,6 +24,7 @@ export const UserProfileView: React.FC = () => {
   const [unlockedFields, setUnlockedFields] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState('');
   const unlockField = (field: string) => setUnlockedFields((prev) => ({ ...prev, [field]: true }));
+  const lockField = (field: string) => setUnlockedFields((prev) => ({ ...prev, [field]: false }));
 
   const [formData, setFormData] = useState({
     fullName: currentUser?.fullName || '',
@@ -46,6 +47,17 @@ export const UserProfileView: React.FC = () => {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     updateCurrentUserProfile(formData);
+  };
+
+  // Personal & Official section: save only that one field, then lock it again.
+  const saveSingleField = (field: 'fullName' | 'phone' | 'emergencyContact' | 'bloodGroup' | 'yearsOfService') => {
+    const value = formData[field];
+    if ((field === 'fullName' || field === 'phone') && !String(value).trim()) {
+      showToast({ message: isBn ? 'এই ঘরটি খালি রাখা যাবে না' : 'This field cannot be empty', type: 'error' });
+      return;
+    }
+    updateCurrentUserProfile({ [field]: value } as Partial<typeof formData>);
+    lockField(field);
   };
 
   const handleDeviceFileUpload = async (file: File) => {
@@ -115,9 +127,19 @@ export const UserProfileView: React.FC = () => {
   const labelCls = `text-[11px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`;
   const fixedCls = `p-3.5 rounded-2xl border text-xs flex items-center gap-2 font-semibold ${isDark ? 'bg-[#1C3A37]/80 border-[#2C4A47] text-slate-200' : 'bg-[#F4FAF8] border-[#DDE7E2]/60 text-slate-700'}`;
 
-  const ChangeBtn = ({ field }: { field: string }) => !unlockedFields[field] ? (
+  const ChangeBtn = ({ field, savable }: { field: string; savable?: boolean }) => !unlockedFields[field] ? (
     <button type="button" onClick={() => unlockField(field)} className="text-[10px] font-bold text-teal-600 hover:underline cursor-pointer">{isBn ? 'পরিবর্তন করুন' : 'Change'}</button>
-  ) : <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5"><Check className="w-3 h-3" />{isBn ? 'খোলা' : 'Editable'}</span>;
+  ) : (
+    <span className="flex items-center gap-2">
+      {savable && (
+        <button type="button" onClick={() => saveSingleField(field as 'fullName' | 'phone' | 'emergencyContact' | 'bloodGroup' | 'yearsOfService')}
+          className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-[10px] font-extrabold shadow-sm flex items-center gap-1 cursor-pointer transition hover:brightness-110 hover:-translate-y-px active:scale-95">
+          <Save className="w-3 h-3" />{isBn ? 'সেভ করুন' : 'Save'}
+        </button>
+      )}
+      <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5"><Check className="w-3 h-3" />{isBn ? 'খোলা' : 'Editable'}</span>
+    </span>
+  );
 
   const SectionHead = ({ icon: Icon, title, sub, color }: any) => (
     <div className="flex items-start gap-3 mb-5">
@@ -268,7 +290,7 @@ export const UserProfileView: React.FC = () => {
             sub={isBn ? 'BRAC Bank মানবসম্পদ বিভাগে নিবন্ধিত অফিসিয়াল রেকর্ড।' : 'Official records registered with BRAC Bank Human Resources.'} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'পূর্ণ নাম (NID অনুযায়ী) *' : 'Full Name (As per NID) *'}</label><ChangeBtn field="fullName" /></div>
+              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'পূর্ণ নাম (NID অনুযায়ী) *' : 'Full Name (As per NID) *'}</label><ChangeBtn field="fullName" savable /></div>
               <input type="text" disabled={!unlockedFields.fullName} required value={formData.fullName}
                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} className={inputCls(!unlockedFields.fullName)} />
             </div>
@@ -277,19 +299,19 @@ export const UserProfileView: React.FC = () => {
               <input type="email" disabled value={currentUser.email} className={`${inputCls(true)}`} />
             </div>
             <div>
-              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'মোবাইল ফোন নম্বর *' : 'Mobile Phone Number *'}</label><ChangeBtn field="phone" /></div>
+              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'মোবাইল ফোন নম্বর *' : 'Mobile Phone Number *'}</label><ChangeBtn field="phone" savable /></div>
               <input type="tel" required disabled={!unlockedFields.phone} value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/[^\d+]/g, '').slice(0, 14) })}
                 className={`${inputCls(!unlockedFields.phone)} font-bold tracking-wide`} />
             </div>
             <div>
-              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'জরুরি যোগাযোগ' : 'Emergency Contact'}</label><ChangeBtn field="emergencyContact" /></div>
+              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'জরুরি যোগাযোগ' : 'Emergency Contact'}</label><ChangeBtn field="emergencyContact" savable /></div>
               <input type="text" disabled={!unlockedFields.emergencyContact} value={formData.emergencyContact}
                 onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
                 placeholder={isBn ? '+880 18XX-XXXXXX (সম্পর্ক)' : '+880 18XX-XXXXXX (Relation)'} className={inputCls(!unlockedFields.emergencyContact)} />
             </div>
             <div>
-              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}</label><ChangeBtn field="bloodGroup" /></div>
+              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}</label><ChangeBtn field="bloodGroup" savable /></div>
               <select disabled={!unlockedFields.bloodGroup} value={formData.bloodGroup}
                 onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })} className={`${inputCls(!unlockedFields.bloodGroup)} font-bold`}>
                 {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((g) => (
@@ -298,7 +320,7 @@ export const UserProfileView: React.FC = () => {
               </select>
             </div>
             <div>
-              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'আউটলেটে চাকরির বছর' : 'Years of Service at Outlet'}</label><ChangeBtn field="yearsOfService" /></div>
+              <div className="flex items-center justify-between mb-1.5"><label className={labelCls}>{isBn ? 'আউটলেটে চাকরির বছর' : 'Years of Service at Outlet'}</label><ChangeBtn field="yearsOfService" savable /></div>
               <input type="number" step="0.1" min="0" disabled={!unlockedFields.yearsOfService} value={formData.yearsOfService}
                 onChange={(e) => setFormData({ ...formData, yearsOfService: parseFloat(e.target.value) || 0 })}
                 className={`${inputCls(!unlockedFields.yearsOfService)} font-bold`} />
