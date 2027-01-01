@@ -84,6 +84,19 @@ export const ChequeCardRegistryView: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<RegistryFilterType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEntry, setSelectedEntry] = useState<ChequeCardEntry | null>(null);
+  const [isViewPopupClosing, setIsViewPopupClosing] = useState<boolean>(false);
+  const closeViewPopup = () => {
+    if (isViewPopupClosing) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSelectedEntry(null);
+      return;
+    }
+    setIsViewPopupClosing(true);
+    window.setTimeout(() => {
+      setSelectedEntry(null);
+      setIsViewPopupClosing(false);
+    }, 210);
+  };
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Delete Confirmation Modal state
@@ -2018,7 +2031,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                           {/* View Slip Modal Button */}
                           <button
                             id={`view-slip-btn-${item.id}`}
-                            onClick={() => { setSelectedEntry(item); setShowFullCardNumber(false); }}
+                            onClick={() => { setIsViewPopupClosing(false); setSelectedEntry(item); setShowFullCardNumber(false); }}
                             aria-label={isBn ? `${titleOrName}-এর সম্পূর্ণ ডেলিভারি বা ধ্বংসের স্লিপ দেখুন` : `View full delivery or destruction slip for ${titleOrName}`}
                             title={isBn ? 'সম্পূর্ণ ডেলিভারি/ধ্বংসের স্লিপ দেখুন ও প্রিন্ট করুন' : 'View Full Delivery/Destruction Slip & Print'}
                             className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
@@ -2594,9 +2607,30 @@ export const ChequeCardRegistryView: React.FC = () => {
 
       {/* Slip / Detail Modal */}
       {selectedEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div onClick={closeViewPopup} className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs no-print ${isViewPopupClosing ? 'view-backdrop-closing' : 'view-backdrop'}`}>
+          <style>{`
+            @keyframes view-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes view-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes view-panel-in {
+              0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+              60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+              100% { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes view-panel-out {
+              from { opacity: 1; transform: translateY(0) scale(1); }
+              to { opacity: 0; transform: translateY(14px) scale(0.96); }
+            }
+            .view-backdrop { animation: view-backdrop-in 0.22s ease-out both; }
+            .view-backdrop-closing { animation: view-backdrop-out 0.21s ease-in both; }
+            .view-panel { animation: view-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+            .view-panel-closing { animation: view-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+            @media (prefers-reduced-motion: reduce) {
+              .view-backdrop, .view-backdrop-closing, .view-panel, .view-panel-closing { animation-duration: 0.01s; }
+            }
+          `}</style>
           <div
-            className={`w-full max-w-lg rounded-3xl border shadow-2xl p-6 transition-all ${
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-lg rounded-3xl border shadow-2xl p-6 ${isViewPopupClosing ? 'view-panel-closing' : 'view-panel'} ${
               isDark
                 ? 'bg-[#0F3330] border-slate-700 text-white'
                 : 'bg-white border-slate-200 text-slate-900'
@@ -2615,7 +2649,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 </div>
               </div>
               <button
-                onClick={() => setSelectedEntry(null)}
+                onClick={closeViewPopup}
                 className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 cursor-pointer"
               >
                 ✕
@@ -2763,7 +2797,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setSelectedEntry(null)}
+                onClick={closeViewPopup}
                 className="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] hover:from-[#0E4A45] hover:to-[#0D9488] text-white shadow-md cursor-pointer"
               >
                 {isBn ? 'বন্ধ করুন' : 'Close'}
