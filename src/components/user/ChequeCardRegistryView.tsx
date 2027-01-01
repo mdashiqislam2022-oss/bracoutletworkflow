@@ -1903,7 +1903,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                                   : isDestroyed
                                   ? (isBn ? 'ধ্বংসকৃত (90+ দিন SOP)' : 'DESTROYED (90+d SOP)')
                                   : isValidityCrossed
-                                  ? (isBn ? 'মেয়াদ পার (90+ দিন)' : 'VALIDITY CROSSED (90+d)')
+                                  ? (isBn ? 'মেয়াদ পার' : 'VALIDITY CROSSED')
                                   : (isBn ? 'স্টেশন ভল্টে আছে' : 'IN STATION VAULT')}
                               </span>
                             </span>
