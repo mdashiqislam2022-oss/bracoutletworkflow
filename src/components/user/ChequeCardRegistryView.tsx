@@ -52,6 +52,7 @@ export type RegistryFilterType =
   | 'PENDING_CHEQUE'
   | 'PENDING_CARD'
   | 'VALIDITY_CROSS'
+  | 'DESTROY_READY'
   | 'DESTROYED'
   | 'DESTROYED_DATE'
   | 'CHEQUE'
@@ -201,6 +202,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     const [isSmsPopupOpen, setIsSmsPopupOpen] = useState<boolean>(false);
   const [isSmsPopupClosing, setIsSmsPopupClosing] = useState<boolean>(false);
   const [smsText, setSmsText] = useState('');
+  const [smsScope, setSmsScope] = useState<'ALL_PENDING' | 'NEAR_90'>('ALL_PENDING');
   const [smsCopied, setSmsCopied] = useState(false);
 
   const closeSmsPopup = () => {
@@ -216,25 +218,37 @@ export const ChequeCardRegistryView: React.FC = () => {
     }, 210);
   };
 
+  const smsPendingItems = chequeCardEntries.filter((e) => e.status === 'RECEIVED');
+  const smsNear90Items = smsPendingItems.filter((e) => { const d = getDaysInVault(e.receivedDate); return d >= 80 && d <= 90; });
+  const smsScopedItems = smsScope === 'NEAR_90' ? smsNear90Items : smsPendingItems;
+  const buildSmsText = (scope: 'ALL_PENDING' | 'NEAR_90') => {
+    const items = scope === 'NEAR_90' ? smsNear90Items : smsPendingItems;
+    if (items.length === 0) return isBn ? 'এই তালিকায় এখন কোনো আইটেম নেই।' : 'No items in this list right now.';
+    return generatePendingSmsText(items, {
+      outletName: currentUser?.outletName || '',
+      outletCode: (currentUser as any)?.outletCode || '',
+      officerName: currentUser?.fullName || '',
+      isBn
+    });
+  };
   const handleGenerateSms = () => {
-    const pendingItems = chequeCardEntries.filter((e) => e.status === 'RECEIVED');
-    if (pendingItems.length === 0) {
+    if (smsPendingItems.length === 0) {
       setToast({
         message: isBn ? 'স্টেশন ভল্টে বর্তমানে কোন পেন্ডিং আইটেম নেই।' : 'No pending items found in station vault.',
         type: 'info'
       });
       return;
     }
-    const text = generatePendingSmsText(pendingItems, {
-      outletName: currentUser?.outletName || '',
-      outletCode: (currentUser as any)?.outletCode || '',
-      officerName: currentUser?.fullName || '',
-      isBn
-    });
-    setSmsText(text);
+    setSmsScope('ALL_PENDING');
+    setSmsText(buildSmsText('ALL_PENDING'));
     setSmsCopied(false);
     setIsSmsPopupClosing(false);
     setIsSmsPopupOpen(true);
+  };
+  const handleSmsScopeChange = (scope: 'ALL_PENDING' | 'NEAR_90') => {
+    setSmsScope(scope);
+    setSmsText(buildSmsText(scope));
+    setSmsCopied(false);
   };
 
   const handleCopySms = async () => {
@@ -466,7 +480,7 @@ export const ChequeCardRegistryView: React.FC = () => {
         if (item.type !== 'CHEQUE' || item.status !== 'RECEIVED') return false;
       } else if (activeFilter === 'PENDING_CARD') {
         if (item.type !== 'CARD' || item.status !== 'RECEIVED') return false;
-      } else if (activeFilter === 'VALIDITY_CROSS') {
+      } else if (activeFilter === 'VALIDITY_CROSS' || activeFilter === 'DESTROY_READY') {
         if (item.status !== 'RECEIVED' || getDaysInVault(item.receivedDate) < 90) return false;
       } else if (activeFilter === 'DESTROYED') {
         if (item.status !== 'DESTROYED_EXPIRED') return false;
@@ -770,6 +784,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       case 'PENDING_CHEQUE': return isBn ? 'পেন্ডিং চেক বই সমূহ' : 'Pending Cheque Books';
       case 'PENDING_CARD': return isBn ? 'পেন্ডিং ডেবিট কার্ড সমূহ' : 'Pending Debit Cards';
       case 'VALIDITY_CROSS': return isBn ? '৯০+ দিন মেয়াদোত্তীর্ণ সতর্কবার্তা' : '90+ Days Validity Overdue Alert';
+      case 'DESTROY_READY': return isBn ? 'ধ্বংসের জন্য প্রস্তুত (৯০+ দিন পেন্ডিং)' : 'Destroy-ready (90+ days pending)';
       case 'DESTROYED': return isBn ? 'ধ্বংসকৃত / মেয়াদোত্তীর্ণ আইটেম' : 'Destroyed / SOP Expired Items';
       case 'DESTROYED_DATE': return isBn ? `ধ্বংস তারিখ: ${destroyedFilterDate}` : `Destroyed on Date: ${destroyedFilterDate}`;
       case 'CHEQUE': return isBn ? 'সকল চেক বই রেজিস্ট্রি' : 'All Cheque Books Registry';
@@ -1510,6 +1525,11 @@ export const ChequeCardRegistryView: React.FC = () => {
                 label: isBn ? `⚠️ মেয়াদ পার: 90+ দিন (${validityCrossCount})` : `⚠️ Validity Cross: 90+d (${validityCrossCount})`,
                 alert: validityCrossCount > 0
               },
+              {
+                id: 'DESTROY_READY',
+                label: isBn ? `🔥 ধ্বংসের জন্য প্রস্তুত: 90+ দিন (${validityCrossCount})` : `🔥 Destroy-ready: 90+d (${validityCrossCount})`,
+                alert: validityCrossCount > 0
+              },
               { id: 'DESTROYED', label: isBn ? `🔥 সকল ধ্বংসকৃত (${totalDestroyed})` : `🔥 All Destroyed (${totalDestroyed})` },
               {
                 id: 'DESTROYED_DATE',
@@ -1824,6 +1844,12 @@ export const ChequeCardRegistryView: React.FC = () => {
                                 </span>
                               )}
                             </div>
+                          )}
+                          {isPending && daysInVault >= 75 && daysInVault < 90 && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight font-extrabold bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/40 whitespace-nowrap">
+                              <AlertTriangle className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                              {isBn ? `আর ${90 - daysInVault} দিন বাকি` : `${90 - daysInVault} days left`}
+                            </span>
                           )}
                         </div>
                       </td>
@@ -2397,12 +2423,20 @@ export const ChequeCardRegistryView: React.FC = () => {
                 <button onClick={closeSmsPopup} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
               <div className="relative flex flex-wrap gap-1.5 mt-3">
-                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📌 {isBn ? 'মোট পেন্ডিং' : 'Pending'}: {pendingCheques + pendingCards}</span>
-                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📘 {isBn ? 'চেক বই' : 'Cheque'}: {pendingCheques}</span>
-                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">💳 {isBn ? 'কার্ড' : 'Card'}: {pendingCards}</span>
+                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📌 {smsScope === 'NEAR_90' ? (isBn ? '৮০–৯০ দিন' : '80–90 days') : (isBn ? 'মোট পেন্ডিং' : 'Pending')}: {smsScopedItems.length}</span>
+                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">📘 {isBn ? 'চেক বই' : 'Cheque'}: {smsScopedItems.filter((e) => e.type === 'CHEQUE').length}</span>
+                <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">💳 {isBn ? 'কার্ড' : 'Card'}: {smsScopedItems.filter((e) => e.type === 'CARD').length}</span>
               </div>
             </div>
             <div className="p-4 overflow-y-auto">
+              <div className={`grid grid-cols-2 gap-1 p-1 rounded-full border mb-3 ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-100/80 border-slate-200'}`}>
+                {([
+                  { id: 'ALL_PENDING', label: isBn ? `সব পেন্ডিং (${smsPendingItems.length})` : `All pending (${smsPendingItems.length})` },
+                  { id: 'NEAR_90', label: isBn ? `⏰ ৮০–৯০ দিন (${smsNear90Items.length})` : `⏰ 80–90 days (${smsNear90Items.length})` }
+                ] as const).map((m) => (
+                  <button key={m.id} type="button" onClick={() => handleSmsScopeChange(m.id)} aria-pressed={smsScope === m.id} className={`py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer transition-all ${smsScope === m.id ? 'bg-emerald-600 text-white shadow-sm' : isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-white'}`}>{m.label}</button>
+                ))}
+              </div>
               <div className={`rounded-2xl border px-4 py-3.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words ${isDark ? 'bg-[#0B2422] border-slate-700 text-slate-100' : 'bg-[#F4FAF8] border-teal-100 text-slate-800'}`}>{smsText.split(/(\*[^*\n]+\*)/g).map((part, i) => part.startsWith('*') && part.endsWith('*') && part.length > 2 ? <strong key={i} className="font-black">{part.slice(1, -1)}</strong> : <span key={i}>{part}</span>)}</div>
             </div>
             <div className={`flex items-center gap-2 px-4 py-3.5 border-t shrink-0 ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
