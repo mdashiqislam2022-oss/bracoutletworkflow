@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { AlertCircle, Flame, Info, X } from 'lucide-react';
+import { AlertCircle, Flame, Info, RotateCcw, X } from 'lucide-react';
 import { playToastSound } from '../../lib/toastSound';
 
 type ToastType = 'success' | 'error' | 'info';
@@ -10,6 +10,7 @@ interface ShownToast {
   type: ToastType;
   key: number;
   destroyed: boolean;
+  restored: boolean;
 }
 
 /** Destroyed-item toast (English or Bangla wording). */
@@ -18,6 +19,15 @@ const isDestroyedMessage = (raw: string): boolean =>
   raw.startsWith('ধ্বংস হিসেবে') ||
   raw.includes('নষ্ট হিসেবে চিহ্নিত');
 
+/** Restore / back-to-pending toast (English or Bangla wording). */
+const isRestoredMessage = (raw: string): boolean =>
+  /^Reverted .* back to Pending/i.test(raw) ||
+  /\brestored\b/i.test(raw) ||
+  raw.includes('আবার ভল্টে পেন্ডিং') ||
+  raw.includes('ফিরিয়ে আনা হয়েছে') ||
+  raw.includes('পুনরুদ্ধার হয়েছে') ||
+  raw.includes('আবার পেন্ডিংয়ে ফিরিয়ে');
+
 const EXIT_MS = 320;
 
 /** Keep toast text short and instantly readable. */
@@ -25,8 +35,8 @@ const shortenMessage = (raw: string, type: ToastType): string => {
   let m = (raw || '').trim();
   if (/^Marked as Delivered/i.test(m)) return 'Delivered';
   if (m.includes('ডেলিভারির তারিখসহ')) return 'ডেলিভারি হয়েছে';
-  if (/^Reverted .* back to Pending/i.test(m)) return 'Back to Pending';
-  if (m.includes('আবার ভল্টে পেন্ডিং')) return 'আবার পেন্ডিং হয়েছে';
+  if (/^Reverted .* back to Pending/i.test(m)) return 'Restored to Pending';
+  if (m.includes('আবার ভল্টে পেন্ডিং')) return 'পেন্ডিংয়ে ফিরিয়ে আনা হয়েছে';
   if (isDestroyedMessage(m)) {
     return /[\u0980-\u09FF]/.test(m) ? 'ধ্বংস হয়েছে' : 'Destroyed';
   }
@@ -68,7 +78,7 @@ export const Toast: React.FC = () => {
       }
       counterRef.current += 1;
       const type = (toastMessage.type || 'info') as ToastType;
-      setShown({ message: shortenMessage(toastMessage.message, type), type, key: counterRef.current, destroyed: isDestroyedMessage(toastMessage.message) });
+      setShown({ message: shortenMessage(toastMessage.message, type), type, key: counterRef.current, destroyed: isDestroyedMessage(toastMessage.message), restored: isRestoredMessage(toastMessage.message) });
       setLeaving(false);
       playToastSound(type, toastMessage.message);
     } else if (shown && !leaving) {
@@ -100,7 +110,15 @@ export const Toast: React.FC = () => {
         icon: <Flame className="toast-flame w-5 h-5" fill="currentColor" fillOpacity={0.35} />,
         bar: 'bg-[#DC2626]',
       }
-    : shown.type === 'success'
+    : shown.restored
+      ? {
+          shell:
+            'bg-gradient-to-r from-[#ECFEFF] via-white to-[#CCFBF1] text-[#134E4A] border-teal-300/80 shadow-[0_18px_40px_-12px_rgba(13,148,136,0.5)]',
+          iconWrap: 'bg-gradient-to-br from-[#2DD4BF] via-[#0D9488] to-[#115E59] text-white border-white/40',
+          icon: <RotateCcw className="toast-restore-icon w-5 h-5" strokeWidth={2.6} />,
+          bar: 'bg-[#0D9488]',
+        }
+      : shown.type === 'success'
       ? {
           shell:
             'bg-gradient-to-r from-[#ECFDF5] via-white to-[#D1FAE5] text-[#064E3B] border-emerald-300/70 shadow-[0_18px_40px_-12px_rgba(5,150,105,0.45)]',

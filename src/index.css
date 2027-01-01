@@ -897,13 +897,25 @@ input[type='number'] {
   animation: toast-flame-flicker 0.7s ease-in-out 0.15s 3;
   filter: drop-shadow(0 0 4px rgba(255, 180, 84, 0.9));
 }
+@keyframes toast-restore-spin {
+  0% { transform: rotate(0deg) scale(0.65); opacity: 0; }
+  35% { opacity: 1; }
+  70% { transform: rotate(-385deg) scale(1.18); opacity: 1; }
+  85% { transform: rotate(-348deg) scale(0.96); }
+  100% { transform: rotate(-360deg) scale(1); opacity: 1; }
+}
+.toast-restore-icon {
+  transform-origin: center;
+  animation: toast-restore-spin 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) 0.12s both;
+  filter: drop-shadow(0 0 4px rgba(45, 212, 191, 0.85));
+}
 @keyframes toast-progress {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
 .animate-toast-progress { animation: toast-progress 4s linear both; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-toast-in, .animate-toast-out, .animate-toast-icon, .animate-toast-progress, .toast-check-circle, .toast-check-mark, .toast-flame {
+  .animate-toast-in, .animate-toast-out, .animate-toast-icon, .animate-toast-progress, .toast-check-circle, .toast-check-mark, .toast-flame, .toast-restore-icon {
     animation-duration: 0.01s !important;
   }
 }
