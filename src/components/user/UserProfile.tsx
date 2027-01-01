@@ -5,7 +5,7 @@ import {
   Building2, Mail, Phone, Camera, Save, Upload, Image as ImageIcon, ExternalLink,
   MessageCircle, Instagram, Facebook, ShieldCheck, Award, BadgeCheck, MapPin,
   Droplets, Clock, User, Share2, Landmark, Copy, Check, Sparkles, Briefcase,
-  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass, X, CalendarPlus
+  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass, X, CalendarPlus, ChevronDown
 } from 'lucide-react';
 import { CustomDatePicker } from '../common/CustomDatePicker';
 import { t } from '../../utils/translations';
@@ -57,8 +57,29 @@ const daysToBirthday = (birthday?: string) => {
 
 type Holiday = { from: string; to?: string; en: string; bn: string; noteEn?: string; noteBn?: string };
 // Bangladesh Bank scheduled-bank holidays 2027 (SDAD Circular 25, 29 Nov 2026; total 31 days).
-// Moon-sighting dates may shift by a day. Other years: fixed-date holidays only.
+// Moon-sighting dates may shift by a day. Other years: fixed-date holidays only (full list not announced yet).
 const bankHolidays = (year: number): Holiday[] => {
+  // Bangladesh Bank scheduled-bank holidays 2026 (DOS Circular Letter No-20, 16 Nov 2025; total 28 days).
+  if (year === 2026) return [
+    { from: '2026-02-04', en: 'Shab-e-Barat', bn: 'শব-ই-বরাত', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-02-21', en: 'Shahid Day & International Mother Language Day', bn: 'শহিদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস' },
+    { from: '2026-03-17', en: 'Shab-e-Qadr', bn: 'শব-ই-কদর', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-03-19', to: '2026-03-23', en: 'Eid-ul-Fitr & Jumat-ul-Wida', bn: 'ঈদুল ফিতর ও জুমাতুল বিদা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-03-26', en: 'Independence & National Day', bn: 'স্বাধীনতা ও জাতীয় দিবস' },
+    { from: '2026-04-13', en: 'Chaitra Sankranti', bn: 'চৈত্র সংক্রান্তি', noteEn: 'Hill districts only', noteBn: 'শুধু পার্বত্য জেলায়' },
+    { from: '2026-04-14', en: 'Bengali New Year (Pahela Baishakh)', bn: 'পহেলা বৈশাখ' },
+    { from: '2026-05-01', en: 'May Day & Buddha Purnima', bn: 'মে দিবস ও বুদ্ধ পূর্ণিমা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-05-26', to: '2026-05-31', en: 'Eid-ul-Azha', bn: 'ঈদুল আজহা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-06-26', en: 'Ashura', bn: 'আশুরা', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-07-01', en: 'Bank Holiday', bn: 'ব্যাংক হলিডে' },
+    { from: '2026-08-05', en: 'July Mass Uprising Day', bn: 'জুলাই গণঅভ্যুত্থান দিবস' },
+    { from: '2026-08-26', en: 'Eid-e-Milad-un-Nabi (S)', bn: 'ঈদে মিলাদুন্নবী (সা.)', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
+    { from: '2026-09-04', en: 'Janmashtami', bn: 'জন্মাষ্টমী' },
+    { from: '2026-10-20', to: '2026-10-21', en: 'Durga Puja (Nabami & Bijoya Dashami)', bn: 'দুর্গাপূজা (নবমী ও বিজয়া দশমী)' },
+    { from: '2026-12-16', en: 'Victory Day', bn: 'বিজয় দিবস' },
+    { from: '2026-12-25', en: 'Christmas Day', bn: 'বড়দিন' },
+    { from: '2026-12-31', en: 'Bank Holiday', bn: 'ব্যাংক হলিডে' },
+  ];
   if (year === 2027) return [
     { from: '2027-01-24', en: 'Shab-e-Barat', bn: 'শব-ই-বরাত', noteEn: 'Moon sighting', noteBn: 'চাঁদ দেখার উপর নির্ভরশীল' },
     { from: '2027-02-21', en: 'Shahid Day & International Mother Language Day', bn: 'শহিদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস' },
@@ -140,6 +161,8 @@ export const UserProfileView: React.FC = () => {
   const [newLeaveReason, setNewLeaveReason] = useState('');
   const [showLeavePopup, setShowLeavePopup] = useState(false);
   const [closingLeavePopup, setClosingLeavePopup] = useState(false);
+  const [holidayMonth, setHolidayMonth] = useState(0); // 0 = all months
+  const [holidayYear, setHolidayYear] = useState(() => new Date().getFullYear());
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   if (!currentUser) return null;
@@ -283,6 +306,25 @@ export const UserProfileView: React.FC = () => {
   const weekendDays = (() => { let c = 0; const d = new Date(thisYear, 0, 1); while (d.getFullYear() === thisYear) { if (d.getDay() === 5 || d.getDay() === 6) c++; d.setDate(d.getDate() + 1); } return c; })();
   const myLeavesThisYear = personalLeaves.filter((l) => String(l.date).startsWith(String(thisYear)));
   const num = (v: number) => (isBn ? bnDigits(v) : String(v));
+  // Holiday list month/year selector (stats above always stay on the current year).
+  const holidayYearOptions = Array.from(new Set([2026, 2027, thisYear])).sort((a, b) => a - b);
+  const monthName = (m: number) => new Date(holidayYear, m - 1, 1).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'long' });
+  const filteredHolidays = bankHolidays(holidayYear).filter((h) => {
+    if (!holidayMonth) return true;
+    const a = parseDay(h.from); const b = parseDay(h.to || h.from);
+    if (!a || !b) return false;
+    const monthStart = new Date(holidayYear, holidayMonth - 1, 1);
+    const monthEnd = new Date(holidayYear, holidayMonth, 0);
+    return a <= monthEnd && b >= monthStart;
+  });
+  const filteredHolidayDays = filteredHolidays.reduce((sum, h) => {
+    if (!holidayMonth) return sum + holidayDays(h);
+    const a = parseDay(h.from); const b = parseDay(h.to || h.from);
+    if (!a || !b) return sum;
+    const start = a > new Date(holidayYear, holidayMonth - 1, 1) ? a : new Date(holidayYear, holidayMonth - 1, 1);
+    const end = b < new Date(holidayYear, holidayMonth, 0) ? b : new Date(holidayYear, holidayMonth, 0);
+    return sum + Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
+  }, 0);
 
   const saveLeaves = (next: { id: string; date: string; reason?: string }[]) => {
     setPersonalLeaves(next);
@@ -796,8 +838,60 @@ export const UserProfileView: React.FC = () => {
           {/* Holiday list */}
           <div>
             <h4 className={`text-xs font-extrabold uppercase tracking-wider mb-2.5 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{isBn ? 'ব্যাংক/সরকারি ছুটির তালিকা' : 'Bank/Govt Holiday List'}</h4>
+            {/* Month + year selector */}
+            <div className={`rounded-[20px] border p-3 mb-3 ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
+              <div className="flex items-end gap-2.5">
+                <label className="flex-1 min-w-0">
+                  <span className={`block text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-500'}`}>{isBn ? 'মাস বেছে নিন' : 'Select Month'}</span>
+                  <span className="relative block">
+                    <select value={holidayMonth} onChange={(e) => setHolidayMonth(Number(e.target.value))}
+                      className={`w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-2xl border text-xs font-extrabold cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition ${isDark ? 'bg-[#173B37] border-[#2C4A47] text-white' : 'bg-white border-[#DDE7E2] text-slate-900'}`}>
+                      <option value={0}>{isBn ? 'সব মাস' : 'All Months'}</option>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
+                        <option key={m} value={m}>{monthName(m)}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-teal-600" />
+                  </span>
+                </label>
+                <label className="w-[104px] shrink-0">
+                  <span className={`block text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-500'}`}>{isBn ? 'বছর বেছে নিন' : 'Select Year'}</span>
+                  <span className="relative block">
+                    <select value={holidayYear} onChange={(e) => setHolidayYear(Number(e.target.value))}
+                      className={`w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-2xl border text-xs font-extrabold cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition ${isDark ? 'bg-[#173B37] border-[#2C4A47] text-white' : 'bg-white border-[#DDE7E2] text-slate-900'}`}>
+                      {holidayYearOptions.map((y) => (
+                        <option key={y} value={y}>{num(y)}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-teal-600" />
+                  </span>
+                </label>
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-[10px] font-extrabold shadow-sm">
+                  {holidayMonth ? `${monthName(holidayMonth)} ${num(holidayYear)}` : (isBn ? `${num(holidayYear)} সালের সব ছুটি` : `All holidays of ${holidayYear}`)}
+                  {' • '}{isBn ? `${num(filteredHolidays.length)}টি ছুটি, মোট ${num(filteredHolidayDays)} দিন` : `${filteredHolidays.length} holidays, ${filteredHolidayDays} days`}
+                </span>
+                {(holidayMonth !== 0 || holidayYear !== thisYear) && (
+                  <button type="button" onClick={() => { setHolidayMonth(0); setHolidayYear(thisYear); }}
+                    className={`px-3 py-1 rounded-full text-[10px] font-extrabold border cursor-pointer transition hover:-translate-y-px active:scale-95 ${isDark ? 'border-[#2C4A47] text-teal-300 hover:border-teal-400' : 'border-teal-200 bg-white text-teal-700 hover:border-teal-400'}`}>
+                    {isBn ? 'সব দেখুন' : 'Show All'}
+                  </button>
+                )}
+              </div>
+              {![2026, 2027].includes(holidayYear) && (
+                <p className="mt-2 text-[10px] font-semibold text-slate-400">{isBn ? 'এই বছরের পূর্ণ ছুটির তালিকা এখনো ঘোষণা হয়নি — নির্দিষ্ট তারিখের ছুটিগুলো দেখানো হচ্ছে।' : 'The full holiday list for this year is not announced yet — fixed-date holidays are shown.'}</p>
+              )}
+            </div>
             <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-              {holidays.map((h) => {
+              {filteredHolidays.length === 0 && (
+                <div className={`rounded-2xl border border-dashed px-4 py-6 text-center ${isDark ? 'border-[#2C4A47]' : 'border-[#DDE7E2]'}`}>
+                  <Sun className="w-6 h-6 mx-auto text-amber-500" />
+                  <p className="mt-2 text-xs font-extrabold">{isBn ? `${monthName(holidayMonth)} ${num(holidayYear)} — এই মাসে কোনো সরকারি ছুটি নেই` : `No government holiday in ${monthName(holidayMonth)} ${holidayYear}`}</p>
+                  <p className="mt-1 text-[10px] font-semibold text-slate-400">{isBn ? 'শুধু শুক্র–শনিবার সাপ্তাহিক ছুটি থাকবে। অন্য মাস বেছে দেখুন।' : 'Only the weekly Fri–Sat weekend applies. Try another month.'}</p>
+                </div>
+              )}
+              {filteredHolidays.map((h) => {
                 const end = parseDay(h.to || h.from);
                 const passed = end ? end < todayStart : false;
                 const ongoing = !passed && (parseDay(h.from) || todayStart) <= todayStart;
