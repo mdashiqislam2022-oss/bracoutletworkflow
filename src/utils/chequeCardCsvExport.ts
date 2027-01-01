@@ -29,59 +29,48 @@ export const getDaysInVault = (receivedDateStr?: string, endDateStr?: string): n
  */
 export const generatePendingSmsText = (
   pendingItems: ChequeCardEntry[],
-  meta: { outletName: string; outletCode: string; officerName: string }
+  meta: { outletName: string; outletCode: string; officerName: string; isBn?: boolean }
 ): string => {
+  const bn = !!meta.isBn;
   const chequeCount = pendingItems.filter((e) => e.type === 'CHEQUE').length;
   const cardCount = pendingItems.filter((e) => e.type === 'CARD').length;
-
-  const todayLabel = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
+  const overdueCount = pendingItems.filter((e) => getDaysInVault(e.receivedDate) >= 90).length;
+  const todayLabel = new Date().toLocaleDateString(bn ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const withDeadline = pendingItems.map((item) => {
     const daysElapsed = getDaysInVault(item.receivedDate);
     const daysLeft = 90 - daysElapsed;
     const [ry, rm, rd] = item.receivedDate.split('-').map(Number);
     const deadlineDateObj = new Date(ry, rm - 1, rd);
     deadlineDateObj.setDate(deadlineDateObj.getDate() + 90);
-    return { item, daysLeft, deadlineDateObj };
-  });
-
-  withDeadline.sort((a, b) => a.daysLeft - b.daysLeft);
-
-  const lines: string[] = [];
-  lines.push(`Outlet Workflow - ${meta.outletName} (${meta.outletCode})`);
-  lines.push('Pending Cheque & Card Report');
-  lines.push(`Date: ${todayLabel}`);
-  lines.push('');
-  lines.push(`TOTAL PENDING: ${pendingItems.length}`);
-  lines.push(`- Cheque Books: ${chequeCount}`);
-  lines.push(`- Debit Cards: ${cardCount}`);
-  lines.push('');
-  lines.push('--------------------------------');
-
-  withDeadline.forEach(({ item, daysLeft, deadlineDateObj }, idx) => {
+    return { item, daysElapsed, daysLeft, deadlineDateObj };
+  }).sort((a, b) => a.daysLeft - b.daysLeft);
+  const L: string[] = [];
+  L.push('🏦 ' + (bn ? 'ব্র্যাক ব্যাংক — আউটলেট ওয়ার্কফ্লো' : 'BRAC Bank — Outlet Workflow'));
+  L.push(`📍 ${meta.outletName}${meta.outletCode ? ` (${meta.outletCode})` : ''}`);
+  L.push(bn ? '📋 পেন্ডিং চেক বই ও ডেবিট কার্ড রিপোর্ট' : '📋 Pending Cheque & Card Report');
+  L.push(`📅 ${bn ? 'তারিখ' : 'Date'}: ${todayLabel}`);
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push(`📌 ${bn ? 'মোট পেন্ডিং' : 'Total Pending'}: ${pendingItems.length} ${bn ? 'টি' : ''}`.trim());
+  L.push(`📘 ${bn ? 'চেক বই' : 'Cheque Books'}: ${chequeCount}   💳 ${bn ? 'ডেবিট কার্ড' : 'Debit Cards'}: ${cardCount}`);
+  if (overdueCount > 0) L.push(`⚠️ ${bn ? '৯০+ দিন অতিক্রান্ত' : 'Over 90 days'}: ${overdueCount} ${bn ? 'টি' : ''}`.trim());
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  withDeadline.forEach(({ item, daysElapsed, daysLeft, deadlineDateObj }, idx) => {
     const [ry, rm, rd] = item.receivedDate.split('-').map(Number);
-    const receivedLabel = new Date(ry, rm - 1, rd).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    const deadlineLabel = deadlineDateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    const deadlineText = daysLeft < 0 ? 'OVERDUE' : `${daysLeft} days left`;
-
-    lines.push(`${idx + 1}) ${item.type}`);
-    if (item.type === 'CHEQUE') {
-      lines.push(`Account: ${(item as ChequeBookRecord).accountTitle}`);
-    } else {
-      lines.push(`Card: ${(item as DebitCardRecord).cardName}`);
-    }
-    lines.push(`A/C No: ${item.accountNumber}`);
-    lines.push(`Mobile: ${item.mobileNumber}`);
-    lines.push(`>> Received: ${receivedLabel}`);
-    lines.push(`>> Deadline: ${deadlineLabel} (${deadlineText})`);
-    lines.push('');
+    const fmt = (d: Date) => d.toLocaleDateString(bn ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const status = daysLeft < 0 ? (bn ? '🔴 মেয়াদ শেষ!' : '🔴 OVERDUE!') : daysLeft <= 7 ? (bn ? `🟠 আর ${daysLeft} দিন বাকি` : `🟠 ${daysLeft} days left`) : (bn ? `🟢 আর ${daysLeft} দিন বাকি` : `🟢 ${daysLeft} days left`);
+    L.push('');
+    L.push(`${item.type === 'CHEQUE' ? '📘' : '💳'} ${idx + 1}. ${item.type === 'CHEQUE' ? (bn ? 'চেক বই' : 'Cheque Book') : (bn ? 'ডেবিট কার্ড' : 'Debit Card')} — ${status}`);
+    L.push(`👤 ${item.type === 'CHEQUE' ? (item as ChequeBookRecord).accountTitle : (item as DebitCardRecord).cardName}`);
+    L.push(`🔢 ${bn ? 'অ্যাকাউন্ট' : 'A/C No'}: ${item.accountNumber}`);
+    L.push(`📱 ${bn ? 'মোবাইল' : 'Mobile'}: ${item.mobileNumber}`);
+    L.push(`📥 ${bn ? 'গ্রহণ' : 'Received'}: ${fmt(new Date(ry, rm - 1, rd))} (${daysElapsed} ${bn ? 'দিন আগে' : 'days ago'})`);
+    L.push(`⏰ ${bn ? 'শেষ তারিখ' : 'Deadline'}: ${fmt(deadlineDateObj)}`);
   });
-
-  lines.push('--------------------------------');
-  lines.push('');
-  lines.push(`From AFO ${meta.officerName}`);
-
-  return lines.join('\n');
+  L.push('');
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push(bn ? '🙏 অনুগ্রহ করে দ্রুত সংগ্রহের ব্যবস্থা করুন।' : '🙏 Please arrange collection soon.');
+  if (meta.officerName) L.push(`✍️ ${bn ? 'AFO' : 'From AFO'}: ${meta.officerName}`);
+  return L.join('\n');
 };
 
 /**
