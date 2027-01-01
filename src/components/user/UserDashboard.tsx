@@ -133,7 +133,7 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
      notes, a butterfly landing on its nose, reading a book, a
      colourful cap, soap bubbles, a Bangladesh flag on Victory
      Day, a camera flash, ice cream in the heat, a kite in the
-     afternoon, a backpack, a flower garland, or a balloon that
+     afternoon, a flower garland, or a balloon that
      pops as a surprise. Bubble lines also cover food times
      (breakfast / lunch / tea / dinner) and approximate prayer
      times.
@@ -150,7 +150,7 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
 const PANDA_ANIMATION_MS = 13000;
 type PandaVariant = 'none' | 'flower' | 'balloon' | 'hearts' | 'sunglasses'
   | 'bamboo' | 'music' | 'butterfly' | 'book' | 'cap' | 'bubbles' | 'flag'
-  | 'camera' | 'icecream' | 'kite' | 'backpack' | 'garland' | 'balloonPop';
+  | 'camera' | 'icecream' | 'kite' | 'garland' | 'balloonPop';
 type PandaMessageKind = 'welcome' | 'birthday' | 'festive' | 'holiday' | 'monthStart'
   | 'sleepy' | 'notice' | 'pending' | 'congrats' | 'weekly' | 'break'
   | 'rain' | 'weather' | 'fun' | 'askWork' | 'timeGreeting' | 'food' | 'prayer';
@@ -304,7 +304,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
           : [
             ['none', 1.2], ['flower', 1], ['balloon', 0.9], ['hearts', 1],
             ['bamboo', 1], ['music', 1], ['butterfly', 1], ['book', 1],
-            ['cap', 0.9], ['bubbles', 1], ['camera', 0.9], ['backpack', 0.9],
+            ['cap', 0.9], ['bubbles', 1], ['camera', 0.9],
             ['garland', 0.9], ['balloonPop', 0.8],
             ...(sunny ? [['sunglasses', 1.2] as [PandaVariant, number]] : []),
             ...(hot ? [['icecream', 1.2] as [PandaVariant, number]] : []),
@@ -485,23 +485,9 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
         <ellipse cx="118" cy="101" rx="9" ry="5" fill="#1F1F1F" />
         <ellipse cx="120" cy="101" rx="4" ry="2.4" fill="#F9A8B8" opacity="0.85" />
       </g>
-      {/* small backpack peeking out behind the body */}
-      {variant === 'backpack' && (
-        <g>
-          <rect x="70" y="56" width="24" height="34" rx="9" fill="#F59E0B" stroke="#B45309" strokeWidth="1.2" />
-          <rect x="75" y="72" width="14" height="12" rx="5" fill="#FBBF24" stroke="#B45309" strokeWidth="1" />
-          <path d="M76 56 Q82 48 88 56" fill="none" stroke="#B45309" strokeWidth="3" strokeLinecap="round" />
-        </g>
-      )}
       {/* body */}
       <ellipse cx="105" cy="76" rx="23" ry="17" fill="#262626" />
       <ellipse cx="107" cy="79" rx="13" ry="11" fill="#FFFFFF" />
-      {variant === 'backpack' && (
-        <g fill="none" stroke="#B45309" strokeWidth="3.4" strokeLinecap="round">
-          <path d="M90 62 Q96 72 94 84" />
-          <path d="M120 62 Q114 72 116 84" />
-        </g>
-      )}
       {/* left arm: folds over the belly while leaning, unless it
           is holding a flower / balloon / umbrella up beside it */}
       <g className={holding ? 'animate-calendar-panda-arm-left-hold' : 'animate-calendar-panda-arm-left'}>
