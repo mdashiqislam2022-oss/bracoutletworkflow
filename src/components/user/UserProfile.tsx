@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import {
@@ -226,6 +226,12 @@ export const UserProfileView: React.FC = () => {
     joiningDate: currentUser?.joiningDate || ''
   });
   const [personalLeaves, setPersonalLeaves] = useState<{ id: string; date: string; reason?: string }[]>(currentUser?.personalLeaves || []);
+  const personalLeavesKey = JSON.stringify(currentUser?.personalLeaves || []);
+  useEffect(() => {
+    // Keep the list in step with the saved profile (e.g. after refresh
+    // the leaves arrive with the loaded user) without fighting local edits.
+    setPersonalLeaves((prev) => (JSON.stringify(prev) === personalLeavesKey ? prev : JSON.parse(personalLeavesKey)));
+  }, [currentUser?.id, personalLeavesKey]);
   const [newLeaveDate, setNewLeaveDate] = useState(new Date().toISOString().slice(0, 10));
   const [newLeaveReason, setNewLeaveReason] = useState('');
   const [showLeavePopup, setShowLeavePopup] = useState(false);
@@ -474,7 +480,7 @@ export const UserProfileView: React.FC = () => {
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
     setDeletingLeaveId(id);
-    window.setTimeout(finish, 680);
+    window.setTimeout(finish, 980);
   };
 
   // ---- Profile ID card download (PNG image / PDF) ----
@@ -1120,15 +1126,28 @@ export const UserProfileView: React.FC = () => {
               </div>
             )}
             <style>{`
+              /* Delete choreography (~0.98s): red sweep + strike-through so it
+                 clearly reads as deleting, a small shake, the row is pulled
+                 into the trash side shrinking/rotating, then its height
+                 folds away and the rows below glide up. */
               @keyframes extra-leave-delete {
-                0% { opacity: 1; transform: translateX(0) scale(1); max-height: 90px; }
-                45% { opacity: .55; transform: translateX(22px) scale(.985); filter: blur(1px); }
-                75% { opacity: 0; transform: translateX(52px) scale(.96); filter: blur(3px); max-height: 90px; }
-                100% { opacity: 0; transform: translateX(64px) scale(.94); filter: blur(4px); max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; border-width: 0; }
+                0% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); max-height: 90px; }
+                12% { transform: translateX(-3px) scale(1.005) rotate(-.4deg); }
+                24% { transform: translateX(3px) scale(1.005) rotate(.4deg); }
+                36% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+                62% { opacity: .75; transform: translateX(46px) scale(.94) rotate(1.6deg); filter: blur(.6px); max-height: 90px; }
+                82% { opacity: 0; transform: translateX(96px) scale(.78) rotate(4deg); filter: blur(3px); max-height: 90px; }
+                100% { opacity: 0; transform: translateX(110px) scale(.7) rotate(5deg); filter: blur(4px); max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; border-width: 0; }
               }
-              .extra-leave-deleting { animation: extra-leave-delete .68s cubic-bezier(.22,1,.36,1) both; overflow: hidden; background: linear-gradient(90deg, rgba(244,63,94,.14), rgba(244,63,94,.04)) !important; border-color: rgba(244,63,94,.45) !important; pointer-events: none; }
-              @keyframes extra-leave-trash { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-14deg) scale(1.18); } 60% { transform: rotate(10deg) scale(1.12); } }
-              .extra-leave-deleting .extra-leave-trash { animation: extra-leave-trash .5s ease-in-out both; }
+              .extra-leave-deleting { position: relative; animation: extra-leave-delete .98s cubic-bezier(.22,1,.36,1) both; overflow: hidden; pointer-events: none; border-color: rgba(244,63,94,.55) !important; box-shadow: 0 10px 28px -12px rgba(244,63,94,.55); }
+              .extra-leave-deleting::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(244,63,94,.30), rgba(244,63,94,.10) 55%, rgba(244,63,94,0)); transform-origin: left center; animation: extra-leave-sweep .98s cubic-bezier(.22,1,.36,1) both; }
+              @keyframes extra-leave-sweep { 0% { transform: scaleX(0); opacity: 1; } 38% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: .35; } }
+              .extra-leave-deleting .extra-leave-text { text-decoration: line-through; text-decoration-color: rgba(225,29,72,.85); text-decoration-thickness: 2px; }
+              @keyframes extra-leave-trash { 0% { transform: rotate(0) scale(1); } 18% { transform: rotate(-16deg) scale(1.35); } 36% { transform: rotate(12deg) scale(1.28); } 55% { transform: rotate(-8deg) scale(1.45); } 100% { transform: rotate(0) scale(1.2); } }
+              .extra-leave-deleting .extra-leave-trash { animation: extra-leave-trash .98s cubic-bezier(.22,1,.36,1) both; background: rgba(244,63,94,.16); }
+              @keyframes extra-leave-badge { 0% { opacity: 0; transform: translateY(4px) scale(.85); } 30% { opacity: 1; transform: translateY(0) scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3px) scale(.92); } }
+              .extra-leave-deleting-badge { animation: extra-leave-badge .98s cubic-bezier(.22,1,.36,1) both; }
+              @media (prefers-reduced-motion: reduce) { .extra-leave-deleting, .extra-leave-deleting::before, .extra-leave-deleting .extra-leave-trash, .extra-leave-deleting-badge { animation-duration: .01s; } }
             `}</style>
             <div className="mt-3 space-y-2 max-h-[240px] overflow-y-auto pr-1">
               {personalLeaves.length === 0 && (
@@ -1138,9 +1157,12 @@ export const UserProfileView: React.FC = () => {
                 <div key={l.id} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${deletingLeaveId === l.id ? 'extra-leave-deleting' : ''} ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'}`}>
                   <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-sm shrink-0"><Sun className="w-4 h-4" /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold">{fmtDay(l.date, isBn)}</p>
-                    {l.reason && <p className="text-[10px] text-slate-400 font-semibold truncate">{l.reason}</p>}
+                    <p className="extra-leave-text text-xs font-extrabold">{fmtDay(l.date, isBn)}</p>
+                    {l.reason && <p className="extra-leave-text text-[10px] text-slate-400 font-semibold truncate">{l.reason}</p>}
                   </div>
+                  {deletingLeaveId === l.id && (
+                    <span className="extra-leave-deleting-badge relative z-10 px-2.5 py-1 rounded-full bg-gradient-to-r from-rose-600 to-red-500 text-white text-[10px] font-extrabold shadow-md shadow-rose-500/30 shrink-0">{isBn ? 'মুছে ফেলা হচ্ছে…' : 'Deleting…'}</span>
+                  )}
                   <button type="button" onClick={() => removeLeave(l.id)} title={isBn ? 'মুছে ফেলুন' : 'Remove'}
                     className="extra-leave-trash p-2 rounded-full text-rose-500 hover:bg-rose-500/10 hover:scale-110 active:scale-90 transition cursor-pointer shrink-0">
                     <Trash2 className="w-4 h-4" />
