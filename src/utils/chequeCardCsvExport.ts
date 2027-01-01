@@ -55,9 +55,11 @@ export const generatePendingSmsText = (
   L.push(`${bn ? 'চেক বই' : 'Cheque Books'}: *${chequeCount}*   ${bn ? 'ডেবিট কার্ড' : 'Debit Cards'}: *${cardCount}*`);
   if (overdueCount > 0) L.push(`*${bn ? '৯০+ দিন অতিক্রান্ত' : 'Over 90 days'}: ${overdueCount}${bn ? 'টি' : ''}*`);
   L.push('━━━━━━━━━━━━━━━━━━━━');
-  withDeadline.forEach(({ item, daysElapsed, daysLeft, deadlineDateObj }, idx) => {
+  // Grouped for easy reading: all pending cheque books first, then debit
+  // cards — never mixed. Numbering restarts within each section.
+  const fmt = (d: Date) => d.toLocaleDateString(bn ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const pushItem = ({ item, daysElapsed, daysLeft, deadlineDateObj }: (typeof withDeadline)[number], idx: number) => {
     const [ry, rm, rd] = item.receivedDate.split('-').map(Number);
-    const fmt = (d: Date) => d.toLocaleDateString(bn ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     const status = daysLeft < 0 ? (bn ? '🔴 মেয়াদ শেষ!' : '🔴 OVERDUE!') : daysLeft <= 7 ? (bn ? `🟠 আর ${daysLeft} দিন বাকি` : `🟠 ${daysLeft} days left`) : (bn ? `🟢 আর ${daysLeft} দিন বাকি` : `🟢 ${daysLeft} days left`);
     L.push('');
     L.push(`${item.type === 'CHEQUE' ? '📘' : '💳'} *${idx + 1}. ${item.type === 'CHEQUE' ? (bn ? 'চেক বই' : 'Cheque Book') : (bn ? 'ডেবিট কার্ড' : 'Debit Card')} — ${status}*`);
@@ -66,7 +68,20 @@ export const generatePendingSmsText = (
     L.push(`${bn ? 'মোবাইল' : 'Mobile'}: ${item.mobileNumber}`);
     L.push(`${bn ? 'গ্রহণ' : 'Received'}: ${fmt(new Date(ry, rm - 1, rd))} (${daysElapsed} ${bn ? 'দিন আগে' : 'days ago'})`);
     L.push(`${bn ? 'শেষ তারিখ' : 'Deadline'}: *${fmt(deadlineDateObj)}*`);
-  });
+  };
+  const chequeItems = withDeadline.filter(({ item }) => item.type === 'CHEQUE');
+  const cardItems = withDeadline.filter(({ item }) => item.type === 'CARD');
+  if (chequeItems.length > 0) {
+    L.push('');
+    L.push(`📘 *${bn ? 'পেন্ডিং চেক বই' : 'Pending Cheque Books'}: ${chequeItems.length}${bn ? 'টি' : ''}*`);
+    chequeItems.forEach(pushItem);
+  }
+  if (cardItems.length > 0) {
+    L.push('');
+    L.push('━━━━━━━━━━━━━━━━━━━━');
+    L.push(`💳 *${bn ? 'পেন্ডিং ডেবিট কার্ড' : 'Pending Debit Cards'}: ${cardItems.length}${bn ? 'টি' : ''}*`);
+    cardItems.forEach(pushItem);
+  }
   L.push('');
   L.push('━━━━━━━━━━━━━━━━━━━━');
   L.push(bn ? '🙏 অনুগ্রহ করে দ্রুত সংগ্রহের ব্যবস্থা করুন।' : '🙏 Please arrange collection soon.');
