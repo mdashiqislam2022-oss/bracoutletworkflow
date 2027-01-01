@@ -130,7 +130,7 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
      season (Jun–Aug);
    - one random variant per visit (never all at once): floating
      hearts, sunglasses on sunny days, eating bamboo, music
-     notes, a butterfly landing on its nose, reading a book, a
+     notes, a butterfly landing on its nose, a
      colourful cap, soap bubbles, a Bangladesh flag on Victory
      Day, a camera flash, ice cream in the heat, a kite in the
      afternoon, a flower garland, or a balloon that
@@ -149,7 +149,7 @@ const CalendarPage: React.FC<{ date: Date; isBn: boolean; curl?: number; torn?: 
    present on the user record), and occasional fun lines. */
 const PANDA_ANIMATION_MS = 13000;
 type PandaVariant = 'none' | 'flower' | 'balloon' | 'hearts' | 'sunglasses'
-  | 'bamboo' | 'music' | 'butterfly' | 'book' | 'cap' | 'bubbles' | 'flag'
+  | 'bamboo' | 'music' | 'butterfly' | 'cap' | 'bubbles' | 'flag'
   | 'camera' | 'icecream' | 'kite' | 'garland' | 'balloonPop';
 type PandaMessageKind = 'welcome' | 'birthday' | 'festive' | 'holiday' | 'monthStart'
   | 'sleepy' | 'notice' | 'pending' | 'congrats' | 'weekly' | 'break'
@@ -303,7 +303,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
           ? [['none', 1.5], ['hearts', 1], ['music', 1], ['bubbles', 1]]
           : [
             ['none', 1.2], ['flower', 1], ['balloon', 0.9], ['hearts', 1],
-            ['bamboo', 1], ['music', 1], ['butterfly', 1], ['book', 1],
+            ['bamboo', 1], ['music', 1], ['butterfly', 1],
             ['cap', 0.9], ['bubbles', 1], ['camera', 0.9],
             ['garland', 0.9], ['balloonPop', 0.8],
             ...(sunny ? [['sunglasses', 1.2] as [PandaVariant, number]] : []),
@@ -439,7 +439,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
                               : messageKind === 'askWork'
                                 ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
                                 : `${timeGreeting}${messageData.includeName && firstName ? `, ${firstName}` : ''}!`;
-  const holding = rainyUmbrella || ['flower', 'balloon', 'balloonPop', 'bamboo', 'icecream', 'flag', 'kite', 'book', 'camera'].includes(variant);
+  const holding = rainyUmbrella || ['flower', 'balloon', 'balloonPop', 'bamboo', 'icecream', 'flag', 'kite', 'camera'].includes(variant);
 
   return (
     <svg key={runId} aria-hidden="true" viewBox="0 0 140 108" className={`${leanPaused ? 'calendar-panda-lean-paused ' : ''}animate-calendar-panda-body pointer-events-none absolute left-0 top-[-4px] h-[108px] w-[140px] overflow-visible drop-shadow-[0_4px_6px_rgba(0,0,0,0.16)]`}>
@@ -529,15 +529,6 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
             </g>
           </>
         )}
-        {/* bamboo stalk nibbled while leaning */}
-        {variant === 'bamboo' && (
-          <g className="animate-calendar-panda-bamboo">
-            <path d="M84 90 L100 56" stroke="#65A30D" strokeWidth="6" strokeLinecap="round" />
-            <path d="M89.5 78 L93.5 80 M94.5 67 L98.5 69" stroke="#3F6212" strokeWidth="2" strokeLinecap="round" />
-            <path d="M99 58 Q88 50 84 40 Q95 44 99 58 Z" fill="#22C55E" />
-            <path d="M100 56 Q104 44 112 38 Q110 50 100 56 Z" fill="#4ADE80" />
-          </g>
-        )}
         {/* ice cream on a hot day */}
         {variant === 'icecream' && (
           <g>
@@ -611,6 +602,36 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
           </g>
         </>
       )}
+      {/* bamboo held up to the mouth and eaten while leaning:
+          drawn in front of the head so the tip clearly reaches
+          the mouth; the carry swing mirrors the left arm, then
+          the stalk bobs with each bite and the jaw chews */}
+      {variant === 'bamboo' && (
+        <>
+          <g className="animate-calendar-panda-bamboo-carry">
+            <g className="animate-calendar-panda-bamboo-bite">
+              <path d="M84 90 L105 61" stroke="#65A30D" strokeWidth="7" strokeLinecap="round" />
+              <path d="M87.5 86.5 L102.5 64" stroke="#A3E635" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+              <path d="M88.9 78.1 L93.8 81.6 M94.2 70.8 L99 74.4 M98.8 64.4 L103.6 68" stroke="#3F6212" strokeWidth="2" strokeLinecap="round" />
+              <path d="M100 64 Q88 63 81 54 Q93 53 100 64 Z" fill="#22C55E" />
+              <path d="M102 62 Q96 52 97 43 Q105 50 102 62 Z" fill="#4ADE80" />
+              <ellipse cx="105" cy="61" rx="3.4" ry="2.3" fill="#D9F99D" stroke="#3F6212" strokeWidth="0.8" transform="rotate(-54 105 61)" />
+            </g>
+          </g>
+          <g className="animate-calendar-panda-bamboo-mouth">
+            <g className="animate-calendar-panda-bamboo-chew">
+              <ellipse cx="105" cy="56.5" rx="5" ry="3.7" fill="#7F1D2D" />
+              <ellipse cx="105" cy="58.2" rx="3" ry="1.8" fill="#F9A8B8" />
+              <path d="M101.3 53.9 L108.7 53.9 L107.6 56.4 L102.4 56.4 Z" fill="#FFFFFF" />
+            </g>
+            <g className="animate-calendar-panda-bamboo-crumbs" fill="#65A30D">
+              <circle cx="99" cy="60" r="1.5" />
+              <circle cx="103" cy="61.5" r="1.2" fill="#84CC16" />
+              <circle cx="96.5" cy="58.5" r="1.1" fill="#4ADE80" />
+            </g>
+          </g>
+        </>
+      )}
       {/* sunglasses on a sunny day */}
       {variant === 'sunglasses' && (
         <g>
@@ -666,15 +687,6 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
           <ellipse cx="124" cy="88" rx="3.4" ry="2.6" fill="#F9A8B8" opacity="0.9" />
         </g>
       </g>
-      {/* small open book read while leaning */}
-      {variant === 'book' && (
-        <g>
-          <path d="M105 72 Q92 65 80 69 L80 90 Q92 86 105 92 Q118 86 130 90 L130 69 Q118 65 105 72 Z" fill="#FFFFFF" stroke="#0F766E" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M105 72 L105 92" stroke="#99F6E4" strokeWidth="2" />
-          <path d="M85 74 Q94 71 101 75 M85 80 Q94 77 101 81 M85 86 Q94 83 101 87 M109 75 Q116 71 125 74 M109 81 Q116 77 125 80 M109 87 Q116 83 125 86" fill="none" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" />
-          <path className="animate-calendar-panda-book-page" d="M105 72 Q118 65 130 69 L130 90 Q118 86 105 92 Z" fill="#F0FDF9" opacity="0.85" />
-        </g>
-      )}
       {/* little camera with a flash burst */}
       {variant === 'camera' && (
         <g>

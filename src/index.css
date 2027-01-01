@@ -437,7 +437,10 @@ input[type='number'] {
 .calendar-panda-lean-paused .animate-calendar-panda-zzz,
 .calendar-panda-lean-paused .animate-calendar-panda-stars,
 .calendar-panda-lean-paused .animate-calendar-panda-butterfly-wing,
-.calendar-panda-lean-paused .animate-calendar-panda-butterfly-wing-r {
+.calendar-panda-lean-paused .animate-calendar-panda-butterfly-wing-r,
+.calendar-panda-lean-paused .animate-calendar-panda-bamboo-bite,
+.calendar-panda-lean-paused .animate-calendar-panda-bamboo-chew,
+.calendar-panda-lean-paused .animate-calendar-panda-bamboo-crumbs {
   animation-play-state: running !important;
 }
 /* stepping legs: swing alternately only while walking in/out,
@@ -756,32 +759,63 @@ input[type='number'] {
   transform-origin: 86px 88px;
   animation: calendar-panda-kite 13s ease-in-out 1 forwards;
 }
-/* bamboo nibbles: tiny happy bobs while leaning */
-@keyframes calendar-panda-bamboo {
-  0%, 28% { transform: rotate(0deg); }
-  33% { transform: rotate(-2.6deg); }
-  37% { transform: rotate(0.6deg); }
-  41% { transform: rotate(-2.6deg); }
-  45% { transform: rotate(0.6deg); }
-  49% { transform: rotate(-2.2deg); }
-  54%, 100% { transform: rotate(0deg); }
+/* bamboo eating: the carry swing mirrors the left arm so the
+   stalk tip lands in the mouth while leaning, then the stalk
+   bobs with each bite, the jaw chews and crumbs fall */
+@keyframes calendar-panda-bamboo-carry {
+  0%, 6% { transform: rotate(0deg); }
+  11% { transform: rotate(6deg); }
+  16% { transform: rotate(-6deg); }
+  21% { transform: rotate(4deg); }
+  24% { transform: rotate(0deg); }
+  29%, 53% { transform: rotate(-24deg); }
+  57%, 73% { transform: rotate(-10deg); }
+  78% { transform: rotate(6deg); }
+  84% { transform: rotate(-6deg); }
+  90% { transform: rotate(3deg); }
+  96%, 100% { transform: rotate(0deg); }
 }
-.animate-calendar-panda-bamboo {
+.animate-calendar-panda-bamboo-carry {
+  transform-box: view-box;
+  transform-origin: 91px 63px;
+  animation: calendar-panda-bamboo-carry 13s ease-in-out 1 forwards;
+  will-change: transform;
+}
+@keyframes calendar-panda-bamboo-bite {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30% { transform: rotate(-2.4deg) translateY(-1.2px); }
+  55% { transform: rotate(0.8deg) translateY(0.4px); }
+  80% { transform: rotate(-1.8deg) translateY(-0.9px); }
+}
+.animate-calendar-panda-bamboo-bite {
   transform-box: view-box;
   transform-origin: 86px 88px;
-  animation: calendar-panda-bamboo 13s ease-in-out 1 forwards;
+  animation: calendar-panda-bamboo-bite 0.9s ease-in-out infinite;
 }
-/* book page turns softly once while reading */
-@keyframes calendar-panda-book-page {
-  0%, 38% { transform: scaleX(1); opacity: 0.85; }
-  44% { transform: scaleX(0.12); opacity: 0.5; }
-  50%, 100% { transform: scaleX(1); opacity: 0.85; }
+/* chewing mouth only while leaning and eating */
+@keyframes calendar-panda-bamboo-mouth {
+  0%, 27% { opacity: 0; }
+  30%, 53% { opacity: 1; }
+  56%, 100% { opacity: 0; }
 }
-.animate-calendar-panda-book-page {
+.animate-calendar-panda-bamboo-mouth { animation: calendar-panda-bamboo-mouth 13s ease 1 forwards; }
+@keyframes calendar-panda-bamboo-chew {
+  0%, 100% { transform: scaleY(0.55); }
+  35% { transform: scaleY(1.15); }
+  60% { transform: scaleY(0.7); }
+  82% { transform: scaleY(1.05); }
+}
+.animate-calendar-panda-bamboo-chew {
   transform-box: view-box;
-  transform-origin: 105px 82px;
-  animation: calendar-panda-book-page 13s ease-in-out 1 forwards;
+  transform-origin: 105px 54px;
+  animation: calendar-panda-bamboo-chew 0.9s ease-in-out infinite;
 }
+@keyframes calendar-panda-bamboo-crumbs {
+  0% { opacity: 0; transform: translateY(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(7px); }
+}
+.animate-calendar-panda-bamboo-crumbs { animation: calendar-panda-bamboo-crumbs 0.9s ease-in infinite; }
 /* camera flash bursts twice while leaning */
 @keyframes calendar-panda-camera-flash {
   0%, 36% { opacity: 0; transform: scale(0.5); }
@@ -846,8 +880,11 @@ input[type='number'] {
   .animate-calendar-panda-butterfly-wing-r,
   .animate-calendar-panda-flag,
   .animate-calendar-panda-kite,
-  .animate-calendar-panda-bamboo,
-  .animate-calendar-panda-book-page,
+  .animate-calendar-panda-bamboo-carry,
+  .animate-calendar-panda-bamboo-bite,
+  .animate-calendar-panda-bamboo-mouth,
+  .animate-calendar-panda-bamboo-chew,
+  .animate-calendar-panda-bamboo-crumbs,
   .animate-calendar-panda-camera-flash,
   .animate-calendar-panda-balloon-pop,
   .animate-calendar-panda-pop-burst {
