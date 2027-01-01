@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   X,
@@ -111,6 +111,24 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
   const [customLeafInput, setCustomLeafInput] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const handleClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 210);
+  };
+
+  useEffect(() => {
+    if (isOpen) setIsClosing(false);
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -164,7 +182,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
     }
   }, [isOpen, initialType, editingChequeCardEntry]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !isClosing) return null;
 
   // Auto calculate end CCH number if user enters start CCH number
   const handleStartCchChange = (startVal: string) => {
@@ -257,7 +275,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
       });
     }
 
-    onClose();
+    handleClose();
   };
 
   const handleCardSubmit = (e: React.FormEvent) => {
@@ -286,106 +304,109 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
       });
     }
 
-    onClose();
+    handleClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150">
+    <div
+      className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm ${isClosing ? 'entry-backdrop-closing' : 'entry-backdrop'}`}
+      onClick={handleClose}
+    >
+      <style>{`
+        @keyframes entry-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes entry-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes entry-panel-in {
+          0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+          60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes entry-panel-out {
+          from { opacity: 1; transform: translateY(0) scale(1); }
+          to { opacity: 0; transform: translateY(14px) scale(0.96); }
+        }
+        .entry-backdrop { animation: entry-backdrop-in 0.22s ease-out both; }
+        .entry-backdrop-closing { animation: entry-backdrop-out 0.21s ease-in both; }
+        .entry-panel { animation: entry-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+        .entry-panel-closing { animation: entry-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+        @media (prefers-reduced-motion: reduce) {
+          .entry-backdrop, .entry-backdrop-closing, .entry-panel, .entry-panel-closing { animation-duration: 0.01s; }
+        }
+      `}</style>
       <div
-        className={`w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden transition-all flex flex-col max-h-[92vh] ${
+        onClick={(e) => e.stopPropagation()}
+        className={`w-full max-w-lg rounded-[26px] border shadow-2xl overflow-hidden flex flex-col max-h-[92vh] ${isClosing ? 'entry-panel-closing' : 'entry-panel'} ${
           isDark
             ? 'bg-[#0F3330] border-slate-700 text-white'
             : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
         {/* Header */}
-        <div
-          className={`px-6 py-4 border-b flex items-center justify-between shrink-0 ${
-            isDark ? 'border-slate-700/80 bg-slate-800/60' : 'border-slate-200 bg-[#F4FAF8]'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            {selectedType !== 'CHOICE' && (
-              <button
-                onClick={() => setSelectedType('CHOICE')}
-                className={`p-1.5 rounded-xl border transition-colors cursor-pointer mr-1 ${
-                  isDark
-                    ? 'border-slate-700 hover:bg-slate-700 text-slate-300'
-                    : 'border-slate-300 hover:bg-slate-200 text-slate-800 bg-white'
-                }`}
-                title={isBn ? 'নির্বাচনে ফিরে যান' : 'Go back to selection'}
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            )}
-
-            <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold ${
-                selectedType === 'CARD'
-                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/20'
-                  : selectedType === 'CHEQUE'
-                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/20'
-                  : isDark
-                  ? 'bg-slate-700 text-slate-200'
-                  : 'bg-slate-200 text-slate-800'
-              }`}
-            >
-              {selectedType === 'CARD' ? (
-                <CreditCard className="w-5 h-5" />
-              ) : selectedType === 'CHEQUE' ? (
-                <BookOpen className="w-5 h-5" />
-              ) : (
-                <Layers className="w-5 h-5" />
+        <div className="relative bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 text-white overflow-hidden shrink-0">
+          <div className="absolute -right-8 -top-10 w-32 h-32 rounded-full bg-white/10" />
+          <div className="absolute right-16 -bottom-12 w-24 h-24 rounded-full bg-white/10" />
+          <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {selectedType !== 'CHOICE' && (
+                <button
+                  onClick={() => setSelectedType('CHOICE')}
+                  className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  title={isBn ? 'নির্বাচনে ফিরে যান' : 'Go back to selection'}
+                  aria-label={isBn ? 'নির্বাচনে ফিরে যান' : 'Go back to selection'}
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
               )}
-            </div>
-
-            <div>
-              <h2
-                className={`text-base font-black tracking-tight ${
-                  isDark ? 'text-white' : 'text-slate-900'
-                }`}
-              >
-                {selectedType === 'CHOICE'
-                  ? isBn
-                    ? 'তথ্য এন্ট্রি নির্বাচন করুন'
-                    : 'Select Entry Type'
-                  : selectedType === 'CHEQUE'
-                  ? isEditing
+              <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                {selectedType === 'CARD' ? (
+                  <CreditCard className="w-5 h-5" />
+                ) : selectedType === 'CHEQUE' ? (
+                  <BookOpen className="w-5 h-5" />
+                ) : (
+                  <Layers className="w-5 h-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-100">
+                  {selectedType === 'CARD'
+                    ? isBn ? 'ডেবিট কার্ড' : 'Debit Card'
+                    : selectedType === 'CHEQUE'
+                    ? isBn ? 'চেক বই' : 'Cheque Book'
+                    : isBn ? 'তথ্য এন্ট্রি' : 'Data Entry'}
+                </p>
+                <h2 className="text-base font-black leading-tight truncate">
+                  {selectedType === 'CHOICE'
                     ? isBn
-                      ? 'চেক বইয়ের তথ্য পরিবর্তন করুন'
-                      : 'Edit Cheque Book Entry'
+                      ? 'তথ্য এন্ট্রি নির্বাচন করুন'
+                      : 'Select Entry Type'
+                    : selectedType === 'CHEQUE'
+                    ? isEditing
+                      ? isBn
+                        ? 'চেক বইয়ের তথ্য পরিবর্তন করুন'
+                        : 'Edit Cheque Book Entry'
+                      : isBn
+                      ? 'চেক বই তথ্য এন্ট্রি'
+                      : 'Cheque Book Entry'
+                    : isEditing
+                    ? isBn
+                      ? 'ডেবিট কার্ডের তথ্য পরিবর্তন করুন'
+                      : 'Edit Debit Card Entry'
                     : isBn
-                    ? 'চেক বই তথ্য এন্ট্রি'
-                    : 'Cheque Book Entry'
-                  : isEditing
-                  ? isBn
-                    ? 'ডেবিট কার্ডের তথ্য পরিবর্তন করুন'
-                    : 'Edit Debit Card Entry'
-                  : isBn
-                  ? 'ডেবিট কার্ড তথ্য এন্ট্রি'
-                  : 'Debit Card Entry'}
-              </h2>
-              <p
-                className={`text-xs font-bold ${
-                  isDark ? 'text-slate-400' : 'text-slate-600'
-                }`}
-              >
-                {currentUser?.outletName || 'Motijheel Commercial SME Outlet'}
-              </p>
+                    ? 'ডেবিট কার্ড তথ্য এন্ট্রি'
+                    : 'Debit Card Entry'}
+                </h2>
+                <p className="text-[11px] text-emerald-50/90 mt-0.5 truncate">
+                  {currentUser?.outletName || 'Motijheel Commercial SME Outlet'}
+                </p>
+              </div>
             </div>
+            <button
+              onClick={handleClose}
+              aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
+              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-
-          <button
-            onClick={onClose}
-            aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              isDark
-                ? 'hover:bg-slate-700 text-slate-400 hover:text-white'
-                : 'hover:bg-slate-200 text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Modal Body */}
@@ -789,7 +810,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={isEditing ? onClose : () => setSelectedType('CHOICE')}
+                  onClick={isEditing ? handleClose : () => setSelectedType('CHOICE')}
                   className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-colors cursor-pointer ${
                     isDark
                       ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
@@ -1075,7 +1096,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={isEditing ? onClose : () => setSelectedType('CHOICE')}
+                  onClick={isEditing ? handleClose : () => setSelectedType('CHOICE')}
                   className={`px-4 py-2.5 rounded-xl text-xs font-extrabold border transition-colors cursor-pointer ${
                     isDark
                       ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
