@@ -666,6 +666,142 @@ input[type='number'] {
   transform-origin: 86px 90px;
   animation: calendar-panda-umbrella 13s ease-in-out 1 forwards;
 }
+/* floating hearts / music notes / soap bubbles drift up in
+   soft staggered pulses while the panda leans and smiles */
+@keyframes calendar-panda-float-a {
+  0%, 27% { opacity: 0; transform: translateY(6px); }
+  33% { opacity: 1; transform: translateY(0); }
+  42% { opacity: 0.55; transform: translateY(-7px); }
+  50% { opacity: 1; transform: translateY(-3px); }
+  56%, 100% { opacity: 0; transform: translateY(-11px); }
+}
+@keyframes calendar-panda-float-b {
+  0%, 30% { opacity: 0; transform: translateY(6px); }
+  37% { opacity: 1; transform: translateY(-1px); }
+  46% { opacity: 0.55; transform: translateY(-8px); }
+  53% { opacity: 1; transform: translateY(-4px); }
+  59%, 100% { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes calendar-panda-float-c {
+  0%, 34% { opacity: 0; transform: translateY(5px); }
+  41% { opacity: 1; transform: translateY(-1px); }
+  49% { opacity: 0.6; transform: translateY(-7px); }
+  56%, 100% { opacity: 0; transform: translateY(-11px); }
+}
+.animate-calendar-panda-float-a { animation: calendar-panda-float-a 13s ease 1 forwards; }
+.animate-calendar-panda-float-b { animation: calendar-panda-float-b 13s ease 1 forwards; }
+.animate-calendar-panda-float-c { animation: calendar-panda-float-c 13s ease 1 forwards; }
+/* butterfly flutters in from the right, lands on the nose for
+   the lean, then flutters away before the goodbye wave */
+@keyframes calendar-panda-butterfly {
+  0%, 24% { opacity: 0; transform: translate3d(46px, -26px, 0); }
+  28% { opacity: 1; transform: translate3d(24px, -16px, 0); }
+  31% { transform: translate3d(8px, -6px, 0); }
+  34%, 52% { opacity: 1; transform: translate3d(0, 0, 0); }
+  55% { transform: translate3d(16px, -14px, 0); }
+  59%, 100% { opacity: 0; transform: translate3d(44px, -30px, 0); }
+}
+.animate-calendar-panda-butterfly { animation: calendar-panda-butterfly 13s ease-in-out 1 forwards; will-change: transform, opacity; }
+@keyframes calendar-panda-butterfly-wing {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.45); }
+}
+.animate-calendar-panda-butterfly-wing,
+.animate-calendar-panda-butterfly-wing-r {
+  transform-box: view-box;
+  animation: calendar-panda-butterfly-wing 0.55s ease-in-out infinite;
+}
+.animate-calendar-panda-butterfly-wing { transform-origin: 105px 47px; }
+.animate-calendar-panda-butterfly-wing-r { transform-origin: 105px 47px; animation-delay: 0.05s; }
+/* Bangladesh flag ripples gently from its pole */
+@keyframes calendar-panda-flag {
+  0%, 100% { transform: rotate(0deg) skewY(0deg); }
+  20% { transform: rotate(2.4deg) skewY(2deg); }
+  40% { transform: rotate(-1.6deg) skewY(-2deg); }
+  60% { transform: rotate(2.4deg) skewY(2deg); }
+  80% { transform: rotate(-1.2deg) skewY(-1.4deg); }
+}
+.animate-calendar-panda-flag {
+  transform-box: view-box;
+  transform-origin: 72px 35px;
+  animation: calendar-panda-flag 13s ease-in-out 1 forwards;
+}
+/* kite sways on its string from the paw */
+@keyframes calendar-panda-kite {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(3deg); }
+  38% { transform: rotate(-2.6deg); }
+  58% { transform: rotate(3deg); }
+  78% { transform: rotate(-2deg); }
+}
+.animate-calendar-panda-kite {
+  transform-box: view-box;
+  transform-origin: 86px 88px;
+  animation: calendar-panda-kite 13s ease-in-out 1 forwards;
+}
+/* bamboo nibbles: tiny happy bobs while leaning */
+@keyframes calendar-panda-bamboo {
+  0%, 28% { transform: rotate(0deg); }
+  33% { transform: rotate(-2.6deg); }
+  37% { transform: rotate(0.6deg); }
+  41% { transform: rotate(-2.6deg); }
+  45% { transform: rotate(0.6deg); }
+  49% { transform: rotate(-2.2deg); }
+  54%, 100% { transform: rotate(0deg); }
+}
+.animate-calendar-panda-bamboo {
+  transform-box: view-box;
+  transform-origin: 86px 88px;
+  animation: calendar-panda-bamboo 13s ease-in-out 1 forwards;
+}
+/* book page turns softly once while reading */
+@keyframes calendar-panda-book-page {
+  0%, 38% { transform: scaleX(1); opacity: 0.85; }
+  44% { transform: scaleX(0.12); opacity: 0.5; }
+  50%, 100% { transform: scaleX(1); opacity: 0.85; }
+}
+.animate-calendar-panda-book-page {
+  transform-box: view-box;
+  transform-origin: 105px 82px;
+  animation: calendar-panda-book-page 13s ease-in-out 1 forwards;
+}
+/* camera flash bursts twice while leaning */
+@keyframes calendar-panda-camera-flash {
+  0%, 36% { opacity: 0; transform: scale(0.5); }
+  38% { opacity: 1; transform: scale(1.25); }
+  41%, 45% { opacity: 0; transform: scale(0.6); }
+  47% { opacity: 1; transform: scale(1.25); }
+  50%, 100% { opacity: 0; transform: scale(0.6); }
+}
+.animate-calendar-panda-camera-flash {
+  transform-box: view-box;
+  transform-origin: 132px 62px;
+  animation: calendar-panda-camera-flash 13s ease 1 forwards;
+}
+/* surprise balloon: sways like the normal balloon, then pops
+   mid-lean with a little burst */
+@keyframes calendar-panda-balloon-pop {
+  0% { transform: rotate(0deg); opacity: 1; }
+  15% { transform: rotate(3deg); opacity: 1; }
+  30% { transform: rotate(-3deg); opacity: 1; }
+  43% { transform: rotate(2deg) scale(1.06); opacity: 1; }
+  44.5%, 100% { transform: rotate(2deg) scale(1.3); opacity: 0; }
+}
+.animate-calendar-panda-balloon-pop {
+  transform-box: view-box;
+  transform-origin: 86px 88px;
+  animation: calendar-panda-balloon-pop 13s ease-in-out 1 forwards;
+}
+@keyframes calendar-panda-pop-burst {
+  0%, 43.5% { opacity: 0; transform: scale(0.4); }
+  45% { opacity: 1; transform: scale(1.15); }
+  50%, 100% { opacity: 0; transform: scale(1.45) translateY(4px); }
+}
+.animate-calendar-panda-pop-burst {
+  transform-box: view-box;
+  transform-origin: 64px 32px;
+  animation: calendar-panda-pop-burst 13s ease 1 forwards;
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-calendar-tear,
   .animate-calendar-stub,
@@ -684,7 +820,20 @@ input[type='number'] {
   .animate-calendar-panda-zzz,
   .animate-calendar-panda-stars,
   .animate-calendar-panda-balloon,
-  .animate-calendar-panda-umbrella {
+  .animate-calendar-panda-umbrella,
+  .animate-calendar-panda-float-a,
+  .animate-calendar-panda-float-b,
+  .animate-calendar-panda-float-c,
+  .animate-calendar-panda-butterfly,
+  .animate-calendar-panda-butterfly-wing,
+  .animate-calendar-panda-butterfly-wing-r,
+  .animate-calendar-panda-flag,
+  .animate-calendar-panda-kite,
+  .animate-calendar-panda-bamboo,
+  .animate-calendar-panda-book-page,
+  .animate-calendar-panda-camera-flash,
+  .animate-calendar-panda-balloon-pop,
+  .animate-calendar-panda-pop-burst {
     animation: none !important;
   }
   .animate-calendar-panda-body {
