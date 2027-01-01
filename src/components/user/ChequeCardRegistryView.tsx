@@ -106,6 +106,20 @@ export const ChequeCardRegistryView: React.FC = () => {
 
      // Delivery prompt modal state
   const [deliveryDatePromptId, setDeliveryDatePromptId] = useState<string | null>(null);
+  const [isDeliveryPopupClosing, setIsDeliveryPopupClosing] = useState<boolean>(false);
+  const closeDeliveryPopup = () => {
+    if (isDeliveryPopupClosing) return;
+    setIsDeliveryPickerOpen(false);
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDeliveryDatePromptId(null);
+      return;
+    }
+    setIsDeliveryPopupClosing(true);
+    window.setTimeout(() => {
+      setDeliveryDatePromptId(null);
+      setIsDeliveryPopupClosing(false);
+    }, 210);
+  };
   const [customDeliveryDate, setCustomDeliveryDate] = useState<string>(todayStr);
   const [deliveryCardNumber, setDeliveryCardNumber] = useState<string>('');
   const [deliveryCvv, setDeliveryCvv] = useState<string>('');
@@ -669,8 +683,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
     setDeliveryCardNumber('');
     setDeliveryCvv('');
-    setDeliveryDatePromptId(null);
-    setIsDeliveryPickerOpen(false);
+    closeDeliveryPopup();
 
     setToast({
       message: isBn ? 'ডেলিভারির তারিখসহ ডেলিভার্ড হিসেবে চিহ্নিত করা হয়েছে!' : 'Marked as Delivered with delivery date recorded!',
@@ -2163,9 +2176,30 @@ export const ChequeCardRegistryView: React.FC = () => {
 
       {/* Quick Delivery Date Confirmation Prompt Modal */}
       {deliveryDatePromptId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div onClick={closeDeliveryPopup} className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs no-print ${isDeliveryPopupClosing ? 'delivery-backdrop-closing' : 'delivery-backdrop'}`}>
+          <style>{`
+            @keyframes delivery-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes delivery-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes delivery-panel-in {
+              0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+              60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+              100% { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes delivery-panel-out {
+              from { opacity: 1; transform: translateY(0) scale(1); }
+              to { opacity: 0; transform: translateY(14px) scale(0.96); }
+            }
+            .delivery-backdrop { animation: delivery-backdrop-in 0.22s ease-out both; }
+            .delivery-backdrop-closing { animation: delivery-backdrop-out 0.21s ease-in both; }
+            .delivery-panel { animation: delivery-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+            .delivery-panel-closing { animation: delivery-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+            @media (prefers-reduced-motion: reduce) {
+              .delivery-backdrop, .delivery-backdrop-closing, .delivery-panel, .delivery-panel-closing { animation-duration: 0.01s; }
+            }
+          `}</style>
           <div
-            className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 transition-all ${
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 ${isDeliveryPopupClosing ? 'delivery-panel-closing' : 'delivery-panel'} ${
               isDark
                 ? 'bg-[#0F3330] border-slate-700 text-white'
                 : 'bg-white border-slate-200 text-slate-900'
@@ -2291,7 +2325,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
-                onClick={() => setDeliveryDatePromptId(null)}
+                onClick={closeDeliveryPopup}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   isDark
                     ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
