@@ -962,3 +962,43 @@ input[type='number'] {
 @media (prefers-reduced-motion: reduce) {
   .registry-row-deleting > td, .registry-row-deleting > td > * { animation-duration: 0.01s !important; }
 }
+
+/* User portal: section switch transition — the incoming page glides in
+   from the direction of travel in the sidebar (down the list rises from
+   below-right, up the list settles from above-left) on one continuous
+   easing curve, transform/opacity only so it stays smooth. Fill is
+   backwards only, so no transform lingers afterwards to trap fixed
+   popups inside the page. */
+@keyframes section-enter-down {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 20px, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes section-enter-up {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, -16px, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.animate-section-enter-down {
+  animation: section-enter-down 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: top center;
+}
+.animate-section-enter-up {
+  animation: section-enter-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-section-enter-down, .animate-section-enter-up {
+    animation-duration: 0.01s !important;
+  }
+}

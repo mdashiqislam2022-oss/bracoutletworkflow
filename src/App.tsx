@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AuthPage } from './components/auth/AuthPage';
 import { Header } from './components/common/Header';
@@ -35,6 +35,24 @@ import { isSectionEnabled, firstEnabledSection } from './utils/sectionAccess';
 const MainLayout: React.FC = () => {
    const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin, currentUser, sectionAccess } = useApp();
   const isDark = userPreferences.theme === 'dark';
+
+  // User-portal section transition: remember the previous section so the new
+  // page can glide in from the direction of travel in the sidebar list
+  // (down the list = rises from below, up the list = settles from above).
+  const userSectionOrder = [
+    'dashboard', 'cheque_cards', 'loan_accounts', 'denomination_segregation',
+    'cash_transfer', 'supporting', 'courier_section', 'note_rule', 'profile', 'settings',
+  ];
+  const prevNavTabRef = useRef(activeNavTab);
+  const prevSectionIndex = userSectionOrder.indexOf(prevNavTabRef.current);
+  const nextSectionIndex = userSectionOrder.indexOf(activeNavTab);
+  const sectionEnterClass =
+    prevSectionIndex >= 0 && nextSectionIndex >= 0 && nextSectionIndex < prevSectionIndex
+      ? 'animate-section-enter-up'
+      : 'animate-section-enter-down';
+  useEffect(() => {
+    prevNavTabRef.current = activeNavTab;
+  }, [activeNavTab]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -175,7 +193,13 @@ const MainLayout: React.FC = () => {
         <div className="flex-1 flex flex-col min-w-0">
           <Header />
           <main className="flex-1 min-w-0">
-            {renderActiveView()}
+            {authMode === 'USER' ? (
+              <div key={activeNavTab} className={sectionEnterClass}>
+                {renderActiveView()}
+              </div>
+            ) : (
+              renderActiveView()
+            )}
           </main>
         </div>
       </div>
