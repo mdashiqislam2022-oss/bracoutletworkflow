@@ -1,10 +1,11 @@
 import React, { useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import {
   Building2, Mail, Phone, Camera, Save, Upload, Image as ImageIcon, ExternalLink,
   MessageCircle, Instagram, Facebook, ShieldCheck, Award, BadgeCheck, MapPin,
   Droplets, Clock, User, Share2, Landmark, Copy, Check, Sparkles, Briefcase,
-  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass
+  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass, X, CalendarPlus
 } from 'lucide-react';
 import { CustomDatePicker } from '../common/CustomDatePicker';
 import { t } from '../../utils/translations';
@@ -137,6 +138,8 @@ export const UserProfileView: React.FC = () => {
   const [personalLeaves, setPersonalLeaves] = useState<{ id: string; date: string; reason?: string }[]>(currentUser?.personalLeaves || []);
   const [newLeaveDate, setNewLeaveDate] = useState(new Date().toISOString().slice(0, 10));
   const [newLeaveReason, setNewLeaveReason] = useState('');
+  const [showLeavePopup, setShowLeavePopup] = useState(false);
+  const [closingLeavePopup, setClosingLeavePopup] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   if (!currentUser) return null;
@@ -297,6 +300,17 @@ export const UserProfileView: React.FC = () => {
     saveLeaves([...personalLeaves, { id: `leave-${Date.now()}`, date: newLeaveDate, reason: newLeaveReason.trim() || undefined }]
       .sort((a, b) => b.date.localeCompare(a.date)));
     setNewLeaveReason('');
+    closeLeavePopup();
+  };
+  const openLeavePopup = () => {
+    setNewLeaveDate(new Date().toISOString().slice(0, 10));
+    setNewLeaveReason('');
+    setClosingLeavePopup(false);
+    setShowLeavePopup(true);
+  };
+  const closeLeavePopup = () => {
+    setClosingLeavePopup(true);
+    window.setTimeout(() => { setShowLeavePopup(false); setClosingLeavePopup(false); }, 210);
   };
   const removeLeave = (id: string) => saveLeaves(personalLeaves.filter((l) => l.id !== id));
 
@@ -815,14 +829,15 @@ export const UserProfileView: React.FC = () => {
           <div>
             <h4 className={`text-xs font-extrabold uppercase tracking-wider mb-2.5 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{isBn ? 'আমার অতিরিক্ত ছুটি যোগ করুন' : 'Add My Extra Leave'}</h4>
             <div className={`rounded-[22px] border p-4 ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-amber-50/70 border-amber-100'}`}>
-              <label className={`${labelCls} block mb-1.5`}>{isBn ? 'ছুটির তারিখ' : 'Leave Date'}</label>
-              <CustomDatePicker value={newLeaveDate} isDark={isDark} label="" onChange={setNewLeaveDate} />
-              <label className={`${labelCls} block mt-3 mb-1.5`}>{isBn ? 'কারণ (ঐচ্ছিক)' : 'Reason (optional)'}</label>
-              <input type="text" value={newLeaveReason} onChange={(e) => setNewLeaveReason(e.target.value)}
-                placeholder={isBn ? 'যেমন: ব্যক্তিগত কাজ, অসুস্থতা…' : 'e.g. Personal work, sickness…'}
-                className={inputCls()} />
-              <button type="button" onClick={addLeave}
-                className="mt-3.5 w-full px-5 py-3 rounded-full font-extrabold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer transition hover:brightness-110 hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md shrink-0"><CalendarPlus className="w-5 h-5" /></span>
+                <div className="min-w-0">
+                  <p className={`text-sm font-extrabold leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>{isBn ? 'নিজের অতিরিক্ত ছুটি এখানে যোগ করুন' : 'Add your extra leave here'}</p>
+                  <p className="text-[11px] text-slate-400 font-semibold mt-0.5">{isBn ? 'বাটনে ক্লিক করলে তারিখ ও কারণ দিয়ে ছুটি সেভ করতে পারবেন।' : 'Tap the button to save a leave with its date and reason.'}</p>
+                </div>
+              </div>
+              <button type="button" onClick={openLeavePopup}
+                className="mt-4 w-full px-5 py-3 rounded-full font-extrabold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer transition hover:brightness-110 hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
                 <Plus className="w-4 h-4" />{isBn ? 'ছুটি যোগ করুন' : 'Add Leave'}
               </button>
             </div>
@@ -852,6 +867,78 @@ export const UserProfileView: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Add Leave popup */}
+      {showLeavePopup && createPortal(
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-sm ${closingLeavePopup ? 'leave-backdrop-closing' : 'leave-backdrop'}`}
+          onClick={closeLeavePopup}>
+          <style>{`
+            @keyframes leave-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes leave-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes leave-panel-in { 0% { opacity: 0; transform: translateY(18px) scale(0.96); } 60% { opacity: 1; transform: translateY(-2px) scale(1.005); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+            @keyframes leave-panel-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(14px) scale(0.96); } }
+            .leave-backdrop { animation: leave-backdrop-in 0.22s ease-out both; }
+            .leave-backdrop-closing { animation: leave-backdrop-out 0.21s ease-in both; }
+            .leave-panel { animation: leave-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+            .leave-panel-closing { animation: leave-panel-out 0.21s ease-in both; }
+            @media (prefers-reduced-motion: reduce) { .leave-backdrop, .leave-backdrop-closing, .leave-panel, .leave-panel-closing { animation-duration: 0.01s; } }
+          `}</style>
+          <div className={`w-full max-w-md rounded-[26px] shadow-2xl ${closingLeavePopup ? 'leave-panel-closing' : 'leave-panel'} ${isDark ? 'bg-[#173B37] text-white' : 'bg-white text-slate-900'}`}
+            onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={isBn ? 'ছুটি যোগ করুন' : 'Add Leave'}>
+            <div className="relative overflow-hidden rounded-t-[26px] px-6 py-5 text-white" style={{ background: 'linear-gradient(120deg,#B45309 0%,#F59E0B 55%,#F97316 100%)' }}>
+              <div className="absolute -right-10 -top-14 w-40 h-40 rounded-full bg-white/15" />
+              <div className="absolute right-24 -bottom-20 w-32 h-32 rounded-full bg-white/10" />
+              <div className="relative z-10 flex items-start gap-3.5">
+                <span className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 backdrop-blur-sm flex items-center justify-center shrink-0 shadow"><Sun className="w-6 h-6" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">{isBn ? 'ছুটির তথ্য' : 'Leave Information'}</p>
+                  <h3 className="text-lg font-extrabold leading-tight">{isBn ? 'অতিরিক্ত ছুটি যোগ করুন' : 'Add Extra Leave'}</h3>
+                  <p className="text-[11px] text-amber-50/90 font-semibold mt-0.5">{isBn ? 'তারিখ বেছে নিন, কারণ লিখুন, তারপর সেভ করুন।' : 'Pick the date, write the reason, then save.'}</p>
+                </div>
+                <button type="button" onClick={closeLeavePopup} aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
+                  className="p-2 rounded-full bg-white/20 border border-white/30 backdrop-blur-sm hover:bg-white/30 transition cursor-pointer shrink-0">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="px-6 py-5 space-y-4">
+              <div>
+                <label className={`${labelCls} block mb-1.5`}>{isBn ? 'ছুটির তারিখ' : 'Leave Date'}</label>
+                <CustomDatePicker value={newLeaveDate} isDark={isDark} label="" onChange={setNewLeaveDate} />
+              </div>
+              <div>
+                <label className={`${labelCls} block mb-1.5`}>{isBn ? 'কারণ / বিবরণ (ঐচ্ছিক)' : 'Reason / Details (optional)'}</label>
+                <textarea rows={3} value={newLeaveReason} onChange={(e) => setNewLeaveReason(e.target.value)}
+                  placeholder={isBn ? 'যেমন: ব্যক্তিগত কাজ, অসুস্থতা, পারিবারিক কারণ…' : 'e.g. Personal work, sickness, family reason…'}
+                  className={`${inputCls()} resize-none leading-relaxed ${isDark ? '' : '!bg-amber-50/80'}`} />
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {(isBn ? ['ব্যক্তিগত কাজ', 'অসুস্থতা', 'পারিবারিক কারণ', 'ভ্রমণ'] : ['Personal work', 'Sickness', 'Family reason', 'Travel']).map((r) => (
+                    <button key={r} type="button" onClick={() => setNewLeaveReason(r)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer ${newLeaveReason === r ? 'bg-amber-500 border-amber-500 text-white shadow-sm' : isDark ? 'border-[#2C4A47] text-slate-300 hover:border-amber-400 hover:text-amber-300' : 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-400'}`}>
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {newLeaveDate && (
+                <div className={`rounded-2xl border px-4 py-3 flex items-center gap-3 ${isDark ? 'bg-[#1C3A37] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
+                  <CalendarDays className="w-5 h-5 text-amber-500 shrink-0" />
+                  <p className="text-xs font-extrabold">{fmtDay(newLeaveDate, isBn)}{newLeaveReason.trim() ? <span className="block text-[11px] font-semibold text-slate-400 mt-0.5">{newLeaveReason.trim()}</span> : null}</p>
+                </div>
+              )}
+            </div>
+            <div className={`px-6 py-4 flex items-center justify-end gap-2.5 border-t rounded-b-[26px] ${isDark ? 'border-[#2C4A47] bg-[#1C3A37]/50' : 'border-slate-100 bg-slate-50/70'}`}>
+              <button type="button" onClick={closeLeavePopup}
+                className={`px-5 py-2.5 rounded-full text-xs font-extrabold border transition cursor-pointer hover:-translate-y-px active:scale-95 ${isDark ? 'border-[#2C4A47] text-slate-200 hover:bg-[#1C3A37]' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>
+                {isBn ? 'বাতিল' : 'Cancel'}
+              </button>
+              <button type="button" onClick={addLeave}
+                className="px-6 py-2.5 rounded-full text-xs font-extrabold shadow-md flex items-center gap-2 cursor-pointer transition hover:brightness-110 hover:-translate-y-px active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+                <Save className="w-4 h-4" />{isBn ? 'ছুটি সেভ করুন' : 'Save Leave'}
+              </button>
+            </div>
+          </div>
+        </div>, document.body)}
     </div>
   );
 };
