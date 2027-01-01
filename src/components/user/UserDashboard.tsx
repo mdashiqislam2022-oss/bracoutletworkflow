@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import {
   Search,
@@ -29,13 +30,19 @@ import {
   ScrollText,
   PackageCheck,
   HandCoins,
-  CircleUserRound
+  CircleUserRound,
+  Download,
+  Copy,
+  MessageCircle,
+  Printer,
+  FileDown
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { playCardSwipeSound } from '../../lib/cardSwipeSound';
 import { WorkSubmission, ChequeCardEntry, LoanAccountRecord, ChequeBookRecord, DebitCardRecord } from '../../types';
 import { ReceiptModal } from './ReceiptModal';
+import { CustomDatePicker } from '../common/CustomDatePicker';
 import { t } from '../../utils/translations';
 
 /* Small tear-off calendar page for the hero's empty corner.
@@ -1110,6 +1117,17 @@ export const UserDashboard: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isReportClosing, setIsReportClosing] = useState(false);
+  const [reportCategory, setReportCategory] = useState('OVERVIEW');
+  const [reportStatus, setReportStatus] = useState('ALL');
+  const [reportPeriod, setReportPeriod] = useState('ALL');
+  const [reportFrom, setReportFrom] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`; });
+  const [reportTo, setReportTo] = useState(() => new Date().toISOString().split('T')[0]);
+  const [reportSearch, setReportSearch] = useState('');
+  const [reportSort, setReportSort] = useState('NEW');
+  const [reportCourierRows, setReportCourierRows] = useState<any[]>([]);
+  const [reportCourierLoaded, setReportCourierLoaded] = useState(false);
   const [activeTableTab, setActiveTableTab] = useState<'ALL' | 'CHEQUE' | 'CARD' | 'LOAN' | 'SUBMISSION'>('ALL');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED' | 'OVERDUE'>('ALL');
   
@@ -1230,6 +1248,20 @@ export const UserDashboard: React.FC = () => {
     })();
     return () => { cancelled = true; };
   }, [currentUser?.outletId, refreshKey]);
+
+  // Full courier rows for the report popup (loaded on first open)
+  useEffect(() => {
+    if (!isReportOpen || reportCourierLoaded) return;
+    let cancelled = false;
+    (async () => {
+      if (!isSupabaseConfigured || !supabase || !currentUser?.outletId) { setReportCourierLoaded(true); return; }
+      const { data, error } = await supabase.from('courier_records').select('*').eq('outlet_id', currentUser.outletId).order('courier_date', { ascending: false });
+      if (cancelled) return;
+      if (!error && data) setReportCourierRows(data as any[]);
+      setReportCourierLoaded(true);
+    })();
+    return () => { cancelled = true; };
+  }, [isReportOpen, reportCourierLoaded, currentUser?.outletId]);
 
   if (!currentUser) return null;
 
@@ -1754,6 +1786,87 @@ export const UserDashboard: React.FC = () => {
     );
   };
 
+  // ---------- Create a Report (professional report builder) ----------
+  const closeReport = () => {
+    setIsReportClosing(true);
+    window.setTimeout(() => { setIsReportOpen(false); setIsReportClosing(false); }, prefersReducedMotion ? 10 : 210);
+  };
+  interface ReportRow { cat: string; catLabel: string; title: string; account: string; mobile: string; status: string; group: string; date: string; details: string; amount: number; }
+  const ageDays = (d?: string) => { if (!d) return 0; const t = new Date(`${String(d).slice(0,10)}T00:00:00`).getTime(); return isNaN(t) ? 0 : Math.floor((Date.now() - t) / 86400000); };
+  const allReportRows: ReportRow[] = [
+    ...chequeBooks.map((c): ReportRow => ({ cat: ageDays(c.receivedDate) >= 90 && c.status === 'RECEIVED' ? 'VALIDITY90' : 'CHEQUE', catLabel: isBn ? 'চেক বই' : 'Cheque Book', title: c.accountTitle, account: c.accountNumber, mobile: c.mobileNumber, status: String(bnStatus(c.status) || c.status), group: c.status === 'RECEIVED' ? 'PENDING' : c.status === 'DELIVERED_TO_CUSTOMER' ? 'DONE' : 'OVERDUE', date: (c.receivedDate || c.createdAt || '').slice(0,10), details: `${c.leafCount} ${isBn ? 'পাতা' : 'leaves'} • CCH ${c.startCchNumber} → ${c.endCchNumber}${c.deliveredAt ? ` • ${isBn ? 'ডেলিভারি' : 'Delivered'} ${String(c.deliveredAt).slice(0,10)}` : ''}`, amount: 0 })),
+    ...debitCards.map((d): ReportRow => ({ cat: ageDays(d.receivedDate) >= 90 && d.status === 'RECEIVED' ? 'VALIDITY90' : 'CARD', catLabel: isBn ? 'ডেবিট কার্ড' : 'Debit Card', title: d.cardName, account: d.accountNumber, mobile: d.mobileNumber, status: String(bnStatus(d.status) || d.status), group: d.status === 'RECEIVED' ? 'PENDING' : d.status === 'DELIVERED_TO_CUSTOMER' ? 'DONE' : 'OVERDUE', date: (d.receivedDate || d.createdAt || '').slice(0,10), details: `${d.cardType || (isBn ? 'রেগুলার ডেবিট' : 'Regular Debit')}${d.deliveredAt ? ` • ${isBn ? 'ডেলিভারি' : 'Delivered'} ${String(d.deliveredAt).slice(0,10)}` : ''}`, amount: 0 })),
+    ...loanRecords.map((l): ReportRow => ({ cat: 'LOAN', catLabel: isBn ? 'লোন' : 'Loan', title: l.accountTitle, account: l.loanAccountNumber, mobile: l.mobileNumber, status: String(bnStatus(l.loanStatus) || l.loanStatus), group: l.loanStatus === 'ACTIVE' ? 'PENDING' : l.loanStatus === 'CLOSED' ? 'DONE' : 'OVERDUE', date: (l.disbursementDate || l.createdAt || '').slice(0,10), details: `${l.customerName} • EMI ${fmtMoney(l.monthlyInstallment)} • ${l.loanTenureYears} ${isBn ? 'বছর' : 'years'}`, amount: l.loanAmount || 0 })),
+    ...reportCourierRows.map((r: any): ReportRow => ({ cat: 'COURIER', catLabel: isBn ? 'কুরিয়ার' : 'Courier', title: r.account_title || '', account: r.account_number || '', mobile: r.mobile_number || '', status: (r.status || 'PENDING') === 'SENT' ? (isBn ? 'পাঠানো হয়েছে' : 'Sent') : (isBn ? 'পেন্ডিং' : 'Pending'), group: (r.status || 'PENDING') === 'SENT' ? 'DONE' : ageDays(r.courier_date) > 7 ? 'OVERDUE' : 'PENDING', date: String(r.courier_date || '').slice(0,10), details: `${r.account_type || ''}${r.serial_number ? ` • CR-${String(r.serial_number).padStart(3,'0')}` : ''}${r.sent_date ? ` • ${isBn ? 'পাঠানো' : 'Sent'} ${r.sent_date}` : ''}${r.courier_company ? ` • ${r.courier_company}` : ''}${r.tracking_id ? ` • ${r.tracking_id}` : ''}${r.is_urgent ? ` • ${isBn ? 'জরুরি' : 'Urgent'}` : ''}`, amount: 0 })),
+    ...mySupporting.map((r): ReportRow => ({ cat: 'SUPPORTING', catLabel: isBn ? 'সাপোর্টিং' : 'Supporting', title: r.recipientName, account: r.accountNumber || '', mobile: r.mobileNumber || '', status: r.status === 'PENDING' ? (isBn ? 'পেন্ডিং' : 'Pending') : (isBn ? 'আদায় হয়েছে' : 'Recovered'), group: r.status === 'PENDING' ? 'PENDING' : 'DONE', date: (r.supportingDate || r.createdAt || '').slice(0,10), details: `${r.purpose || ''}${r.accountTitle ? ` • ${r.accountTitle}` : ''}`, amount: r.amount || 0 })),
+    ...myCashTransfers.map((r): ReportRow => ({ cat: 'CASH', catLabel: isBn ? 'ক্যাশ ট্রান্সফার' : 'Cash Transfer', title: r.destinationOutletName || r.outletName || '', account: '', mobile: '', status: String(r.transferType || '').replace(/_/g,' '), group: 'DONE', date: (r.createdAt || '').slice(0,10), details: r.note || '', amount: r.amount || 0 })),
+    ...userSubmissions.map((x): ReportRow => ({ cat: 'SUBMISSION', catLabel: isBn ? 'সাবমিশন' : 'Submission', title: x.customerName, account: x.accountOrCardNumber, mobile: x.customerPhone, status: String(bnStatus(x.status) || x.status), group: x.status === 'DELIVERED_TO_CUSTOMER' ? 'DONE' : 'PENDING', date: (x.submittedAt || '').slice(0,10), details: `${String(bnCategory(x.serviceCategory) || x.serviceCategory)} • ${x.trackingNo}`, amount: 0 })),
+  ];
+  const reportCategories = [
+    { id: 'OVERVIEW', icon: FileSpreadsheet, label: isBn ? 'সার্বিক সারাংশ' : 'Overview', desc: isBn ? 'সব গুরুত্বপূর্ণ ডাটা একসাথে' : 'All key data together', count: allReportRows.length, grad: 'linear-gradient(135deg,#0B3B39,#0F766E)' },
+    { id: 'CHEQUE', icon: BookOpen, label: isBn ? 'চেক বই' : 'Cheque Books', desc: isBn ? 'সব চেক বই রেকর্ড' : 'All cheque book records', count: chequeBooks.length, grad: 'linear-gradient(135deg,#065F46,#10B981)' },
+    { id: 'CARD', icon: CreditCard, label: isBn ? 'ডেবিট কার্ড' : 'Debit Cards', desc: isBn ? 'সব ডেবিট কার্ড রেকর্ড' : 'All debit card records', count: debitCards.length, grad: 'linear-gradient(135deg,#4C1D95,#7C3AED)' },
+    { id: 'PENDING_DELIVERY', icon: ClipboardList, label: isBn ? 'ডেলিভারি বাকি' : 'Pending Delivery', desc: isBn ? 'ভল্টে থাকা চেক/কার্ড' : 'Cheques/cards in vault', count: awaitingDelivery, grad: 'linear-gradient(135deg,#92400E,#F59E0B)' },
+    { id: 'VALIDITY90', icon: ShieldCheck, label: isBn ? '৯০+ দিন / ধ্বংস' : '90+ Days', desc: isBn ? 'মেয়াদ পার করা আইটেম' : 'Validity-crossed items', count: allReportRows.filter(r => r.cat === 'VALIDITY90').length, grad: 'linear-gradient(135deg,#881337,#E11D48)' },
+    { id: 'LOAN', icon: HandCoins, label: isBn ? 'লোন' : 'Loans', desc: isBn ? 'লোন পোর্টফোলিও' : 'Loan portfolio', count: loanRecords.length, grad: 'linear-gradient(135deg,#7C2D12,#EA580C)' },
+    { id: 'COURIER', icon: Truck, label: isBn ? 'কুরিয়ার' : 'Courier', desc: isBn ? 'ফাইল কুরিয়ার রেকর্ড' : 'File courier records', count: reportCourierLoaded ? reportCourierRows.length : courierStats.pending + courierStats.sent, grad: 'linear-gradient(135deg,#1E3A8A,#2563EB)' },
+    { id: 'SUPPORTING', icon: Wallet, label: isBn ? 'সাপোর্টিং' : 'Supporting', desc: isBn ? 'সাপোর্টিং হিসাব' : 'Supporting records', count: mySupporting.length, grad: 'linear-gradient(135deg,#134E4A,#14B8A6)' },
+    { id: 'CASH', icon: Banknote, label: isBn ? 'ক্যাশ ট্রান্সফার' : 'Cash Transfers', desc: isBn ? 'আমার ক্যাশ ট্রান্সফার' : 'My cash transfers', count: myCashTransfers.length, grad: 'linear-gradient(135deg,#365314,#65A30D)' },
+    { id: 'SUBMISSION', icon: FileText, label: isBn ? 'সাবমিশন' : 'Submissions', desc: isBn ? 'কাজের সাবমিশন' : 'Work submissions', count: userSubmissions.length, grad: 'linear-gradient(135deg,#334155,#64748B)' },
+  ];
+  const reportRows = allReportRows.filter((r) => {
+    if (reportCategory === 'CHEQUE' && r.catLabel !== (isBn ? 'চেক বই' : 'Cheque Book')) return false;
+    if (reportCategory === 'CARD' && r.catLabel !== (isBn ? 'ডেবিট কার্ড' : 'Debit Card')) return false;
+    if (reportCategory === 'PENDING_DELIVERY' && !((r.cat === 'CHEQUE' || r.cat === 'CARD' || r.cat === 'VALIDITY90') && r.group === 'PENDING')) return false;
+    if (!['OVERVIEW','CHEQUE','CARD','PENDING_DELIVERY'].includes(reportCategory) && r.cat !== reportCategory) return false;
+    if (reportStatus !== 'ALL' && r.group !== reportStatus) return false;
+    if (reportPeriod !== 'ALL' && r.date) {
+      const t = new Date(`${r.date}T00:00:00`).getTime(); const now = new Date(); now.setHours(0,0,0,0);
+      if (reportPeriod === 'TODAY' && t !== now.getTime()) return false;
+      if (reportPeriod === 'WEEK' && t < now.getTime() - 6 * 86400000) return false;
+      if (reportPeriod === 'MONTH' && (new Date(t).getMonth() !== now.getMonth() || new Date(t).getFullYear() !== now.getFullYear())) return false;
+      if (reportPeriod === 'CUSTOM' && (r.date < reportFrom || r.date > reportTo)) return false;
+    }
+    const q = reportSearch.trim().toLowerCase();
+    if (q && !`${r.title} ${r.account} ${r.mobile} ${r.details} ${r.status}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => reportSort === 'OLD' ? a.date.localeCompare(b.date) : reportSort === 'NAME' ? a.title.localeCompare(b.title) : reportSort === 'AMOUNT' ? b.amount - a.amount : b.date.localeCompare(a.date));
+  const reportAmount = reportRows.reduce((sum, r) => sum + (r.amount || 0), 0);
+  const reportCatLabel = reportCategories.find(c => c.id === reportCategory)?.label || '';
+  const reportPeriodLabel = reportPeriod === 'ALL' ? (isBn ? 'সকল সময়' : 'All time') : reportPeriod === 'TODAY' ? (isBn ? 'আজ' : 'Today') : reportPeriod === 'WEEK' ? (isBn ? 'গত ৭ দিন' : 'Last 7 days') : reportPeriod === 'MONTH' ? (isBn ? 'চলতি মাস' : 'This month') : `${reportFrom} → ${reportTo}`;
+  const reportSummaryText = () => {
+    const lines = [
+      `🏦 *BRAC Bank — Outlet Workflow*`,
+      `${currentUser.outletName}${currentUser.outletCode ? ` (${currentUser.outletCode})` : ''}`,
+      `📋 *${isBn ? 'রিপোর্ট' : 'Report'}: ${reportCatLabel}*`,
+      `${isBn ? 'সময়কাল' : 'Period'}: ${reportPeriodLabel} • ${isBn ? 'তারিখ' : 'Date'}: ${new Date().toISOString().slice(0,10)}`,
+      `📌 *${isBn ? 'মোট' : 'Total'}: ${reportRows.length}* • ${isBn ? 'পেন্ডিং' : 'Pending'}: ${reportRows.filter(r=>r.group==='PENDING').length} • ${isBn ? 'সম্পন্ন' : 'Done'}: ${reportRows.filter(r=>r.group==='DONE').length} • ${isBn ? 'ওভারডিউ' : 'Overdue'}: ${reportRows.filter(r=>r.group==='OVERDUE').length}`,
+      ...(reportAmount > 0 ? [`💰 *${isBn ? 'মোট টাকা' : 'Total amount'}: ${fmtMoney(reportAmount)}*`] : []),
+      '────────────────',
+      ...reportRows.slice(0, 60).map((r, i) => `${i+1}. *${r.title || r.catLabel}* (${r.catLabel})\n${r.account ? `${isBn ? 'অ্যাকাউন্ট' : 'A/C'}: ${r.account}\n` : ''}${r.mobile ? `${isBn ? 'মোবাইল' : 'Mobile'}: ${r.mobile}\n` : ''}${isBn ? 'স্ট্যাটাস' : 'Status'}: ${r.status} • ${r.date}${r.amount ? `\n${isBn ? 'টাকা' : 'Amount'}: ${fmtMoney(r.amount)}` : ''}${r.details ? `\n${r.details}` : ''}`),
+      ...(reportRows.length > 60 ? [`… ${isBn ? 'আরো' : 'and'} ${reportRows.length - 60} ${isBn ? 'টি (পুরো তালিকা ফাইলে)' : 'more (full list in file)'}`] : []),
+    ];
+    return lines.join('\n');
+  };
+  const downloadReport = (format: string) => {
+    if (!reportRows.length) { addToast(isBn ? 'রিপোর্টে কোনো ডাটা নেই' : 'No data in this report', 'error'); return; }
+    const esc = (v: string) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const headers = [isBn?'ধরন':'Type', isBn?'নাম':'Name', isBn?'অ্যাকাউন্ট নম্বর':'Account Number', isBn?'মোবাইল':'Mobile', isBn?'স্ট্যাটাস':'Status', isBn?'তারিখ':'Date', isBn?'বিবরণ':'Details', isBn?'টাকা':'Amount'];
+    const cells = reportRows.map(r => [r.catLabel, r.title, r.account, r.mobile, r.status, r.date, r.details, r.amount ? String(r.amount) : '']);
+    const title = `${isBn ? 'রিপোর্ট' : 'Report'} — ${reportCatLabel} • ${currentUser.outletName} • ${reportPeriodLabel}`;
+    const tableHtml = `<html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#0B3B39}h2{margin:0 0 4px}p{margin:0 0 12px;color:#475569;font-size:12px}table{border-collapse:collapse;width:100%;font-size:12px}th{background:#0B5E52;color:#fff;text-align:left;padding:8px}td{border-bottom:1px solid #E2E8F0;padding:7px 8px}tr:nth-child(even) td{background:#F2F8F5}</style></head><body><h2>BRAC Bank — Outlet Workflow</h2><p>${esc(title)} • ${isBn?'মোট':'Total'}: ${reportRows.length}${reportAmount?` • ${fmtMoney(reportAmount)}`:''} • ${new Date().toISOString().slice(0,10)}</p><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${cells.map(row=>`<tr>${row.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+    const base = `outlet-report-${reportCategory.toLowerCase()}-${new Date().toISOString().slice(0,10)}`;
+    const save = (content: BlobPart, type: string, name: string) => { const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url); };
+    if (format === 'EXCEL') save('\ufeff' + tableHtml, 'application/vnd.ms-excel;charset=utf-8;', `${base}.xls`);
+    else if (format === 'WORD') save('\ufeff' + tableHtml, 'application/msword;charset=utf-8;', `${base}.doc`);
+    else if (format === 'CSV') save('\ufeff' + [headers, ...cells].map(row => row.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'), 'text/csv;charset=utf-8;', `${base}.csv`);
+    else if (format === 'TEXT') save(reportSummaryText().replace(/\*/g,''), 'text/plain;charset=utf-8;', `${base}.txt`);
+    else if (format === 'JSON') save(JSON.stringify({ outlet: currentUser.outletName, report: reportCatLabel, period: reportPeriodLabel, generatedAt: new Date().toISOString(), total: reportRows.length, totalAmount: reportAmount, rows: reportRows }, null, 2), 'application/json;charset=utf-8;', `${base}.json`);
+    else if (format === 'PDF') { const win = window.open('', '_blank'); if (!win) { addToast(isBn ? 'পপআপ ব্লক হয়েছে' : 'Popup blocked', 'error'); return; } win.document.write(tableHtml); win.document.close(); win.focus(); window.setTimeout(() => win.print(), 350); }
+    addToast(isBn ? 'রিপোর্ট তৈরি হয়েছে' : 'Report generated', 'success');
+  };
+
+
   return (
     <div key={refreshKey} style={fontBody} className="space-y-5 pb-2 pt-3 sm:pt-4">
       {/* Elegant thin divider + breathing gap between header bar and hero */}
@@ -2159,11 +2272,7 @@ export const UserDashboard: React.FC = () => {
             <div className="flex-1" />
 
             <button
-              onClick={() => {
-                if (userSubmissions.length > 0) setActiveSlip(userSubmissions[0]);
-                else if (chequeBooks.length > 0) goSection('cheque_cards');
-                else goSection('loan_accounts');
-              }}
+              onClick={() => { setIsReportClosing(false); setIsReportOpen(true); }}
               className="flex items-center gap-1.5 h-10 px-4 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-md text-xs font-bold cursor-pointer transition-all"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2885,6 +2994,149 @@ export const UserDashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+
+      {/* Create a Report popup */}
+      {isReportOpen && createPortal(
+        <div onClick={closeReport} className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-slate-950/55 backdrop-blur-sm ${isReportClosing ? 'report-backdrop-closing' : 'report-backdrop'}`}>
+          <style>{`
+            @keyframes report-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes report-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes report-panel-in { 0% { opacity: 0; transform: translateY(26px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+            @keyframes report-panel-out { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(18px) scale(0.97); } }
+            .report-backdrop { animation: report-backdrop-in 0.22s ease-out both; }
+            .report-backdrop-closing { animation: report-backdrop-out 0.21s ease-in both; }
+            .report-panel { animation: report-panel-in 0.32s cubic-bezier(0.22,1.2,0.36,1) both; }
+            .report-panel-closing { animation: report-panel-out 0.21s ease-in both; }
+            @media (prefers-reduced-motion: reduce) { .report-backdrop,.report-backdrop-closing,.report-panel,.report-panel-closing { animation-duration: 0.01s; } }
+          `}</style>
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={isBn ? 'রিপোর্ট তৈরি করুন' : 'Create a Report'}
+            className={`w-full max-w-3xl max-h-[94vh] overflow-y-auto rounded-[26px] shadow-2xl ${isReportClosing ? 'report-panel-closing' : 'report-panel'} ${isDark ? 'bg-[#0C2F2D] text-white' : 'bg-[#FFFEFA] text-[#0B3B39]'}`}>
+            <div className="relative overflow-hidden px-5 sm:px-6 py-5 text-white" style={{ background: 'linear-gradient(122deg,#0E4A45,#0B6B5E 55%,#0F766E)' }}>
+              <span aria-hidden="true" className="absolute -right-10 -top-14 w-44 h-44 rounded-full bg-white/10" />
+              <span aria-hidden="true" className="absolute right-24 -bottom-20 w-36 h-36 rounded-full bg-[#2DD4BF]/20" />
+              <div className="relative flex items-start gap-3.5">
+                <span className="w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/30 backdrop-blur flex items-center justify-center shrink-0"><FileSpreadsheet className="w-6 h-6" aria-hidden="true" /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#99F6E4]">{isBn ? 'রিপোর্ট তৈরি' : 'Report Builder'}</div>
+                  <h3 style={fontTitle} className="text-lg sm:text-xl font-bold leading-tight">{isBn ? 'রিপোর্ট তৈরি করুন' : 'Create a Report'}</h3>
+                  <p className="text-xs text-teal-50/80 font-semibold">{currentUser.outletName}{currentUser.outletCode ? ` • ${currentUser.outletCode}` : ''} • {reportPeriodLabel}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-extrabold">
+                    <span className="rounded-full bg-white/15 ring-1 ring-white/25 px-2.5 py-1">📌 {isBn ? 'মোট' : 'Total'}: {reportRows.length}</span>
+                    <span className="rounded-full bg-white/15 ring-1 ring-white/25 px-2.5 py-1">{isBn ? 'পেন্ডিং' : 'Pending'}: {reportRows.filter(r=>r.group==='PENDING').length}</span>
+                    <span className="rounded-full bg-white/15 ring-1 ring-white/25 px-2.5 py-1">{isBn ? 'সম্পন্ন' : 'Done'}: {reportRows.filter(r=>r.group==='DONE').length}</span>
+                    {reportAmount > 0 && <span className="rounded-full bg-white text-[#0B5E52] px-2.5 py-1">{fmtMoney(reportAmount)}</span>}
+                  </div>
+                </div>
+                <button onClick={closeReport} aria-label={isBn ? 'বন্ধ করুন' : 'Close'} className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 ring-1 ring-white/25 flex items-center justify-center cursor-pointer shrink-0"><X className="w-4 h-4" aria-hidden="true" /></button>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-5">
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">{isBn ? '১. রিপোর্টের ধরন বেছে নিন' : '1. Choose report type'}</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  {reportCategories.map((c) => { const Icon = c.icon; const active = reportCategory === c.id; return (
+                    <button key={c.id} onClick={() => setReportCategory(c.id)} aria-pressed={active}
+                      className={`text-left rounded-2xl border p-3 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${active ? 'border-[#0F766E] ring-2 ring-[#0F766E]/30 shadow-lg shadow-teal-900/10' : isDark ? 'border-teal-800/60 hover:border-teal-600/60' : 'border-[#0B3B39]/10 hover:border-[#0F766E]/40'} ${isDark ? 'bg-[#062B29]/70' : 'bg-white'}`}>
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md" style={{ background: c.grad }}><Icon className="w-4.5 h-4.5" aria-hidden="true" /></span>
+                      <span className="mt-2 block text-xs font-extrabold leading-tight">{c.label}</span>
+                      <span className="block text-[10px] font-semibold text-slate-400 leading-tight mt-0.5">{c.desc}</span>
+                      <span className="mt-1.5 inline-block rounded-full bg-[#0F766E]/10 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10px] font-extrabold tabular-nums">{c.count}</span>
+                    </button> ); })}
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">{isBn ? '২. স্ট্যাটাস' : '2. Status'}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[{id:'ALL',label:isBn?'সব':'All'},{id:'PENDING',label:isBn?'পেন্ডিং / চালু':'Pending / Active'},{id:'DONE',label:isBn?'সম্পন্ন':'Done'},{id:'OVERDUE',label:isBn?'ওভারডিউ':'Overdue'}].map(o => (
+                      <button key={o.id} onClick={() => setReportStatus(o.id)} aria-pressed={reportStatus===o.id} className={`rounded-full px-3 py-1.5 text-xs font-extrabold cursor-pointer transition-all ${reportStatus===o.id ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-md' : isDark ? 'bg-[#062B29] text-slate-300 ring-1 ring-teal-800/60' : 'bg-[#F2F8F5] text-slate-600 ring-1 ring-[#0B3B39]/10'}`}>{o.label}</button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">{isBn ? '৩. সময়কাল' : '3. Period'}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[{id:'ALL',label:isBn?'সকল সময়':'All time'},{id:'TODAY',label:isBn?'আজ':'Today'},{id:'WEEK',label:isBn?'গত ৭ দিন':'Last 7 days'},{id:'MONTH',label:isBn?'চলতি মাস':'This month'},{id:'CUSTOM',label:isBn?'নিজের তারিখ':'Custom'}].map(o => (
+                      <button key={o.id} onClick={() => setReportPeriod(o.id)} aria-pressed={reportPeriod===o.id} className={`rounded-full px-3 py-1.5 text-xs font-extrabold cursor-pointer transition-all ${reportPeriod===o.id ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-md' : isDark ? 'bg-[#062B29] text-slate-300 ring-1 ring-teal-800/60' : 'bg-[#F2F8F5] text-slate-600 ring-1 ring-[#0B3B39]/10'}`}>{o.label}</button>
+                    ))}
+                  </div>
+                  {reportPeriod === 'CUSTOM' && (
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <CustomDatePicker value={reportFrom} onChange={setReportFrom} label={isBn ? 'শুরুর তারিখ' : 'From date'} isDark={isDark} />
+                      <CustomDatePicker value={reportTo} onChange={setReportTo} label={isBn ? 'শেষের তারিখ' : 'To date'} isDark={isDark} />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+                <label className="block">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? '৪. নির্দিষ্ট আইটেম খুঁজুন (নাম / অ্যাকাউন্ট / মোবাইল)' : '4. Find a specific item (name / account / mobile)'}</span>
+                  <span className={`mt-1.5 flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 ${isDark ? 'bg-[#062B29] border-teal-800/60' : 'bg-white border-[#0B3B39]/12'}`}>
+                    <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                    <input value={reportSearch} onChange={(e) => setReportSearch(e.target.value)} placeholder={isBn ? 'নাম, অ্যাকাউন্ট বা মোবাইল লিখুন…' : 'Type name, account or mobile…'} className="w-full bg-transparent outline-none text-sm font-semibold placeholder:text-slate-400" />
+                    {reportSearch && <button onClick={() => setReportSearch('')} aria-label={isBn ? 'মুছুন' : 'Clear'} className="cursor-pointer text-slate-400"><X className="w-4 h-4" /></button>}
+                  </span>
+                </label>
+                <label className="block">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">{isBn ? 'সাজানো' : 'Sort by'}</span>
+                  <select value={reportSort} onChange={(e) => setReportSort(e.target.value)} className={`mt-1.5 block rounded-2xl border px-3.5 py-2.5 text-sm font-bold cursor-pointer outline-none ${isDark ? 'bg-[#062B29] border-teal-800/60 text-white' : 'bg-white border-[#0B3B39]/12'}`}>
+                    <option value="NEW">{isBn ? 'নতুন আগে' : 'Newest first'}</option>
+                    <option value="OLD">{isBn ? 'পুরনো আগে' : 'Oldest first'}</option>
+                    <option value="NAME">{isBn ? 'নাম অনুযায়ী' : 'Name A–Z'}</option>
+                    <option value="AMOUNT">{isBn ? 'টাকার পরিমাণ' : 'Amount'}</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className={`rounded-2xl border overflow-hidden ${isDark ? 'border-teal-800/60' : 'border-[#0B3B39]/10'}`}>
+                <div className={`px-4 py-2.5 flex items-center justify-between text-xs font-extrabold ${isDark ? 'bg-[#062B29]' : 'bg-[#F2F8F5]'}`}>
+                  <span>{isBn ? 'প্রিভিউ' : 'Preview'} — {reportCatLabel}</span>
+                  <span className="tabular-nums text-[#0F766E] dark:text-[#2DD4BF]">{reportRows.length} {isBn ? 'টি রেকর্ড' : 'records'}{!reportCourierLoaded && reportCategory === 'COURIER' ? ` • ${isBn ? 'লোড হচ্ছে…' : 'loading…'}` : ''}</span>
+                </div>
+                {reportRows.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-sm font-semibold text-slate-400">{isBn ? 'এই ফিল্টারে কোনো ডাটা নেই — ফিল্টার বদলে দেখুন।' : 'No data for this filter — try changing the filters.'}</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs min-w-[560px]">
+                      <thead><tr className="text-left text-slate-400">{[isBn?'ধরন':'Type',isBn?'নাম':'Name',isBn?'অ্যাকাউন্ট':'Account',isBn?'স্ট্যাটাস':'Status',isBn?'তারিখ':'Date'].map(h=><th key={h} className="px-4 py-2 font-extrabold uppercase tracking-wider text-[10px]">{h}</th>)}</tr></thead>
+                      <tbody>{reportRows.slice(0,7).map((r,i)=>(
+                        <tr key={`${r.cat}-${r.account}-${i}`} className={isDark ? 'border-t border-teal-800/40' : 'border-t border-[#0B3B39]/8'}>
+                          <td className="px-4 py-2 font-bold whitespace-nowrap">{r.catLabel}</td>
+                          <td className="px-4 py-2 font-extrabold">{r.title || '—'}</td>
+                          <td className="px-4 py-2 tabular-nums font-semibold">{r.account || '—'}</td>
+                          <td className="px-4 py-2"><span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${r.group==='PENDING'?'bg-amber-500/15 text-amber-700 dark:text-amber-300':r.group==='OVERDUE'?'bg-red-500/12 text-red-600 dark:text-red-300':'bg-teal-500/12 text-[#0F766E] dark:text-[#2DD4BF]'}`}>{r.status}</span></td>
+                          <td className="px-4 py-2 tabular-nums font-semibold whitespace-nowrap">{r.date || '—'}</td>
+                        </tr>))}
+                      </tbody>
+                    </table>
+                    {reportRows.length > 7 && <div className="px-4 py-2 text-[11px] font-bold text-slate-400">+ {reportRows.length - 7} {isBn ? 'টি আরো — পুরো তালিকা ডাউনলোডে যাবে' : 'more — full list in the download'}</div>}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">{isBn ? '৫. কোন ফরম্যাটে নেবেন?' : '5. Choose format'}</div>
+                <div className="flex flex-wrap gap-2">
+                  {[{id:'EXCEL',label:'Excel'},{id:'CSV',label:'CSV'},{id:'PDF',label:'PDF / Print'},{id:'WORD',label:'Word'},{id:'TEXT',label:isBn?'টেক্সট':'Text'},{id:'JSON',label:'JSON'}].map(f => (
+                    <button key={f.id} onClick={() => downloadReport(f.id)} disabled={!reportRows.length} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold cursor-pointer transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-md shadow-teal-900/20">
+                      {f.id==='PDF' ? <Printer className="w-3.5 h-3.5" aria-hidden="true" /> : <FileDown className="w-3.5 h-3.5" aria-hidden="true" />}{f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={`flex flex-col sm:flex-row gap-2 pt-1 border-t ${isDark ? 'border-teal-800/50' : 'border-[#0B3B39]/10'}`}>
+                <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(reportSummaryText())}`, '_blank', 'noopener,noreferrer')} disabled={!reportRows.length} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-extrabold bg-[#25D366] hover:bg-[#1fb857] text-white cursor-pointer transition-colors disabled:opacity-40"><MessageCircle className="w-4 h-4" aria-hidden="true" />WhatsApp</button>
+                <button onClick={async () => { try { await navigator.clipboard.writeText(reportSummaryText()); addToast(isBn ? 'রিপোর্ট কপি হয়েছে' : 'Report copied', 'success'); } catch { addToast(isBn ? 'কপি হয়নি' : 'Copy failed', 'error'); } }} disabled={!reportRows.length} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-extrabold bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white cursor-pointer disabled:opacity-40"><Copy className="w-4 h-4" aria-hidden="true" />{isBn ? 'রিপোর্ট কপি করুন' : 'Copy Report'}</button>
+                <button onClick={closeReport} className={`rounded-full px-6 py-2.5 text-sm font-extrabold cursor-pointer ring-1 ${isDark ? 'ring-teal-800/60 text-slate-200' : 'ring-[#0B3B39]/15 text-slate-600'}`}>{isBn ? 'বন্ধ করুন' : 'Close'}</button>
+              </div>
+            </div>
+          </div>
+        </div>, document.body)}
 
       {/* Modal for Receipt Slip */}
       {activeSlip && (
