@@ -102,6 +102,19 @@ export const ChequeCardRegistryView: React.FC = () => {
 
   // Delete Confirmation Modal state
   const [deletingEntry, setDeletingEntry] = useState<ChequeCardEntry | null>(null);
+  const [isDeletePopupClosing, setIsDeletePopupClosing] = useState<boolean>(false);
+  const closeDeletePopup = () => {
+    if (isDeletePopupClosing) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDeletingEntry(null);
+      return;
+    }
+    setIsDeletePopupClosing(true);
+    window.setTimeout(() => {
+      setDeletingEntry(null);
+      setIsDeletePopupClosing(false);
+    }, 210);
+  };
   const [undoEntry, setUndoEntry] = useState<ChequeCardEntry | null>(null);
   const [undoSeconds, setUndoSeconds] = useState(10);
   const undoTimerRef = useRef<number | null>(null);
@@ -748,14 +761,23 @@ export const ChequeCardRegistryView: React.FC = () => {
   };
 
   const handleConfirmDelete = () => {
-    if (!deletingEntry) return;
+    if (!deletingEntry || isDeletePopupClosing) return;
     const deleted = deletingEntry;
-    deleteChequeCardEntry(deleted.id);
-    setDeletingEntry(null);
-    setUndoEntry(deleted);
-    setUndoSeconds(10);
-    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    undoTimerRef.current = window.setTimeout(() => setUndoEntry(null), 10000);
+    const finishDelete = () => {
+      deleteChequeCardEntry(deleted.id);
+      setDeletingEntry(null);
+      setIsDeletePopupClosing(false);
+      setUndoEntry(deleted);
+      setUndoSeconds(10);
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => setUndoEntry(null), 10000);
+    };
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishDelete();
+      return;
+    }
+    setIsDeletePopupClosing(true);
+    window.setTimeout(finishDelete, 210);
   };
 
   const handleUndoDelete = () => {
@@ -1790,7 +1812,7 @@ export const ChequeCardRegistryView: React.FC = () => {
 
                       {/* Account Number */}
                       <td className="py-2.5 px-2 align-top">
-                        <div className="flex items-start gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-300 min-w-0">
+                        <div className="flex items-start gap-1 text-[12px] font-extrabold tracking-[0.04em] tabular-nums text-slate-900 dark:text-white min-w-0" style={{ fontFamily: "'Manrope', 'Plus Jakarta Sans', sans-serif" }}>
                           <span className="break-all leading-snug">{item.accountNumber}</span>
                           <button
                             onClick={() => handleCopy(item.accountNumber, item.id + '-acc')}
@@ -2093,9 +2115,30 @@ export const ChequeCardRegistryView: React.FC = () => {
 
       {/* Delete Confirmation Popup Modal */}
       {deletingEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs animate-in fade-in duration-150 no-print">
+        <div onClick={closeDeletePopup} className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03201E]/60 backdrop-blur-xs no-print ${isDeletePopupClosing ? 'delete-backdrop-closing' : 'delete-backdrop'}`}>
+          <style>{`
+            @keyframes delete-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes delete-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+            @keyframes delete-panel-in {
+              0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+              60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+              100% { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes delete-panel-out {
+              from { opacity: 1; transform: translateY(0) scale(1); }
+              to { opacity: 0; transform: translateY(14px) scale(0.96); }
+            }
+            .delete-backdrop { animation: delete-backdrop-in 0.22s ease-out both; }
+            .delete-backdrop-closing { animation: delete-backdrop-out 0.21s ease-in both; }
+            .delete-panel { animation: delete-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+            .delete-panel-closing { animation: delete-panel-out 0.21s ease-in both; will-change: transform, opacity; }
+            @media (prefers-reduced-motion: reduce) {
+              .delete-backdrop, .delete-backdrop-closing, .delete-panel, .delete-panel-closing { animation-duration: 0.01s; }
+            }
+          `}</style>
           <div
-            className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 transition-all animate-in zoom-in-95 duration-150 ${
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 ${isDeletePopupClosing ? 'delete-panel-closing' : 'delete-panel'} ${
               isDark
                 ? 'bg-[#0F3330] border-rose-900/50 text-white'
                 : 'bg-white border-rose-100 text-slate-900'
@@ -2139,7 +2182,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
-                onClick={() => setDeletingEntry(null)}
+                onClick={closeDeletePopup}
                 className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                   isDark
                     ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
