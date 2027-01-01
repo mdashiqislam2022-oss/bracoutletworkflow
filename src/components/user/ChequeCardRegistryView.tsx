@@ -1602,12 +1602,10 @@ export const ChequeCardRegistryView: React.FC = () => {
         id="registry-table-container"
         role="region"
         aria-label={isBn ? 'চেক বই ও ডেবিট কার্ড রেজিস্ট্রি রেকর্ডের টেবিল' : 'Cheque book and debit card registry records table'}
-        className={`rounded-2xl border overflow-hidden no-print ${
-          isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200'
-        }`}
+        className="no-print"
       >
         {filteredEntries.length === 0 ? (
-          <div className="text-center py-16 px-4">
+          <div className={`text-center py-16 px-4 rounded-2xl border ${isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200'}`}>
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400 mb-3" aria-hidden="true">
               <Filter className="w-6 h-6" />
             </div>
@@ -1625,22 +1623,23 @@ export const ChequeCardRegistryView: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto max-h-[620px] overflow-y-auto relative scrollbar-thin">
-            <table className="w-full min-w-[980px] text-left" aria-label={isBn ? 'চেক ও ডেবিট কার্ড রেকর্ড ডিরেক্টরি টেবিল' : 'Cheque and debit card records directory table'}>
+          <div className="overflow-x-hidden max-h-[680px] overflow-y-auto relative scrollbar-thin px-0.5 pb-1">
+            <table className="w-full table-fixed border-separate border-spacing-y-3 text-left" aria-label={isBn ? 'চেক ও ডেবিট কার্ড রেকর্ড ডিরেক্টরি টেবিল' : 'Cheque and debit card records directory table'}>
+              <colgroup><col className="w-[12%]" /><col className="w-[17%]" /><col className="w-[14%]" /><col className="w-[11%]" /><col className="w-[10%]" /><col className="w-[12%]" /><col className="w-[13%]" /><col className="w-[11%]" /></colgroup>
               <thead className="sticky top-0 z-20 shadow-xs">
                 <tr
                   className={`text-[10px] uppercase tracking-wider ${
-                    isDark ? 'text-slate-500 bg-[#1A2333]' : 'text-slate-400 bg-white'
+                    isDark ? 'text-slate-500' : 'text-slate-400'
                   }`}
                 >
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'সম্পদের ধরন' : 'Asset Type'}</th>
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'অ্যাকাউন্ট টাইটেল / কার্ডধারী' : 'Account Title / Cardholder'}</th>
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}</th>
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'মোবাইল (BD)' : 'Mobile (BD)'}</th>
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'গ্রহণের তারিখ ও চলমান দিন' : 'Received Date & Live Days'}</th>
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'বিবরণ / CCH' : 'Specifications / CCH'}</th>
-                  <th scope="col" className="px-4 py-3 font-bold sticky top-0 bg-inherit z-20">{isBn ? 'স্ট্যাটাস ও যাচাই' : 'Status & Verification'}</th>
-                  <th scope="col" className="px-4 md:px-5 py-3 font-bold sticky top-0 bg-inherit z-20 text-right">{isBn ? 'অ্যাকশন' : 'Actions'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'সম্পদের ধরন' : 'Asset Type'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'অ্যাকাউন্ট টাইটেল / কার্ডধারী' : 'Account Title / Cardholder'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'মোবাইল (BD)' : 'Mobile (BD)'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'গ্রহণের তারিখ ও চলমান দিন' : 'Received Date & Live Days'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'বিবরণ / CCH' : 'Specifications / CCH'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold">{isBn ? 'স্ট্যাটাস ও যাচাই' : 'Status & Verification'}</th>
+                  <th scope="col" className="px-2.5 py-1 font-bold text-right">{isBn ? 'অ্যাকশন' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1661,23 +1660,23 @@ export const ChequeCardRegistryView: React.FC = () => {
                     <tr
                       key={`${item.id}-${idx}`}
                       id={`registry-row-${item.id}`}
-                      className={`border-t transition-colors ${
+                      className={`transition-colors shadow-sm [&>td]:bg-white dark:[&>td]:bg-[#1A2333] [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl [&>td]:border-y [&>td:first-child]:border-l [&>td:last-child]:border-r ${
                         isValidityCrossed
                           ? isDark
-                            ? 'border-slate-800 bg-rose-950/20 hover:bg-rose-950/40'
-                            : 'border-slate-100 bg-rose-50/60 hover:bg-rose-50 shadow-[inset_3px_0_0_#ef4444]'
+                            ? '[&>td]:!bg-rose-950/30 [&>td]:border-rose-900/40'
+                            : '[&>td]:!bg-rose-50/80 [&>td]:border-rose-100 [&>td:first-child]:shadow-[inset_3px_0_0_#ef4444]'
                           : isDestroyed
                           ? isDark
-                            ? 'border-slate-800 hover:bg-slate-900/40 opacity-85'
-                            : 'border-slate-100 hover:bg-slate-50/70 opacity-90'
+                            ? '[&>td]:border-slate-800 opacity-90'
+                            : '[&>td]:border-slate-200 opacity-95'
                           : isDark
-                          ? 'border-slate-800 hover:bg-slate-900/40'
-                          : 'border-slate-100 hover:bg-slate-50/70'
+                          ? '[&>td]:border-slate-800 hover:[&>td]:bg-slate-900/60'
+                          : '[&>td]:border-slate-200 hover:[&>td]:bg-slate-50'
                       }`}
                     >
                       {/* Asset Type */}
-                      <td className="px-4 md:px-5 py-3.5 align-top">
-                        <div className="flex items-center gap-2">
+                      <td className="px-2.5 py-3 align-top">
+                        <div className="flex items-start gap-2">
                           <div
                             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold border ${
                               isCheque
@@ -1692,15 +1691,26 @@ export const ChequeCardRegistryView: React.FC = () => {
                             <span className="text-xs font-bold text-slate-800 dark:text-slate-100 block whitespace-nowrap">
                               {isCheque ? (isBn ? 'চেক বই' : 'Cheque Book') : (isBn ? 'ডেবিট কার্ড' : 'Debit Card')}
                             </span>
-                            <div className="text-[10px] font-mono text-slate-400">
-                              {item.id}
-                            </div>
+                            {crossRef && isCheque && crossRef.hasCard && crossRef.cardEntry && (
+                              <button type="button" onClick={() => { setActiveFilter('CARD'); requestAnimationFrame(() => document.getElementById(`registry-row-${crossRef.cardEntry!.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }} className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-100 transition-colors cursor-pointer whitespace-nowrap">
+                                <Link2 className="w-2.5 h-2.5 shrink-0" />
+                                {isBn ? '+ ডেবিট কার্ড আছে' : '+ Has Debit Card'}
+                                {crossRef.cardEntry.status === 'DELIVERED_TO_CUSTOMER' && <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" strokeWidth={2.5} />}
+                              </button>
+                            )}
+                            {crossRef && !isCheque && crossRef.hasCheque && crossRef.chequeEntry && (
+                              <button type="button" onClick={() => { setActiveFilter('CHEQUE'); requestAnimationFrame(() => document.getElementById(`registry-row-${crossRef.chequeEntry!.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }} className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-100 transition-colors cursor-pointer whitespace-nowrap">
+                                <Link2 className="w-2.5 h-2.5 shrink-0" />
+                                {isBn ? '+ চেক বই আছে' : '+ Has Cheque Book'}
+                                {crossRef.chequeEntry.status === 'DELIVERED_TO_CUSTOMER' && <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" strokeWidth={2.5} />}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </td>
 
                       {/* Account Title / Cardholder with Cross Reference Badge */}
-                      <td className="py-3.5 px-4 max-w-xs">
+                      <td className="py-3 px-2.5 align-top">
                         <div className="text-xs font-bold text-slate-800 dark:text-slate-100 break-words leading-snug">
                           {titleOrName}
                         </div>
@@ -1721,29 +1731,6 @@ export const ChequeCardRegistryView: React.FC = () => {
                               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                                 {crossRef.cardEntry.cardName}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveFilter('CARD');
-                                  requestAnimationFrame(() => {
-                                    document
-                                      .getElementById(`registry-row-${crossRef.cardEntry!.id}`)
-                                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                  });
-                                }}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors cursor-pointer"
-                              >
-                                                               <Link2 className="w-2.5 h-2.5" />
-                                {isBn ? '+ ডেবিট কার্ড আছে' : '+ Has Debit Card'}
-                                {crossRef.cardEntry.status === 'DELIVERED_TO_CUSTOMER' && (
-                                  <CheckCircle2
-                                    className="w-4 h-4 text-teal-600 dark:text-teal-400"
-                                    strokeWidth={2.5}
-                                    aria-label={isBn ? 'ডেলিভার্ড' : 'Delivered'}
-                                    title={isBn ? 'ডেবিট কার্ড ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে' : 'Debit card already delivered'}
-                                  />
-                                )}
-                              </button>
                             </div>
                           )}
 
@@ -1752,37 +1739,14 @@ export const ChequeCardRegistryView: React.FC = () => {
                               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                                 {crossRef.chequeEntry.accountTitle}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveFilter('CHEQUE');
-                                  requestAnimationFrame(() => {
-                                    document
-                                      .getElementById(`registry-row-${crossRef.chequeEntry!.id}`)
-                                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                  });
-                                }}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors cursor-pointer"
-                              >
-                                                               <Link2 className="w-2.5 h-2.5" />
-                                {isBn ? '+ চেক বই আছে' : '+ Has Cheque Book'}
-                                {crossRef.chequeEntry.status === 'DELIVERED_TO_CUSTOMER' && (
-                                  <CheckCircle2
-                                    className="w-4 h-4 text-teal-600 dark:text-teal-400"
-                                    strokeWidth={2.5}
-                                    aria-label={isBn ? 'ডেলিভার্ড' : 'Delivered'}
-                                    title={isBn ? 'চেক বই ইতিমধ্যে ডেলিভারি দেওয়া হয়েছে' : 'Cheque book already delivered'}
-                                  />
-                                )}
-                              </button>
                             </div>
                           )}
                         </div>
                       </td>
 
                       {/* Account Number */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      <td className="py-3 px-2.5 align-top">
+                        <div className="flex items-center gap-1 text-[11px] font-mono font-semibold break-all text-slate-700 dark:text-slate-300 whitespace-nowrap">
                           <span>{item.accountNumber}</span>
                           <button
                             onClick={() => handleCopy(item.accountNumber, item.id + '-acc')}
@@ -1800,15 +1764,15 @@ export const ChequeCardRegistryView: React.FC = () => {
                       </td>
 
                       {/* Mobile */}
-                      <td className="py-3.5 px-4">
-                        <div className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      <td className="py-3 px-2.5 align-top">
+                        <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                           <Phone className="w-3 h-3 text-emerald-500 shrink-0" aria-hidden="true" />
                           <span>{item.mobileNumber}</span>
                         </div>
                       </td>
 
                                            {/* Received Date & Real-time Live Day Counter */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-2.5 align-top">
                         <div className="flex flex-col items-start gap-1.5">
                           <div className="flex flex-col gap-1">
                             <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -1841,10 +1805,10 @@ export const ChequeCardRegistryView: React.FC = () => {
                         </div>
                       </td>
                       {/* Specifications / CCH Range */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-2.5 align-top">
                         {isCheque ? (
                           <div className="space-y-0.5">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30">
                               <Layers className="w-2.5 h-2.5" aria-hidden="true" />
                               {(item as ChequeBookRecord).leafCount} {isBn ? 'পাতা' : 'LVS'}
                             </span>
@@ -1862,11 +1826,11 @@ export const ChequeCardRegistryView: React.FC = () => {
                       </td>
 
                       {/* Status & Verification Details */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-2.5 align-top">
                         <div className="space-y-1" role="status" aria-label={isBn ? `স্ট্যাটাস: ${item.status === 'DELIVERED_TO_CUSTOMER' ? 'ডেলিভার্ড' : item.status === 'DESTROYED_EXPIRED' ? 'ধ্বংসকৃত' : 'ভল্টে পেন্ডিং'}` : `Status: ${item.status}`}>
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold leading-tight text-left ${
                                 isDelivered
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30'
                                   : isDestroyed
@@ -1926,7 +1890,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       </td>
 
                       {/* Action Buttons */}
-                      <td className="px-4 md:px-5 py-3.5 text-right align-top">
+                      <td className="px-2.5 py-3 text-right align-top">
                         <div className="flex items-center justify-end gap-1.5 flex-wrap">
                           {/* Deliver Prompt Trigger Button (if pending) */}
                           {isPending && (
