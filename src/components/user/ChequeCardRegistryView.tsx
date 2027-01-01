@@ -785,7 +785,7 @@ export const ChequeCardRegistryView: React.FC = () => {
       setDeletingEntry(null);
       setIsDeletePopupClosing(false);
       setDeletingRowId(deleted.id);
-      window.setTimeout(finishDelete, 680);
+      window.setTimeout(finishDelete, 920);
     }, 210);
   };
 

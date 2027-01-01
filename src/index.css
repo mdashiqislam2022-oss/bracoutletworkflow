@@ -920,25 +920,43 @@ input[type='number'] {
   }
 }
 
-/* Cheque & Debit Cards: row deletion — red flash, slide right, fade, collapse */
+/* Cheque & Debit Cards: row deletion — one continuous gentle dissolve:
+   the row drifts right, softens with blur and fades on a single easing
+   curve (no squash, no keyframe stops), then its height glides shut so
+   the rows below float up smoothly instead of jumping. */
 @keyframes registry-row-delete {
-  0% { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
-  22% { opacity: 1; transform: translate3d(10px, 0, 0) scaleY(1); background-color: rgba(254, 226, 226, 0.95); }
-  55% { opacity: 0.55; transform: translate3d(44px, 0, 0) scaleY(0.82); background-color: rgba(254, 226, 226, 0.7); }
-  100% { opacity: 0; transform: translate3d(84px, 0, 0) scaleY(0.3); background-color: rgba(254, 226, 226, 0); padding-top: 0; padding-bottom: 0; border-color: transparent; }
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0) scale(0.985);
+    filter: blur(6px);
+    background-color: rgba(255, 241, 242, 0.85);
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+@keyframes registry-row-delete-collapse {
+  from { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+  to { padding-top: 0; padding-bottom: 0; }
 }
 @keyframes registry-row-delete-inner {
-  0%, 35% { opacity: 1; max-height: 180px; }
-  100% { opacity: 0; max-height: 0; margin-top: 0; margin-bottom: 0; }
+  from { max-height: 160px; }
+  to { max-height: 0; margin-top: 0; margin-bottom: 0; }
 }
 .registry-row-deleting { pointer-events: none; }
 .registry-row-deleting > td {
-  animation: registry-row-delete 0.68s cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation:
+    registry-row-delete 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+    registry-row-delete-collapse 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
   transform-origin: center;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 .registry-row-deleting > td > * {
-  animation: registry-row-delete-inner 0.68s cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation: registry-row-delete-inner 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
   overflow: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
