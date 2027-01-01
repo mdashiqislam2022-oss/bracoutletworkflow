@@ -988,7 +988,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Sticky Top Section (Station Asset Vault down through Search Bar - Exactly as in user image) */}
       <div
-        className={`sticky top-0 z-30 pt-1 pb-3 space-y-3.5 no-print transition-all backdrop-blur-md border-b ${
+        className={`sticky top-0 z-40 pt-1 pb-3 space-y-3.5 no-print transition-all backdrop-blur-md border-b ${
           isDark
             ? 'bg-[#0B2422]/98 border-slate-800/80 shadow-xs'
             : 'bg-[#F4FAF8]/98 border-slate-200/80 shadow-2xs'
@@ -1622,11 +1622,11 @@ export const ChequeCardRegistryView: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-hidden max-h-[680px] overflow-y-auto relative scrollbar-thin px-0.5 pb-1">
+          <div className="overflow-x-hidden max-h-[680px] lg:max-h-[calc(100dvh-350px)] lg:min-h-[320px] overflow-y-auto relative z-0 isolate scrollbar-thin px-0.5 pb-1">
             <table className="w-full table-fixed border-separate border-spacing-y-2 text-left" aria-label={isBn ? 'চেক ও ডেবিট কার্ড রেকর্ড ডিরেক্টরি টেবিল' : 'Cheque and debit card records directory table'}>
               <colgroup><col className="w-[13%]" /><col className="w-[15%]" /><col className="w-[13%]" /><col className="w-[10%]" /><col className="w-[10%]" /><col className="w-[11%]" /><col className="w-[12%]" /><col className="w-[16%]" /></colgroup>
-              <thead className="sticky top-0 z-30">
-                <tr className={`text-[10px] uppercase tracking-wider [&>th]:sticky [&>th]:top-0 [&>th]:z-30 [&>th]:py-2.5 [&>th]:px-2.5 [&>th]:font-extrabold [&>th]:border-y [&>th:first-child]:rounded-l-xl [&>th:first-child]:border-l [&>th:last-child]:rounded-r-xl [&>th:last-child]:border-r [&>th]:shadow-[0_2px_8px_rgba(15,118,110,0.08)] ${isDark ? '[&>th]:bg-[#123B37] [&>th]:text-teal-100 [&>th]:border-teal-900/60' : '[&>th]:bg-[#E6F4F1] [&>th]:text-[#0B3B39] [&>th]:border-teal-100'}`}>
+              <thead className="sticky top-0 z-10">
+                <tr className={`text-[10px] uppercase tracking-wider [&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:py-2.5 [&>th]:px-2.5 [&>th]:font-extrabold [&>th]:border-y [&>th:first-child]:rounded-l-xl [&>th:first-child]:border-l [&>th:last-child]:rounded-r-xl [&>th:last-child]:border-r [&>th]:shadow-[0_2px_8px_rgba(15,118,110,0.08)] ${isDark ? '[&>th]:bg-[#123B37] [&>th]:text-teal-100 [&>th]:border-teal-900/60' : '[&>th]:bg-[#E6F4F1] [&>th]:text-[#0B3B39] [&>th]:border-teal-100'}`}>
                   <th scope="col">{isBn ? 'সম্পদের ধরন' : 'Asset Type'}</th>
                   <th scope="col">{isBn ? 'অ্যাকাউন্ট টাইটেল / কার্ডধারী' : 'Account Title / Cardholder'}</th>
                   <th scope="col">{isBn ? 'অ্যাকাউন্ট নম্বর' : 'Account Number'}</th>
