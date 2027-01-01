@@ -619,17 +619,23 @@ input[type='number'] {
   75%, 100% { opacity: 0; }
 }
 .animate-calendar-panda-sleepy { animation: calendar-panda-sleepy 13s ease 1 forwards; }
-/* speech bubble pops in once leaning, leaves before the wave */
+/* speech bubble: springs up from its tail once leaning, floats
+   gently while held, then shrinks back into the tail before
+   the wave — one continuous transform/opacity path */
 @keyframes calendar-panda-bubble {
-  0%, 26% { opacity: 0; transform: translateY(5px) scale(0.88); }
-  30% { opacity: 1; transform: translateY(0) scale(1.04); }
-  32%, 52% { opacity: 1; transform: translateY(0) scale(1); }
-  56%, 100% { opacity: 0; transform: translateY(-4px) scale(0.94); }
+  0%, 26% { opacity: 0; transform: translateY(9px) scale(0.55) rotate(-3deg); }
+  29.5% { opacity: 1; transform: translateY(-2px) scale(1.06) rotate(1deg); }
+  31.5% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  39% { opacity: 1; transform: translateY(-1.6px) scale(1) rotate(0.4deg); }
+  46% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  52% { opacity: 1; transform: translateY(-1px) scale(1) rotate(0deg); }
+  55.5%, 100% { opacity: 0; transform: translateY(7px) scale(0.6) rotate(2.5deg); }
 }
 .animate-calendar-panda-bubble {
   transform-box: view-box;
   transform-origin: 116px -8px;
-  animation: calendar-panda-bubble 13s ease 1 forwards;
+  filter: drop-shadow(0 5px 10px rgba(4, 47, 46, 0.22));
+  animation: calendar-panda-bubble 13s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
   will-change: transform, opacity;
 }
 /* floating Zzz, drifting up in soft pulses while sleepy */

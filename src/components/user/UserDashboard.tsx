@@ -1028,9 +1028,9 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
           onClick={() => setPandaSummon((n) => n + 1)}
           aria-label={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
           title={isBn ? 'পান্ডাকে ডাকুন' : 'Call the panda'}
-          className={`absolute left-[calc(100%+10px)] top-[6px] ${pandaOut ? 'z-10' : 'z-40'} flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition hover:bg-white/60 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF]`}
+          className={`group absolute left-[calc(100%+10px)] top-[6px] ${pandaOut ? 'z-10' : 'z-40'} flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/35 opacity-60 shadow-sm ring-1 ring-white/50 backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-px hover:scale-110 hover:bg-white/70 hover:opacity-100 hover:shadow-md hover:shadow-teal-950/20 focus:outline-none focus-visible:scale-110 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#2DD4BF] active:scale-90 active:duration-100`}
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[16px] w-[16px]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[16px] w-[16px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-hover:scale-105 group-active:rotate-0 group-active:scale-95">
             <circle cx="6" cy="6" r="3.4" fill="#262626" />
             <circle cx="18" cy="6" r="3.4" fill="#262626" />
             <ellipse cx="12" cy="13" rx="8" ry="7.4" fill="#FFFFFF" />
