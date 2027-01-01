@@ -10,6 +10,7 @@ import {
 import { CustomDatePicker } from '../common/CustomDatePicker';
 import { t } from '../../utils/translations';
 import { SupabaseService } from '../../services/supabaseService';
+import { supabase } from '../../lib/supabase';
 
 
 // ---- Profile helpers: dates, service duration, BD bank holidays ----
@@ -226,12 +227,35 @@ export const UserProfileView: React.FC = () => {
     joiningDate: currentUser?.joiningDate || ''
   });
   const [personalLeaves, setPersonalLeaves] = useState<{ id: string; date: string; reason?: string }[]>(currentUser?.personalLeaves || []);
-  const personalLeavesKey = JSON.stringify(currentUser?.personalLeaves || []);
+  // Extra leaves live in their own database table (extra_leaves) so they
+  // are saved permanently and never lost on refresh. Any leaves still
+  // only in the old profile JSON are merged in and copied to the table.
   useEffect(() => {
-    // Keep the list in step with the saved profile (e.g. after refresh
-    // the leaves arrive with the loaded user) without fighting local edits.
-    setPersonalLeaves((prev) => (JSON.stringify(prev) === personalLeavesKey ? prev : JSON.parse(personalLeavesKey)));
-  }, [currentUser?.id, personalLeavesKey]);
+    if (!currentUser?.id || !supabase) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from('extra_leaves')
+        .select('id, leave_date, reason')
+        .eq('user_id', currentUser.id)
+        .order('leave_date', { ascending: false });
+      if (cancelled || error || !data) return;
+      const fromTable = data.map((r: any) => ({ id: r.id, date: String(r.leave_date).slice(0, 10), reason: r.reason || undefined }));
+      const tableDates = new Set(fromTable.map((l) => l.date));
+      const onlyInProfile = (currentUser.personalLeaves || []).filter((l) => l?.date && !tableDates.has(l.date));
+      if (onlyInProfile.length) {
+        await supabase.from('extra_leaves').upsert(
+          onlyInProfile.map((l) => ({ id: l.id || `leave-${currentUser.id}-${l.date}`, user_id: currentUser.id, outlet_id: currentUser.outletId || null, leave_date: l.date, reason: l.reason || null })),
+          { onConflict: 'user_id,leave_date', ignoreDuplicates: true }
+        );
+      }
+      if (!cancelled) {
+        setPersonalLeaves([...fromTable, ...onlyInProfile].sort((a, b) => b.date.localeCompare(a.date)));
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id]);
   const [newLeaveDate, setNewLeaveDate] = useState(new Date().toISOString().slice(0, 10));
   const [newLeaveReason, setNewLeaveReason] = useState('');
   const [showLeavePopup, setShowLeavePopup] = useState(false);
@@ -442,11 +466,7 @@ export const UserProfileView: React.FC = () => {
     ? (barHolidayOngoing ? 0 : Math.round((barHolidayStart.getTime() - todayStart.getTime()) / 86400000))
     : null;
 
-  const saveLeaves = (next: { id: string; date: string; reason?: string }[], toastMessage?: string) => {
-    setPersonalLeaves(next);
-    updateCurrentUserProfile({ personalLeaves: next }, toastMessage ? { toastMessage } : undefined);
-  };
-  const addLeave = () => {
+  const addLeave = async () => {
     if (!parseDay(newLeaveDate)) {
       showToast({ message: isBn ? 'ছুটির তারিখ বেছে নিন' : 'Pick a leave date', type: 'error' });
       return;
@@ -455,9 +475,21 @@ export const UserProfileView: React.FC = () => {
       showToast({ message: isBn ? 'এই তারিখের ছুটি আগেই যোগ করা আছে' : 'Leave for this date is already added', type: 'error' });
       return;
     }
-    saveLeaves([...personalLeaves, { id: `leave-${Date.now()}`, date: newLeaveDate, reason: newLeaveReason.trim() || undefined }]
-      .sort((a, b) => b.date.localeCompare(a.date)),
-      isBn ? 'অতিরিক্ত ছুটি যোগ হয়েছে' : 'Extra leave added');
+    const leave = { id: `leave-${Date.now()}`, date: newLeaveDate, reason: newLeaveReason.trim() || undefined };
+    // Save to the extra_leaves table first; only show it once the
+    // database has accepted it, so a saved leave is never lost.
+    if (supabase) {
+      const { error } = await supabase.from('extra_leaves').insert({
+        id: leave.id, user_id: currentUser.id, outlet_id: currentUser.outletId || null,
+        leave_date: leave.date, reason: leave.reason || null,
+      });
+      if (error) {
+        showToast({ message: isBn ? 'ছুটি সেভ করা যায়নি, আবার চেষ্টা করুন' : 'Could not save the leave, please try again', type: 'error' });
+        return;
+      }
+    }
+    setPersonalLeaves([...personalLeaves, leave].sort((a, b) => b.date.localeCompare(a.date)));
+    showToast({ message: isBn ? 'অতিরিক্ত ছুটি যোগ হয়েছে' : 'Extra leave added', type: 'success' });
     setNewLeaveReason('');
     closeLeavePopup();
   };
@@ -473,10 +505,18 @@ export const UserProfileView: React.FC = () => {
   };
   const removeLeave = (id: string) => {
     if (deletingLeaveId) return;
-    const finish = () => {
+    const finish = async () => {
+      if (supabase) {
+        const { error } = await supabase.from('extra_leaves').delete().eq('id', id).eq('user_id', currentUser.id);
+        if (error) {
+          setDeletingLeaveId(null);
+          showToast({ message: isBn ? 'ছুটি মুছা যায়নি, আবার চেষ্টা করুন' : 'Could not delete the leave, please try again', type: 'error' });
+          return;
+        }
+      }
       setDeletingLeaveId(null);
-      saveLeaves(personalLeaves.filter((l) => l.id !== id),
-        isBn ? 'অতিরিক্ত ছুটি মুছে ফেলা হয়েছে' : 'Extra leave deleted');
+      setPersonalLeaves(personalLeaves.filter((l) => l.id !== id));
+      showToast({ message: isBn ? 'অতিরিক্ত ছুটি মুছে ফেলা হয়েছে' : 'Extra leave deleted', type: 'success' });
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
     setDeletingLeaveId(id);
@@ -1120,7 +1160,7 @@ export const UserProfileView: React.FC = () => {
             </div>
             {personalLeaves.length > 0 && (
               <div className="mt-3 flex items-center gap-2">
-                <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[10px] font-extrabold shadow-md shadow-pink-500/25 tabular-nums">
+                <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 text-white text-[10px] font-extrabold shadow-md shadow-violet-500/30 tabular-nums">
                   {isBn ? `মোট অতিরিক্ত ছুটি: ${num(personalLeaves.length)} দিন` : `Total extra leaves: ${personalLeaves.length} days`}
                 </span>
               </div>

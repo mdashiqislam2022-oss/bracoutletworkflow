@@ -1790,7 +1790,8 @@ async saveAllAccount(record: AllAccountRecord): Promise<void> {
         // wipe a saved birthday / joining date / extra leaves.
         ...(user.birthday !== undefined ? { date_of_birth: user.birthday || null } : {}),
         ...(user.joiningDate !== undefined ? { joining_date: user.joiningDate || null } : {}),
-        ...(user.personalLeaves !== undefined ? { personal_leaves: user.personalLeaves || [] } : {}),
+        // personal_leaves JSON is legacy backup only; extra leaves now
+        // live in the extra_leaves table and profile saves must not wipe it.
         emergency_contact: user.emergencyContact,
         supervisor_name: user.supervisorName,
         facebook: user.facebook,

@@ -892,3 +892,37 @@ grant select (date_of_birth, joining_date, personal_leaves),
       insert (date_of_birth, joining_date, personal_leaves),
       update (date_of_birth, joining_date, personal_leaves)
   on public.user_profiles to authenticated;
+
+-- Extra leaves dedicated table (2027-01-02): profile extra leaves are
+-- saved here permanently (never lost on refresh), RLS own user only.
+-- Existing personal_leaves JSON rows migrated in; JSON kept as backup.
+create table if not exists public.extra_leaves (
+  id text primary key,
+  user_id text not null references public.user_profiles(id) on delete cascade,
+  outlet_id text,
+  leave_date date not null,
+  reason text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, leave_date)
+);
+create index if not exists idx_extra_leaves_user_date on public.extra_leaves(user_id, leave_date desc);
+alter table public.extra_leaves enable row level security;
+revoke all on public.extra_leaves from anon, public;
+grant select, insert, update, delete on public.extra_leaves to authenticated;
+create policy extra_leaves_select on public.extra_leaves for select to authenticated
+  using (public.is_admin() or user_id = public.my_user_id());
+create policy extra_leaves_insert on public.extra_leaves for insert to authenticated
+  with check (public.is_admin() or user_id = public.my_user_id());
+create policy extra_leaves_update on public.extra_leaves for update to authenticated
+  using (public.is_admin() or user_id = public.my_user_id())
+  with check (public.is_admin() or user_id = public.my_user_id());
+create policy extra_leaves_delete on public.extra_leaves for delete to authenticated
+  using (public.is_admin() or user_id = public.my_user_id());
+insert into public.extra_leaves (id, user_id, outlet_id, leave_date, reason)
+select coalesce(nullif(elem->>'id',''), 'leave-' || up.id || '-' || (elem->>'date')),
+       up.id, up.outlet_id, (elem->>'date')::date, nullif(elem->>'reason','')
+from public.user_profiles up
+cross join lateral jsonb_array_elements(coalesce(up.personal_leaves, '[]'::jsonb)) as elem
+where elem->>'date' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+on conflict do nothing;
