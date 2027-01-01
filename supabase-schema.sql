@@ -885,3 +885,10 @@ alter table public.user_profiles
   add column if not exists date_of_birth date,
   add column if not exists joining_date date,
   add column if not exists personal_leaves jsonb not null default '[]'::jsonb;
+-- user_profiles uses column-level grants (password_hash stays hidden),
+-- so new columns need explicit grants or every profile select fails
+-- and login breaks. RLS still restricts which rows are visible.
+grant select (date_of_birth, joining_date, personal_leaves),
+      insert (date_of_birth, joining_date, personal_leaves),
+      update (date_of_birth, joining_date, personal_leaves)
+  on public.user_profiles to authenticated;

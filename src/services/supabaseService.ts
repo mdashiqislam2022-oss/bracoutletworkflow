@@ -1252,9 +1252,20 @@ export const SupabaseService = {
         supabase.from('section_access').select('*')
       ]);
 
+      // Login depends on this users list: if the extended profile
+      // columns are ever unavailable (e.g. missing column grant),
+      // retry without them instead of returning an empty list,
+      // which would lock every user out at login.
+      let usersData: any[] | null = usersRes.data;
+      if (usersRes.error) {
+        console.warn('Profile load failed, retrying without extended columns:', usersRes.error.message);
+        const fallback = await supabase.from('user_profiles').select('id, email, username, must_change_pin, full_name, phone, avatar_url, outlet_id, outlet_name, outlet_code, outlet_location, district, employee_id, designation, years_of_service, bio, blood_group, emergency_contact, supervisor_name, facebook, instagram, whatsapp, role, status, previous_outlet_ids, previous_outlet_access_revoked, needs_reset_login_notice, created_at, last_login_at, is_online, last_seen_at');
+        usersData = fallback.data;
+      }
+
       return {
         outlets: (outletsRes.data || []).map(mapDbToOutlet),
-        users: (usersRes.data || []).map((u: any) => ({
+        users: (usersData || []).map((u: any) => ({
           id: u.id,
           email: u.email,
           username: u.username,
