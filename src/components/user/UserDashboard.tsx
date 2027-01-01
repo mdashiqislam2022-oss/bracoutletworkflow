@@ -151,9 +151,16 @@ const PANDA_ANIMATION_MS = 13000;
 type PandaVariant = 'none' | 'flower' | 'balloon' | 'hearts' | 'sunglasses'
   | 'music' | 'butterfly' | 'cap' | 'bubbles' | 'flag'
   | 'camera' | 'icecream' | 'kite' | 'garland' | 'balloonPop';
-type PandaMessageKind = 'welcome' | 'birthday' | 'festive' | 'holiday' | 'monthStart'
-  | 'sleepy' | 'notice' | 'pending' | 'congrats' | 'weekly' | 'break'
-  | 'rain' | 'weather' | 'fun' | 'askWork' | 'timeGreeting' | 'food' | 'prayer';
+/* Every bubble line comes only from the user's noted speech list,
+   picked by the real-time situation (weather, time, weekday,
+   office hours, prayer/Ramadan/Eid calendar, and live outlet
+   data) so a line is only said when it truly fits the moment. */
+interface PandaData {
+  chequePending: number; cardPending: number; busyToday: boolean;
+  sentToday: number; sentMonth: number; urgent: number;
+  overdue: number; oldestPendingDays: number; recordDay: boolean;
+}
+interface PandaWeather { temp: number; code: number; rainChance: number; at: number }
 interface CalendarPandaProps {
   summonSignal: number;
   isBn: boolean;
@@ -163,6 +170,7 @@ interface CalendarPandaProps {
   unreadNotices: number;
   userName: string;
   birthDate?: string;
+  pandaData: PandaData;
   onVisibilityChange?: (visible: boolean) => void;
 }
 const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
@@ -172,8 +180,9 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   const [runId, setRunId] = useState(0);
   const [sleepy, setSleepy] = useState(false);
   const [variant, setVariant] = useState<PandaVariant>('none');
-  const [messageKind, setMessageKind] = useState<PandaMessageKind>('welcome');
-  const [messageData, setMessageData] = useState({ pending: 0, unread: 0, sentWeek: 0, funIndex: 0, includeName: false, foodIndex: 0, prayerIndex: 0 });
+  const [bubble, setBubble] = useState({ bn: 'স্বাগতম!', en: 'Welcome!' });
+  const [birthdayVisit, setBirthdayVisit] = useState(false);
+  const weatherRef = useRef<PandaWeather | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const showTimerRef = useRef(0);
@@ -184,13 +193,33 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   const lastVariantRef = useRef<PandaVariant | ''>('');
   const mountedAtRef = useRef(Date.now());
   const lastBreakAtRef = useRef(0);
-  const lastKindRef = useRef<PandaMessageKind | ''>('');
+  const lastLineRef = useRef('');
 
   const scheduleNext = () => {
     window.clearTimeout(showTimerRef.current);
     const delay = 30000 + Math.random() * 30000; // random 30s–60s
     showTimerRef.current = window.setTimeout(() => showPanda(), delay);
   };
+
+  // Real weather (Open-Meteo, no key) for Dhaka, cached 1 hour.
+  // If it cannot load, weather lines fall back to safe seasonal
+  // advice only (never claiming rain/sun that may not be true).
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const cached = JSON.parse(localStorage.getItem('panda-weather') || 'null');
+        if (cached && Date.now() - cached.at < 3600000) { weatherRef.current = cached; return; }
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=23.81&longitude=90.41&current=temperature_2m,weather_code,precipitation&daily=precipitation_probability_max&timezone=Asia%2FDhaka&forecast_days=1');
+        const j = await res.json();
+        const w: PandaWeather = { temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, rainChance: j.daily?.precipitation_probability_max?.[0] ?? 0, at: Date.now() };
+        if (!cancelled) { weatherRef.current = w; localStorage.setItem('panda-weather', JSON.stringify(w)); }
+      } catch { /* seasonal fallback */ }
+    };
+    load();
+    const iv = window.setInterval(load, 1800000);
+    return () => { cancelled = true; window.clearInterval(iv); };
+  }, []);
 
   const isBirthdayToday = (now: Date) => {
     const raw = propsRef.current.birthDate;
@@ -233,54 +262,194 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     const prayerTimes = [300, 795, 975, 1080, 1185];
     const prayerWindow = prayerTimes.findIndex((t) => minutes >= t - 10 && minutes <= t + 40);
 
-    // Choose this visit's bubble message by context.
-    let kind: PandaMessageKind;
-    if (reason === 'welcome') {
-      kind = 'welcome';
-    } else if (isBirthdayToday(now) && lastKindRef.current !== 'birthday') {
-      kind = 'birthday';
-    } else if (isFestiveDay(now) && lastKindRef.current !== 'festive') {
-      kind = 'festive';
-    } else if ((weekday === 5 || weekday === 6) && Math.random() < 0.35 && lastKindRef.current !== 'holiday') {
-      kind = 'holiday';
-    } else if (day === 1 && Math.random() < 0.5 && lastKindRef.current !== 'monthStart') {
-      kind = 'monthStart';
-    } else {
-      // Sleepy only late at night (after 10pm until early morning);
-      // never in the daytime.
-      const sleepyNow = (hour >= 22 || hour < 5) && Math.random() < 0.6 && lastKindRef.current !== 'sleepy';
-      if (sleepyNow) {
-        kind = 'sleepy';
-      } else {
-        const pool: Array<[PandaMessageKind, number]> = [['timeGreeting', 3], ['askWork', 2], ['weather', 2], ['fun', 1.5]];
-        if (foodWindow >= 0) pool.push(['food', 4]);
-        if (prayerWindow >= 0) pool.push(['prayer', 5]);
-        if (latest.unreadNotices > 0) pool.push(['notice', 3]);
-        if (latest.courierLoaded && latest.courierPending > 0) pool.push(['pending', 3]);
-        if (latest.courierLoaded && latest.courierPending === 0) pool.push(['congrats', 2]);
-        if (weekday === 4) pool.push(['weekly', 3]); // Thursday weekly summary
-        if (rainy) pool.push(['rain', 2]);
-        const elapsed = Date.now() - mountedAtRef.current;
-        if (elapsed >= 30 * 60000 && Date.now() - lastBreakAtRef.current >= 30 * 60000) pool.push(['break', 4]);
-        const freshPool = pool.filter(([k]) => k !== lastKindRef.current);
-        const choices = freshPool.length > 0 ? freshPool : pool;
-        let roll = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
-        kind = choices[choices.length - 1][0];
-        for (const [k, w] of choices) { roll -= w; if (roll <= 0) { kind = k; break; } }
-      }
-    }
-    if (kind === 'break') lastBreakAtRef.current = Date.now();
-    lastKindRef.current = kind;
-    setMessageKind(kind);
-    setMessageData({
-      pending: latest.courierPending,
-      unread: latest.unreadNotices,
-      sentWeek: latest.sentThisWeek,
-      funIndex: Math.floor(Math.random() * 4),
-      includeName: Math.random() < 0.4,
-      foodIndex: Math.max(0, foodWindow),
-      prayerIndex: Math.max(0, prayerWindow),
+    // Choose ONE short line, only from the noted list, fitting
+    // the real-time situation. Candidates are added only when
+    // their condition is true right now.
+    const d = latest.pandaData;
+    const firstName = latest.userName.split(/\s+/).filter(Boolean)[0] || '';
+    const bnN = (n: number) => String(n).replace(/\d/g, (c) => '০১২৩৪৫৬৭৮৯'[Number(c)]);
+    const w = weatherRef.current && Date.now() - weatherRef.current.at < 7200000 ? weatherRef.current : null;
+    const raining = !!w && ((w.code >= 51 && w.code <= 67) || (w.code >= 80 && w.code <= 82) || w.code >= 95);
+    const cloudy = !!w && (w.code === 2 || w.code === 3 || w.code === 45 || w.code === 48);
+    const foggy = !!w && (w.code === 45 || w.code === 48);
+    const sunnyNow = !!w && w.code <= 1 && hour >= 7 && hour < 18;
+    const temp = w ? w.temp : null;
+    const winter = month === 11 || month === 0 || month === 1;
+    const summer = month >= 3 && month <= 5;
+    const monsoon = month >= 5 && month <= 8;
+    const spring = month === 1 || month === 2;
+    const workday = weekday >= 0 && weekday <= 4; // Sun–Thu
+    const officeMinsLeft = 17 * 60 - minutes;
+    const ramadanRanges: Array<[string, string]> = [['2027-2-18', '2027-3-19'], ['2028-2-7', '2028-3-7']];
+    const todayKey = `${now.getFullYear()}-${month + 1}-${day}`;
+    const inRamadan = ramadanRanges.some(([a, b]) => {
+      const t = new Date(todayKey).getTime();
+      return t >= new Date(a).getTime() && t <= new Date(b).getTime();
     });
+    const daysInMonth = new Date(now.getFullYear(), month + 1, 0).getDate();
+    const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+    const daysToFriday = (5 - weekday + 7) % 7;
+    const monthBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'][month];
+    const monthEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month];
+    const dayBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'][weekday];
+    const dayEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][weekday];
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    const dayPartBn = hour < 5 ? 'রাত' : hour < 12 ? 'সকাল' : hour < 16 ? 'দুপুর' : hour < 19 ? 'বিকেল' : 'রাত';
+    const dayPartEn = hour < 12 ? 'AM' : 'PM';
+
+    type Cand = [string, string, string, number]; // id, bn, en, weight
+    const pool: Cand[] = [];
+    const add = (id: string, bn: string, en: string, weight = 2) => pool.push([id, bn, en, weight]);
+
+    if (reason === 'welcome') {
+      add('welcome', `স্বাগতম, ${firstName}!`, `Welcome, ${firstName}!`, 1);
+    } else {
+      // --- celebration calendar (only on the day itself) ---
+      if (isBirthdayToday(now)) add('birthday', `শুভ জন্মদিন, ${firstName}! 🎂`, `Happy birthday, ${firstName}! 🎂`, 12);
+      if (isFestiveDay(now)) {
+        const eid = ['2027-3-19', '2027-3-20', '2027-3-21', '2027-5-26', '2027-5-27', '2027-5-28', '2028-3-8', '2028-3-9', '2028-3-10', '2028-5-15', '2028-5-16', '2028-5-17'].includes(todayKey);
+        if (eid) add('eid', 'ঈদ মোবারক! 🌙', 'Eid Mubarak! 🌙', 12);
+        else if ((month === 0 && day === 1) || (month === 11 && day === 31)) add('newyear', 'শুভ নববর্ষ! 🎉', 'Happy New Year! 🎉', 12);
+        else if (month === 3 && day === 14) add('boishakh', 'শুভ নববর্ষ! 🎉', 'Happy Pohela Boishakh! 🎉', 12);
+        else add('festive', 'শুভেচ্ছা রইলো!', 'Best wishes!', 10);
+      }
+      // --- Ramadan / prayer (never before Ramadan) ---
+      if (inRamadan) {
+        if (minutes >= 240 && minutes < 330) add('sehri', 'সেহরি খেয়েছো?', 'Had sehri?', 8);
+        if (minutes >= 1020 && minutes < 1140) add('iftar', 'ইফতারের সময় কাছে!', 'Iftar is near!', 8);
+        add('ramadan', 'রোজা রেখেছো?', 'Fasting today?', 3);
+      }
+      if (prayerWindow >= 0) add('prayer', `${['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow]} নামাজের সময়`, `Time for ${['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][prayerWindow]} prayer`, 6);
+      if (weekday === 5 && hour >= 11 && hour < 15) add('jumuah', 'আজ জুমা! 🕌', "It's Jumuah! 🕌", 6);
+      add('dua', 'দোয়া রইলো তোমার জন্য', 'Prayers for you', 0.7);
+
+      // --- weekday / courier rhythm ---
+      if (weekday === 0 && hour < 17) add('sunday-courier', 'আজ রবিবার! ফাইল রেডি?', 'Sunday! Files ready?', 9);
+      if (weekday === 6) add('saturday-prep', 'কাল রবিবার! ফাইল গুছিয়ে রাখো', 'Tomorrow is Sunday! Sort the files', 7);
+      if (weekday === 5) add('friday', 'আজ শুক্রবার! ছুটি', "It's Friday! Holiday", 5);
+      if (weekday === 6) add('saturday', 'আজ শনিবার! ছুটি', "It's Saturday! Holiday", 5);
+      if (weekday === 0 && hour < 12) add('sunday-start', 'রবিবার! কাজ শুরু', 'Sunday! Work begins', 4);
+      if (weekday === 0) add('new-week', 'নতুন সপ্তাহ, নতুন উদ্যম!', 'New week, new energy!', 3);
+      if (weekday === 4 && hour >= 14) add('week-end', 'সপ্তাহ শেষ! ভালো কাজ করেছো', 'Week done! Great work', 4);
+      if (weekday === 4) add('weekly', `এই সপ্তাহে ${bnN(latest.sentThisWeek)}টা ফাইল পাঠিয়েছো!`, `Sent ${latest.sentThisWeek} files this week!`, 4);
+      if (weekday === 5 || weekday === 6) add('holiday-rest', 'আজ ছুটি! আরাম করো', 'Holiday today! Rest up', 4);
+      if (daysToFriday >= 1 && daysToFriday <= 3 && workday) add('holiday-count', `ছুটির আর ${bnN(daysToFriday)} দিন!`, `${daysToFriday} day${daysToFriday === 1 ? '' : 's'} to holiday!`, 2);
+
+      // --- live outlet data ---
+      if (latest.courierLoaded && latest.courierPending > 0) add('pending', `${bnN(latest.courierPending)}টা ফাইল পেন্ডিং আছে!`, `${latest.courierPending} file${latest.courierPending === 1 ? '' : 's'} pending!`, 5);
+      if (latest.courierLoaded && latest.courierPending === 0) add('congrats', 'সব কাজ শেষ, দারুণ!', 'All done, great job!', 3);
+      if (d.urgent > 0) add('urgent', 'জরুরি ফাইল আছে, খেয়াল করো!', 'Urgent file waiting!', 7);
+      if (d.overdue > 0 || d.oldestPendingDays > 7) add('old-pending', `একটা ফাইল ${bnN(d.oldestPendingDays)} দিন ধরে পেন্ডিং!`, `A file is pending ${d.oldestPendingDays} days!`, 6);
+      if (d.sentToday > 0) add('file-sent', 'ফাইল পাঠানো হয়েছে! ✅', 'File sent! ✅', 4);
+      if (d.sentToday > 0) add('day-summary', `আজ ${bnN(d.sentToday)}টা ফাইল পাঠানো হয়েছে!`, `Sent ${d.sentToday} files today!`, 3);
+      if (d.recordDay) add('record', 'আজ সবচেয়ে বেশি ফাইল পাঠিয়েছো!', 'Most files sent in a day!', 8);
+      if (d.sentMonth > 0) add('month-achieve', `এই মাসে ${bnN(d.sentMonth)}টা ফাইল পাঠিয়েছো!`, `Sent ${d.sentMonth} files this month!`, 2.5);
+      if (d.sentMonth > 0) add('target', 'টার্গেটের দিকে এগিয়ে যাচ্ছো!', 'Moving toward the target!', 1.5);
+      // cheque and card pending: always separately, never together
+      if (d.chequePending > 0) add('cheque-pending', `${bnN(d.chequePending)}টা চেক বই পেন্ডিং আছে`, `${d.chequePending} cheque book${d.chequePending === 1 ? '' : 's'} pending`, 3.5);
+      if (d.cardPending > 0) add('card-pending', `${bnN(d.cardPending)}টা কার্ড পেন্ডিং আছে`, `${d.cardPending} card${d.cardPending === 1 ? '' : 's'} pending`, 3.5);
+      if (d.busyToday) add('work-pressure', 'কাজের চাপ বেশি নাকি?', 'Busy day today?', 6);
+      if (latest.unreadNotices > 0) add('notice', `নতুন নোটিশ আছে! (${bnN(latest.unreadNotices)}টা)`, `New notice! (${latest.unreadNotices} unread)`, 4);
+      if (workday && hour >= 10 && hour < 17) add('work-reminder', 'আজকের রিপোর্ট পাঠিয়েছো তো?', "Sent today's report?", 3);
+
+      // --- office hours (ends 5pm) ---
+      if (workday && officeMinsLeft > 0 && officeMinsLeft <= 180) {
+        if (officeMinsLeft >= 55) add('office-count', `অফিস শেষ হতে ${bnN(Math.round(officeMinsLeft / 60))} ঘণ্টা বাকি!`, `${Math.round(officeMinsLeft / 60)} hour${Math.round(officeMinsLeft / 60) === 1 ? '' : 's'} to office end!`, 4);
+        else add('office-count', `অফিস শেষ হতে ${bnN(officeMinsLeft)} মিনিট বাকি!`, `${officeMinsLeft} minutes to office end!`, 6);
+      }
+      if (workday && hour >= 17 && hour < 20) add('office-end', 'অফিস শেষ! বাড়ি যাও', 'Office over! Head home', 6);
+      if (workday && hour >= 18 && hour < 22) add('late', 'দেরি হচ্ছে নাকি?', 'Running late?', 4);
+      if (hour >= 17 && hour < 20) add('evening-bye', 'আজকের মতো বিদায়!', 'Goodbye for today!', 2.5);
+      if (hour >= 18 && hour < 22) add('going-home', 'বাড়ি যাবে কখন?', 'When will you head home?', 2);
+
+      // --- time of day ---
+      if (hour >= 5 && hour < 10) { add('morning', 'সুপ্রভাত! ☀️', 'Good morning! ☀️', 4); add('morning-prep', 'অফিসের জন্য তৈরি?', 'Ready for office?', 2.5); add('day-start', 'দিন শুরু! শুভকামনা', 'Day begins! Best wishes', 2.5); }
+      if (hour >= 11 && hour < 15) add('noon', 'শুভ দুপুর!', 'Good afternoon!', 3.5);
+      if (hour >= 15 && hour < 18) add('afternoon', 'বিকেল হলো, কাজ কতদূর?', 'Afternoon! How far along?', 3);
+      if (hour >= 20 || hour < 5) { add('night', 'শুভ রাত্রি! 🌙', 'Good night! 🌙', 4); add('sleep', 'ঘুমানোর সময় হলো!', 'Time to sleep!', 3); add('stay-late', 'রাত জেগো না!', "Don't stay up late!", 3); }
+      if (foodWindow === 0) add('breakfast', 'নাস্তা করেছো তো?', 'Had breakfast?', 5);
+      if (foodWindow === 1) add('lunch', 'দুপুর হলো! খেয়েছো?', 'Lunch time! Eaten yet?', 5);
+      if (foodWindow === 2) add('tea', 'চা খাবে নাকি? ☕', 'Time for tea? ☕', 5);
+      if (foodWindow === 3) add('dinner', 'রাতের খাবার খেয়েছো?', 'Had dinner?', 5);
+      const elapsed = Date.now() - mountedAtRef.current;
+      if (elapsed >= 30 * 60000 && Date.now() - lastBreakAtRef.current >= 30 * 60000) add('break', 'একটু বিশ্রাম নাও!', 'Take a little break!', 5);
+
+      // --- real-time clock / calendar lines (sometimes) ---
+      add('time-now', `এখন ${dayPartBn} ${bnN(hour12)}টা!`, `It's ${hour12} ${dayPartEn} now!`, 1.6);
+      add('date-now', `আজ ${bnN(day)} ${monthBn}!`, `Today is ${day} ${monthEn}!`, 1.2);
+      add('day-now', `আজ ${dayBn}!`, `Today is ${dayEn}!`, 1.2);
+      if (day === 1) { add('month-first', 'মাসের ১ম দিন আজ!', 'First day of the month!', 5); add('month-start', 'নতুন মাস, শুভকামনা!', 'New month, best wishes!', 4); }
+      if (day === daysInMonth) add('month-last', 'মাসের শেষ দিন আজ!', 'Last day of the month!', 5);
+      if (daysInMonth - day >= 1 && daysInMonth - day <= 7) add('month-left', `মাস শেষ হতে ${bnN(daysInMonth - day)} দিন!`, `${daysInMonth - day} days left this month!`, 2);
+      if (month === 11 && day >= 25) add('year-end', 'বছর শেষ হয়ে এলো!', 'The year is ending!', 4);
+      if (month === 0 && day <= 7) add('year-day', `বছরের ${bnN(dayOfYear)}তম দিন আজ!`, `Day ${dayOfYear} of the year!`, 3);
+      if (day <= 5) add('salary', 'বেতন পেয়েছো?', 'Got your salary?', 2.5);
+
+      // --- real weather / season (never the wrong season) ---
+      if (w && temp !== null) {
+        add('temp', `আজ তাপমাত্রা ${bnN(temp)}°!`, `It's ${temp}° today!`, 3);
+        if (raining) { add('rain-now', 'বৃষ্টি পড়ছে! ছাতা আছে?', "It's raining! Got an umbrella?", 7); add('rain-sound', 'বৃষ্টির শব্দ ভালো লাগে', 'Rain sounds lovely', 2); }
+        if (!raining && w.rainChance >= 50) add('rain-chance', 'বৃষ্টি হতে পারে আজ, ছাতা রেডি রাখো!', 'Rain likely today, keep an umbrella!', 5);
+        if (sunnyNow) { add('sunny', 'আজ রোদ উঠেছে, সুন্দর দিন!', 'Sunny today, lovely day!', 4); if (hour < 11) add('morning-sun', 'সকালের রোদ সুন্দর!', 'Morning sun is lovely!', 3); add('sky', 'আজ আকাশটা সুন্দর!', 'The sky looks lovely today!', 2.5); }
+        if (cloudy && !foggy) add('cloudy', 'মেঘ জমেছে আকাশে', 'Clouds in the sky', 3);
+        if (foggy) add('fog', 'কুয়াশা পড়েছে আজ', "It's foggy today", 5);
+        if (temp <= 16) add('very-cold', 'খুব ঠান্ডা! গরম কাপড় পরো', "Very cold! Dress warm", 6);
+        else if (temp <= 21 && winter) add('cold', 'ঠান্ডা পড়েছে, গরম কাপড় পরো!', "It's cold, dress warm!", 4);
+        if (temp >= 34) add('very-hot', 'খুব গরম! পানি খাও', "Very hot! Drink water", 6);
+        else if (temp >= 30) add('hot', 'গরম পড়েছে, পানি খাও!', "It's hot, drink water!", 4);
+      } else {
+        // no live weather: only safe seasonal advice
+        if (winter && (hour < 11 || hour >= 17)) add('cold-season', 'শীত পড়েছে, গরম কাপড় পরো!', "It's winter, dress warm!", 3.5);
+        if (winter && hour < 10) add('winter-morning', 'শীতের সকাল! কুয়াশা', 'Winter morning! Foggy', 2.5);
+        if (summer && hour >= 11 && hour < 17) add('hot-season', 'গরম পড়েছে, পানি খাও!', "It's hot, drink water!", 3.5);
+        if (monsoon) add('monsoon', 'বর্ষা এসেছে! ছাতা সাথে রাখো', 'Monsoon is here! Keep an umbrella', 3);
+        if (spring) add('spring', 'বসন্ত এসেছে!', 'Spring is here!', 2.5);
+      }
+      if (spring && w) add('spring', 'বসন্ত এসেছে!', 'Spring is here!', 2);
+      if (monsoon && w && !raining) add('monsoon', 'বর্ষাকাল, সাবধানে চলো!', 'Rainy season, take care!', 2);
+
+      // --- caring / motivational / fun (fitting daytime lines) ---
+      const dayTime = hour >= 7 && hour < 22;
+      if (dayTime) {
+        add('call-name', `${firstName}, কেমন আছো?`, `${firstName}, how are you?`, 2.5);
+        add('ask-feeling', 'আজ কেমন লাগছে?', 'How are you feeling today?', 2);
+        add('health', 'শরীর ভালো তো?', 'Feeling well?', 2);
+        add('motivational', 'তুমি পারবে! 💪', 'You can do it! 💪', 2);
+        add('quote', 'পরিশ্রমই সফলতার চাবি', 'Hard work is the key', 1.5);
+        add('fun-fact', 'জানো কি? পান্ডা দিনে ১২ ঘণ্টা খায়!', 'Pandas eat 12 hours a day!', 1.5);
+        add('health-tip', 'পানি খাও বেশি করে', 'Drink plenty of water', 2);
+        add('banking-tip', 'গ্রাহককে হাসিমুখে সেবা দাও', 'Serve customers with a smile', 1.5);
+        add('gratitude', 'তোমার সাথে কাজ করে ভালো লাগে!', 'Love working with you!', 1.8);
+        add('thankyou', 'আজ ভালো কাজ করেছো, ধন্যবাদ!', 'Great work today, thank you!', 1.8);
+        add('smile', 'হাসো, মন ভালো থাকবে', 'Smile, feel better', 1.8);
+        add('patience', 'ধৈর্য ধরো, সফল হবে', 'Be patient, you will succeed', 1.5);
+        add('honesty', 'সততাই সেরা পথ', 'Honesty is the best path', 1.5);
+        add('learn-new', 'প্রতিদিন নতুন কিছু শেখো', 'Learn something new daily', 1.5);
+        add('learn-mistake', 'ভুল থেকেই শেখা যায়', 'Mistakes teach us', 1.5);
+        add('focus', 'লক্ষ্যে অটল থাকো', 'Stay focused on your goal', 1.5);
+        add('never-give-up', 'হাল ছেড়ো না!', "Don't give up!", 1.8);
+        add('looking-good', 'আজ সুন্দর লাগছে!', 'Looking good today!', 1.8);
+        add('goodbye-line', 'আজকের মতো শেষ, কাল দেখা হবে!', 'Done for today, see you tomorrow!', 1.2);
+        if (hour >= 10 && hour < 20) add('call-mother', 'মাকে ফোন করেছো?', 'Called your mother?', 1.6);
+        if (hour >= 10 && hour < 20) add('ask-father', 'বাবা কেমন আছেন?', 'How is your father?', 1.6);
+      }
+      if (hour >= 5 && hour < 10) add('sleep-check', 'ঘুম ভালো হয়েছে?', 'Slept well?', 3);
+      add('panda-waiting', 'তোমার অপেক্ষায় ছিলাম!', 'I was waiting for you!', 1.6);
+      add('panda-goodbye', 'আবার আসবো!', "I'll come again!", 1.2);
+      // sleepy only late at night, never in the daytime
+      if (hour >= 22 || hour < 5) add('sleepy', 'ঘুম পাচ্ছে…', 'So sleepy…', 7);
+    }
+
+    const fresh = pool.filter(([id]) => id !== lastLineRef.current);
+    const choices = fresh.length > 0 ? fresh : pool;
+    let roll = Math.random() * choices.reduce((sum, c) => sum + c[3], 0);
+    let chosen = choices[choices.length - 1];
+    for (const c of choices) { roll -= c[3]; if (roll <= 0) { chosen = c; break; } }
+    lastLineRef.current = chosen[0];
+    if (chosen[0] === 'break') lastBreakAtRef.current = Date.now();
+    setBubble({ bn: chosen[1], en: chosen[2] });
+    setBirthdayVisit(chosen[0] === 'birthday');
+    const kind = chosen[0];
     setSleepy(kind === 'sleepy');
     // One random variant per visit (never all at once), chosen
     // from what fits the moment: sunglasses on sunny days, ice
@@ -386,59 +555,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
       : hour < 20
         ? (isBn ? 'শুভ সন্ধ্যা' : 'Good evening')
         : (isBn ? 'শুভ রাত্রি' : 'Good night');
-  const funLines = isBn
-    ? ['আমি পান্ডা, তোমার বন্ধু!', 'হাসিখুশি থাকো!', 'তুমি দারুণ কাজ করছো!', 'একটু হাসো তো!']
-    : ["I'm Panda, your friend!", 'Keep smiling!', "You're doing great!", 'Give me a smile!'];
-  const greeting =
-    messageKind === 'welcome'
-      ? (isBn ? `স্বাগতম, ${firstName}!` : `Welcome, ${firstName}!`)
-      : messageKind === 'birthday'
-        ? (isBn ? `শুভ জন্মদিন, ${firstName}!` : `Happy birthday, ${firstName}!`)
-        : messageKind === 'sleepy'
-          ? (isBn ? 'ঘুম পাচ্ছে…' : 'So sleepy…')
-          : messageKind === 'festive'
-            ? (isEid
-              ? (isBn ? 'ঈদ মোবারক!' : 'Eid Mubarak!')
-              : (month === 0 && day === 1) || (month === 3 && day === 14) || (month === 11 && day === 31)
-                ? (isBn ? 'শুভ নববর্ষ!' : 'Happy New Year!')
-                : (isBn ? 'শুভেচ্ছা রইল!' : 'Best wishes!'))
-            : messageKind === 'holiday'
-              ? (isBn ? 'আজ ছুটির দিন!' : "It's a holiday today!")
-              : messageKind === 'monthStart'
-                ? (isBn ? 'নতুন মাস, শুভকামনা!' : 'New month, best wishes!')
-                : messageKind === 'notice'
-                  ? (isBn ? `নতুন নোটিশ এসেছে! (${bnNum(messageData.unread)}টা অপঠিত)` : `New notice! (${messageData.unread} unread)`)
-                  : messageKind === 'pending'
-                    ? (isBn ? `${bnNum(messageData.pending)}টা ফাইল পেন্ডিং আছে!` : `${messageData.pending} file${messageData.pending === 1 ? '' : 's'} pending!`)
-                    : messageKind === 'congrats'
-                      ? (isBn ? 'সব কাজ শেষ, দারুণ!' : 'All done, great job!')
-                      : messageKind === 'weekly'
-                        ? (isBn ? `এই সপ্তাহে ${bnNum(messageData.sentWeek)}টা ফাইল পাঠিয়েছ!` : `You sent ${messageData.sentWeek} file${messageData.sentWeek === 1 ? '' : 's'} this week!`)
-                        : messageKind === 'break'
-                          ? (isBn ? 'একটু বিশ্রাম নাও!' : 'Take a little break!')
-                          : messageKind === 'rain'
-                            ? (isBn ? 'বাইরে বৃষ্টি, ছাতা নিও!' : "It's raining, take an umbrella!")
-                            : messageKind === 'weather'
-                              ? (month === 11 || month === 0
-                                ? (isBn ? 'শীত পড়েছে, গরম কাপড় পরো!' : "It's cold, dress warm!")
-                                : month >= 5 && month <= 7
-                                  ? (isBn ? 'বর্ষাকাল, সাবধানে চলো!' : 'Rainy season, take care!')
-                                  : month >= 2 && month <= 4
-                                    ? (isBn ? 'গরম পড়েছে, পানি খাও!' : "It's hot, drink water!")
-                                    : (isBn ? 'আজকের দিনটা সুন্দর!' : 'What a lovely day!'))
-                            : messageKind === 'food'
-                              ? (isBn
-                                ? ['নাস্তা খেয়েছো?', 'খাওয়া হয়েছে?', 'চা খাবে?', 'রাতের খাবার খেয়েছো?'][messageData.foodIndex]
-                                : ['Had breakfast?', 'Had lunch?', 'Time for tea?', 'Had dinner?'][messageData.foodIndex])
-                              : messageKind === 'prayer'
-                                ? (isBn
-                                  ? `${['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][messageData.prayerIndex]} নামাজের সময় হয়েছে`
-                                  : `Time for ${['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][messageData.prayerIndex]} prayer`)
-                            : messageKind === 'fun'
-                              ? funLines[messageData.funIndex % funLines.length]
-                              : messageKind === 'askWork'
-                                ? (isBn ? 'কাজ কেমন চলছে?' : 'How is work going?')
-                                : `${timeGreeting}${messageData.includeName && firstName ? `, ${firstName}` : ''}!`;
+  const greeting = isBn ? bubble.bn : bubble.en;
   const holding = rainyUmbrella || ['flower', 'balloon', 'balloonPop', 'icecream', 'flag', 'kite', 'camera'].includes(variant);
 
   return (
@@ -672,7 +789,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
         </g>
       )}
       {/* festive party hat + sparkles (shape unchanged) */}
-      {(festive || messageKind === 'birthday') && variant !== 'cap' && (
+      {(festive || birthdayVisit) && variant !== 'cap' && (
         <g>
           <g transform="rotate(14 105 16)">
             <path d="M93 20 L117 20 L105 -12 Z" fill="url(#calendar-panda-hat)" stroke="#0B3B39" strokeWidth="0.8" strokeLinejoin="round" />
@@ -746,7 +863,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   );
 };
 
-const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string }> = ({ isBn, reducedMotion, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate }) => {
+const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string; pandaData: PandaData }> = ({ isBn, reducedMotion, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate, pandaData }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
   const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
   const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
@@ -853,7 +970,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} onVisibilityChange={setPandaOut} />}
+        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} pandaData={pandaData} onVisibilityChange={setPandaOut} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -1069,7 +1186,7 @@ export const UserDashboard: React.FC = () => {
   };
 
   // Courier preview (courier_records lives outside AppContext; scoped to this outlet)
-  const [courierStats, setCourierStats] = useState({ pending: 0, sent: 0, sentThisWeek: 0, overdue: 0, urgent: 0, loaded: false });
+  const [courierStats, setCourierStats] = useState({ pending: 0, sent: 0, sentThisWeek: 0, overdue: 0, urgent: 0, loaded: false, sentToday: 0, sentMonth: 0, oldestPendingDays: 0, recordDay: false });
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -1082,6 +1199,8 @@ export const UserDashboard: React.FC = () => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       let pending = 0, sent = 0, sentThisWeek = 0, overdue = 0, urgent = 0;
+      let sentToday = 0, sentMonth = 0, oldestPendingDays = 0;
+      const sentByDay: Record<string, number> = {};
       const weekStart = new Date(today);
       weekStart.setDate(today.getDate() - today.getDay()); // Sunday start of week
       (data as any[]).forEach((r) => {
@@ -1089,14 +1208,25 @@ export const UserDashboard: React.FC = () => {
           sent++;
           const sd = new Date(`${r.sent_date || r.courier_date}T00:00:00`);
           if (!isNaN(sd.getTime()) && sd >= weekStart && sd <= today) sentThisWeek++;
+          if (!isNaN(sd.getTime())) {
+            if (sd.getTime() === today.getTime()) sentToday++;
+            if (sd.getMonth() === today.getMonth() && sd.getFullYear() === today.getFullYear()) sentMonth++;
+            const key = sd.toDateString();
+            sentByDay[key] = (sentByDay[key] || 0) + 1;
+          }
           return;
         }
         pending++;
         if (r.is_urgent) urgent++;
         const d = new Date(`${r.courier_date}T00:00:00`);
-        if (!isNaN(d.getTime()) && Math.floor((today.getTime() - d.getTime()) / 86400000) > 7) overdue++;
+        if (!isNaN(d.getTime())) {
+          const age = Math.floor((today.getTime() - d.getTime()) / 86400000);
+          if (age > oldestPendingDays) oldestPendingDays = age;
+          if (age > 7) overdue++;
+        }
       });
-      setCourierStats({ pending, sent, sentThisWeek, overdue, urgent, loaded: true });
+      const prevBest = Math.max(0, ...Object.entries(sentByDay).filter(([k]) => k !== today.toDateString()).map(([, v]) => v));
+      setCourierStats({ pending, sent, sentThisWeek, overdue, urgent, loaded: true, sentToday, sentMonth, oldestPendingDays, recordDay: sentToday >= 3 && sentToday > prevBest });
     })();
     return () => { cancelled = true; };
   }, [currentUser?.outletId, refreshKey]);
@@ -1688,7 +1818,7 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               {/* Tear-off calendar in the empty area below the KPI boxes */}
-              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} />
+              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} pandaData={{ chequePending: chequesInStock, cardPending: cardsInStock, busyToday: (() => { const t = new Date(); t.setHours(0,0,0,0); const countOn = (offset: number) => { const dayStart = t.getTime() - offset * 86400000; return chequeCardEntries.filter((e: any) => { const raw = e.receivedDate || e.createdAt; const dt = raw ? new Date(String(raw).length <= 10 ? `${raw}T00:00:00` : raw) : null; return dt && !isNaN(dt.getTime()) && dt.getTime() >= dayStart && dt.getTime() < dayStart + 86400000; }).length; }; const todayCount = countOn(0); const prevAvg = [1,2,3,4,5,6,7].reduce((sum, o) => sum + countOn(o), 0) / 7; return todayCount >= 3 && todayCount > prevAvg; })(), sentToday: courierStats.sentToday, sentMonth: courierStats.sentMonth, urgent: courierStats.urgent, overdue: courierStats.overdue, oldestPendingDays: courierStats.oldestPendingDays, recordDay: courierStats.recordDay }} />
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
