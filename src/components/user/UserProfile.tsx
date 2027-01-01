@@ -372,7 +372,6 @@ export const UserProfileView: React.FC = () => {
     return s + Math.round((end.getTime() - a.getTime()) / 86400000) + 1;
   }, 0);
   const nextHoliday = holidays.find((h) => { const b = parseDay(h.to || h.from); return b && b >= todayStart; });
-  const nextHolidayIn = nextHoliday ? Math.max(0, Math.round(((parseDay(nextHoliday.from)?.getTime() || 0) - todayStart.getTime()) / 86400000)) : null;
   const weekendDays = (() => { let c = 0; const d = new Date(thisYear, 0, 1); while (d.getFullYear() === thisYear) { if (d.getDay() === 5 || d.getDay() === 6) c++; d.setDate(d.getDate() + 1); } return c; })();
   const myLeavesThisYear = personalLeaves.filter((l) => String(l.date).startsWith(String(thisYear)));
   const num = (v: number) => (isBn ? bnDigits(v) : String(v));
@@ -415,6 +414,18 @@ export const UserProfileView: React.FC = () => {
     const end = b < new Date(holidayYear, holidayMonth, 0) ? b : new Date(holidayYear, holidayMonth, 0);
     return sum + Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
   }, 0);
+  // When a specific month is selected, the Next Holiday bar follows that month:
+  // its next upcoming holiday (Fri/Sat + official), or its first holiday if all passed.
+  const selectedMonthNextHoliday = holidayMonth
+    ? (filteredHolidays.find((h) => { const b = parseDay(h.to || h.from); return b && b >= todayStart; }) || filteredHolidays[0])
+    : undefined;
+  const barHoliday = holidayMonth ? selectedMonthNextHoliday : nextHoliday;
+  const barHolidayStart = barHoliday ? parseDay(barHoliday.from) : null;
+  const barHolidayEnd = barHoliday ? parseDay(barHoliday.to || barHoliday.from) : null;
+  const barHolidayOngoing = !!(barHolidayStart && barHolidayEnd && barHolidayStart <= todayStart && barHolidayEnd >= todayStart);
+  const barHolidayIn = barHolidayStart
+    ? (barHolidayOngoing ? 0 : Math.round((barHolidayStart.getTime() - todayStart.getTime()) / 86400000))
+    : null;
 
   const saveLeaves = (next: { id: string; date: string; reason?: string }[]) => {
     setPersonalLeaves(next);
@@ -906,15 +917,25 @@ export const UserProfileView: React.FC = () => {
           ))}
         </div>
 
-        {nextHoliday && (
+        {barHoliday && (
           <div className="mt-4 rounded-[22px] px-5 py-4 text-white shadow-md flex flex-wrap items-center gap-3" style={{ background: 'linear-gradient(120deg,#0E4A45,#0F766E)' }}>
             <PartyPopper className="w-6 h-6 text-amber-300 shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">{isBn ? 'পরের ছুটি' : 'Next Holiday'}</p>
-              <p className="text-sm font-extrabold truncate">{isBn ? nextHoliday.bn : nextHoliday.en} • {fmtDay(nextHoliday.from, isBn)}{nextHoliday.to ? ` — ${fmtDay(nextHoliday.to, isBn)}` : ''}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
+                {holidayMonth
+                  ? (isBn
+                    ? `${monthName(holidayMonth)} ${num(holidayYear)} — ${barHolidayIn !== null && barHolidayIn < 0 ? 'মাসের প্রথম ছুটি' : 'পরের ছুটি'}`
+                    : `${monthName(holidayMonth)} ${holidayYear} — ${barHolidayIn !== null && barHolidayIn < 0 ? 'First Holiday' : 'Next Holiday'}`)
+                  : (isBn ? 'পরের ছুটি' : 'Next Holiday')}
+              </p>
+              <p className="text-sm font-extrabold truncate">{isBn ? barHoliday.bn : barHoliday.en} • {fmtDay(barHoliday.from, isBn)}{barHoliday.to ? ` — ${fmtDay(barHoliday.to, isBn)}` : ''}</p>
             </div>
             <span className="px-3.5 py-1.5 rounded-full bg-white text-teal-900 text-xs font-extrabold shadow">
-              {nextHolidayIn === 0 ? (isBn ? 'আজই ছুটি 🎉' : 'Holiday today 🎉') : (isBn ? `আর ${num(nextHolidayIn || 0)} দিন বাকি` : `${nextHolidayIn} days to go`)}
+              {barHolidayIn === 0
+                ? (isBn ? 'আজই ছুটি 🎉' : 'Holiday today 🎉')
+                : barHolidayIn !== null && barHolidayIn < 0
+                  ? (isBn ? `${num(Math.abs(barHolidayIn))} দিন আগে ছিল` : `${Math.abs(barHolidayIn)} days ago`)
+                  : (isBn ? `আর ${num(barHolidayIn || 0)} দিন বাকি` : `${barHolidayIn} days to go`)}
             </span>
           </div>
         )}
@@ -1006,6 +1027,12 @@ export const UserProfileView: React.FC = () => {
                     className={`px-3 py-1.5 rounded-full text-[10px] font-extrabold border cursor-pointer transition hover:-translate-y-px active:scale-95 ${isDark ? 'border-[#2C4A47] text-teal-300 hover:border-teal-400' : 'border-teal-200 bg-white text-teal-700 hover:border-teal-400'}`}>
                     {isBn ? 'সব দেখুন' : 'Show All'}
                   </button>
+                )}
+                {holidayMonth !== 0 && (
+                  <span className="ml-auto w-[128px] shrink-0 px-2 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-extrabold shadow-md shadow-orange-500/20 text-center tabular-nums"
+                    title={isBn ? 'শুক্র-শনিবার ও অফিসিয়াল ছুটিসহ' : 'Including Fri-Sat and official holidays'}>
+                    {isBn ? `মোট ${num(filteredHolidayDays)} দিনের ছুটি` : `Total ${filteredHolidayDays} holiday days`}
+                  </span>
                 )}
               </div>
               {holidayYear >= 2028 && (
