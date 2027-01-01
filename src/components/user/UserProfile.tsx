@@ -991,22 +991,22 @@ export const UserProfileView: React.FC = () => {
                   )}
                 </div>
                 <div className="w-[128px] shrink-0 relative">
-                  <span className={`flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${isDark ? 'text-amber-200' : 'text-amber-600'}`}>
+                  <span className={`flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${isDark ? 'text-indigo-200' : 'text-indigo-600'}`}>
                     <CalendarRange className="w-3.5 h-3.5" />{isBn ? 'বছর বেছে নিন' : 'Select Year'}
                   </span>
                   <button type="button" onClick={() => setOpenHolidayDropdown(openHolidayDropdown === 'year' ? null : 'year')}
                     aria-haspopup="listbox" aria-expanded={openHolidayDropdown === 'year'}
-                    className="w-full flex items-center gap-2 pl-2 pr-3 py-2 rounded-2xl text-white text-xs font-extrabold cursor-pointer shadow-md shadow-orange-500/20 transition hover:brightness-110 hover:-translate-y-px active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-amber-400/60 bg-gradient-to-r from-amber-500 to-orange-500">
+                    className="w-full flex items-center gap-2 pl-2 pr-3 py-2 rounded-2xl text-white text-xs font-extrabold cursor-pointer shadow-md shadow-indigo-600/25 transition hover:brightness-110 hover:-translate-y-px active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-indigo-400/60 bg-gradient-to-r from-[#1D4ED8] via-[#4F46E5] to-[#7C3AED]">
                     <span className="w-7 h-7 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center shrink-0"><CalendarRange className="w-4 h-4" /></span>
                     <span className="flex-1 text-left tabular-nums">{num(holidayYear)}</span>
                     <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-300 ${openHolidayDropdown === 'year' ? 'rotate-180' : ''}`} />
                   </button>
                   {openHolidayDropdown === 'year' && (
-                    <div role="listbox" className={`holiday-dropdown-pop absolute right-0 top-[calc(100%+8px)] z-20 w-[228px] max-w-[82vw] rounded-[20px] border p-2 shadow-2xl ${isDark ? 'bg-[#173B37] border-[#2C4A47] shadow-black/40' : 'bg-white border-amber-100 shadow-orange-900/15'}`}>
+                    <div role="listbox" className={`holiday-dropdown-pop absolute right-0 top-[calc(100%+8px)] z-20 w-[228px] max-w-[82vw] rounded-[20px] border p-2 shadow-2xl ${isDark ? 'bg-[#173B37] border-[#2C4A47] shadow-black/40' : 'bg-white border-indigo-100 shadow-indigo-900/15'}`}>
                       <div className="grid grid-cols-3 gap-1.5">
                         {holidayYearOptions.map((y) => (
                           <button key={y} type="button" onClick={() => { setHolidayYear(y); setOpenHolidayDropdown(null); }}
-                            className={`px-2 py-2.5 rounded-2xl cursor-pointer transition hover:-translate-y-px active:scale-[.97] ${holidayYear === y ? 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md' : isDark ? 'bg-white/5 text-slate-200 hover:bg-white/10' : 'bg-amber-50/80 text-slate-700 hover:bg-amber-100 hover:text-amber-800'}`}>
+                            className={`px-2 py-2.5 rounded-2xl cursor-pointer transition hover:-translate-y-px active:scale-[.97] ${holidayYear === y ? 'bg-gradient-to-br from-[#1D4ED8] via-[#4F46E5] to-[#7C3AED] text-white shadow-md' : isDark ? 'bg-white/5 text-slate-200 hover:bg-white/10' : 'bg-indigo-50/80 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800'}`}>
                             <span className="block text-xs font-extrabold tabular-nums leading-none">{num(y)}</span>
                             <span className={`block mt-1 text-[8px] font-bold leading-none ${holidayYear === y ? 'text-white/85' : 'text-slate-400'}`}>{y <= 2027 ? (isBn ? 'অফিসিয়াল' : 'Official') : (isBn ? 'আনুমানিক' : 'Estimated')}</span>
                           </button>
@@ -1029,7 +1029,7 @@ export const UserProfileView: React.FC = () => {
                   </button>
                 )}
                 {holidayMonth !== 0 && (
-                  <span className="ml-auto w-[128px] shrink-0 px-2 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-extrabold shadow-md shadow-orange-500/20 text-center tabular-nums"
+                  <span className="ml-auto w-[128px] shrink-0 px-2 py-1.5 rounded-full bg-gradient-to-r from-[#C026D3] via-[#DB2777] to-[#F43F5E] text-white text-[10px] font-extrabold shadow-md shadow-pink-500/25 text-center tabular-nums"
                     title={isBn ? 'শুক্র-শনিবার ও অফিসিয়াল ছুটিসহ' : 'Including Fri-Sat and official holidays'}>
                     {isBn ? `মোট ${num(filteredHolidayDays)} দিনের ছুটি` : `Total ${filteredHolidayDays} holiday days`}
                   </span>
