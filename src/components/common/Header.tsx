@@ -460,7 +460,7 @@ export const Header: React.FC = () => {
           })}
 
           {/* Add Entry Button next to Dashboard Button for User Panel */}
-          {authMode === 'USER' && activeNavTab !== 'courier_section' && (
+          {authMode === 'USER' && activeNavTab !== 'courier_section' && activeNavTab !== 'cheque_cards' && (
             <button
               onClick={() => openAddEntryModal('CHOICE')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all shrink-0 cursor-pointer ${

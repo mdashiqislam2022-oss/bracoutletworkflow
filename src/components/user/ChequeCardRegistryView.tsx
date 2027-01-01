@@ -1143,7 +1143,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             aria-label={isBn ? `মোট ${totalCheques}টি চেক বই, ভল্টে ${pendingCheques}টি পেন্ডিং, ${deliveredCheques}টি ডেলিভার্ড। চেক ফিল্টার করতে ক্লিক করুন।` : `${totalCheques} Cheque Books total, ${pendingCheques} pending in vault, ${deliveredCheques} delivered. Click to filter cheques.`}
             onClick={() => setActiveFilter('CHEQUE')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('CHEQUE'); }}
-            className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
+            className={`p-3.5 rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg hover:z-10 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 cursor-pointer relative ${
               activeFilter === 'CHEQUE' || activeFilter === 'PENDING_CHEQUE' || activeFilter === 'DELIVERED_CHEQUE'
                 ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
@@ -1199,6 +1199,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               {totalLeavesReceived} {isBn ? 'টি চেকের পাতা স্টকে আছে' : 'cheque leaves in stock'}
             </div>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-0 h-1 rounded-full bg-teal-400/50" />
           </div>
 
           {/* Metric 2: Debit Cards */}
@@ -1209,7 +1210,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             aria-label={isBn ? `মোট ${totalCards}টি ডেবিট কার্ড, ভল্টে ${pendingCards}টি পেন্ডিং, ${deliveredCards}টি ডেলিভার্ড। ডেবিট কার্ড ফিল্টার করতে ক্লিক করুন।` : `${totalCards} Debit Cards total, ${pendingCards} pending in vault, ${deliveredCards} delivered. Click to filter debit cards.`}
             onClick={() => setActiveFilter('CARD')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('CARD'); }}
-            className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
+            className={`p-3.5 rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg hover:z-10 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 cursor-pointer relative ${
               activeFilter === 'CARD' || activeFilter === 'PENDING_CARD' || activeFilter === 'DELIVERED_CARD'
                 ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
@@ -1265,6 +1266,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             <div className={`text-[10px] font-semibold mt-1.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               {isBn ? 'সক্রিয় কার্ড চালান' : 'Active card consignments'}
             </div>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-0 h-1 rounded-full bg-indigo-400/50" />
           </div>
 
           {/* Metric 3: Intake Analysis by Specific Date */}
@@ -1276,7 +1278,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             aria-label={isBn ? `${intakeFilterDate} তারিখে ${intakeCountOnDate}টি আইটেম গ্রহণ করা হয়েছে। গ্রহণের রেকর্ড দেখতে ক্লিক করুন।` : `${intakeCountOnDate} assets received on intake date ${intakeFilterDate}. Click to view intake records.`}
             onClick={() => setActiveFilter('INTAKE_DATE')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('INTAKE_DATE'); }}
-            className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
+            className={`p-3.5 rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg hover:z-10 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 cursor-pointer relative ${
               activeFilter === 'INTAKE_DATE'
                 ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
@@ -1331,6 +1333,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 },
                 () => setIsIntakePickerOpen(false)
               )}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-0 h-1 rounded-full bg-sky-400/50" />
           </div>
 
           {/* Metric 4: Delivered Assets */}
@@ -1342,7 +1345,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             aria-label={isBn ? `${activeFilter === 'DELIVERED_DATE' ? deliveredCountOnDate : totalDelivered}টি ডেলিভার্ড আইটেম, ভল্টে ${totalPending}টি পেন্ডিং। ডেলিভার্ড আইটেম দেখতে ক্লিক করুন।` : `${activeFilter === 'DELIVERED_DATE' ? deliveredCountOnDate : totalDelivered} delivered assets, ${totalPending} pending in vault. Click to view delivered assets.`}
             onClick={() => setActiveFilter('DELIVERED_ALL')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('DELIVERED_ALL'); }}
-            className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
+            className={`p-3.5 rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg hover:z-10 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 cursor-pointer relative ${
               activeFilter === 'DELIVERED_ALL' || activeFilter === 'DELIVERED_DATE'
                 ? 'border-teal-500 ring-2 ring-teal-500/20'
                 : isDark
@@ -1416,6 +1419,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 },
                 () => setIsDeliveredPickerOpen(false)
               )}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-0 h-1 rounded-full bg-emerald-400/50" />
           </div>
 
           {/* Metric 5: Validity Cross (90+ Days Pending & Destruction Tracker) - User Request */}
@@ -1427,7 +1431,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             aria-label={isBn ? `90 দিনের বেশি মেয়াদ পার হওয়া ${validityCrossCount}টি আইটেম। তালিকা দেখতে ক্লিক করুন।` : `${validityCrossCount} validity crossed items over 90 days. Click to review validity cross list.`}
             onClick={() => setActiveFilter('VALIDITY_CROSS')}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveFilter('VALIDITY_CROSS'); }}
-            className={`p-3.5 rounded-3xl border transition-all cursor-pointer relative ${
+            className={`p-3.5 rounded-3xl border transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg hover:z-10 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 cursor-pointer relative ${
               activeFilter === 'VALIDITY_CROSS' || activeFilter === 'DESTROYED' || activeFilter === 'DESTROYED_DATE'
                 ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-500/5'
                 : validityCrossCount > 0
@@ -1526,6 +1530,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                 },
                 () => setIsDestroyedPickerOpen(false)
               )}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-0 h-1 rounded-full bg-rose-400/50" />
           </div>
         </div>
 
