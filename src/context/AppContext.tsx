@@ -356,7 +356,7 @@ export interface AppContextType {
   logout: () => void;
   
   // User operations
-  updateCurrentUserProfile: (updates: Partial<UserProfile>) => void;
+  updateCurrentUserProfile: (updates: Partial<UserProfile>, options?: { toastMessage?: string }) => void;
   // User sets their own new PIN (hashed via set_user_pin RPC; clears must_change_pin)
   changeCurrentUserPin: (newPin: string) => Promise<{ success: boolean; message?: string }>;
   createNewSubmission: (submissionData: any) => WorkSubmission;
@@ -2059,7 +2059,7 @@ if (sessionStatus.isActive) {
   };
 
   // User Profile Update
-  const updateCurrentUserProfile = (updates: Partial<UserProfile>) => {
+  const updateCurrentUserProfile = (updates: Partial<UserProfile>, options?: { toastMessage?: string }) => {
     if (!currentUser) return;
     const pinToSet = updates.password?.trim() ? updates.password.trim() : undefined;
     const { password: _ignoredPin, ...profileUpdates } = updates;
@@ -2073,7 +2073,7 @@ if (sessionStatus.isActive) {
     setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     SupabaseService.saveUserProfile(updated, pinToSet && isValidPin(pinToSet) ? { pin: pinToSet } : undefined);
     addAuditEntry('PROFILE_UPDATED', L(`AFO ${currentUser.fullName} updated profile personal information`, `AFO ${currentUser.fullName} প্রোফাইলের ব্যক্তিগত তথ্য আপডেট করেছেন`), currentUser.outletName);
-    showToast({ message: L('Banking profile updated successfully!', 'ব্যাংকিং প্রোফাইল সফলভাবে আপডেট হয়েছে!'), type: 'success' });
+    showToast({ message: options?.toastMessage || L('Banking profile updated successfully!', 'ব্যাংকিং প্রোফাইল সফলভাবে আপডেট হয়েছে!'), type: 'success' });
   };
 
   // User sets their own new PIN. Hashed via set_user_pin RPC, which

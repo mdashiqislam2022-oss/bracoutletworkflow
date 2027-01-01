@@ -233,6 +233,7 @@ export const UserProfileView: React.FC = () => {
   const [holidayMonth, setHolidayMonth] = useState(0); // 0 = all months
   const [holidayYear, setHolidayYear] = useState(() => new Date().getFullYear());
   const [openHolidayDropdown, setOpenHolidayDropdown] = useState<'month' | 'year' | null>(null);
+  const [deletingLeaveId, setDeletingLeaveId] = useState<string | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   if (!currentUser) return null;
@@ -406,6 +407,14 @@ export const UserProfileView: React.FC = () => {
     const monthEnd = new Date(holidayYear, holidayMonth, 0);
     return a <= monthEnd && b >= monthStart;
   });
+  // Own extra leaves inside the selected month/year add to the official count
+  // (a date already covered by an official/weekend holiday is not double-counted).
+  const extraLeavesInSelection = personalLeaves.filter((l) => {
+    const d = parseDay(l.date);
+    if (!d || d.getFullYear() !== holidayYear) return false;
+    if (holidayMonth && d.getMonth() + 1 !== holidayMonth) return false;
+    return !filteredHolidays.some((h) => l.date >= h.from && l.date <= (h.to || h.from));
+  });
   const filteredHolidayDays = filteredHolidays.reduce((sum, h) => {
     if (!holidayMonth) return sum + holidayDays(h);
     const a = parseDay(h.from); const b = parseDay(h.to || h.from);
@@ -427,9 +436,9 @@ export const UserProfileView: React.FC = () => {
     ? (barHolidayOngoing ? 0 : Math.round((barHolidayStart.getTime() - todayStart.getTime()) / 86400000))
     : null;
 
-  const saveLeaves = (next: { id: string; date: string; reason?: string }[]) => {
+  const saveLeaves = (next: { id: string; date: string; reason?: string }[], toastMessage?: string) => {
     setPersonalLeaves(next);
-    updateCurrentUserProfile({ personalLeaves: next });
+    updateCurrentUserProfile({ personalLeaves: next }, toastMessage ? { toastMessage } : undefined);
   };
   const addLeave = () => {
     if (!parseDay(newLeaveDate)) {
@@ -441,7 +450,8 @@ export const UserProfileView: React.FC = () => {
       return;
     }
     saveLeaves([...personalLeaves, { id: `leave-${Date.now()}`, date: newLeaveDate, reason: newLeaveReason.trim() || undefined }]
-      .sort((a, b) => b.date.localeCompare(a.date)));
+      .sort((a, b) => b.date.localeCompare(a.date)),
+      isBn ? 'অতিরিক্ত ছুটি যোগ হয়েছে' : 'Extra leave added');
     setNewLeaveReason('');
     closeLeavePopup();
   };
@@ -455,7 +465,17 @@ export const UserProfileView: React.FC = () => {
     setClosingLeavePopup(true);
     window.setTimeout(() => { setShowLeavePopup(false); setClosingLeavePopup(false); }, 210);
   };
-  const removeLeave = (id: string) => saveLeaves(personalLeaves.filter((l) => l.id !== id));
+  const removeLeave = (id: string) => {
+    if (deletingLeaveId) return;
+    const finish = () => {
+      setDeletingLeaveId(null);
+      saveLeaves(personalLeaves.filter((l) => l.id !== id),
+        isBn ? 'অতিরিক্ত ছুটি মুছে ফেলা হয়েছে' : 'Extra leave deleted');
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+    setDeletingLeaveId(id);
+    window.setTimeout(finish, 680);
+  };
 
   // ---- Profile ID card download (PNG image / PDF) ----
   const drawIdCard = async (): Promise<HTMLCanvasElement> => {
@@ -1020,7 +1040,8 @@ export const UserProfileView: React.FC = () => {
               <div className="relative z-[1] mt-3 flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white text-[10px] font-extrabold shadow-sm">
                   {holidayMonth ? `${monthName(holidayMonth)} ${num(holidayYear)}` : (isBn ? `${num(holidayYear)} সালের সব ছুটি` : `All holidays of ${holidayYear}`)}
-                  {' • '}{isBn ? `${num(filteredHolidays.length)}টি ছুটি, মোট ${num(filteredHolidayDays)} দিন` : `${filteredHolidays.length} holidays, ${filteredHolidayDays} days`}
+                  {' • '}{isBn ? `${num(filteredHolidays.length + extraLeavesInSelection.length)}টি ছুটি, মোট ${num(filteredHolidayDays + extraLeavesInSelection.length)} দিন` : `${filteredHolidays.length + extraLeavesInSelection.length} holidays, ${filteredHolidayDays + extraLeavesInSelection.length} days`}
+                  {extraLeavesInSelection.length > 0 && (isBn ? ` (অতিরিক্ত ${num(extraLeavesInSelection.length)} দিনসহ)` : ` (incl. ${extraLeavesInSelection.length} extra)`)}
                 </span>
                 {(holidayMonth !== 0 || holidayYear !== thisYear) && (
                   <button type="button" onClick={() => { setHolidayMonth(0); setHolidayYear(thisYear); setOpenHolidayDropdown(null); }}
@@ -1031,7 +1052,7 @@ export const UserProfileView: React.FC = () => {
                 {holidayMonth !== 0 && (
                   <span className="ml-auto w-[128px] shrink-0 px-2 py-1.5 rounded-full bg-gradient-to-r from-[#C026D3] via-[#DB2777] to-[#F43F5E] text-white text-[10px] font-extrabold shadow-md shadow-pink-500/25 text-center tabular-nums"
                     title={isBn ? 'শুক্র-শনিবার ও অফিসিয়াল ছুটিসহ' : 'Including Fri-Sat and official holidays'}>
-                    {isBn ? `মোট ${num(filteredHolidayDays)} দিনের ছুটি` : `Total ${filteredHolidayDays} holiday days`}
+                    {isBn ? `মোট ${num(filteredHolidayDays + extraLeavesInSelection.length)} দিনের ছুটি` : `Total ${filteredHolidayDays + extraLeavesInSelection.length} holiday days`}
                   </span>
                 )}
               </div>
@@ -1091,29 +1112,42 @@ export const UserProfileView: React.FC = () => {
                 <Plus className="w-4 h-4" />{isBn ? 'ছুটি যোগ করুন' : 'Add Leave'}
               </button>
             </div>
+            {personalLeaves.length > 0 && (
+              <div className="mt-3 flex items-center gap-2">
+                <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[10px] font-extrabold shadow-md shadow-pink-500/25 tabular-nums">
+                  {isBn ? `মোট অতিরিক্ত ছুটি: ${num(personalLeaves.length)} দিন` : `Total extra leaves: ${personalLeaves.length} days`}
+                </span>
+              </div>
+            )}
+            <style>{`
+              @keyframes extra-leave-delete {
+                0% { opacity: 1; transform: translateX(0) scale(1); max-height: 90px; }
+                45% { opacity: .55; transform: translateX(22px) scale(.985); filter: blur(1px); }
+                75% { opacity: 0; transform: translateX(52px) scale(.96); filter: blur(3px); max-height: 90px; }
+                100% { opacity: 0; transform: translateX(64px) scale(.94); filter: blur(4px); max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; border-width: 0; }
+              }
+              .extra-leave-deleting { animation: extra-leave-delete .68s cubic-bezier(.22,1,.36,1) both; overflow: hidden; background: linear-gradient(90deg, rgba(244,63,94,.14), rgba(244,63,94,.04)) !important; border-color: rgba(244,63,94,.45) !important; pointer-events: none; }
+              @keyframes extra-leave-trash { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-14deg) scale(1.18); } 60% { transform: rotate(10deg) scale(1.12); } }
+              .extra-leave-deleting .extra-leave-trash { animation: extra-leave-trash .5s ease-in-out both; }
+            `}</style>
             <div className="mt-3 space-y-2 max-h-[240px] overflow-y-auto pr-1">
               {personalLeaves.length === 0 && (
                 <p className="text-[11px] text-slate-400 text-center py-4">{isBn ? 'এখনো কোনো অতিরিক্ত ছুটি যোগ করা হয়নি।' : 'No extra leave added yet.'}</p>
               )}
               {[...personalLeaves].sort((a, b) => b.date.localeCompare(a.date)).map((l) => (
-                <div key={l.id} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'}`}>
+                <div key={l.id} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 ${deletingLeaveId === l.id ? 'extra-leave-deleting' : ''} ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/70'}`}>
                   <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-sm shrink-0"><Sun className="w-4 h-4" /></span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-extrabold">{fmtDay(l.date, isBn)}</p>
                     {l.reason && <p className="text-[10px] text-slate-400 font-semibold truncate">{l.reason}</p>}
                   </div>
                   <button type="button" onClick={() => removeLeave(l.id)} title={isBn ? 'মুছে ফেলুন' : 'Remove'}
-                    className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition cursor-pointer shrink-0">
+                    className="extra-leave-trash p-2 rounded-full text-rose-500 hover:bg-rose-500/10 hover:scale-110 active:scale-90 transition cursor-pointer shrink-0">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               ))}
             </div>
-            {personalLeaves.length > 0 && (
-              <p className="mt-2.5 text-[11px] font-bold text-slate-400">
-                {isBn ? `সব মিলিয়ে অতিরিক্ত ছুটি: ${num(personalLeaves.length)} দিন` : `Total extra leaves: ${personalLeaves.length} days`}
-              </p>
-            )}
           </div>
         </div>
       </section>

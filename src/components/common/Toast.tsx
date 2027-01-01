@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { AlertCircle, Flame, Info, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, CalendarPlus, Flame, Info, RotateCcw, Trash2, X } from 'lucide-react';
 import { playToastSound } from '../../lib/toastSound';
 
 type ToastType = 'success' | 'error' | 'info';
@@ -11,6 +11,8 @@ interface ShownToast {
   key: number;
   destroyed: boolean;
   restored: boolean;
+  extraLeaveAdded: boolean;
+  extraLeaveDeleted: boolean;
 }
 
 /** Destroyed-item toast (English or Bangla wording). */
@@ -27,6 +29,12 @@ const isRestoredMessage = (raw: string): boolean =>
   raw.includes('ফিরিয়ে আনা হয়েছে') ||
   raw.includes('পুনরুদ্ধার হয়েছে') ||
   raw.includes('আবার পেন্ডিংয়ে ফিরিয়ে');
+
+/** Extra-leave toasts from the Profile leave section. */
+const isExtraLeaveAddedMessage = (raw: string): boolean =>
+  /^Extra leave added/i.test(raw) || raw.includes('অতিরিক্ত ছুটি যোগ হয়েছে');
+const isExtraLeaveDeletedMessage = (raw: string): boolean =>
+  /^Extra leave deleted/i.test(raw) || raw.includes('অতিরিক্ত ছুটি মুছে ফেলা হয়েছে');
 
 const EXIT_MS = 320;
 
@@ -78,7 +86,7 @@ export const Toast: React.FC = () => {
       }
       counterRef.current += 1;
       const type = (toastMessage.type || 'info') as ToastType;
-      setShown({ message: shortenMessage(toastMessage.message, type), type, key: counterRef.current, destroyed: isDestroyedMessage(toastMessage.message), restored: isRestoredMessage(toastMessage.message) });
+      setShown({ message: shortenMessage(toastMessage.message, type), type, key: counterRef.current, destroyed: isDestroyedMessage(toastMessage.message), restored: isRestoredMessage(toastMessage.message), extraLeaveAdded: isExtraLeaveAddedMessage(toastMessage.message), extraLeaveDeleted: isExtraLeaveDeletedMessage(toastMessage.message) });
       setLeaving(false);
       playToastSound(type, toastMessage.message);
     } else if (shown && !leaving) {
@@ -102,7 +110,23 @@ export const Toast: React.FC = () => {
 
   if (!shown) return null;
 
-  const theme = shown.destroyed
+  const theme = shown.extraLeaveAdded
+    ? {
+        shell:
+          'bg-gradient-to-r from-[#FFFBEB] via-white to-[#FDE68A] text-[#78350F] border-amber-300/80 shadow-[0_18px_40px_-12px_rgba(245,158,11,0.55)]',
+        iconWrap: 'bg-gradient-to-br from-[#F59E0B] via-[#F97316] to-[#EA580C] text-white border-white/40',
+        icon: <CalendarPlus className="w-5 h-5" strokeWidth={2.6} />,
+        bar: 'bg-[#F59E0B]',
+      }
+    : shown.extraLeaveDeleted
+      ? {
+          shell:
+            'bg-gradient-to-r from-[#FFF1F2] via-white to-[#FECDD3] text-[#881337] border-rose-300/80 shadow-[0_18px_40px_-12px_rgba(225,29,72,0.5)]',
+          iconWrap: 'bg-gradient-to-br from-[#FB7185] via-[#E11D48] to-[#9F1239] text-white border-white/40',
+          icon: <Trash2 className="w-5 h-5" strokeWidth={2.6} />,
+          bar: 'bg-[#E11D48]',
+        }
+      : shown.destroyed
     ? {
         shell:
           'bg-gradient-to-r from-[#FEF2F2] via-white to-[#FECACA] text-[#7F1D1D] border-red-300/80 shadow-[0_18px_40px_-12px_rgba(220,38,38,0.5)]',
