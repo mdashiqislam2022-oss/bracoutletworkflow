@@ -1608,37 +1608,36 @@ export const ChequeCardRegistryView: React.FC = () => {
       {validityCrossCount > 0 && activeFilter !== 'VALIDITY_CROSS' && (
         <div
           id="urgent-validity-cross-alert-box"
-          className="p-4 rounded-3xl bg-rose-500/15 border-2 border-rose-500/40 text-rose-950 dark:text-rose-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 shadow-sm animate-pulse"
+          className="relative overflow-hidden p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-rose-600 via-rose-500 to-red-500 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-rose-500/25 ring-1 ring-rose-400/50"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold shrink-0 shadow-xs">
-              <Flame className="w-5 h-5 animate-bounce" />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-6 w-36 h-36 rounded-full bg-white/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-14 right-32 w-28 h-28 rounded-full bg-white/10" />
+          <div className="relative flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-white/20 ring-1 ring-white/40 backdrop-blur flex items-center justify-center shrink-0">
+              <Flame className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs sm:text-sm font-black text-rose-700 dark:text-rose-300">
-                  {isBn ? `⚠️ অডিট সতর্কবার্তা: ভল্টের ${validityCrossCount}টি আইটেমের 90 দিনের মেয়াদ পার হয়ে গেছে!` : `⚠️ AUDIT WARNING: ${validityCrossCount} Vault Item${validityCrossCount > 1 ? 's' : ''} Crossed 90 Days Expiry!`}
+                <span className="text-sm sm:text-base font-black tracking-tight">
+                  {isBn ? `অডিট সতর্কবার্তা: ${validityCrossCount}টি আইটেমের ৯০ দিন পার হয়েছে!` : `Audit Warning: ${validityCrossCount} item${validityCrossCount > 1 ? 's' : ''} crossed 90 days!`}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">
-                  {isBn ? 'ব্যবস্থা: ধ্বংস করতে হবে' : 'Action: Destruction Required / ধ্বংস করতে হবে'}
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white text-rose-700">
+                  {isBn ? 'ধ্বংস করতে হবে' : 'Destroy required'}
                 </span>
               </div>
-              <p className="text-xs text-rose-800 dark:text-rose-200 mt-0.5">
-                {isBn ? 'এই চেক বই / ডেবিট কার্ডগুলো 90+ দিন ধরে ভল্টে অসংগৃহীত পেন্ডিং আছে। BRAC Bank-এর SOP অনুযায়ী এগুলো শারীরিকভাবে ছিঁড়ে ধ্বংস হিসেবে লগ করতে হবে।' : 'These cheque books / debit cards have been pending uncollected in the vault for 90+ days. According to BRAC Bank SOP, they must be physically shredded & logged as destroyed.'}
+              <p className="text-xs text-rose-50/95 mt-1 leading-relaxed">
+                {isBn ? 'এই চেক বই / ডেবিট কার্ড ৯০+ দিন ভল্টে পড়ে আছে। BRAC Bank SOP অনুযায়ী ধ্বংস করে লগ করতে হবে।' : 'These cheque books / debit cards have been in the vault for 90+ days. Per BRAC Bank SOP, destroy and log them.'}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-            <button
-              type="button"
-              onClick={() => setActiveFilter('VALIDITY_CROSS')}
-              className="px-3.5 py-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-md cursor-pointer transition-all flex items-center gap-1.5"
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>{isBn ? `${validityCrossCount}টি আইটেম পর্যালোচনা ও ধ্বংস করুন` : `Review & Destroy ${validityCrossCount} Items`}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveFilter('VALIDITY_CROSS')}
+            className="relative px-4 py-2.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 text-xs font-black shadow-md cursor-pointer transition-all hover:-translate-y-0.5 flex items-center gap-1.5 shrink-0 self-start sm:self-center"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            <span>{isBn ? `${validityCrossCount}টি দেখুন ও ধ্বংস করুন` : `Review & Destroy (${validityCrossCount})`}</span>
+          </button>
         </div>
       )}
 
@@ -1759,9 +1758,9 @@ export const ChequeCardRegistryView: React.FC = () => {
                         {/* 90+ Day Overdue Explicit Warning (User Request) */}
                         {isValidityCrossed && (
                           <div className="mt-1 flex items-center gap-1">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-2xs animate-pulse">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white shadow-sm whitespace-nowrap">
                               <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                              <span>{isBn ? '⚠️ ৯০+ দিন পার হয়েছে — ধ্বংস করতে হবে' : '⚠️ 90+ DAYS EXPIRED — MUST DESTROY (৯০+ দিন পার হয়েছে - ধ্বংস করতে হবে)'}</span>
+                              <span>{isBn ? '৯০+ দিন — ধ্বংস করুন' : '90+ days — Destroy'}</span>
                             </span>
                           </div>
                         )}
