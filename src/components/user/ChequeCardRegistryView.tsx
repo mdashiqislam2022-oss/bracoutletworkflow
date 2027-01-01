@@ -2400,7 +2400,7 @@ export const ChequeCardRegistryView: React.FC = () => {
               </div>
             </div>
             <div className="p-4 overflow-y-auto">
-              <div className={`rounded-2xl border px-4 py-3.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words ${isDark ? 'bg-[#0B2422] border-slate-700 text-slate-100' : 'bg-[#F4FAF8] border-teal-100 text-slate-800'}`}>{smsText}</div>
+              <div className={`rounded-2xl border px-4 py-3.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words ${isDark ? 'bg-[#0B2422] border-slate-700 text-slate-100' : 'bg-[#F4FAF8] border-teal-100 text-slate-800'}`}>{smsText.split(/(\*[^*\n]+\*)/g).map((part, i) => part.startsWith('*') && part.endsWith('*') && part.length > 2 ? <strong key={i} className="font-black">{part.slice(1, -1)}</strong> : <span key={i}>{part}</span>)}</div>
             </div>
             <div className={`flex items-center gap-2 px-4 py-3.5 border-t shrink-0 ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
               <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(smsText)}`, '_blank', 'noopener,noreferrer')} className="flex-1 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"><MessageCircle className="w-4 h-4" />WhatsApp</button>
