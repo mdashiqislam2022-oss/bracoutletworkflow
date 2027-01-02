@@ -1060,7 +1060,7 @@ export const ChequeCardRegistryView: React.FC = () => {
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Sticky Top Section (Station Asset Vault down through Search Bar - Exactly as in user image) */}
-      <div
+      <div data-font-area="cheque-cards-header"
         className={`sticky top-0 z-40 pt-1 pb-3 space-y-3.5 no-print transition-all backdrop-blur-md border-b ${
           isDark
             ? 'bg-[#0B2422]/98 border-slate-800/80 shadow-xs'
@@ -1704,7 +1704,7 @@ export const ChequeCardRegistryView: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-hidden max-h-[680px] lg:max-h-[calc(100dvh-350px)] lg:min-h-[320px] overflow-y-auto relative z-0 isolate scrollbar-thin px-0.5 pb-1">
+          <div data-font-area="cheque-cards-list" className="overflow-x-hidden max-h-[680px] lg:max-h-[calc(100dvh-350px)] lg:min-h-[320px] overflow-y-auto relative z-0 isolate scrollbar-thin px-0.5 pb-1">
             <table className="w-full table-fixed border-separate border-spacing-y-2 text-left" aria-label={isBn ? 'চেক ও ডেবিট কার্ড রেকর্ড ডিরেক্টরি টেবিল' : 'Cheque and debit card records directory table'}>
               <colgroup><col className="w-[13%]" /><col className="w-[15%]" /><col className="w-[13%]" /><col className="w-[10%]" /><col className="w-[10%]" /><col className="w-[11%]" /><col className="w-[12%]" /><col className="w-[16%]" /></colgroup>
               <thead className="sticky top-0 z-10">

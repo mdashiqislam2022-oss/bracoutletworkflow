@@ -742,7 +742,7 @@ export const UserProfileView: React.FC = () => {
       <input type="file" ref={fileInputRef} onChange={onFileInputChange} accept="image/*" className="hidden" />
 
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-[30px] text-white shadow-lg" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0B6B5E 75%,#0F766E 100%)' }}>
+      <div data-font-area="profile-hero" className="relative overflow-hidden rounded-[30px] text-white shadow-lg" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0B6B5E 75%,#0F766E 100%)' }}>
         <div className="absolute -right-16 -top-20 w-64 h-64 rounded-full bg-teal-300/15" />
         <div className="absolute right-40 -bottom-28 w-56 h-56 rounded-full bg-white/10" />
         <div className="relative z-10 p-6 sm:p-8">
@@ -842,7 +842,7 @@ export const UserProfileView: React.FC = () => {
       </div>
 
       {/* Quick info */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      <div data-font-area="profile-quick" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         {quickCards.map((c) => (
           <div key={c.label} className={`${card} p-4 flex items-center gap-3 hover:-translate-y-0.5`}>
             <span className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${c.color} text-white flex items-center justify-center shadow-sm shrink-0`}><c.icon className="w-5 h-5" /></span>
@@ -855,7 +855,7 @@ export const UserProfileView: React.FC = () => {
         ))}
       </div>
 
-      <form onSubmit={handleSave} className="space-y-5">
+      <form onSubmit={handleSave} data-font-area="profile-form" className="space-y-5">
         {/* Personal */}
         <section className={`${card} p-6 sm:p-7`}>
           <SectionHead icon={User} color="from-teal-600 to-emerald-500"
@@ -930,7 +930,7 @@ export const UserProfileView: React.FC = () => {
         </section>
 
         {/* Social */}
-        <section className={`${card} p-6 sm:p-7`}>
+        <section data-font-area="profile-social" className={`${card} p-6 sm:p-7`}>
           <div className="flex items-start justify-between gap-3">
             <SectionHead icon={Share2} color="from-sky-600 to-cyan-500"
               title={isBn ? 'সামাজিক ও তাৎক্ষণিক যোগাযোগের মাধ্যম' : 'Social & Instant Communication Channels'}
@@ -1119,7 +1119,7 @@ export const UserProfileView: React.FC = () => {
       </section>
 
       {/* Leave info */}
-      <section className={`${card} p-6 sm:p-7`}>
+      <section data-font-area="profile-leave" className={`${card} p-6 sm:p-7`}>
         <SectionHead icon={Sun} color="from-amber-500 to-orange-500"
           title={isBn ? `ছুটির তথ্য — ${selectionLabel}` : `Leave Information — ${selectionLabel}`}
           sub={isBn ? 'বাংলাদেশ ব্যাংক/সরকারি ছুটির আসল ক্যালেন্ডার অনুযায়ী হিসাব, সাথে নিজের অতিরিক্ত ছুটি যোগ করার অপশন।' : 'Counted from the real Bangladesh Bank / government holiday calendar, plus your own extra leaves.'} />

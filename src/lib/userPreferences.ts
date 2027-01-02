@@ -9,6 +9,22 @@ export const PREFERENCES_STORAGE_KEY = 'outlet_user_preferences';
 
 const defaultSound = () => ({ enabled: true, choice: 'default' as SoundChoice });
 
+/** Whole sections/special areas plus the specific parts inside them
+ *  (dotted ids) whose font can be customized separately. */
+export const FONT_TARGETS: FontTarget[] = [
+  'dashboard', 'cheque_cards', 'courier_section', 'note_rule', 'profile', 'settings', 'sidebar', 'profileName',
+  'dashboard.hero', 'dashboard.heroKpi', 'dashboard.calendar', 'dashboard.bankCards',
+  'dashboard.charts', 'dashboard.loan', 'dashboard.kpiCards', 'dashboard.previews',
+  'cheque_cards.header', 'cheque_cards.list', 'courier_section.header', 'courier_section.stats',
+  'courier_section.list', 'note_rule.hero', 'note_rule.toolbar', 'note_rule.notes',
+  'profile.hero', 'profile.quick', 'profile.form', 'profile.social',
+  'profile.leave', 'settings.hero', 'settings.cards', 'sidebar.menu',
+  'sidebar.bottom', 'profileName.subtitle',
+];
+/** Dotted ids = one specific part inside a section. */
+export const FONT_SUB_TARGETS: FontTarget[] = FONT_TARGETS.filter((t) => t.includes('.'));
+export const fontAreaSlug = (target: FontTarget): string => target.replace(/[._]/g, '-');
+
 export const defaultUserPreferences: UserPreferences = {
   theme: 'light',
   language: 'en',
@@ -48,23 +64,13 @@ export const defaultUserPreferences: UserPreferences = {
   },
   cardSwipeSound: 'default',
   courierPendingWarningDays: 6,
-  fontSettings: {
-    dashboard: { choice: 'default', size: 'medium' },
-    cheque_cards: { choice: 'default', size: 'medium' },
-    courier_section: { choice: 'default', size: 'medium' },
-    note_rule: { choice: 'default', size: 'medium' },
-    profile: { choice: 'default', size: 'medium' },
-    settings: { choice: 'default', size: 'medium' },
-    sidebar: { choice: 'default', size: 'medium' },
-    profileName: { choice: 'default', size: 'medium' },
-  },
+  fontSettings: Object.fromEntries(FONT_TARGETS.map((t) => [t, { choice: 'default', size: 'medium' }])) as Record<FontTarget, FontSetting>,
 };
 
 export const PANDA_PARTS: PandaPart[] = ['head', 'ears', 'cheek', 'belly', 'armL', 'armR', 'footL', 'footR'];
 export const PANDA_SOUND_CHOICES: PandaSoundChoice[] = ['default', 'squeak', 'eep', 'giggle', 'boing', 'bubble', 'purr', 'chirp', 'mew', 'hiccup', 'snore', 'yawn', 'nom', 'trill', 'surprise', 'tickle', 'bounce', 'sneeze', 'kiss', 'pawtap'];
 
 export const SWIPE_SOUND_CHOICES: SwipeSoundChoice[] = ['default', 'silk', 'velvet', 'paper', 'plastic', 'breeze', 'wind', 'swift', 'slow', 'double', 'reverse', 'feather', 'glass', 'satin', 'deep', 'flick', 'flip', 'shuffle', 'premium', 'magic'];
-export const FONT_TARGETS: FontTarget[] = ['dashboard', 'cheque_cards', 'courier_section', 'note_rule', 'profile', 'settings', 'sidebar', 'profileName'];
 const LEGACY_FONT_FAMILIES: Record<string, string> = {
   jakarta: "'Plus Jakarta Sans', 'Hind Siliguri', sans-serif",
   manrope: "'Manrope', 'Hind Siliguri', sans-serif",
@@ -274,6 +280,32 @@ export function fontScope(setting?: FontSetting): { className: string; style: Re
       ...(zoom !== 1 ? { zoom } : {}),
     },
   };
+}
+
+/** Classes + CSS vars that scope each customized sub-area font to its
+ *  [data-font-area] block only (applied on the app canvas in App.tsx).
+ *  A sub-area choice overrides the whole-section font for that part;
+ *  size-only changes keep the section font and just scale the part. */
+export function fontAreaScope(settings?: Partial<Record<FontTarget, FontSetting>>): { className: string; style: Record<string, string | number> } {
+  const classes: string[] = [];
+  const style: Record<string, string | number> = {};
+  for (const target of FONT_SUB_TARGETS) {
+    const setting = settings?.[target];
+    if (!setting) continue;
+    const slug = fontAreaSlug(target);
+    const family = fontFamilyFor(setting.choice);
+    if (family) {
+      classes.push(`ffa-${slug}`);
+      style[`--ffa-${slug}`] = family;
+      style[`--ffs-${slug}`] = fontStyleFor(setting.choice) || 'normal';
+    }
+    const zoom = fontZoomFor(setting.size);
+    if (zoom !== 1) {
+      classes.push(`ffz-${slug}`);
+      style[`--ffz-${slug}`] = zoom;
+    }
+  }
+  return { className: classes.join(' '), style };
 }
 
 const SOUND_KEYS: SoundKey[] = ['login', 'toast', 'notification', 'cardSwipe', 'panda'];

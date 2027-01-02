@@ -226,7 +226,7 @@ export const NoteAndRuleView: React.FC = () => {
   return (
     <div className="space-y-4 md:space-y-5 animate-tab-fade" style={{ fontFamily: "'Manrope','Hind Siliguri','Noto Sans Bengali',sans-serif" }}>
       {/* Hero header */}
-      <div className="relative overflow-hidden rounded-3xl p-5 md:p-6 text-white shadow-lg shadow-teal-900/20"
+      <div data-font-area="note-rule-hero" className="relative overflow-hidden rounded-3xl p-5 md:p-6 text-white shadow-lg shadow-teal-900/20"
         style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0F766E 100%)' }}>
         <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-teal-300/20 blur-2xl" />
         <div className="pointer-events-none absolute -left-8 -bottom-20 h-44 w-44 rounded-full bg-emerald-300/15 blur-2xl" />
@@ -268,7 +268,7 @@ export const NoteAndRuleView: React.FC = () => {
       </div>
 
       {/* Toolbar */}
-      <div ref={listRef} className={`scroll-mt-24 rounded-3xl border p-3.5 md:p-4 ${cardBg} shadow-sm`}>
+      <div ref={listRef} data-font-area="note-rule-toolbar" className={`scroll-mt-24 rounded-3xl border p-3.5 md:p-4 ${cardBg} shadow-sm`}>
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -368,7 +368,7 @@ export const NoteAndRuleView: React.FC = () => {
             <p className={`mt-1 text-sm ${muted}`}>{query ? L('অন্য শব্দ দিয়ে খুঁজে দেখুন।', 'Try a different search.') : L('উপরের “নতুন নোট” বাটনে প্রথম নোটটি যোগ করুন।', 'Add your first note with the button above.')}</p>
           </div>
         ) : (
-          <div className={prefs.view === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-3'}>
+          <div data-font-area="note-rule-notes" className={prefs.view === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-3'}>
             {visibleNotes.map((n, idx) => {
               const c = COLORS[colorOf(n.id)];
               const pinned = prefs.pinned.includes(n.id);

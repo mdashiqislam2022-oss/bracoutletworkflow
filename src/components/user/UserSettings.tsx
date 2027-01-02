@@ -14,7 +14,7 @@ import {
   AlarmClock, Mail, Layers, PawPrint, Home, ChevronDown, Lock,
   CreditCard, Landmark, Calculator, ArrowRightLeft, HandCoins, Truck,
   StickyNote, UserCircle, ShieldCheck, KeyRound, Timer, PanelLeft,
-  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3, Type, PanelLeftClose,
+  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3, Type, PanelLeftClose, MousePointerClick, MapPin,
 } from 'lucide-react';
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
@@ -53,7 +53,7 @@ const Row: React.FC<{
 );
 
 const Section: React.FC<{ icon: React.ReactNode; title: string; desc: string; isDark: boolean; children: React.ReactNode }> = ({ icon, title, desc, isDark, children }) => (
-  <section className={`rounded-[24px] border p-4 shadow-sm sm:p-5 ${isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'}`}>
+  <section data-font-area="settings-cards" className={`rounded-[24px] border p-4 shadow-sm sm:p-5 ${isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'}`}>
     <div className="mb-2 flex items-center gap-3 px-1">
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E4A45] to-[#0F766E] text-white shadow-md shadow-teal-900/20">{icon}</div>
       <div>
@@ -72,15 +72,17 @@ const ChoicePills: React.FC<{
   onChange: (v: string) => void;
   isDark: boolean;
   label: string;
-}> = ({ options, value, onChange, isDark, label }) => (
+  disabled?: boolean;
+}> = ({ options, value, onChange, isDark, label, disabled }) => (
   <div role="group" aria-label={label} className={`flex shrink-0 flex-wrap justify-end gap-1 rounded-full border p-1 ${isDark ? 'border-white/10 bg-white/5' : 'border-[#DDE7E2] bg-[#F4FAF8]'}`}>
     {options.map((opt) => (
       <button
         key={opt.value}
         type="button"
         aria-pressed={value === opt.value}
+        disabled={disabled}
         onClick={() => onChange(opt.value)}
-        className={`cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-all ${value === opt.value ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+        className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-all ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${value === opt.value ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
       >
         {opt.label}
       </button>
@@ -333,6 +335,97 @@ const SectionSelectMenu: React.FC<{
   );
 };
 
+
+// Font Settings step 1: pick a section / special area (grouped, with the
+// number of specific parts and how many are already customized).
+// Module-level so preference changes never remount/scroll-jump the page.
+type FontSectionOption = { id: FontTarget; en: string; bn: string; icon: React.ElementType; tint: string; group: 'section' | 'special'; partsCount: number; customCount: number };
+const FontSectionMenu: React.FC<{
+  options: FontSectionOption[];
+  value: FontTarget | null;
+  onChange: (id: FontTarget) => void;
+  isDark: boolean;
+  isBn: boolean;
+  label: string;
+}> = ({ options, value, onChange, isDark, isBn, label }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const current = options.find((o) => o.id === value) || null;
+  const CurrentIcon = current ? current.icon : MousePointerClick;
+  const renderGroup = (group: 'section' | 'special', heading: string) => (
+    <div key={group}>
+      <p className={`px-2.5 pb-1 pt-2 text-[10px] font-extrabold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{heading}</p>
+      {options.filter((o) => o.group === group).map((opt) => {
+        const OptIcon = opt.icon;
+        const active = opt.id === value;
+        return (
+          <button
+            key={opt.id} type="button" role="option" aria-selected={active}
+            onClick={() => { onChange(opt.id); setOpen(false); }}
+            className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all duration-200 ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow-md shadow-teal-900/25' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
+          >
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow ${opt.tint}`}>
+              <OptIcon className="h-4 w-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-extrabold">{isBn ? opt.bn : opt.en}</span>
+              <span className={`block text-[10px] font-semibold ${active ? 'text-teal-100' : isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                {isBn ? `${opt.partsCount}টি নির্দিষ্ট অংশ` : `${opt.partsCount} specific parts`}
+                {opt.customCount > 0 ? (isBn ? ` • ${opt.customCount}টি কাস্টমাইজ করা` : ` • ${opt.customCount} customized`) : ''}
+              </span>
+            </span>
+            {active && (
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#0B5E52] shadow">
+                <Check className="h-3 w-3" />
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label}
+        onClick={() => setOpen((v) => !v)}
+        className={`flex min-w-[228px] cursor-pointer items-center gap-2.5 rounded-2xl border py-2 pl-2 pr-3 text-left shadow-sm transition-all duration-300 hover:-translate-y-px hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${current
+          ? isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'
+          : isDark ? 'border-dashed border-teal-400/40 bg-teal-400/5 text-teal-200' : 'border-dashed border-[#0F766E]/40 bg-[#F0FAF7] text-[#0B5E52]'}`}
+      >
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow ${current ? current.tint : 'from-[#0F766E] to-[#0B5E52]'}`}>
+          <CurrentIcon className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs font-extrabold">{current ? (isBn ? current.bn : current.en) : (isBn ? 'সেকশন / জায়গা বেছে নিন' : 'Select section / area')}</span>
+          <span className={`block text-[10px] font-semibold ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+            {current
+              ? (isBn ? 'বদলাতে ক্লিক করুন' : 'Click to change')
+              : (isBn ? 'প্রথমে এখান থেকে বেছে নিন' : 'Start by choosing here')}
+          </span>
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-teal-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div role="listbox" aria-label={label} className={`animate-tab-fade absolute right-0 top-[calc(100%+8px)] z-50 max-h-[380px] w-[322px] max-w-[88vw] overflow-y-auto rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
+          {renderGroup('section', isBn ? 'সেকশনসমূহ' : 'Sections')}
+          {renderGroup('special', isBn ? 'বিশেষ জায়গা' : 'Special areas')}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // Font style dropdown: categories (30 styles each) + list. Selecting only
 // updates the draft — the preview below shows it before Save applies it.
 // Module-level so preference changes never remount/scroll-jump the page.
@@ -342,7 +435,8 @@ const FontStyleMenu: React.FC<{
   isDark: boolean;
   isBn: boolean;
   label: string;
-}> = ({ value, onChange, isDark, isBn, label }) => {
+  disabled?: boolean;
+}> = ({ value, onChange, isDark, isBn, label, disabled }) => {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<FontCategoryId>(() => fontCategoryOf(value));
   const ref = useRef<HTMLDivElement>(null);
@@ -367,11 +461,12 @@ const FontStyleMenu: React.FC<{
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
+        disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        className={`flex cursor-pointer items-center gap-2 rounded-2xl border py-2 pl-3 pr-2.5 text-xs font-extrabold shadow-sm transition-all duration-300 hover:-translate-y-px hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
+        className={`flex items-center gap-2 rounded-2xl border py-2 pl-3 pr-2.5 text-xs font-extrabold shadow-sm transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:-translate-y-px hover:shadow-md'} ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
       >
         <Type className="h-4 w-4 text-teal-600" />
-        <span className="max-w-[170px] truncate" style={{ fontFamily: fontFamilyFor(value) || undefined, fontStyle: fontStyleFor(value) }}>{fontNameFor(value)}</span>
+        <span data-font-preview className="max-w-[170px] truncate" style={{ fontFamily: fontFamilyFor(value) || undefined, fontStyle: fontStyleFor(value), ['--font-preview-family' as string]: fontFamilyFor(value) || "'Plus Jakarta Sans', 'Hind Siliguri', sans-serif" } as React.CSSProperties}>{fontNameFor(value)}</span>
         <ChevronDown className={`h-4 w-4 text-teal-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
@@ -434,7 +529,8 @@ export const UserSettingsView: React.FC = () => {
   const [pinError, setPinError] = useState<string | null>(null);
   const [pinSaving, setPinSaving] = useState(false);
   const [notifSection, setNotifSection] = useState('all');
-  const [fontTarget, setFontTarget] = useState<FontTarget>('dashboard');
+  const [fontSection, setFontSection] = useState<FontTarget | null>(null);
+  const [fontArea, setFontArea] = useState<FontTarget | null>(null);
   const [fontDraft, setFontDraft] = useState<{ target: FontTarget; choice: FontChoice; size: FontSizeChoice } | null>(null);
   const L = (en: string, bn: string) => (isBn ? bn : en);
 
@@ -460,7 +556,7 @@ export const UserSettingsView: React.FC = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-5 pb-4">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0E4A45] via-[#0B5E52] to-[#0F766E] p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
+      <div data-font-area="settings-hero" className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0E4A45] via-[#0B5E52] to-[#0F766E] p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#2DD4BF]/20 blur-2xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
@@ -554,101 +650,256 @@ export const UserSettingsView: React.FC = () => {
 
 
       {/* Font settings: per-section / sidebar / profile-name, never whole site */}
-      <Section isDark={isDark} icon={<Type className="h-4.5 w-4.5" />} title={L('Font Settings', 'ফন্ট সেটিংস')} desc={L('Choose a section or area, then pick its font style and size — only that part changes', 'সেকশন বা জায়গা বেছে তার ফন্ট স্টাইল ও সাইজ ঠিক করুন — শুধু ঐ অংশটাই বদলাবে')}>
+      <Section isDark={isDark} icon={<Type className="h-4.5 w-4.5" />} title={L('Font Settings', 'ফন্ট সেটিংস')} desc={L('Pick a section, then a specific part inside it — only that part changes', 'সেকশন বেছে তার ভিতরের নির্দিষ্ট অংশ ঠিক করুন — শুধু ঐ অংশটাই বদলাবে')}>
         {(() => {
-          const fontTargets: Array<{ id: FontTarget; en: string; bn: string; icon: React.ElementType; tint: string; group: 'section' | 'special' }> = [
-            { id: 'dashboard', en: 'Dashboard', bn: 'ড্যাশবোর্ড', icon: LayoutDashboard, tint: 'from-[#0F766E] to-[#0B5E52]', group: 'section' },
-            { id: 'cheque_cards', en: 'Cheque & Debit Cards', bn: 'চেক ও ডেবিট কার্ড', icon: CreditCard, tint: 'from-[#0E7490] to-cyan-700', group: 'section' },
-            { id: 'courier_section', en: 'Courier Section', bn: 'কুরিয়ার সেকশন', icon: Truck, tint: 'from-[#0CA6A0] to-teal-600', group: 'section' },
-            { id: 'note_rule', en: 'Note & Rule', bn: 'নোট ও রুল', icon: StickyNote, tint: 'from-[#6B9E78] to-green-700', group: 'section' },
-            { id: 'profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserCircle, tint: 'from-[#147D8F] to-cyan-700', group: 'section' },
-            { id: 'settings', en: 'Preferences', bn: 'প্রেফারেন্স', icon: Settings, tint: 'from-slate-500 to-slate-700', group: 'section' },
-            { id: 'sidebar', en: 'Sidebar / Toggle Bar', bn: 'সাইডবার / টগল বার', icon: PanelLeftClose, tint: 'from-[#0E4A45] to-[#0F766E]', group: 'special' },
-            { id: 'profileName', en: 'Profile Name (Top Right)', bn: 'প্রোফাইল নাম (উপরে ডানদিকে)', icon: UserCircle, tint: 'from-violet-500 to-purple-700', group: 'special' },
+          type FontPart = { id: FontTarget; en: string; bn: string };
+          const whole = (id: FontTarget, en: string, bn: string): FontPart => ({ id, en, bn });
+          const fontGroups: Array<{ id: FontTarget; en: string; bn: string; icon: React.ElementType; tint: string; group: 'section' | 'special'; parts: FontPart[] }> = [
+            { id: 'dashboard', en: 'Dashboard', bn: 'ড্যাশবোর্ড', icon: LayoutDashboard, tint: 'from-[#0F766E] to-[#0B5E52]', group: 'section', parts: [
+              whole('dashboard', 'Whole Dashboard', 'পুরো ড্যাশবোর্ড'),
+              { id: 'dashboard.hero', en: 'Hero Banner', bn: 'হিরো ব্যানার' },
+              { id: 'dashboard.heroKpi', en: 'Hero KPI Boxes', bn: 'হিরোর KPI বক্স' },
+              { id: 'dashboard.calendar', en: 'Calendar & Panda', bn: 'ক্যালেন্ডার ও পান্ডা' },
+              { id: 'dashboard.bankCards', en: 'Bank Cards', bn: 'ব্যাংক কার্ডসমূহ' },
+              { id: 'dashboard.charts', en: 'Charts', bn: 'চার্টসমূহ' },
+              { id: 'dashboard.loan', en: 'Loan Portfolio', bn: 'লোন পোর্টফোলিও' },
+              { id: 'dashboard.kpiCards', en: 'KPI Cards', bn: 'KPI কার্ডসমূহ' },
+              { id: 'dashboard.previews', en: 'Section Previews', bn: 'সেকশন প্রিভিউ' },
+            ] },
+            { id: 'cheque_cards', en: 'Cheque & Debit Cards', bn: 'চেক ও ডেবিট কার্ড', icon: CreditCard, tint: 'from-[#0E7490] to-cyan-700', group: 'section', parts: [
+              whole('cheque_cards', 'Whole Section', 'পুরো সেকশন'),
+              { id: 'cheque_cards.header', en: 'Header & Stats', bn: 'হেডার ও স্ট্যাটস' },
+              { id: 'cheque_cards.list', en: 'Records List', bn: 'রেকর্ড তালিকা' },
+            ] },
+            { id: 'courier_section', en: 'Courier Section', bn: 'কুরিয়ার সেকশন', icon: Truck, tint: 'from-[#0CA6A0] to-teal-600', group: 'section', parts: [
+              whole('courier_section', 'Whole Section', 'পুরো সেকশন'),
+              { id: 'courier_section.header', en: 'Header', bn: 'হেডার' },
+              { id: 'courier_section.stats', en: 'Stat Boxes', bn: 'স্ট্যাট বক্সসমূহ' },
+              { id: 'courier_section.list', en: 'File List', bn: 'ফাইলের তালিকা' },
+            ] },
+            { id: 'note_rule', en: 'Note & Rule', bn: 'নোট ও রুল', icon: StickyNote, tint: 'from-[#6B9E78] to-green-700', group: 'section', parts: [
+              whole('note_rule', 'Whole Section', 'পুরো সেকশন'),
+              { id: 'note_rule.hero', en: 'Hero & Stats', bn: 'হিরো ও স্ট্যাটস' },
+              { id: 'note_rule.toolbar', en: 'Toolbar (Search)', bn: 'টুলবার (সার্চ)' },
+              { id: 'note_rule.notes', en: 'Note Cards', bn: 'নোট কার্ডসমূহ' },
+            ] },
+            { id: 'profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserCircle, tint: 'from-[#147D8F] to-cyan-700', group: 'section', parts: [
+              whole('profile', 'Whole Section', 'পুরো সেকশন'),
+              { id: 'profile.hero', en: 'Profile Hero', bn: 'প্রোফাইল হিরো' },
+              { id: 'profile.quick', en: 'Quick Info Cards', bn: 'কুইক তথ্য কার্ড' },
+              { id: 'profile.form', en: 'Details Form', bn: 'তথ্যের ফর্ম' },
+              { id: 'profile.social', en: 'Social Channels', bn: 'সোশ্যাল মাধ্যম' },
+              { id: 'profile.leave', en: 'Leave Information', bn: 'ছুটির তথ্য' },
+            ] },
+            { id: 'settings', en: 'Preferences', bn: 'প্রেফারেন্স', icon: Settings, tint: 'from-slate-500 to-slate-700', group: 'section', parts: [
+              whole('settings', 'Whole Section', 'পুরো সেকশন'),
+              { id: 'settings.hero', en: 'Hero Banner', bn: 'হিরো ব্যানার' },
+              { id: 'settings.cards', en: 'Settings Cards', bn: 'সেটিংস কার্ডসমূহ' },
+            ] },
+            { id: 'sidebar', en: 'Sidebar / Toggle Bar', bn: 'সাইডবার / টগল বার', icon: PanelLeftClose, tint: 'from-[#0E4A45] to-[#0F766E]', group: 'special', parts: [
+              whole('sidebar', 'Whole Sidebar', 'পুরো সাইডবার'),
+              { id: 'sidebar.menu', en: 'Menu Items', bn: 'মেনু আইটেমসমূহ' },
+              { id: 'sidebar.bottom', en: 'Support & Profile Card', bn: 'সাপোর্ট ও প্রোফাইল কার্ড' },
+            ] },
+            { id: 'profileName', en: 'Profile Name (Top Right)', bn: 'প্রোফাইল নাম (উপরে ডানদিকে)', icon: UserCircle, tint: 'from-violet-500 to-purple-700', group: 'special', parts: [
+              whole('profileName', 'Profile Name', 'প্রোফাইল নাম'),
+              { id: 'profileName.subtitle', en: 'Designation & Outlet Line', bn: 'পদবি ও আউটলেট লাইন' },
+            ] },
           ];
-          const current = fontTargets.find((t) => t.id === fontTarget) || fontTargets[0];
-          const setting = userPreferences.fontSettings?.[fontTarget] || { choice: 'default' as FontChoice, size: 'medium' as FontSizeChoice };
-          const setFont = (patch: Partial<{ choice: FontChoice; size: FontSizeChoice }>) => updateUserPreferences({
-            fontSettings: { ...defaultUserPreferences.fontSettings, ...userPreferences.fontSettings, [fontTarget]: { ...setting, ...patch } },
-          });
-          const customized = fontTargets.filter((t) => {
-            const fs = userPreferences.fontSettings?.[t.id];
-            return fs && (fs.choice !== 'default' || fs.size !== 'medium');
-          });
+          const isCustom = (id: FontTarget) => {
+            const fs = userPreferences.fontSettings?.[id];
+            return !!fs && (fs.choice !== 'default' || fs.size !== 'medium');
+          };
+          const group = fontGroups.find((g) => g.id === fontSection) || null;
+          const part = group && fontArea ? group.parts.find((pt) => pt.id === fontArea) || null : null;
+          const target: FontTarget | null = part ? part.id : null;
+          const setting = target
+            ? userPreferences.fontSettings?.[target] || { choice: 'default' as FontChoice, size: 'medium' as FontSizeChoice }
+            : { choice: 'default' as FontChoice, size: 'medium' as FontSizeChoice };
+          const setFont = (patch: Partial<{ choice: FontChoice; size: FontSizeChoice }>) => {
+            if (!target) return;
+            updateUserPreferences({
+              fontSettings: { ...defaultUserPreferences.fontSettings, ...userPreferences.fontSettings, [target]: { ...setting, ...patch } },
+            });
+          };
+          const customized: Array<{ group: typeof fontGroups[number]; part: FontPart }> = fontGroups.flatMap((g) =>
+            g.parts.filter((pt) => isCustom(pt.id)).map((pt) => ({ group: g, part: pt })));
+          const draft = target && fontDraft && fontDraft.target === target
+            ? fontDraft
+            : { target: (target || 'dashboard') as FontTarget, choice: setting.choice, size: setting.size };
+          const dirty = !!target && (draft.choice !== setting.choice || draft.size !== setting.size);
+          const setDraft = (patch: Partial<{ choice: FontChoice; size: FontSizeChoice }>) => {
+            if (!target) return;
+            setFontDraft({ target, choice: draft.choice, size: draft.size, ...patch });
+          };
+          const draftStyle: React.CSSProperties = {
+            fontFamily: fontFamilyFor(draft.choice) || undefined,
+            fontStyle: fontStyleFor(draft.choice),
+            fontSize: draft.size === 'small' ? '13px' : draft.size === 'large' ? '17px' : '15px',
+            ['--font-preview-family' as string]: fontFamilyFor(draft.choice) || "'Plus Jakarta Sans', 'Hind Siliguri', sans-serif",
+          } as React.CSSProperties;
+          const steps = [
+            { n: 1, label: L('Section', 'সেকশন'), done: !!group, active: !group },
+            { n: 2, label: L('Specific Part', 'নির্দিষ্ট অংশ'), done: !!part, active: !!group && !part },
+            { n: 3, label: L('Font Style', 'ফন্ট স্টাইল'), done: false, active: !!part },
+          ];
           return (
             <>
-              <Row isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]" title={L('Choose Section / Area', 'সেকশন / জায়গা বেছে নিন')} desc={current.group === 'special'
-                ? L(`Customizing: ${current.en} (special area)`, `কাস্টমাইজ হচ্ছে: ${current.bn} (বিশেষ জায়গা)`)
-                : L(`Customizing: ${current.en} section only`, `কাস্টমাইজ হচ্ছে: শুধু ${current.bn} সেকশন`)}>
-                <SectionSelectMenu options={fontTargets} value={fontTarget} onChange={(id) => { setFontTarget(id as FontTarget); setFontDraft(null); }} isDark={isDark} isBn={isBn} label={L('Choose section for font settings', 'ফন্ট সেটিংসের সেকশন বেছে নিন')} />
+              {/* Step indicator */}
+              <div className="flex flex-wrap items-center gap-1.5 px-3 pt-3" aria-hidden="true">
+                {steps.map((st, i) => (
+                  <React.Fragment key={st.n}>
+                    {i > 0 && <span className={`h-px w-5 ${isDark ? 'bg-white/15' : 'bg-[#CFE6DE]'}`} />}
+                    <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold transition-all ${st.active
+                      ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow'
+                      : st.done
+                        ? isDark ? 'bg-teal-400/15 text-teal-300' : 'bg-[#E6F2EE] text-[#0B5E52]'
+                        : isDark ? 'bg-white/5 text-slate-500' : 'bg-[#F4FAF8] text-slate-400'}`}>
+                      <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${st.active ? 'bg-white/25 text-white' : st.done ? 'bg-[#0F766E] text-white' : isDark ? 'bg-white/10' : 'bg-slate-200'}`}>
+                        {st.done ? <Check className="h-2.5 w-2.5" /> : st.n}
+                      </span>
+                      {st.label}
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+
+              {/* Step 1: section / area */}
+              <Row isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]"
+                title={L('1. Choose Section / Area', '১. সেকশন / জায়গা বেছে নিন')}
+                desc={group
+                  ? L(`Selected: ${group.en} — now pick a specific part below`, `বাছাই করা: ${group.bn} — এখন নিচে নির্দিষ্ট অংশ বেছে নিন`)
+                  : L('Which section do you want to change the font of?', 'কোন সেকশনের ফন্ট বদলাতে চান?')}>
+                <FontSectionMenu
+                  options={fontGroups.map((g) => ({ ...g, partsCount: g.parts.length, customCount: g.parts.filter((pt) => isCustom(pt.id)).length }))}
+                  value={fontSection}
+                  onChange={(id) => { setFontSection(id); setFontArea(null); setFontDraft(null); }}
+                  isDark={isDark} isBn={isBn}
+                  label={L('Choose section for font settings', 'ফন্ট সেটিংসের সেকশন বেছে নিন')}
+                />
               </Row>
-              {(() => {
-                const draft = fontDraft && fontDraft.target === fontTarget ? fontDraft : { target: fontTarget, choice: setting.choice, size: setting.size };
-                const dirty = draft.choice !== setting.choice || draft.size !== setting.size;
-                const setDraft = (patch: Partial<{ choice: FontChoice; size: FontSizeChoice }>) =>
-                  setFontDraft({ target: fontTarget, choice: draft.choice, size: draft.size, ...patch });
-                const draftStyle: React.CSSProperties = {
-                  fontFamily: fontFamilyFor(draft.choice) || undefined,
-                  fontStyle: fontStyleFor(draft.choice),
-                  fontSize: draft.size === 'small' ? '13px' : draft.size === 'large' ? '17px' : '15px',
-                };
-                return (
-                  <div key={fontTarget} className="animate-tab-fade px-3 py-3">
-                    <Row isDark={isDark} icon={<Type className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-700" title={L('Font Style', 'ফন্ট স্টাইল')} desc={L('Pick from the list — preview first, then save', 'লিস্ট থেকে বেছে নিন — আগে প্রিভিউ দেখুন, তারপর সেভ করুন')}>
-                      <FontStyleMenu value={draft.choice} onChange={(choice) => setDraft({ choice })} isDark={isDark} isBn={isBn} label={L('Choose font style', 'ফন্ট স্টাইল বেছে নিন')} />
-                    </Row>
-                    <div className={`mt-2 rounded-2xl border px-4 py-4 ${isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className={`text-[11px] font-extrabold uppercase tracking-wider ${sub}`}>
-                          {L(`Preview — ${current.en}`, `প্রিভিউ — ${current.bn}`)}
-                          <span className="ml-2 normal-case tracking-normal text-[#0B5E52] dark:text-teal-300">{fontNameFor(draft.choice)}</span>
-                        </p>
-                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${dirty ? 'bg-amber-100 text-amber-700' : isDark ? 'bg-white/10 text-teal-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
-                          {dirty ? L('Not saved yet', 'এখনো সেভ হয়নি') : L('Saved', 'সেভ করা আছে')}
-                        </span>
-                      </div>
-                      <p className="mt-2 font-bold leading-snug" style={draftStyle}>Aa Outlet Workflow — The quick brown fox 123</p>
-                      <p lang="bn" className="mt-1 leading-relaxed" style={draftStyle}>আউটলেট ওয়ার্কফ্লো — বাংলা লেখার নমুনা ১২৩৪৫</p>
-                      <p className={`mt-2 text-[11px] ${sub}`}>
-                        {L(`Currently saved: ${fontNameFor(setting.choice)}`, `বর্তমানে সেভ করা: ${fontNameFor(setting.choice)}`)}
+
+              {/* Step 2: specific part inside the section */}
+              <div className="px-3 py-3">
+                <div className="mb-2.5 flex items-center gap-3">
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md transition-all ${group ? 'bg-gradient-to-br from-[#0E7490] to-cyan-700' : 'bg-slate-300 dark:bg-slate-600'}`}>
+                    <MapPin className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-[13px] font-bold leading-tight">{L('2. Specific Part', '২. নির্দিষ্ট অংশ')}</h4>
+                    <p className={`mt-0.5 text-[11px] leading-snug ${sub}`}>
+                      {group
+                        ? L(`Only the part you pick inside ${group.en} will change`, `${group.bn}-এর ভিতরে শুধু বাছাই করা অংশটাই বদলাবে`)
+                        : L('Select a section above first — its parts will appear here', 'আগে উপরে সেকশন বেছে নিন — তার অংশগুলো এখানে আসবে')}
+                    </p>
+                  </div>
+                </div>
+                {group ? (
+                  <div key={group.id} className="animate-tab-fade grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="listbox" aria-label={L('Specific part', 'নির্দিষ্ট অংশ')}>
+                    {group.parts.map((pt) => {
+                      const active = pt.id === fontArea;
+                      const custom = isCustom(pt.id);
+                      const isWhole = pt.id === group.id;
+                      return (
+                        <button
+                          key={pt.id} type="button" role="option" aria-selected={active}
+                          onClick={() => { setFontArea(pt.id); setFontDraft(null); }}
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-px hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${active
+                            ? 'border-transparent bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow-md shadow-teal-900/25'
+                            : isDark ? 'border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/5' : 'border-[#DDE7E2] bg-[#FBFDFC] text-slate-700 hover:bg-[#F0FAF7]'}`}
+                        >
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? 'bg-white/20 text-white' : isDark ? 'bg-white/10 text-teal-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                            {isWhole ? <Layers className="h-4 w-4" /> : <MapPin className="h-4 w-4" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-xs font-extrabold">{isBn ? pt.bn : pt.en}</span>
+                            <span className={`block truncate text-[10px] font-semibold ${active ? 'text-teal-100' : isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                              {custom
+                                ? `${fontNameFor(userPreferences.fontSettings?.[pt.id]?.choice)}${userPreferences.fontSettings?.[pt.id]?.size !== 'medium' ? ` • ${userPreferences.fontSettings?.[pt.id]?.size}` : ''}`
+                                : isWhole ? L('Entire section', 'পুরো সেকশন') : L('Only this part', 'শুধু এই অংশটা')}
+                            </span>
+                          </span>
+                          {custom && !active && <span className="h-2 w-2 shrink-0 rounded-full bg-[#0F766E] shadow" aria-hidden="true" />}
+                          {active && <Check className="h-4 w-4 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className={`flex items-center gap-2.5 rounded-2xl border border-dashed px-4 py-4 text-xs font-semibold ${isDark ? 'border-white/15 text-slate-500' : 'border-[#CFE6DE] text-slate-400'}`}>
+                    <Lock className="h-4 w-4 shrink-0" />
+                    {L('No section selected yet — pick one above to see its specific parts.', 'এখনো কোনো সেকশন বাছাই হয়নি — উপরে বেছে নিলে নির্দিষ্ট অংশগুলো দেখাবে।')}
+                  </div>
+                )}
+              </div>
+
+              {/* Step 3: font style + preview (disabled until a part is selected) */}
+              <div aria-disabled={!target} className={`transition-all duration-300 ${target ? '' : 'pointer-events-none select-none opacity-45 saturate-50'}`}>
+                <Row isDark={isDark} icon={<Type className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-700"
+                  title={L('3. Font Style', '৩. ফন্ট স্টাইল')}
+                  desc={target && group && part
+                    ? L(`For: ${group.en} › ${part.en} — preview first, then save`, `যার জন্য: ${group.bn} › ${part.bn} — আগে প্রিভিউ, তারপর সেভ`)
+                    : L('Select a section and a specific part first', 'আগে সেকশন ও নির্দিষ্ট অংশ বেছে নিন')}>
+                  <FontStyleMenu value={draft.choice} onChange={(choice) => setDraft({ choice })} isDark={isDark} isBn={isBn} disabled={!target} label={L('Choose font style', 'ফন্ট স্টাইল বেছে নিন')} />
+                </Row>
+                <div className="px-3 pb-3">
+                  <div data-font-preview style={draftStyle} className={`rounded-2xl border px-4 py-4 ${isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className={`text-[11px] font-extrabold uppercase tracking-wider ${sub}`}>
+                        {target && group && part
+                          ? L(`Preview — ${group.en} › ${part.en}`, `প্রিভিউ — ${group.bn} › ${part.bn}`)
+                          : L('Preview', 'প্রিভিউ')}
+                        <span className="ml-2 normal-case tracking-normal text-[#0B5E52] dark:text-teal-300">{fontNameFor(draft.choice)}</span>
                       </p>
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                        <ChoicePills isDark={isDark} label={L('Font Size', 'ফন্ট সাইজ')} value={draft.size} onChange={(v) => setDraft({ size: v as FontSizeChoice })} options={[{ value: 'small', label: L('Small', 'ছোট') }, { value: 'medium', label: L('Medium', 'মাঝারি') }, { value: 'large', label: L('Large', 'বড়') }]} />
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button type="button" onClick={() => setDraft({ choice: 'default', size: 'medium' })} className={`flex cursor-pointer items-center gap-1 rounded-full border px-3 py-2 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
-                            <RotateCcw className="h-3 w-3" />
-                            {L('Reset', 'রিসেট')}
+                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${!target
+                        ? isDark ? 'bg-white/10 text-slate-400' : 'bg-slate-100 text-slate-500'
+                        : dirty ? 'bg-amber-100 text-amber-700' : isDark ? 'bg-white/10 text-teal-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                        {!target ? L('Locked — select a part first', 'লক করা — আগে অংশ বেছে নিন') : dirty ? L('Not saved yet', 'এখনো সেভ হয়নি') : L('Saved', 'সেভ করা আছে')}
+                      </span>
+                    </div>
+                    <p className="mt-2 font-bold leading-snug" style={draftStyle}>Aa Outlet Workflow — The quick brown fox 123</p>
+                    <p lang="bn" className="mt-1 leading-relaxed" style={draftStyle}>আউটলেট ওয়ার্কফ্লো — বাংলা লেখার নমুনা ১২৩৪৫</p>
+                    <p className={`mt-2 text-[11px] ${sub}`}>
+                      {target
+                        ? L(`Currently saved: ${fontNameFor(setting.choice)}`, `বর্তমানে সেভ করা: ${fontNameFor(setting.choice)}`)
+                        : L('This preview unlocks after you select a specific part above.', 'উপরে নির্দিষ্ট অংশ বেছে নিলে এই প্রিভিউ চালু হবে।')}
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <ChoicePills isDark={isDark} label={L('Font Size', 'ফন্ট সাইজ')} value={draft.size} disabled={!target} onChange={(v) => setDraft({ size: v as FontSizeChoice })} options={[{ value: 'small', label: L('Small', 'ছোট') }, { value: 'medium', label: L('Medium', 'মাঝারি') }, { value: 'large', label: L('Large', 'বড়') }]} />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" disabled={!target} onClick={() => setDraft({ choice: 'default', size: 'medium' })} className={`flex items-center gap-1 rounded-full border px-3 py-2 text-[11px] font-extrabold transition-all ${target ? 'cursor-pointer hover:-translate-y-px' : 'cursor-not-allowed'} ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
+                          <RotateCcw className="h-3 w-3" />
+                          {L('Reset', 'রিসেট')}
+                        </button>
+                        {dirty && (
+                          <button type="button" onClick={() => setFontDraft(null)} className={`cursor-pointer rounded-full border px-3.5 py-2 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
+                            {L('Cancel', 'বাতিল')}
                           </button>
-                          {dirty && (
-                            <button type="button" onClick={() => setFontDraft(null)} className={`cursor-pointer rounded-full border px-3.5 py-2 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
-                              {L('Cancel', 'বাতিল')}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            disabled={!dirty}
-                            onClick={() => { setFont({ choice: draft.choice, size: draft.size }); setFontDraft(null); }}
-                            className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-extrabold text-white shadow transition-all ${dirty ? 'cursor-pointer bg-gradient-to-r from-[#0B5E52] to-[#0F766E] hover:-translate-y-px hover:shadow-md' : 'cursor-not-allowed bg-slate-300 opacity-60 dark:bg-slate-600'}`}
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            {L('Save Font', 'ফন্ট সেভ করুন')}
-                          </button>
-                        </div>
+                        )}
+                        <button
+                          type="button"
+                          disabled={!dirty}
+                          onClick={() => { setFont({ choice: draft.choice, size: draft.size }); setFontDraft(null); }}
+                          className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-extrabold text-white shadow transition-all ${dirty ? 'cursor-pointer bg-gradient-to-r from-[#0B5E52] to-[#0F766E] hover:-translate-y-px hover:shadow-md' : 'cursor-not-allowed bg-slate-300 opacity-60 dark:bg-slate-600'}`}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          {L('Save Font', 'ফন্ট সেভ করুন')}
+                        </button>
                       </div>
                     </div>
-                    {customized.length > 0 && (
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                        <span className={`text-[11px] font-extrabold ${sub}`}>{L('Customized:', 'কাস্টমাইজ করা:')}</span>
-                        {customized.map((t) => (
-                          <button key={t.id} type="button" onClick={() => { setFontTarget(t.id); setFontDraft(null); }} className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-extrabold transition-all hover:-translate-y-px ${t.id === fontTarget ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'bg-white/10 text-slate-200' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
-                            {L(t.en, t.bn)}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
-                );
-              })()}
+                  {customized.length > 0 && (
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <span className={`text-[11px] font-extrabold ${sub}`}>{L('Customized:', 'কাস্টমাইজ করা:')}</span>
+                      {customized.map(({ group: g, part: pt }) => (
+                        <button key={pt.id} type="button" onClick={() => { setFontSection(g.id); setFontArea(pt.id); setFontDraft(null); }} className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-extrabold transition-all hover:-translate-y-px ${pt.id === target ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'bg-white/10 text-slate-200' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                          {isBn ? `${g.bn} › ${pt.bn}` : `${g.en} › ${pt.en}`}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             </>
           );
         })()}

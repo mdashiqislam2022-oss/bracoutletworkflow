@@ -27,6 +27,69 @@
 .pref-font-scope *:not(.font-mono):not(code):not(pre) {
   font-family: var(--pref-font-family) !important;
 }
+/* Sub-area fonts: one specific part inside a section (Preferences →
+   Font Settings). Classes/vars come from fontAreaScope() in App.tsx;
+   later rules win, so nested parts override their parent area. */
+.ffa-dashboard-hero [data-font-area="dashboard-hero"], .ffa-dashboard-hero [data-font-area="dashboard-hero"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-hero) !important; font-style: var(--ffs-dashboard-hero, normal); }
+.ffz-dashboard-hero [data-font-area="dashboard-hero"] { zoom: var(--ffz-dashboard-hero, 1); }
+.ffa-dashboard-heroKpi [data-font-area="dashboard-heroKpi"], .ffa-dashboard-heroKpi [data-font-area="dashboard-heroKpi"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-heroKpi) !important; font-style: var(--ffs-dashboard-heroKpi, normal); }
+.ffz-dashboard-heroKpi [data-font-area="dashboard-heroKpi"] { zoom: var(--ffz-dashboard-heroKpi, 1); }
+.ffa-dashboard-calendar [data-font-area="dashboard-calendar"], .ffa-dashboard-calendar [data-font-area="dashboard-calendar"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-calendar) !important; font-style: var(--ffs-dashboard-calendar, normal); }
+.ffz-dashboard-calendar [data-font-area="dashboard-calendar"] { zoom: var(--ffz-dashboard-calendar, 1); }
+.ffa-dashboard-bankCards [data-font-area="dashboard-bankCards"], .ffa-dashboard-bankCards [data-font-area="dashboard-bankCards"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-bankCards) !important; font-style: var(--ffs-dashboard-bankCards, normal); }
+.ffz-dashboard-bankCards [data-font-area="dashboard-bankCards"] { zoom: var(--ffz-dashboard-bankCards, 1); }
+.ffa-dashboard-charts [data-font-area="dashboard-charts"], .ffa-dashboard-charts [data-font-area="dashboard-charts"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-charts) !important; font-style: var(--ffs-dashboard-charts, normal); }
+.ffz-dashboard-charts [data-font-area="dashboard-charts"] { zoom: var(--ffz-dashboard-charts, 1); }
+.ffa-dashboard-loan [data-font-area="dashboard-loan"], .ffa-dashboard-loan [data-font-area="dashboard-loan"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-loan) !important; font-style: var(--ffs-dashboard-loan, normal); }
+.ffz-dashboard-loan [data-font-area="dashboard-loan"] { zoom: var(--ffz-dashboard-loan, 1); }
+.ffa-dashboard-kpiCards [data-font-area="dashboard-kpiCards"], .ffa-dashboard-kpiCards [data-font-area="dashboard-kpiCards"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-kpiCards) !important; font-style: var(--ffs-dashboard-kpiCards, normal); }
+.ffz-dashboard-kpiCards [data-font-area="dashboard-kpiCards"] { zoom: var(--ffz-dashboard-kpiCards, 1); }
+.ffa-dashboard-previews [data-font-area="dashboard-previews"], .ffa-dashboard-previews [data-font-area="dashboard-previews"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-dashboard-previews) !important; font-style: var(--ffs-dashboard-previews, normal); }
+.ffz-dashboard-previews [data-font-area="dashboard-previews"] { zoom: var(--ffz-dashboard-previews, 1); }
+.ffa-cheque-cards-header [data-font-area="cheque-cards-header"], .ffa-cheque-cards-header [data-font-area="cheque-cards-header"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-cheque-cards-header) !important; font-style: var(--ffs-cheque-cards-header, normal); }
+.ffz-cheque-cards-header [data-font-area="cheque-cards-header"] { zoom: var(--ffz-cheque-cards-header, 1); }
+.ffa-cheque-cards-list [data-font-area="cheque-cards-list"], .ffa-cheque-cards-list [data-font-area="cheque-cards-list"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-cheque-cards-list) !important; font-style: var(--ffs-cheque-cards-list, normal); }
+.ffz-cheque-cards-list [data-font-area="cheque-cards-list"] { zoom: var(--ffz-cheque-cards-list, 1); }
+.ffa-courier-section-header [data-font-area="courier-section-header"], .ffa-courier-section-header [data-font-area="courier-section-header"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-courier-section-header) !important; font-style: var(--ffs-courier-section-header, normal); }
+.ffz-courier-section-header [data-font-area="courier-section-header"] { zoom: var(--ffz-courier-section-header, 1); }
+.ffa-courier-section-stats [data-font-area="courier-section-stats"], .ffa-courier-section-stats [data-font-area="courier-section-stats"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-courier-section-stats) !important; font-style: var(--ffs-courier-section-stats, normal); }
+.ffz-courier-section-stats [data-font-area="courier-section-stats"] { zoom: var(--ffz-courier-section-stats, 1); }
+.ffa-courier-section-list [data-font-area="courier-section-list"], .ffa-courier-section-list [data-font-area="courier-section-list"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-courier-section-list) !important; font-style: var(--ffs-courier-section-list, normal); }
+.ffz-courier-section-list [data-font-area="courier-section-list"] { zoom: var(--ffz-courier-section-list, 1); }
+.ffa-note-rule-hero [data-font-area="note-rule-hero"], .ffa-note-rule-hero [data-font-area="note-rule-hero"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-note-rule-hero) !important; font-style: var(--ffs-note-rule-hero, normal); }
+.ffz-note-rule-hero [data-font-area="note-rule-hero"] { zoom: var(--ffz-note-rule-hero, 1); }
+.ffa-note-rule-toolbar [data-font-area="note-rule-toolbar"], .ffa-note-rule-toolbar [data-font-area="note-rule-toolbar"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-note-rule-toolbar) !important; font-style: var(--ffs-note-rule-toolbar, normal); }
+.ffz-note-rule-toolbar [data-font-area="note-rule-toolbar"] { zoom: var(--ffz-note-rule-toolbar, 1); }
+.ffa-note-rule-notes [data-font-area="note-rule-notes"], .ffa-note-rule-notes [data-font-area="note-rule-notes"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-note-rule-notes) !important; font-style: var(--ffs-note-rule-notes, normal); }
+.ffz-note-rule-notes [data-font-area="note-rule-notes"] { zoom: var(--ffz-note-rule-notes, 1); }
+.ffa-profile-hero [data-font-area="profile-hero"], .ffa-profile-hero [data-font-area="profile-hero"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-profile-hero) !important; font-style: var(--ffs-profile-hero, normal); }
+.ffz-profile-hero [data-font-area="profile-hero"] { zoom: var(--ffz-profile-hero, 1); }
+.ffa-profile-quick [data-font-area="profile-quick"], .ffa-profile-quick [data-font-area="profile-quick"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-profile-quick) !important; font-style: var(--ffs-profile-quick, normal); }
+.ffz-profile-quick [data-font-area="profile-quick"] { zoom: var(--ffz-profile-quick, 1); }
+.ffa-profile-form [data-font-area="profile-form"], .ffa-profile-form [data-font-area="profile-form"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-profile-form) !important; font-style: var(--ffs-profile-form, normal); }
+.ffz-profile-form [data-font-area="profile-form"] { zoom: var(--ffz-profile-form, 1); }
+.ffa-profile-social [data-font-area="profile-social"], .ffa-profile-social [data-font-area="profile-social"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-profile-social) !important; font-style: var(--ffs-profile-social, normal); }
+.ffz-profile-social [data-font-area="profile-social"] { zoom: var(--ffz-profile-social, 1); }
+.ffa-profile-leave [data-font-area="profile-leave"], .ffa-profile-leave [data-font-area="profile-leave"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-profile-leave) !important; font-style: var(--ffs-profile-leave, normal); }
+.ffz-profile-leave [data-font-area="profile-leave"] { zoom: var(--ffz-profile-leave, 1); }
+.ffa-settings-hero [data-font-area="settings-hero"], .ffa-settings-hero [data-font-area="settings-hero"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-settings-hero) !important; font-style: var(--ffs-settings-hero, normal); }
+.ffz-settings-hero [data-font-area="settings-hero"] { zoom: var(--ffz-settings-hero, 1); }
+.ffa-settings-cards [data-font-area="settings-cards"], .ffa-settings-cards [data-font-area="settings-cards"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-settings-cards) !important; font-style: var(--ffs-settings-cards, normal); }
+.ffz-settings-cards [data-font-area="settings-cards"] { zoom: var(--ffz-settings-cards, 1); }
+.ffa-sidebar-menu [data-font-area="sidebar-menu"], .ffa-sidebar-menu [data-font-area="sidebar-menu"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-sidebar-menu) !important; font-style: var(--ffs-sidebar-menu, normal); }
+.ffz-sidebar-menu [data-font-area="sidebar-menu"] { zoom: var(--ffz-sidebar-menu, 1); }
+.ffa-sidebar-bottom [data-font-area="sidebar-bottom"], .ffa-sidebar-bottom [data-font-area="sidebar-bottom"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-sidebar-bottom) !important; font-style: var(--ffs-sidebar-bottom, normal); }
+.ffz-sidebar-bottom [data-font-area="sidebar-bottom"] { zoom: var(--ffz-sidebar-bottom, 1); }
+.ffa-profileName-subtitle [data-font-area="profileName-subtitle"], .ffa-profileName-subtitle [data-font-area="profileName-subtitle"] *:not(.font-mono):not(code):not(pre) { font-family: var(--ffa-profileName-subtitle) !important; font-style: var(--ffs-profileName-subtitle, normal); }
+.ffz-profileName-subtitle [data-font-area="profileName-subtitle"] { zoom: var(--ffz-profileName-subtitle, 1); }
+
+/* Font preview must always show the draft style, even inside a
+   customized Preferences area. */
+body .pref-font-scope [data-font-preview], body .pref-font-scope [data-font-preview] *,
+body [class*='ffa-'] [data-font-preview], body [class*='ffa-'] [data-font-preview] * {
+  font-family: var(--font-preview-family, inherit) !important;
+}
+
 
 /* Custom aesthetic minimalist scrollbar */
 ::-webkit-scrollbar {

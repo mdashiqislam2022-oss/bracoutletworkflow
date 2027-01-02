@@ -329,7 +329,18 @@ export type SwipeSoundChoice = 'default' | 'silk' | 'velvet' | 'paper' | 'plasti
 export type FontChoice = string;
 export type FontSizeChoice = 'small' | 'medium' | 'large';
 /** Places whose font can be customized separately (never the whole site at once). */
-export type FontTarget = 'dashboard' | 'cheque_cards' | 'courier_section' | 'note_rule' | 'profile' | 'settings' | 'sidebar' | 'profileName';
+export type FontTarget =
+  | 'dashboard' | 'cheque_cards' | 'courier_section' | 'note_rule' | 'profile' | 'settings' | 'sidebar' | 'profileName'
+  // Specific parts inside a section (Preferences → Font Settings → area):
+  | 'dashboard.hero' | 'dashboard.heroKpi' | 'dashboard.calendar' | 'dashboard.bankCards'
+  | 'dashboard.charts' | 'dashboard.loan' | 'dashboard.kpiCards' | 'dashboard.previews'
+  | 'cheque_cards.header' | 'cheque_cards.list'
+  | 'courier_section.header' | 'courier_section.stats' | 'courier_section.list'
+  | 'note_rule.hero' | 'note_rule.toolbar' | 'note_rule.notes'
+  | 'profile.hero' | 'profile.quick' | 'profile.form' | 'profile.social' | 'profile.leave'
+  | 'settings.hero' | 'settings.cards'
+  | 'sidebar.menu' | 'sidebar.bottom'
+  | 'profileName.subtitle';
 export interface FontSetting { choice: FontChoice; size: FontSizeChoice; }
 
 export interface UserPreferences {

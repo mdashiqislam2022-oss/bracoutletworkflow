@@ -31,7 +31,7 @@ import { DenominationSegregationAdmin } from './components/admin/DenominationSeg
 import { AddRulesView } from './components/admin/AddRulesView';
 import { SectionAccessManagement } from './components/admin/SectionAccessManagement';
 import { isSectionEnabled, firstEnabledSection } from './utils/sectionAccess';
-import { fontScope, FONT_TARGETS } from './lib/userPreferences';
+import { fontScope, fontAreaScope, FONT_TARGETS } from './lib/userPreferences';
 import type { FontTarget } from './types';
 
 const MainLayout: React.FC = () => {
@@ -183,7 +183,7 @@ const MainLayout: React.FC = () => {
       />
       
       {/* Aesthetic Rounded Outer Canvas matching the reference image */}
-      <div className={`w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
+      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
         isDark 
           ? 'bg-[#131B2A] border-slate-800/80 shadow-[0_20px_50px_rgba(0,0,0,0.4)] text-slate-100' 
           : 'bg-[#F7F9FB] border-white/80 shadow-[0_15px_50px_rgba(0,0,0,0.04)] text-slate-900'

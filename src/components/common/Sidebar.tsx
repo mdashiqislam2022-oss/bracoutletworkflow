@@ -297,7 +297,7 @@ export const Sidebar: React.FC = () => {
             })}
           </nav>
         ) : (
-          <nav ref={userNavRef} className="relative flex flex-col gap-3 w-full">
+          <nav ref={userNavRef} data-font-area="sidebar-menu" className="relative flex flex-col gap-3 w-full">
             {pill && (
               <div
                 aria-hidden="true"
@@ -395,7 +395,7 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Bottom Section */}
-      <div className={`flex flex-col w-full gap-1 pt-2 border-t mt-auto ${
+      <div data-font-area="sidebar-bottom" className={`flex flex-col w-full gap-1 pt-2 border-t mt-auto ${
         isAdmin
           ? isDark ? 'border-slate-800/80' : 'border-slate-200'
           : 'border-white/20'

@@ -964,7 +964,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; pandaEnabl
     : undefined;
 
   return (
-    <div className="mt-4 flex items-end gap-2.5">
+    <div data-font-area="dashboard-calendar" className="mt-4 flex items-end gap-2.5">
       <div className="relative shrink-0">
       <div
         role="button"
@@ -1898,7 +1898,7 @@ export const UserDashboard: React.FC = () => {
         <span className={`h-px flex-1 bg-gradient-to-r from-transparent ${isDark ? 'via-[#2DD4BF]/35' : 'via-[#0F766E]/30'} to-transparent`} />
       </div>
       {/* ============ 1. PREMIUM BANKING HERO ============ */}
-      <section
+      <section data-font-area="dashboard-hero"
         aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
         className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-teal-200/25 shadow-[0_35px_70px_-28px_rgba(11,59,57,0.55)]"
          style={{ background: 'radial-gradient(980px 520px at 94% -14%, rgba(45,212,191,0.20), transparent 55%), radial-gradient(860px 520px at -10% 114%, rgba(45,212,191,0.14), transparent 58%), radial-gradient(620px 380px at 58% 116%, rgba(255,255,255,0.08), transparent 62%), linear-gradient(122deg,#0E4A45 0%,#0B5E52 38%,#0B6B5E 68%,#0F766E 100%)' }}
@@ -1938,7 +1938,7 @@ export const UserDashboard: React.FC = () => {
               <p className="mt-0.5 text-xs text-teal-100/60 font-semibold">{todayLabel}</p>
 
               {/* Hero KPI strip */}
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
+              <div data-font-area="dashboard-heroKpi" className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
                 {[
                   { label: isBn ? 'মোট রেকর্ড' : 'Total Records', value: String(grandTotal) },
                   { label: isBn ? 'ডেলিভারির অপেক্ষায়' : 'Awaiting Delivery', value: String(awaitingDelivery) },
@@ -1957,7 +1957,7 @@ export const UserDashboard: React.FC = () => {
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
-            <div
+            <div data-font-area="dashboard-bankCards"
               className="relative w-full sm:w-[400px] shrink-0"
               onMouseEnter={() => setStackHover(true)}
               onMouseLeave={() => setStackHover(false)}
@@ -2313,7 +2313,7 @@ export const UserDashboard: React.FC = () => {
       </section>
 
       {/* ============ 2. CHARTS ROW ============ */}
-      <section aria-label={isBn ? 'বিশ্লেষণ চার্ট' : 'Analytics charts'} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <section data-font-area="dashboard-charts" aria-label={isBn ? 'বিশ্লেষণ চার্ট' : 'Analytics charts'} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Activity area chart */}
         <div style={{ animationDelay: '120ms' }} className={`animate-dashboard-card lg:col-span-5 flex h-full flex-col rounded-3xl border p-5 sm:p-6 ${cardBase} ${chartCardHover}`}>
           <div className="flex items-start justify-between gap-3">
@@ -2647,7 +2647,7 @@ export const UserDashboard: React.FC = () => {
       </section>
 
       {/* ============ 3. LOAN PORTFOLIO BAND ============ */}
-      <section aria-label={isBn ? 'লোন পোর্টফোলিও সারাংশ' : 'Loan portfolio summary'}
+      <section data-font-area="dashboard-loan" aria-label={isBn ? 'লোন পোর্টফোলিও সারাংশ' : 'Loan portfolio summary'}
         style={{ animationDelay: '180ms' }}
         className={`animate-dashboard-card rounded-3xl border p-5 sm:p-6 ${cardBase}`}>
         <div className="flex flex-col lg:flex-row lg:items-center gap-5">
@@ -2686,7 +2686,7 @@ export const UserDashboard: React.FC = () => {
       </section>
 
       {/* ============ 4. KPI STAT CARDS ============ */}
-      <section aria-label={isBn ? 'মূল সূচক' : 'Key indicators'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section data-font-area="dashboard-kpiCards" aria-label={isBn ? 'মূল সূচক' : 'Key indicators'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
           {
             icon: Layers, delay: 60,
@@ -2755,7 +2755,7 @@ export const UserDashboard: React.FC = () => {
         </span>
       </div>
 
-      <section aria-label={isBn ? 'সেকশন প্রিভিউ' : 'Section previews'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section data-font-area="dashboard-previews" aria-label={isBn ? 'সেকশন প্রিভিউ' : 'Section previews'} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <PreviewCard
           featured delay={60} icon={Truck} sectionId="courier_section"
           title={isBn ? 'কুরিয়ার সেকশন' : 'Courier Section'}

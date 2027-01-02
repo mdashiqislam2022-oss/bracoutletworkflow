@@ -348,7 +348,7 @@ export const Header: React.FC = () => {
                 >
                   {displayName}
                 </div>
-                <div className={`text-[10px] font-medium truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <div data-font-area="profileName-subtitle" className={`text-[10px] font-medium truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   {displayDesignation} • {displayOutlet}
                 </div>
               </div>

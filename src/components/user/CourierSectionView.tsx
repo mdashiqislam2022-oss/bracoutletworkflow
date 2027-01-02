@@ -1305,7 +1305,7 @@ export const CourierSectionView: React.FC = () => {
         }
       `}</style>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-font-area="courier-section-header" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
@@ -1521,7 +1521,7 @@ export const CourierSectionView: React.FC = () => {
       <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
         {isBn ? 'ফাইলের অবস্থা অনুযায়ী হিসাব' : 'File status summary'}
       </p>
-      <div className="relative z-30 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+      <div data-font-area="courier-section-stats" className="relative z-30 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
         <div
           role="button"
           tabIndex={0}
@@ -2051,7 +2051,7 @@ export const CourierSectionView: React.FC = () => {
         </div>
       ) : (
         grouped.map(([date, items]) => (
-          <div key={date} className={`rounded-2xl border overflow-hidden ${cardBg}`}>
+          <div key={date} data-font-area="courier-section-list" className={`rounded-2xl border overflow-hidden ${cardBg}`}>
             <div
               className={`flex items-center justify-between px-4 md:px-5 py-3 border-b ${
                 isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/70'
