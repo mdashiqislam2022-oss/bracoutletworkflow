@@ -186,7 +186,7 @@ export const Header: React.FC = () => {
       isStickyNavOnly
         ? 'flex flex-col gap-3 pb-3 pt-1.5 -mt-1 select-none transition-all'
         : `sticky top-0 z-40 flex flex-col gap-3 pb-3 pt-1.5 -mt-1 select-none backdrop-blur-md transition-all ${
-            isDark ? 'bg-[#0A2422]/80 border-b border-[#0F766E]/25' : 'bg-[#FBFAF7]/80 border-b border-[#0F766E]/10'
+            isDark ? 'bg-[#1B2D28]/80 border-b border-[#0F766E]/25' : 'bg-[#FBFAF7]/80 border-b border-[#0F766E]/10'
           }`
     }`}>
       {/* Top Row: Permanent Brand (Left) & Utilities + Profile (Right) */}

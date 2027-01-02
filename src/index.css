@@ -11,14 +11,77 @@
   }
 
   html.dark body {
-    background-color: #0B0F17;
-    color: #F8FAFC;
+    background-color: #0D1A17;
+    color: #EEF5F2;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
 }
+
+/* Dark theme palette (user portal): deep teal-charcoal, never pure
+   black — page #0D1A17, canvas #172622, card #213630, raised #29423C,
+   border #33504A. Text: primary #EEF5F2, secondary #DCE8E3,
+   muted #BCD2CA / #A9C2BA (all ≥6:1 on card surfaces). The rules
+   below lift the older near-black navy/green surfaces and dim muted
+   text used across sections onto this palette; brand teal
+   (#0F766E, sidebar gradient) and light theme are untouched. */
+html.dark { color-scheme: dark; }
+html.dark ::placeholder { color: #93ACA3; opacity: 1; }
+html.dark ::selection { background: rgba(45, 212, 191, 0.35); color: #FFFFFF; }
+html.dark ::-webkit-scrollbar-thumb { background: #33504A; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #40635A; }
+
+/* Surfaces: deep level */
+html.dark [class~="bg-[#03201E]"],
+html.dark [class~="bg-[#062B29]"],
+html.dark [class~="bg-[#0A2422]"],
+html.dark [class~="bg-[#0B2422]"] { background-color: #1A2B27; }
+/* Surfaces: card level */
+html.dark [class~="bg-[#12312E]"],
+html.dark [class~="bg-[#14261F]"],
+html.dark [class~="bg-[#151e2e]"],
+html.dark [class~="bg-[#16202F]"],
+html.dark [class~="bg-[#162B28]"],
+html.dark .dark\:bg-slate-900,
+html.dark .dark\:bg-slate-900\/80,
+html.dark .dark\:bg-slate-900\/70,
+html.dark .dark\:bg-slate-900\/60,
+html.dark .dark\:bg-slate-900\/50 { background-color: #213630; }
+/* Surfaces: raised level */
+html.dark [class~="bg-[#0E3A37]"],
+html.dark [class~="bg-[#0F3330]"],
+html.dark [class~="bg-[#122E2B]"],
+html.dark [class~="bg-[#173B37]"],
+html.dark [class~="bg-[#182338]"],
+html.dark [class~="bg-[#1A2333]"],
+html.dark [class~="bg-[#1C3A37]"],
+html.dark .dark\:bg-slate-800 { background-color: #29423C; }
+html.dark [class~="bg-[#24443F]"] { background-color: #33524B; }
+html.dark .dark\:hover\:bg-slate-800:hover,
+html.dark .dark\:hover\:bg-slate-700:hover { background-color: #33524B; }
+
+/* Borders */
+html.dark .dark\:border-slate-800,
+html.dark .dark\:border-slate-800\/80,
+html.dark [class~="border-[#1E3A37]"],
+html.dark [class~="border-[#12312E]"] { border-color: #33504A; }
+html.dark .dark\:border-slate-700,
+html.dark .dark\:border-slate-700\/70,
+html.dark .dark\:border-slate-700\/60 { border-color: #3D5C55; }
+html.dark .dark\:divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]),
+html.dark .dark\:divide-slate-700\/60 > :not([hidden]) ~ :not([hidden]) { border-color: #33504A; }
+
+/* Text: lift dim muted tones so every section stays readable */
+html.dark .dark\:text-slate-300 { color: #DCE8E3; }
+html.dark .dark\:text-slate-400,
+html.dark [class~="text-[#7FA8A2]"],
+html.dark [class~="text-[#99C9C2]"] { color: #BCD2CA; }
+html.dark .dark\:text-slate-500,
+html.dark [class~="text-[#5B7A76]"],
+html.dark [class~="text-[#647E7B]"] { color: #A9C2BA; }
+html.dark .dark\:text-slate-600 { color: #93ACA3; }
 
 /* Preferences → Font Settings: a chosen font applies only inside its
    scoped area (one section / sidebar / profile name), never site-wide.

@@ -301,7 +301,7 @@ export const Sidebar: React.FC = () => {
             {pill && (
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none border-0 outline-none ring-0 shadow-none ${isDark ? 'bg-[#131B2A]' : 'bg-[#F7F9FB]'}`}
+                className={`pointer-events-none absolute left-0 z-0 rounded-l-full rounded-r-none border-0 outline-none ring-0 shadow-none ${isDark ? 'bg-[#172622]' : 'bg-[#F7F9FB]'}`}
                 style={{
                   top: 0,
                   height: pill.height,
@@ -314,10 +314,10 @@ export const Sidebar: React.FC = () => {
                 }}
               >
                 <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute w-[19px] h-[19px]" style={{ top: '-18px', right: '1px' }}>
-                  <path d="M18 0 A18 18 0 0 1 0 18 L18 18 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
+                  <path d="M18 0 A18 18 0 0 1 0 18 L18 18 Z" fill={isDark ? '#172622' : '#F7F9FB'} />
                 </svg>
                 <svg aria-hidden="true" viewBox="0 0 18 18" className="absolute w-[19px] h-[19px]" style={{ bottom: '-18px', right: '1px' }}>
-                  <path d="M0 0 L18 0 L18 18 A18 18 0 0 0 0 0 Z" fill={isDark ? '#131B2A' : '#F7F9FB'} />
+                  <path d="M0 0 L18 0 L18 18 A18 18 0 0 0 0 0 Z" fill={isDark ? '#172622' : '#F7F9FB'} />
                 </svg>
               </div>
             )}

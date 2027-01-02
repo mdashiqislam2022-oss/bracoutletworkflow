@@ -168,7 +168,7 @@ const MainLayout: React.FC = () => {
 
   return (
     <div className={`min-h-screen p-2 sm:p-4 md:p-6 lg:p-8 flex items-center justify-center ${
-      isDark ? 'bg-[#0B0F17]' : 'bg-[#ECEFF2]'
+      isDark ? 'bg-[#0D1A17]' : 'bg-[#ECEFF2]'
     }`}>
       <Toast />
 
@@ -185,7 +185,7 @@ const MainLayout: React.FC = () => {
       {/* Aesthetic Rounded Outer Canvas matching the reference image */}
       <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
         isDark 
-          ? 'bg-[#131B2A] border-slate-800/80 shadow-[0_20px_50px_rgba(0,0,0,0.4)] text-slate-100' 
+          ? 'bg-[#172622] border-[#2C463F] shadow-[0_20px_50px_rgba(0,0,0,0.35)] text-[#EEF5F2]' 
           : 'bg-[#F7F9FB] border-white/80 shadow-[0_15px_50px_rgba(0,0,0,0.04)] text-slate-900'
       }`}>
         {/* Docked Left Sidebar */}
