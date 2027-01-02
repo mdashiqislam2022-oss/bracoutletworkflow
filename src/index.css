@@ -211,55 +211,101 @@ html.glass .text-slate-500 { color: #36554E; }
 html.glass .text-slate-400 { color: #45665E; }
 html.glass .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(15, 118, 110, 0.14); }
 
-/* Royal Sapphire theme: deep sapphire/indigo night (dark-based, so all
-   dark: utilities apply; these rules re-tint surfaces/text to sapphire). */
-html.sapphire { color-scheme: dark; }
-html.sapphire body {
+/* Wooden theme (Preferences → Display Theme, replaces Royal
+   Sapphire): warm light wood everywhere — visible grain stripes and
+   soft knots, walnut sidebar/heroes, cream-wood cards, dark brown
+   text so every label stays clearly readable. Grain is pure CSS
+   gradients (no images, no blur) so scrolling/toggling stays smooth. */
+html.wooden { color-scheme: light; }
+html.wooden body {
   background:
-    radial-gradient(900px 600px at 90% -10%, rgba(99, 102, 241, 0.35), transparent 60%),
-    radial-gradient(760px 560px at 0% 105%, rgba(45, 212, 191, 0.16), transparent 60%),
-    linear-gradient(160deg, #0D1330 0%, #0B1026 55%, #101736 100%);
-  background-attachment: fixed;
-  color: #EEF1FF;
+    radial-gradient(340px 200px at 12% 8%, rgba(146, 96, 52, 0.20), transparent 65%),
+    radial-gradient(420px 240px at 92% 90%, rgba(146, 96, 52, 0.18), transparent 65%),
+    repeating-linear-gradient(93deg, #E9D2AC 0px, #F0DCB9 9px, #E3C695 17px, #EDD6AF 27px, #E7CD9F 36px);
+  color: #3E2712;
 }
-html.sapphire ::placeholder { color: #93A0D4; opacity: 1; }
-html.sapphire ::selection { background: rgba(129, 140, 248, 0.45); color: #FFFFFF; }
-html.sapphire [class~="bg-[#0D1A17]"],
-html.sapphire [class~="bg-[#0F172A]"] { background-color: transparent; }
-html.sapphire [class~="bg-[#172622]"] {
-  background-color: rgba(21, 29, 61, 0.92);
-  border-color: rgba(129, 140, 248, 0.35);
-  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(165, 180, 252, 0.18);
-  color: #EEF1FF;
+html.wooden ::placeholder { color: #8A6A45; opacity: 1; }
+html.wooden ::selection { background: rgba(180, 120, 62, 0.40); color: #2E1B08; }
+html.wooden ::-webkit-scrollbar-thumb { background: #B98A56; }
+html.wooden ::-webkit-scrollbar-thumb:hover { background: #9C713F; }
+/* Outer page clear so the wood shows; canvas = pale planed wood */
+html.wooden [class~="bg-[#ECEFF2]"] { background-color: transparent; }
+html.wooden [class~="bg-[#F7F9FB]"] {
+  background-color: #F6E7CB;
+  background-image: repeating-linear-gradient(92deg, rgba(160,106,62,0.07) 0px, rgba(160,106,62,0.02) 8px, rgba(255,246,226,0.25) 15px, rgba(160,106,62,0.05) 24px);
+  border: 1px solid rgba(146, 96, 52, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255,248,232,0.9), 0 18px 44px rgba(94, 58, 26, 0.22);
 }
-html.sapphire aside {
-  background: linear-gradient(170deg, #27337A 0%, #1B2456 55%, #141C44 100%) !important;
-  border-color: rgba(129, 140, 248, 0.35) !important;
-  box-shadow: inset 0 1px 0 rgba(165, 180, 252, 0.25), 0 18px 44px rgba(2, 6, 23, 0.45) !important;
+/* Cards / popups / inputs: cream wood with grain */
+html.wooden .bg-white,
+html.wooden [class~="bg-white/95"],
+html.wooden [class~="bg-white/90"],
+html.wooden [class~="bg-white/80"] {
+  background-color: #FFF6E3;
+  background-image: repeating-linear-gradient(92deg, rgba(176,125,79,0.08) 0px, rgba(176,125,79,0.02) 7px, rgba(255,252,244,0.35) 13px, rgba(176,125,79,0.06) 21px);
+  border-color: rgba(146, 96, 52, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255,252,244,0.95), 0 8px 22px rgba(94, 58, 26, 0.14);
 }
-html.sapphire aside [class~="bg-[#172622]"] { background-color: #151D3D; box-shadow: none; }
-html.sapphire aside path[fill="#172622"] { fill: #151D3D; }
-html.sapphire header { background-color: rgba(21, 29, 61, 0.82) !important; border-bottom-color: rgba(129, 140, 248, 0.30) !important; }
-/* Card / raised surfaces onto sapphire */
-html.sapphire [class~="bg-[#14261F]"],
-html.sapphire [class~="bg-[#12312E]"],
-html.sapphire [class~="bg-[#162B28]"],
-html.sapphire .dark\:bg-slate-900 { background-color: #1E2952; }
-html.sapphire [class~="bg-[#1C3A37]"],
-html.sapphire [class~="bg-[#173B37]"],
-html.sapphire .dark\:bg-slate-800 { background-color: #27336B; }
-html.sapphire [class~="bg-[#03201E]"],
-html.sapphire [class~="bg-[#062B29]"],
-html.sapphire [class~="bg-[#0A2422]"],
-html.sapphire [class~="bg-[#0B2422]"] { background-color: #18224A; }
-html.sapphire .dark\:border-slate-800,
-html.sapphire [class~="border-[#1E3A37]"],
-html.sapphire [class~="border-[#12312E]"] { border-color: #33407C; }
-html.sapphire .dark\:text-slate-300 { color: #DDE3FF; }
-html.sapphire .dark\:text-slate-400 { color: #B9C2E8; }
-html.sapphire .dark\:text-slate-500 { color: #A3AEDD; }
-html.sapphire .dark\:text-slate-600 { color: #8B97C9; }
-html.sapphire ::-webkit-scrollbar-thumb { background: #33407C; }
+html.wooden .bg-slate-50,
+html.wooden .bg-slate-100,
+html.wooden .bg-teal-50,
+html.wooden .bg-emerald-50,
+html.wooden [class~="bg-[#F4FAF8]"],
+html.wooden [class~="bg-[#FBFDFC]"],
+html.wooden [class~="bg-[#F0FAF7]"],
+html.wooden [class~="bg-[#E8F4F1]"],
+html.wooden [class~="bg-[#FFFEFA]"],
+html.wooden [class~="bg-[#F4F6F8]"],
+html.wooden [class~="bg-[#F8FAFC]"],
+html.wooden [class~="bg-[#FBFAF7]/80"] {
+  background-color: #F9ECD2;
+  background-image: repeating-linear-gradient(92deg, rgba(176,125,79,0.09) 0px, rgba(176,125,79,0.02) 7px, rgba(255,250,238,0.30) 14px, rgba(176,125,79,0.05) 22px);
+  border-color: rgba(146, 96, 52, 0.28);
+}
+/* Teal heroes/buttons become polished walnut wood */
+html.wooden [class*="bg-gradient-to-"][class*="from-[#0B3B39]"],
+html.wooden [class*="bg-gradient-to-"][class*="from-[#0E4A45]"],
+html.wooden [class*="bg-gradient-to-"][class*="from-[#0B5E52]"],
+html.wooden [class*="bg-gradient-to-"][class*="from-[#0F766E]"],
+html.wooden [class*="bg-gradient-to-"][class*="from-emerald-600"],
+html.wooden [class*="bg-gradient-to-"][class*="from-teal-600"],
+html.wooden [class*="bg-gradient-to-"][class*="from-teal-500"] {
+  background-image:
+    repeating-linear-gradient(93deg, rgba(255,226,180,0.10) 0px, rgba(0,0,0,0.05) 6px, rgba(255,226,180,0.05) 12px, rgba(0,0,0,0.03) 19px),
+    linear-gradient(140deg, #7C4A21 0%, #96602F 42%, #7A4520 74%, #5E3517 100%);
+  border-color: rgba(255, 227, 179, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255,232,196,0.55), inset 0 -14px 24px rgba(46,26,10,0.28), 0 10px 26px rgba(94,58,26,0.30);
+}
+/* Header: light wood plank (rounded sticky bar) */
+html.wooden header {
+  background-color: rgba(250, 238, 214, 0.92) !important;
+  background-image: repeating-linear-gradient(92deg, rgba(176,125,79,0.10) 0px, rgba(176,125,79,0.02) 8px, rgba(255,252,244,0.35) 15px, rgba(176,125,79,0.06) 24px) !important;
+  border-color: rgba(146, 96, 52, 0.40) !important;
+  box-shadow: inset 0 1px 0 rgba(255,252,244,0.95), 0 10px 30px rgba(94,58,26,0.18) !important;
+}
+/* Sidebar: deep walnut planks, white text stays crisp */
+html.wooden aside {
+  background:
+    repeating-linear-gradient(178deg, rgba(255,226,180,0.07) 0px, rgba(0,0,0,0.06) 7px, rgba(255,226,180,0.04) 14px, rgba(0,0,0,0.04) 22px),
+    linear-gradient(172deg, #6E421E 0%, #86552A 45%, #5E3517 100%) !important;
+  border-color: rgba(255, 227, 179, 0.35) !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,196,0.45), inset -14px 0 28px rgba(46,26,10,0.25), 0 18px 44px rgba(94,58,26,0.35) !important;
+}
+/* Active sidebar pill + notches: pale cream wood */
+html.wooden aside [class~="bg-[#F7F9FB]"] {
+  background-color: #FFF3DC;
+  background-image: repeating-linear-gradient(92deg, rgba(176,125,79,0.10) 0px, rgba(255,252,244,0.30) 9px, rgba(176,125,79,0.05) 18px);
+  box-shadow: inset 0 1px 0 rgba(255,252,244,1), 0 6px 18px rgba(46,26,10,0.25);
+}
+html.wooden aside path[fill="#F7F9FB"] { fill: #FFF3DC; }
+/* Borders + muted text: warm brown, clearly readable */
+html.wooden .border-slate-200,
+html.wooden [class~="border-[#E3EFEA]"],
+html.wooden [class~="border-[#DDE7E2]"],
+html.wooden [class~="border-[#EEF4F1]"] { border-color: rgba(146, 96, 52, 0.30); }
+html.wooden .text-slate-500 { color: #6E4E2C; }
+html.wooden .text-slate-400 { color: #7D5C36; }
+html.wooden .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(146, 96, 52, 0.18); }
 
 /* Preferences → Font Settings: a chosen font applies only inside its
    scoped area (one section / sidebar / profile name), never site-wide.

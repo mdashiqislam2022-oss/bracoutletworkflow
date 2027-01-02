@@ -53,7 +53,7 @@ export const Header: React.FC = () => {
     refreshLiveMetrics
   } = useApp();
 
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
   const langText = t[currentLang] || t.en;
   const isBn = currentLang === 'bn';
@@ -185,8 +185,8 @@ export const Header: React.FC = () => {
     <header className={`${
       isStickyNavOnly
         ? 'flex flex-col gap-3 pb-3 pt-1.5 -mt-1 select-none transition-all'
-        : `sticky top-0 z-40 flex flex-col gap-3 pb-3 pt-1.5 -mt-1 select-none backdrop-blur-md transition-all ${
-            isDark ? 'bg-[#1B2D28]/80 border-b border-[#0F766E]/25' : 'bg-[#FBFAF7]/80 border-b border-[#0F766E]/10'
+        : `sticky top-2 z-40 flex flex-col gap-3 rounded-[26px] border px-4 pb-3 pt-2.5 select-none backdrop-blur-md shadow-[0_10px_30px_rgba(11,59,57,0.10)] transition-all ${
+            isDark ? 'bg-[#1B2D28]/85 border-[#0F766E]/25' : 'bg-[#FBFAF7]/85 border-[#0F766E]/15'
           }`
     }`}>
       {/* Top Row: Permanent Brand (Left) & Utilities + Profile (Right) */}
