@@ -652,8 +652,25 @@ export const UserSettingsView: React.FC = () => {
           background so the content behind it stays partly readable while
           the bar itself remains clearly visible. */}
       <div className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 transition-all duration-300 ease-out ${searchFocused ? 'w-[min(420px,calc(100vw-2rem))]' : 'w-[min(230px,calc(100vw-3rem))]'}`}>
-        <div className={`relative border shadow-2xl backdrop-saturate-150 transition-all duration-300 ${searchFocused ? 'rounded-[22px] p-2 ring-2 ring-[#0F766E]/70 backdrop-blur-[12px]' : 'rounded-full p-1 backdrop-blur-[5px]'} ${isDark ? searchFocused ? 'border-teal-300/35 bg-[#14261F]/90 shadow-black/40' : 'border-teal-300/20 bg-[#14261F]/25 shadow-black/25' : searchFocused ? 'border-white/70 bg-white/90 shadow-teal-950/20' : 'border-white/40 bg-white/25 shadow-teal-950/10 ring-1 ring-[#0F766E]/15'}`}>
-          <div className={`flex items-center gap-2.5 transition-all duration-300 ${searchFocused ? 'rounded-2xl px-3.5 py-2.5' : 'rounded-full px-3 py-1.5'} ${isDark ? searchFocused ? 'bg-white/[0.08]' : 'bg-white/[0.03]' : searchFocused ? 'bg-white/60' : 'bg-white/10'}`}>
+        <div
+          className={`relative border backdrop-blur-[18px] backdrop-saturate-[190%] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${searchFocused ? 'rounded-[26px] p-1.5' : 'rounded-full p-1'} ${isDark ? 'border-white/25' : 'border-white/60'}`}
+          style={{
+            background: isDark
+              ? searchFocused
+                ? 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(45,212,191,0.14) 38%, rgba(20,38,31,0.55) 72%, rgba(255,255,255,0.10) 100%)'
+                : 'linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(45,212,191,0.08) 40%, rgba(20,38,31,0.28) 75%, rgba(255,255,255,0.06) 100%)'
+              : searchFocused
+                ? 'linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(204,251,241,0.42) 38%, rgba(255,255,255,0.48) 72%, rgba(224,242,254,0.55) 100%)'
+                : 'linear-gradient(135deg, rgba(255,255,255,0.42) 0%, rgba(204,251,241,0.20) 40%, rgba(255,255,255,0.18) 75%, rgba(224,242,254,0.30) 100%)',
+            boxShadow: isDark
+              ? 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.12), inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(94,234,212,0.18), inset 0 12px 24px rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.38), 0 4px 14px rgba(0,0,0,0.28)'
+              : 'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.45), inset 1px 0 0 rgba(255,255,255,0.55), inset -1px 0 0 rgba(45,212,191,0.28), inset 0 12px 24px rgba(255,255,255,0.35), 0 18px 40px rgba(11,59,57,0.18), 0 4px 14px rgba(11,59,57,0.10)',
+          }}
+        >
+          {/* iOS 26 liquid-glass specular streak + refraction tint */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-4 top-[3px] z-0 h-[42%] rounded-full bg-gradient-to-b from-white/55 via-white/18 to-transparent blur-[2px]" />
+          <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-[2px] z-0 h-[36%] rounded-full bg-gradient-to-t from-teal-300/25 via-cyan-200/10 to-transparent blur-[3px]" />
+          <div className={`relative z-10 flex items-center gap-2.5 transition-all duration-300 ${searchFocused ? 'rounded-[20px] px-3.5 py-2.5' : 'rounded-full px-3 py-1.5'} ${isDark ? searchFocused ? 'bg-white/[0.07]' : 'bg-white/[0.03]' : searchFocused ? 'bg-white/35' : 'bg-white/[0.08]'}`}>
             <Search className="h-4.5 w-4.5 shrink-0 text-[#0F766E]" />
             <input
               type="text"
