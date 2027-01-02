@@ -2559,7 +2559,7 @@ export const UserDashboard: React.FC = () => {
             boxShadow: isDark ? '0 20px 45px rgba(0,0,0,0.45)' : '0 20px 45px rgba(0,0,0,0.07)',
             fontFamily: "'Manrope', 'Hind Siliguri', -apple-system, 'Segoe UI', sans-serif",
           }}
-          className={`animate-dashboard-card lg:col-span-3 flex h-full flex-col rounded-[28px] border p-5 sm:p-6 ${chartCardHover} ${isDark ? 'text-white' : 'text-[#111111]'}`}>
+          className={`dashboard-category-card animate-dashboard-card lg:col-span-3 flex h-full flex-col rounded-[28px] border p-5 sm:p-6 ${chartCardHover} ${isDark ? 'text-white' : 'text-[#111111]'}`}>
           <div className="flex items-center justify-between">
             <div className={`text-[17px] font-extrabold tracking-[-0.02em] ${isDark ? 'text-white' : 'text-[#111111]'}`}>{langText.contractType}</div>
             <button onClick={() => setIsFilterModalOpen(true)} aria-label={isBn ? 'ক্যাটাগরি ফিল্টার খুলুন' : 'Open category filter'} className="text-slate-300 hover:text-slate-500 cursor-pointer p-1">
@@ -2693,7 +2693,7 @@ export const UserDashboard: React.FC = () => {
             </div>
           </div>
           <button type="button" onClick={() => goSection('loan_accounts')} disabled={!isSectionEnabledForMe('loan_accounts')}
-            className="shrink-0 inline-flex items-center gap-2 h-11 px-5 rounded-full text-xs font-extrabold text-white shadow-lg enabled:cursor-pointer disabled:opacity-50 transition-all enabled:hover:-translate-y-0.5"
+            className="dashboard-loan-details-btn shrink-0 inline-flex items-center gap-2 h-11 px-5 rounded-full text-xs font-extrabold text-white shadow-lg enabled:cursor-pointer disabled:opacity-50 transition-all enabled:hover:-translate-y-0.5"
             style={{ background: 'linear-gradient(90deg,#0B3B39,#0F766E)' }}>
             {isSectionEnabledForMe('loan_accounts') ? <ArrowRight className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
             {isBn ? 'লোন বিস্তারিত দেখুন' : 'View Loan Details'}
