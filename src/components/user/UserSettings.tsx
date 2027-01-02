@@ -653,24 +653,27 @@ export const UserSettingsView: React.FC = () => {
           the bar itself remains clearly visible. */}
       <div className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 transition-all duration-300 ease-out ${searchFocused ? 'w-[min(420px,calc(100vw-2rem))]' : 'w-[min(230px,calc(100vw-3rem))]'}`}>
         <div
-          className={`relative border backdrop-blur-[6px] backdrop-saturate-[160%] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${searchFocused ? 'rounded-[26px] p-1.5' : 'rounded-full p-1'} ${isDark ? 'border-white/35' : 'border-white/70'}`}
+          className={`relative border backdrop-blur-[2px] backdrop-saturate-[190%] backdrop-brightness-[1.04] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${searchFocused ? 'rounded-[26px] p-1.5' : 'rounded-full p-1'} ${isDark ? 'border-white/50' : 'border-white/90'}`}
           style={{
+            // True liquid glass: near-zero fill so content behind reads
+            // through; the glass reads from the frosted edge + highlights
+            // only, not from a milky white layer.
             background: isDark
               ? searchFocused
-                ? 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(45,212,191,0.04) 38%, rgba(20,38,31,0.20) 72%, rgba(255,255,255,0.03) 100%)'
-                : 'linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(45,212,191,0.02) 40%, rgba(20,38,31,0.06) 75%, rgba(255,255,255,0.015) 100%)'
+                ? 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 45%, rgba(255,255,255,0.03) 100%)'
+                : 'linear-gradient(135deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0.004) 45%, rgba(255,255,255,0.015) 100%)'
               : searchFocused
-                ? 'linear-gradient(135deg, rgba(255,255,255,0.26) 0%, rgba(204,251,241,0.12) 38%, rgba(255,255,255,0.14) 72%, rgba(224,242,254,0.16) 100%)'
-                : 'linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(204,251,241,0.04) 40%, rgba(255,255,255,0.035) 75%, rgba(224,242,254,0.06) 100%)',
+                ? 'linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.08) 100%)'
+                : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.008) 45%, rgba(255,255,255,0.025) 100%)',
             boxShadow: isDark
-              ? 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.12), inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(94,234,212,0.18), inset 0 12px 24px rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.38), 0 4px 14px rgba(0,0,0,0.28)'
-              : 'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.45), inset 1px 0 0 rgba(255,255,255,0.55), inset -1px 0 0 rgba(45,212,191,0.28), inset 0 12px 24px rgba(255,255,255,0.35), 0 18px 40px rgba(11,59,57,0.18), 0 4px 14px rgba(11,59,57,0.10)',
+              ? 'inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -1px 0 rgba(255,255,255,0.18), inset 1px 0 0 rgba(255,255,255,0.22), inset -1px 0 0 rgba(255,255,255,0.22), 0 10px 28px rgba(0,0,0,0.30)'
+              : 'inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,0.65), inset 1px 0 0 rgba(255,255,255,0.75), inset -1px 0 0 rgba(255,255,255,0.75), 0 10px 28px rgba(11,59,57,0.14)',
           }}
         >
-          {/* iOS 26 liquid-glass specular streak + refraction tint */}
-          <span aria-hidden className="pointer-events-none absolute inset-x-4 top-[3px] z-0 h-[42%] rounded-full bg-gradient-to-b from-white/45 via-white/15 to-transparent blur-[2px]" />
-          <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-[2px] z-0 h-[36%] rounded-full bg-gradient-to-t from-teal-300/12 via-cyan-200/5 to-transparent blur-[3px]" />
-          <div className={`relative z-10 flex items-center gap-2.5 transition-all duration-300 ${searchFocused ? 'rounded-[20px] px-3.5 py-2.5' : 'rounded-full px-3 py-1.5'} ${isDark ? searchFocused ? 'bg-white/[0.025]' : 'bg-transparent' : searchFocused ? 'bg-white/10' : 'bg-transparent'}`}>
+          {/* iOS 26 liquid-glass edge light only — no milky fill layer */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-5 top-[2px] z-0 h-[3px] rounded-full bg-gradient-to-r from-transparent via-white/70 to-transparent blur-[1px]" />
+          <span aria-hidden className="pointer-events-none absolute inset-x-8 bottom-[2px] z-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/40 to-transparent blur-[1px]" />
+          <div className={`relative z-10 flex items-center gap-2.5 bg-transparent transition-all duration-300 ${searchFocused ? 'rounded-[20px] px-3.5 py-2.5' : 'rounded-full px-3 py-1.5'}`}>
             <Search className="h-4.5 w-4.5 shrink-0 text-[#0F766E]" />
             <input
               type="text"
