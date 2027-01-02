@@ -264,7 +264,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     const rainy = month >= 5 && month <= 7;
     const latest = propsRef.current;
     // Food-time windows (breakfast / lunch / tea / dinner) and
-    // approximate prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha),
+    // approximate prayer times (Fajar, Johor, Asar, Magrib, Esha),
     // reminded from 10 minutes before to 40 minutes after.
     const minutes = hour * 60 + now.getMinutes();
     const foodWindow = (minutes >= 450 && minutes < 540) ? 0
@@ -332,8 +332,8 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
         if (minutes >= 1020 && minutes < 1140) add('iftar', 'ইফতারের সময় কাছে!', 'Iftar is near!', 8);
         add('ramadan', 'রোজা রেখেছো?', 'Fasting today?', 3);
       }
-      if (prayerWindow >= 0 && latest.prayerNotification !== false) add('prayer', `${['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow]} নামাজের সময়`, `Time for ${['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][prayerWindow]} prayer`, 6);
-      if (weekday === 5 && hour >= 11 && hour < 15) add('jumuah', 'আজ জুমা! 🕌', "It's Jumuah! 🕌", 6);
+      if (prayerWindow >= 0 && latest.prayerNotification !== false) add('prayer', `${['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow]} নামাজের সময়`, `Time for ${['Fajar', 'Johor', 'Asar', 'Magrib', 'Esha'][prayerWindow]} prayer`, 6);
+      if (weekday === 5 && hour >= 11 && hour < 15) add('jumuah', 'আজ জুমা! 🕌', "It's Jumma! 🕌", 6);
       add('dua', 'দোয়া রইলো তোমার জন্য', 'Prayers for you', 0.7);
 
       // --- weekday / courier rhythm ---
@@ -462,7 +462,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     if (chosen[0] === 'break') lastBreakAtRef.current = Date.now();
     if (reason === 'prayer' && prayerWindow >= 0) {
       const bnName = weekday === 5 && prayerWindow === 1 ? 'জুমা' : ['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow];
-      const enName = weekday === 5 && prayerWindow === 1 ? 'Jumuah' : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][prayerWindow];
+      const enName = weekday === 5 && prayerWindow === 1 ? 'Jumma' : ['Fajar', 'Johor', 'Asar', 'Magrib', 'Esha'][prayerWindow];
       setBubble({ bn: `${bnName} নামাজের সময়`, en: `Time for ${enName} prayer` });
     } else {
       setBubble({ bn: chosen[1], en: chosen[2] });

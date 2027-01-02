@@ -14,7 +14,7 @@ import {
   AlarmClock, Mail, Layers, PawPrint, Home, ChevronDown, Lock,
   CreditCard, Landmark, Calculator, ArrowRightLeft, HandCoins, Truck,
   StickyNote, UserCircle, ShieldCheck, KeyRound, Timer, PanelLeft,
-  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3, Type, PanelLeftClose, MousePointerClick, MapPin,
+  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3, Type, PanelLeftClose, MousePointerClick, MapPin, Search, X, CornerDownLeft,
 } from 'lucide-react';
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
@@ -38,9 +38,9 @@ const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label
 // the browser clamped the scroll position back to the top of the page.
 const Row: React.FC<{
   icon: React.ReactNode; tint: string; title: string; desc: string;
-  isDark: boolean; children: React.ReactNode; className?: string;
-}> = ({ icon, tint, title, desc, isDark, children, className }) => (
-  <div className={`flex items-center justify-between gap-4 rounded-2xl px-3 py-3 transition-colors ${className || ''} ${isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-[#F4FAF8]'}`}>
+  isDark: boolean; children: React.ReactNode; className?: string; anchor?: string;
+}> = ({ icon, tint, title, desc, isDark, children, className, anchor }) => (
+  <div id={anchor ? `pref-${anchor}` : undefined} data-pref-anchor={anchor} className={`flex scroll-mt-[196px] items-center justify-between gap-4 rounded-2xl px-3 py-3 transition-all duration-500 ${className || ''} ${isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-[#F4FAF8]'}`}>
     <div className="flex min-w-0 items-center gap-3">
       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md ${tint}`}>{icon}</div>
       <div className="min-w-0">
@@ -52,8 +52,8 @@ const Row: React.FC<{
   </div>
 );
 
-const Section: React.FC<{ icon: React.ReactNode; title: string; desc: string; isDark: boolean; children: React.ReactNode }> = ({ icon, title, desc, isDark, children }) => (
-  <section data-font-area="settings-cards" className={`rounded-[24px] border p-4 shadow-sm sm:p-5 ${isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'}`}>
+const Section: React.FC<{ icon: React.ReactNode; title: string; desc: string; isDark: boolean; children: React.ReactNode; anchor?: string }> = ({ icon, title, desc, isDark, children, anchor }) => (
+  <section id={anchor ? `pref-${anchor}` : undefined} data-pref-anchor={anchor} data-font-area="settings-cards" className={`scroll-mt-[196px] rounded-[24px] border p-4 shadow-sm transition-all duration-500 sm:p-5 ${isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'}`}>
     <div className="mb-2 flex items-center gap-3 px-1">
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E4A45] to-[#0F766E] text-white shadow-md shadow-teal-900/20">{icon}</div>
       <div>
@@ -532,6 +532,9 @@ export const UserSettingsView: React.FC = () => {
   const [fontSection, setFontSection] = useState<FontTarget | null>(null);
   const [fontArea, setFontArea] = useState<FontTarget | null>(null);
   const [fontDraft, setFontDraft] = useState<{ target: FontTarget; choice: FontChoice; size: FontSizeChoice } | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [searchIndex, setSearchIndex] = useState(0);
   const L = (en: string, bn: string) => (isBn ? bn : en);
 
   const card = isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900';
@@ -552,6 +555,67 @@ export const UserSettingsView: React.FC = () => {
     { id: 'settings', en: 'Preferences', bn: 'প্রেফারেন্স', icon: Settings, tint: 'from-slate-500 to-slate-700' },
   ];
   const startSection = sections.find((sec) => sec.id === userPreferences.defaultSection) || sections[0];
+
+  // Search index: every Preferences setting, both languages + keywords.
+  const searchItems: Array<{ en: string; bn: string; catEn: string; catBn: string; anchor: string; keywords: string }> = [
+    { en: "Appearance", bn: "চেহারা ও থিম", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "appearance", keywords: "look theme colour color" },
+    { en: "Display Theme (Light / Dark)", bn: "ডিসপ্লে থিম (লাইট / ডার্ক)", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "theme", keywords: "dark light mode night" },
+    { en: "Language / ভাষা", bn: "ভাষা / Language", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "language", keywords: "english bangla bengali" },
+    { en: "Sidebar After Login", bn: "লগইনের পর সাইডবার", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "sidebar-default", keywords: "expanded collapsed menu toggle bar" },
+    { en: "Hide Mobile Number Middle", bn: "মোবাইল নম্বরের মাঝখান লুকানো", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "hide-mobile", keywords: "phone privacy mask number" },
+    { en: "Font Settings", bn: "ফন্ট সেটিংস", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "font", keywords: "font style size typeface letter" },
+    { en: "Security & Session", bn: "নিরাপত্তা ও সেশন", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "security", keywords: "pin logout safety" },
+    { en: "Session Timeout", bn: "সেশন টাইমআউট", catEn: "Security & Session", catBn: "নিরাপত্তা ও সেশন", anchor: "session-timeout", keywords: "auto logout inactive" },
+    { en: "Change PIN", bn: "PIN বদলানো", catEn: "Security & Session", catBn: "নিরাপত্তা ও সেশন", anchor: "change-pin", keywords: "password pin change" },
+    { en: "Sound Settings", bn: "সাউন্ড সেটিংস", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "sound", keywords: "sound audio volume chime" },
+    { en: "All Sounds", bn: "সব সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "all-sounds", keywords: "master sound on off" },
+    { en: "Login Sound", bn: "লগইন সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "sound-login", keywords: "login chime welcome sound" },
+    { en: "Toast Popup Sound", bn: "টোস্ট পপআপ সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "sound-toast", keywords: "toast popup pop sound" },
+    { en: "Notification Sound", bn: "নোটিফিকেশন সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "sound-notification", keywords: "bell courier prayer reminder sound" },
+    { en: "Bank Card Swipe Sound", bn: "ব্যাংক কার্ড সোয়াইপ সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "sound-swipe", keywords: "swipe whoosh card sound" },
+    { en: "Panda Touch Sound", bn: "পান্ডা ছোঁয়ার সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "sound-panda", keywords: "panda touch squeak sound" },
+    { en: "Sound per Body Part", bn: "শরীরের অংশ অনুযায়ী সাউন্ড", catEn: "Sound Settings", catBn: "সাউন্ড সেটিংস", anchor: "sound-panda-parts", keywords: "panda head ears belly arm foot part sound" },
+    { en: "Notifications & Reminders", bn: "নোটিফিকেশন ও রিমাইন্ডার", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "notifications", keywords: "notification reminder alert" },
+    { en: "Notification Section", bn: "নোটিফিকেশনের সেকশন", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "notif-section", keywords: "notification section filter" },
+    { en: "Toast Popups", bn: "টোস্ট পপআপ", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "toast-popups", keywords: "toast popup message" },
+    { en: "Toast Duration", bn: "টোস্ট কতক্ষণ থাকবে", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "toast-duration", keywords: "toast seconds duration time" },
+    { en: "Welcome Message", bn: "স্বাগতম মেসেজ", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "welcome", keywords: "welcome login popup" },
+    { en: "Prayer Time Notification", bn: "নামাজের সময় নোটিফিকেশন", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "prayer", keywords: "prayer namaz fajar johor asar magrib esha jumma waqt" },
+    { en: "Work Reminder", bn: "কাজের সময় রিমাইন্ডার", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "work-reminder", keywords: "work pending office reminder" },
+    { en: "Daily Cutoff Reminder", bn: "দৈনিক কাটঅফ রিমাইন্ডার", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "daily-cutoff", keywords: "daily cutoff batch reminder" },
+    { en: "Sunday Courier Reminder", bn: "রবিবার কুরিয়ার রিমাইন্ডার", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "sunday-courier", keywords: "sunday saturday courier file reminder" },
+    { en: "Courier Pending Warning", bn: "কুরিয়ার পেন্ডিং সতর্কতা", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "courier-warning", keywords: "courier pending days warning alert" },
+    { en: "SMS Handover Alerts", bn: "গ্রাহক এসএমএস নোটিফিকেশন", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "sms", keywords: "sms customer cheque card delivery" },
+    { en: "Email Notifications", bn: "ইমেইল নোটিফিকেশন", catEn: "Notifications & Reminders", catBn: "নোটিফিকেশন ও রিমাইন্ডার", anchor: "email", keywords: "email mail notice" },
+    { en: "Dashboard, Panda & Work Time", bn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "dashboard", keywords: "dashboard panda office" },
+    { en: "Calendar Panda", bn: "ক্যালেন্ডার পান্ডা", catEn: "Dashboard, Panda & Work Time", catBn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", anchor: "calendar-panda", keywords: "panda calendar visit" },
+    { en: "Panda Speech Bubble", bn: "পান্ডার কথা বাবল", catEn: "Dashboard, Panda & Work Time", catBn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", anchor: "panda-speech", keywords: "panda speech bubble talk message" },
+    { en: "Panda Visit Interval", bn: "পান্ডা কতক্ষণ পরপর আসবে", catEn: "Dashboard, Panda & Work Time", catBn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", anchor: "panda-interval", keywords: "panda interval seconds often" },
+    { en: "Bank Card Auto-Rotate", bn: "ব্যাংক কার্ড অটো ঘূর্ণন", catEn: "Dashboard, Panda & Work Time", catBn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", anchor: "card-rotate", keywords: "bank card rotate auto dashboard" },
+    { en: "Office End Time", bn: "অফিস শেষের সময়", catEn: "Dashboard, Panda & Work Time", catBn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", anchor: "office-end", keywords: "office end time close" },
+    { en: "Section After Login", bn: "লগইনের পরের সেকশন", catEn: "Dashboard, Panda & Work Time", catBn: "ড্যাশবোর্ড, পান্ডা ও কাজের সময়", anchor: "section-after-login", keywords: "start section login open first" },
+    { en: "Data & Refresh", bn: "ডাটা ও রিফ্রেশ", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "data", keywords: "data refresh reload" },
+    { en: "Auto Refresh", bn: "অটো রিফ্রেশ", catEn: "Data & Refresh", catBn: "ডাটা ও রিফ্রেশ", anchor: "auto-refresh", keywords: "auto refresh minutes data" },
+    { en: "Reset All Preferences", bn: "সব পছন্দ রিসেট করুন", catEn: "Restricted User Scope", catBn: "ইউজার অপারেশনাল স্কোপ", anchor: "reset", keywords: "reset default clear preferences" },
+  ];
+  const query = searchQuery.trim().toLowerCase();
+  const suggestions = query
+    ? searchItems.filter((item) => `${item.en} ${item.bn} ${item.catEn} ${item.catBn} ${item.keywords}`.toLowerCase().includes(query)).slice(0, 8)
+    : [];
+  const jumpToSetting = (anchor: string) => {
+    setNotifSection('all');
+    if (anchor === 'sound-panda-parts') setPandaPartsOpen(true);
+    setSearchQuery('');
+    setSearchFocused(false);
+    window.setTimeout(() => {
+      const el = document.getElementById(`pref-${anchor}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('ring-2', 'ring-[#0F766E]', 'shadow-lg', 'shadow-teal-900/15');
+      window.setTimeout(() => el.classList.remove('ring-2', 'ring-[#0F766E]', 'shadow-lg', 'shadow-teal-900/15'), 2200);
+    }, 80);
+  };
+
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 pb-4">
@@ -583,9 +647,62 @@ export const UserSettingsView: React.FC = () => {
         </div>
       </div>
 
+      {/* Sticky settings search: stays under the header while scrolling,
+          in normal flow so it never overlaps the cards. */}
+      <div className="sticky top-[112px] z-30">
+        <div className={`relative rounded-[20px] border p-2 shadow-lg backdrop-blur-md transition-all ${searchFocused ? 'ring-2 ring-[#0F766E]/60' : ''} ${isDark ? 'border-[#1E3A37] bg-[#14261F]/95 shadow-black/30' : 'border-[#DDE7E2] bg-white/95 shadow-teal-950/10'}`}>
+          <div className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 ${isDark ? 'bg-white/[0.04]' : 'bg-[#F4FAF8]'}`}>
+            <Search className="h-4.5 w-4.5 shrink-0 text-[#0F766E]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setSearchIndex(0); }}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocused(false), 150)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown' && suggestions.length) { e.preventDefault(); setSearchIndex((i) => Math.min(i + 1, suggestions.length - 1)); }
+                else if (e.key === 'ArrowUp' && suggestions.length) { e.preventDefault(); setSearchIndex((i) => Math.max(i - 1, 0)); }
+                else if (e.key === 'Enter' && suggestions[searchIndex]) { e.preventDefault(); jumpToSetting(suggestions[searchIndex].anchor); }
+                else if (e.key === 'Escape') { setSearchQuery(''); (e.target as HTMLInputElement).blur(); }
+              }}
+              placeholder={L('Search settings… e.g. prayer, sound, font', 'সেটিংস খুঁজুন… যেমন নামাজ, সাউন্ড, ফন্ট')}
+              aria-label={L('Search settings', 'সেটিংস খুঁজুন')}
+              className={`w-full min-w-0 bg-transparent text-[13px] font-bold outline-none ${isDark ? 'text-white placeholder:text-slate-500' : 'text-slate-900 placeholder:text-slate-400'}`}
+            />
+            {searchQuery && (
+              <button type="button" aria-label={L('Clear search', 'সার্চ মুছুন')} onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchQuery('')} className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all hover:scale-105 ${isDark ? 'bg-white/10 text-slate-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+          {searchFocused && query && (
+            <div className={`animate-tab-fade absolute inset-x-0 top-[calc(100%+8px)] overflow-hidden rounded-[20px] border shadow-2xl ${isDark ? 'border-[#1E3A37] bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
+              {suggestions.length === 0 ? (
+                <p className={`px-4 py-3.5 text-xs font-bold ${sub}`}>{L('No setting found — try another word.', 'কোনো সেটিংস পাওয়া যায়নি — অন্য শব্দ দিয়ে চেষ্টা করুন।')}</p>
+              ) : suggestions.map((item, i) => (
+                <button
+                  key={item.anchor}
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setSearchIndex(i)}
+                  onClick={() => jumpToSetting(item.anchor)}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${i === searchIndex ? isDark ? 'bg-teal-400/10' : 'bg-[#F0FAF7]' : ''}`}
+                >
+                  <span className="min-w-0">
+                    <span className={`block truncate text-[13px] font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>{isBn ? item.bn : item.en}</span>
+                    <span className={`block truncate text-[11px] ${sub}`}>{isBn ? item.catBn : item.catEn}</span>
+                  </span>
+                  <CornerDownLeft className={`h-4 w-4 shrink-0 ${i === searchIndex ? 'text-[#0F766E]' : isDark ? 'text-slate-600' : 'text-slate-300'}`} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Appearance */}
-      <Section isDark={isDark} icon={<Palette className="h-4.5 w-4.5" />} title={L('Appearance', 'চেহারা ও থিম')} desc={L('How the site looks for you', 'সাইট আপনার কাছে কেমন দেখাবে')}>
-        <div className="px-3 py-3">
+      <Section anchor="appearance" isDark={isDark} icon={<Palette className="h-4.5 w-4.5" />} title={L('Appearance', 'চেহারা ও থিম')} desc={L('How the site looks for you', 'সাইট আপনার কাছে কেমন দেখাবে')}>
+        <div id="pref-theme" data-pref-anchor="theme" className="scroll-mt-[196px] rounded-2xl px-3 py-3 transition-all duration-500">
           <div className="mb-3 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md">
               {isDark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
@@ -625,7 +742,7 @@ export const UserSettingsView: React.FC = () => {
           </div>
         </div>
 
-        <Row isDark={isDark} icon={<Globe className="h-5 w-5" />} tint="bg-gradient-to-br from-sky-500 to-blue-600" title={L('Language / ভাষা', 'ভাষা / Language')} desc={L('Whole site in English or Bangla', 'পুরো সাইট ইংরেজি বা বাংলায়')}>
+        <Row anchor="language" isDark={isDark} icon={<Globe className="h-5 w-5" />} tint="bg-gradient-to-br from-sky-500 to-blue-600" title={L('Language / ভাষা', 'ভাষা / Language')} desc={L('Whole site in English or Bangla', 'পুরো সাইট ইংরেজি বা বাংলায়')}>
           <div className={`flex shrink-0 items-center rounded-full border p-1 ${isDark ? 'border-white/10 bg-white/5' : 'border-[#DDE7E2] bg-[#F4FAF8]'}`}>
             {([['en', 'English'], ['bn', 'বাংলা']] as const).map(([value, label]) => (
               <button
@@ -640,17 +757,17 @@ export const UserSettingsView: React.FC = () => {
             ))}
           </div>
         </Row>
-        <Row isDark={isDark} icon={<PanelLeft className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-600 to-emerald-700" title={L('Sidebar After Login', 'লগইনের পর সাইডবার')} desc={L('Sidebar starts expanded or collapsed when you log in', 'লগইনের পর সাইডবার খোলা নাকি গুটানো থাকবে')}>
+        <Row anchor="sidebar-default" isDark={isDark} icon={<PanelLeft className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-600 to-emerald-700" title={L('Sidebar After Login', 'লগইনের পর সাইডবার')} desc={L('Sidebar starts expanded or collapsed when you log in', 'লগইনের পর সাইডবার খোলা নাকি গুটানো থাকবে')}>
           <ChoicePills isDark={isDark} label={L('Sidebar After Login', 'লগইনের পর সাইডবার')} value={userPreferences.sidebarDefault || 'expanded'} onChange={(v) => updateUserPreferences({ sidebarDefault: v as 'expanded' | 'collapsed' })} options={[{ value: 'expanded', label: L('Expanded', 'খোলা') }, { value: 'collapsed', label: L('Collapsed', 'গুটানো') }]} />
         </Row>
-        <Row isDark={isDark} icon={<EyeOff className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-600 to-slate-800" title={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} desc={L('Lists show 01712•••678 instead of the full number', 'তালিকায় পুরো নম্বরের বদলে 01712•••678 দেখাবে')}>
+        <Row anchor="hide-mobile" isDark={isDark} icon={<EyeOff className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-600 to-slate-800" title={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} desc={L('Lists show 01712•••678 instead of the full number', 'তালিকায় পুরো নম্বরের বদলে 01712•••678 দেখাবে')}>
           <Toggle label={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} checked={userPreferences.hideMobileMiddle === true} onChange={(v) => updateUserPreferences({ hideMobileMiddle: v })} />
         </Row>
       </Section>
 
 
       {/* Font settings: per-section / sidebar / profile-name, never whole site */}
-      <Section isDark={isDark} icon={<Type className="h-4.5 w-4.5" />} title={L('Font Settings', 'ফন্ট সেটিংস')} desc={L('Pick a section, then a specific part inside it — only that part changes', 'সেকশন বেছে তার ভিতরের নির্দিষ্ট অংশ ঠিক করুন — শুধু ঐ অংশটাই বদলাবে')}>
+      <Section anchor="font" isDark={isDark} icon={<Type className="h-4.5 w-4.5" />} title={L('Font Settings', 'ফন্ট সেটিংস')} desc={L('Pick a section, then a specific part inside it — only that part changes', 'সেকশন বেছে তার ভিতরের নির্দিষ্ট অংশ ঠিক করুন — শুধু ঐ অংশটাই বদলাবে')}>
         {(() => {
           type FontPart = { id: FontTarget; en: string; bn: string };
           const whole = (id: FontTarget, en: string, bn: string): FontPart => ({ id, en, bn });
@@ -906,11 +1023,11 @@ export const UserSettingsView: React.FC = () => {
       </Section>
 
       {/* Security & session */}
-      <Section isDark={isDark} icon={<ShieldCheck className="h-4.5 w-4.5" />} title={L('Security & Session', 'নিরাপত্তা ও সেশন')} desc={L('Your PIN and automatic logout', 'আপনার PIN ও অটো লগআউট')}>
-        <Row isDark={isDark} icon={<Timer className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-red-600" title={L('Session Timeout', 'সেশন টাইমআউট')} desc={L('Auto logout after this much inactivity', 'এতক্ষণ নিষ্ক্রিয় থাকলে অটো লগআউট হবে')}>
+      <Section anchor="security" isDark={isDark} icon={<ShieldCheck className="h-4.5 w-4.5" />} title={L('Security & Session', 'নিরাপত্তা ও সেশন')} desc={L('Your PIN and automatic logout', 'আপনার PIN ও অটো লগআউট')}>
+        <Row anchor="session-timeout" isDark={isDark} icon={<Timer className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-red-600" title={L('Session Timeout', 'সেশন টাইমআউট')} desc={L('Auto logout after this much inactivity', 'এতক্ষণ নিষ্ক্রিয় থাকলে অটো লগআউট হবে')}>
           <ChoicePills isDark={isDark} label={L('Session Timeout', 'সেশন টাইমআউট')} value={String(userPreferences.sessionTimeoutMinutes || 0)} onChange={(v) => updateUserPreferences({ sessionTimeoutMinutes: Number(v) })} options={[{ value: '0', label: L('Never', 'কখনো না') }, { value: '15', label: L('15 min', '১৫ মিনিট') }, { value: '30', label: L('30 min', '৩০ মিনিট') }, { value: '60', label: L('1 hour', '১ ঘণ্টা') }, { value: '120', label: L('2 hours', '২ ঘণ্টা') }]} />
         </Row>
-        <Row isDark={isDark} icon={<KeyRound className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Change PIN', 'PIN বদলানো')} desc={L('Set a new 4-digit login PIN', 'নতুন ৪-সংখ্যার লগইন PIN সেট করুন')}>
+        <Row anchor="change-pin" isDark={isDark} icon={<KeyRound className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Change PIN', 'PIN বদলানো')} desc={L('Set a new 4-digit login PIN', 'নতুন ৪-সংখ্যার লগইন PIN সেট করুন')}>
           <button type="button" onClick={() => { setPinOpen((v) => !v); setPinError(null); }} aria-expanded={pinOpen} className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all hover:-translate-y-px hover:shadow-md ${isDark ? 'border-white/15 text-slate-100 hover:bg-white/5' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
             {pinOpen ? L('Close', 'বন্ধ করুন') : L('Change PIN', 'PIN বদলান')}
           </button>
@@ -959,8 +1076,8 @@ export const UserSettingsView: React.FC = () => {
       </Section>
 
       {/* Sound: master + every site sound individually */}
-      <Section isDark={isDark} icon={<Volume2 className="h-4.5 w-4.5" />} title={L('Sound Settings', 'সাউন্ড সেটিংস')} desc={L('Turn each sound on/off and choose a different sound for each place', 'প্রতিটা সাউন্ড আলাদা অন/অফ করুন ও প্রতিটা জায়গার জন্য আলাদা সাউন্ড বেছে নিন')}>
-        <Row isDark={isDark} icon={<Volume2 className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-teal-600" title={L('All Sounds', 'সব সাউন্ড')} desc={L('Master switch for every sound on the site', 'সাইটের সব সাউন্ডের মূল সুইচ')}>
+      <Section anchor="sound" isDark={isDark} icon={<Volume2 className="h-4.5 w-4.5" />} title={L('Sound Settings', 'সাউন্ড সেটিংস')} desc={L('Turn each sound on/off and choose a different sound for each place', 'প্রতিটা সাউন্ড আলাদা অন/অফ করুন ও প্রতিটা জায়গার জন্য আলাদা সাউন্ড বেছে নিন')}>
+        <Row anchor="all-sounds" isDark={isDark} icon={<Volume2 className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-teal-600" title={L('All Sounds', 'সব সাউন্ড')} desc={L('Master switch for every sound on the site', 'সাইটের সব সাউন্ডের মূল সুইচ')}>
           <Toggle label={L('All Sounds', 'সব সাউন্ড')} checked={userPreferences.soundEffects} onChange={(v) => updateUserPreferences({ soundEffects: v })} />
         </Row>
         {([
@@ -984,7 +1101,7 @@ export const UserSettingsView: React.FC = () => {
           };
           const preview = () => previewChoice(setting.choice);
           return (
-            <Row key={row.key} isDark={isDark} icon={row.icon} tint={row.tint} title={L(row.en, row.bn)} desc={L(row.den, row.dbn)}>
+            <Row key={row.key} anchor={`sound-${row.key}`} isDark={isDark} icon={row.icon} tint={row.tint} title={L(row.en, row.bn)} desc={L(row.den, row.dbn)}>
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                 <SoundChoiceMenu options={SOUND_CHOICE_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for ${row.en}`, `${row.bn}-এর সাউন্ড বেছে নিন`)} value={setting.choice} onChange={(choice) => setSound({ choice: choice as SoundChoice })} onPreview={(choice) => previewChoice(choice as SoundChoice)} />
                 <button type="button" onClick={preview} aria-label={L(`Play ${row.en}`, `${row.bn} বাজিয়ে শুনুন`)} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
@@ -1000,7 +1117,7 @@ export const UserSettingsView: React.FC = () => {
           const setting = userPreferences.sounds?.cardSwipe || { enabled: true, choice: 'default' as SoundChoice };
           const choice: SwipeSoundChoice = userPreferences.cardSwipeSound || 'default';
           return (
-            <Row isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Swipe Sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড')} desc={L('Swipe sounds when swiping dashboard bank cards — listen with the play button, then pick one', 'ড্যাশবোর্ডের ব্যাংক কার্ড সোয়াইপের শব্দ — প্লে বাটনে শুনে পছন্দেরটা বেছে নিন')}>
+            <Row anchor="sound-swipe" isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Swipe Sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড')} desc={L('Swipe sounds when swiping dashboard bank cards — listen with the play button, then pick one', 'ড্যাশবোর্ডের ব্যাংক কার্ড সোয়াইপের শব্দ — প্লে বাটনে শুনে পছন্দেরটা বেছে নিন')}>
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                 <SoundChoiceMenu options={SWIPE_SOUND_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L('Choose bank card swipe sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড বেছে নিন')} value={choice} onChange={(v) => updateUserPreferences({ cardSwipeSound: v as SwipeSoundChoice })} onPreview={(v) => previewCardSwipeSound(v as SwipeSoundChoice)} />
                 <button type="button" onClick={() => previewCardSwipeSound(choice)} aria-label={L('Play Bank Card Swipe Sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড বাজিয়ে শুনুন')} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
@@ -1030,14 +1147,14 @@ export const UserSettingsView: React.FC = () => {
           );
           return (
             <>
-              <Row isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড')} desc={L('Cute panda sounds when touching the login panda — pick one for all parts, or set each body part below', 'লগইন পান্ডাকে ছুঁলে মিষ্টি পান্ডা সাউন্ড — সব অংশের জন্য একটা বেছে নিন, অথবা নিচে প্রতিটা অংশের আলাদা সাউন্ড দিন')}>
+              <Row anchor="sound-panda" isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড')} desc={L('Cute panda sounds when touching the login panda — pick one for all parts, or set each body part below', 'লগইন পান্ডাকে ছুঁলে মিষ্টি পান্ডা সাউন্ড — সব অংশের জন্য একটা বেছে নিন, অথবা নিচে প্রতিটা অংশের আলাদা সাউন্ড দিন')}>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                   <SoundChoiceMenu options={PANDA_SOUND_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L('Choose panda sound for all parts', 'সব অংশের জন্য পান্ডা সাউন্ড বেছে নিন')} value={common || 'default'} displayLabel={common ? undefined : L('Mixed (per part)', 'মিশ্র (অংশ অনুযায়ী)')} onChange={(choice) => setAllParts(choice as PandaSoundChoice)} onPreview={(choice) => previewPandaSound(choice as PandaSoundChoice, 'head')} />
                   {playBtn(() => previewPandaSound(common || partSounds.head, 'head'), L('Play Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড বাজিয়ে শুনুন'))}
                   <Toggle label={L('Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড')} disabled={!userPreferences.soundEffects} checked={setting.enabled} onChange={(v) => updateUserPreferences({ sounds: { ...defaultUserPreferences.sounds, ...userPreferences.sounds, panda: { ...setting, enabled: v } } })} />
                 </div>
               </Row>
-              <div className="px-3 pb-3">
+              <div id="pref-sound-panda-parts" data-pref-anchor="sound-panda-parts" className="scroll-mt-[196px] rounded-2xl px-3 pb-3 transition-all duration-500">
                 <button type="button" aria-expanded={pandaPartsOpen} onClick={() => setPandaPartsOpen((v) => !v)} className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}>
                   <span className="flex items-center gap-2.5">
                     <PawPrint className="h-4 w-4 text-teal-600" />
@@ -1076,8 +1193,8 @@ export const UserSettingsView: React.FC = () => {
       {/* Notifications & reminders: every notification setting lives
           here once; the section dropdown only filters which of them
           are shown, so nothing is ever duplicated. */}
-      <Section isDark={isDark} icon={<Bell className="h-4.5 w-4.5" />} title={L('Notifications & Reminders', 'নোটিফিকেশন ও রিমাইন্ডার')} desc={L('Pick a section to see only its notification options, or All Sections for everything', 'সেকশন বেছে শুধু ঐ সেকশনের নোটিফিকেশন অপশন দেখুন, অথবা সব দেখতে সব সেকশন বেছে নিন')}>
-        <Row isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]" title={L('Notification Section', 'নোটিফিকেশনের সেকশন')} desc={notifSection === 'all' ? L('Showing notification options for all sections', 'সব সেকশনের নোটিফিকেশন অপশন দেখাচ্ছে') : L(`Showing notification options for: ${sections.find((sec) => sec.id === notifSection)?.en || ''}`, `নোটিফিকেশন অপশন দেখাচ্ছে: ${sections.find((sec) => sec.id === notifSection)?.bn || ''}`)}>
+      <Section anchor="notifications" isDark={isDark} icon={<Bell className="h-4.5 w-4.5" />} title={L('Notifications & Reminders', 'নোটিফিকেশন ও রিমাইন্ডার')} desc={L('Pick a section to see only its notification options, or All Sections for everything', 'সেকশন বেছে শুধু ঐ সেকশনের নোটিফিকেশন অপশন দেখুন, অথবা সব দেখতে সব সেকশন বেছে নিন')}>
+        <Row anchor="notif-section" isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]" title={L('Notification Section', 'নোটিফিকেশনের সেকশন')} desc={notifSection === 'all' ? L('Showing notification options for all sections', 'সব সেকশনের নোটিফিকেশন অপশন দেখাচ্ছে') : L(`Showing notification options for: ${sections.find((sec) => sec.id === notifSection)?.en || ''}`, `নোটিফিকেশন অপশন দেখাচ্ছে: ${sections.find((sec) => sec.id === notifSection)?.bn || ''}`)}>
           <SectionSelectMenu
             options={[{ id: 'all', en: 'All Sections', bn: 'সব সেকশন', icon: Bell, tint: 'from-[#0F766E] to-[#0B5E52]' }, ...sections]}
             value={notifSection}
@@ -1089,52 +1206,52 @@ export const UserSettingsView: React.FC = () => {
         </Row>
         {([
             { id: 'toast', sections: ['dashboard','cheque_cards','note_rule','settings'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-cyan-500 to-sky-600" title={L('Toast Popups', 'টোস্ট পপআপ')} desc={L('Small success/info messages at the bottom-right (errors always show)', 'নিচে ডানদিকে ছোট সফল/তথ্য মেসেজ (এরর সবসময় দেখাবে)')}>
+        <Row anchor="toast-popups" className="animate-tab-fade" isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-cyan-500 to-sky-600" title={L('Toast Popups', 'টোস্ট পপআপ')} desc={L('Small success/info messages at the bottom-right (errors always show)', 'নিচে ডানদিকে ছোট সফল/তথ্য মেসেজ (এরর সবসময় দেখাবে)')}>
           <Toggle label={L('Toast Popups', 'টোস্ট পপআপ')} checked={userPreferences.toastPopups !== false} onChange={(v) => updateUserPreferences({ toastPopups: v })} />
         </Row>
             ) },
             { id: 'duration', sections: ['dashboard','cheque_cards','note_rule','settings'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Clock3 className="h-5 w-5" />} tint="bg-gradient-to-br from-sky-500 to-blue-600" title={L('Toast Duration', 'টোস্ট কতক্ষণ থাকবে')} desc={L('How long popup messages stay on screen', 'পপআপ মেসেজ কত সেকেন্ড স্ক্রিনে থাকবে')}>
+        <Row anchor="toast-duration" className="animate-tab-fade" isDark={isDark} icon={<Clock3 className="h-5 w-5" />} tint="bg-gradient-to-br from-sky-500 to-blue-600" title={L('Toast Duration', 'টোস্ট কতক্ষণ থাকবে')} desc={L('How long popup messages stay on screen', 'পপআপ মেসেজ কত সেকেন্ড স্ক্রিনে থাকবে')}>
           <ChoicePills isDark={isDark} label={L('Toast Duration', 'টোস্ট কতক্ষণ থাকবে')} value={String(userPreferences.toastDurationSeconds || 4)} onChange={(v) => updateUserPreferences({ toastDurationSeconds: Number(v) })} options={[{ value: '2', label: L('2 sec', '২ সেকেন্ড') }, { value: '4', label: L('4 sec', '৪ সেকেন্ড') }, { value: '6', label: L('6 sec', '৬ সেকেন্ড') }, { value: '8', label: L('8 sec', '৮ সেকেন্ড') }]} />
         </Row>
             ) },
             { id: 'welcome', sections: ['dashboard','profile','settings'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Sparkles className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-600" title={L('Welcome Message', 'স্বাগতম মেসেজ')} desc={L('Welcome popup after login', 'লগইনের পর স্বাগতম পপআপ')}>
+        <Row anchor="welcome" className="animate-tab-fade" isDark={isDark} icon={<Sparkles className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-600" title={L('Welcome Message', 'স্বাগতম মেসেজ')} desc={L('Welcome popup after login', 'লগইনের পর স্বাগতম পপআপ')}>
           <Toggle label={L('Welcome Message', 'স্বাগতম মেসেজ')} checked={userPreferences.welcomeMessage !== false} onChange={(v) => updateUserPreferences({ welcomeMessage: v })} />
         </Row>
             ) },
             { id: 'prayer', sections: ['dashboard','profile'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Moon className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-600 to-violet-700" title={L('Prayer Time Notification', 'নামাজের সময় নোটিফিকেশন')} desc={L('10 minutes before each prayer: popup + sound in any section, bell notification, and the dashboard panda says it too (Jumuah on Friday)', 'প্রতিটা নামাজের ১০ মিনিট আগে: যেকোনো সেকশনে পপআপ + সাউন্ড, বেল নোটিফিকেশন, ড্যাশবোর্ডে পান্ডাও বলবে (শুক্রবার জুমা)')}>
+        <Row anchor="prayer" className="animate-tab-fade" isDark={isDark} icon={<Moon className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-600 to-violet-700" title={L('Prayer Time Notification', 'নামাজের সময় নোটিফিকেশন')} desc={L('10 minutes before each prayer: popup + sound in any section, bell notification, and the dashboard panda says it too (Jumma on Friday)', 'প্রতিটা নামাজের ১০ মিনিট আগে: যেকোনো সেকশনে পপআপ + সাউন্ড, বেল নোটিফিকেশন, ড্যাশবোর্ডে পান্ডাও বলবে (শুক্রবার জুমা)')}>
           <Toggle label={L('Prayer Time Notification', 'নামাজের সময় নোটিফিকেশন')} checked={userPreferences.prayerNotification !== false} onChange={(v) => updateUserPreferences({ prayerNotification: v })} />
         </Row>
             ) },
             { id: 'work', sections: ['dashboard','loan_accounts','denomination_segregation','cash_transfer','supporting','courier_section'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Briefcase className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-pink-600" title={L('Work Reminder', 'কাজের সময় রিমাইন্ডার')} desc={L('30 minutes before office end, reminds about pending work', 'অফিস শেষের ৩০ মিনিট আগে পেন্ডিং কাজের কথা মনে করিয়ে দেবে')}>
+        <Row anchor="work-reminder" className="animate-tab-fade" isDark={isDark} icon={<Briefcase className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-pink-600" title={L('Work Reminder', 'কাজের সময় রিমাইন্ডার')} desc={L('30 minutes before office end, reminds about pending work', 'অফিস শেষের ৩০ মিনিট আগে পেন্ডিং কাজের কথা মনে করিয়ে দেবে')}>
           <Toggle label={L('Work Reminder', 'কাজের সময় রিমাইন্ডার')} checked={userPreferences.workReminder !== false} onChange={(v) => updateUserPreferences({ workReminder: v })} />
         </Row>
             ) },
             { id: 'daily', sections: ['dashboard','loan_accounts','denomination_segregation','cash_transfer','supporting','courier_section'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-orange-500 to-amber-600" title={L('Daily Cutoff Reminder', 'দৈনিক কাটঅফ রিমাইন্ডার')} desc={L('At office end time, reminder to complete the daily outlet batch', 'অফিস শেষের সময়ে দৈনিক আউটলেট ব্যাচ শেষ করার রিমাইন্ডার')}>
+        <Row anchor="daily-cutoff" className="animate-tab-fade" isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-orange-500 to-amber-600" title={L('Daily Cutoff Reminder', 'দৈনিক কাটঅফ রিমাইন্ডার')} desc={L('At office end time, reminder to complete the daily outlet batch', 'অফিস শেষের সময়ে দৈনিক আউটলেট ব্যাচ শেষ করার রিমাইন্ডার')}>
           <Toggle label={L('Daily Cutoff Reminder', 'দৈনিক কাটঅফ রিমাইন্ডার')} checked={userPreferences.dailyReminder !== false} onChange={(v) => updateUserPreferences({ dailyReminder: v })} />
         </Row>
             ) },
             { id: 'sunday', sections: ['courier_section'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Truck className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0CA6A0] to-teal-600" title={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} desc={L('Saturday 6:00 PM reminder to arrange files for Sunday courier', 'শনিবার সন্ধ্যা ৬টায় রবিবারের কুরিয়ারের ফাইল গুছিয়ে রাখার রিমাইন্ডার')}>
+        <Row anchor="sunday-courier" className="animate-tab-fade" isDark={isDark} icon={<Truck className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0CA6A0] to-teal-600" title={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} desc={L('Saturday 6:00 PM reminder to arrange files for Sunday courier', 'শনিবার সন্ধ্যা ৬টায় রবিবারের কুরিয়ারের ফাইল গুছিয়ে রাখার রিমাইন্ডার')}>
           <Toggle label={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} checked={userPreferences.sundayCourierReminder !== false} onChange={(v) => updateUserPreferences({ sundayCourierReminder: v })} />
         </Row>
             ) },
             { id: 'courierPending', sections: ['courier_section'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-red-500 to-rose-600" title={L('Courier Pending Warning', 'কুরিয়ার পেন্ডিং সতর্কতা')} desc={L(`Notify when a courier file stays pending this long (now: ${userPreferences.courierPendingWarningDays || 6} days)`, `কুরিয়ার ফাইল এতদিন পেন্ডিং থাকলে নোটিফিকেশন আসবে (এখন: ${userPreferences.courierPendingWarningDays || 6} দিন)`)}>
+        <Row anchor="courier-warning" className="animate-tab-fade" isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-red-500 to-rose-600" title={L('Courier Pending Warning', 'কুরিয়ার পেন্ডিং সতর্কতা')} desc={L(`Notify when a courier file stays pending this long (now: ${userPreferences.courierPendingWarningDays || 6} days)`, `কুরিয়ার ফাইল এতদিন পেন্ডিং থাকলে নোটিফিকেশন আসবে (এখন: ${userPreferences.courierPendingWarningDays || 6} দিন)`)}>
           <ChoicePills isDark={isDark} label={L('Courier Pending Warning', 'কুরিয়ার পেন্ডিং সতর্কতা')} value={String(userPreferences.courierPendingWarningDays || 6)} onChange={(v) => updateUserPreferences({ courierPendingWarningDays: Number(v) })} options={[{ value: '3', label: L('3 days', '৩ দিন') }, { value: '5', label: L('5 days', '৫ দিন') }, { value: '6', label: L('6 days', '৬ দিন') }, { value: '7', label: L('7 days', '৭ দিন') }]} />
         </Row>
             ) },
             { id: 'sms', sections: ['cheque_cards'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Smartphone className="h-5 w-5" />} tint="bg-gradient-to-br from-green-500 to-emerald-600" title={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} desc={L('Customer SMS confirmation on cheque/card delivery', 'চেক/কার্ড ডেলিভারিতে গ্রাহককে এসএমএস নিশ্চিতকরণ')}>
+        <Row anchor="sms" className="animate-tab-fade" isDark={isDark} icon={<Smartphone className="h-5 w-5" />} tint="bg-gradient-to-br from-green-500 to-emerald-600" title={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} desc={L('Customer SMS confirmation on cheque/card delivery', 'চেক/কার্ড ডেলিভারিতে গ্রাহককে এসএমএস নিশ্চিতকরণ')}>
           <Toggle label={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} checked={userPreferences.smsAlerts} onChange={(v) => updateUserPreferences({ smsAlerts: v })} />
         </Row>
             ) },
             { id: 'email', sections: ['cheque_cards','loan_accounts','cash_transfer','supporting','courier_section','profile'], node: (
-        <Row className="animate-tab-fade" isDark={isDark} icon={<Mail className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-500 to-violet-600" title={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} desc={L('Important outlet notices by email', 'গুরুত্বপূর্ণ আউটলেট নোটিস ইমেইলে')}>
+        <Row anchor="email" className="animate-tab-fade" isDark={isDark} icon={<Mail className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-500 to-violet-600" title={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} desc={L('Important outlet notices by email', 'গুরুত্বপূর্ণ আউটলেট নোটিস ইমেইলে')}>
           <Toggle label={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} checked={userPreferences.emailNotifications} onChange={(v) => updateUserPreferences({ emailNotifications: v })} />
         </Row>
             ) },
@@ -1144,23 +1261,23 @@ export const UserSettingsView: React.FC = () => {
       </Section>
 
       {/* Dashboard, panda & work time */}
-      <Section isDark={isDark} icon={<LayoutDashboard className="h-4.5 w-4.5" />} title={L('Dashboard, Panda & Work Time', 'ড্যাশবোর্ড, পান্ডা ও কাজের সময়')} desc={L('Panda visits and your office end time', 'পান্ডার আসা ও অফিস শেষের সময়')}>
-        <Row isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} desc={L('Panda visits beside the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারের পাশে পান্ডার আসা')}>
+      <Section anchor="dashboard" isDark={isDark} icon={<LayoutDashboard className="h-4.5 w-4.5" />} title={L('Dashboard, Panda & Work Time', 'ড্যাশবোর্ড, পান্ডা ও কাজের সময়')} desc={L('Panda visits and your office end time', 'পান্ডার আসা ও অফিস শেষের সময়')}>
+        <Row anchor="calendar-panda" isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} desc={L('Panda visits beside the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারের পাশে পান্ডার আসা')}>
           <Toggle label={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} checked={userPreferences.pandaEnabled !== false} onChange={(v) => updateUserPreferences({ pandaEnabled: v })} />
         </Row>
-        <Row isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-cyan-600" title={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} desc={L('Short messages the panda says while leaning', 'হেলান দিয়ে পান্ডার ছোট ছোট কথা')}>
+        <Row anchor="panda-speech" isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-cyan-600" title={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} desc={L('Short messages the panda says while leaning', 'হেলান দিয়ে পান্ডার ছোট ছোট কথা')}>
           <Toggle label={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} disabled={userPreferences.pandaEnabled === false} checked={userPreferences.pandaSpeech !== false} onChange={(v) => updateUserPreferences({ pandaSpeech: v })} />
         </Row>
-        <Row isDark={isDark} icon={<Timer className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-green-600" title={L('Panda Visit Interval', 'পান্ডা কতক্ষণ পরপর আসবে')} desc={L('How often the panda visits the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারে পান্ডা কতক্ষণ পরপর আসবে')}>
+        <Row anchor="panda-interval" isDark={isDark} icon={<Timer className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-green-600" title={L('Panda Visit Interval', 'পান্ডা কতক্ষণ পরপর আসবে')} desc={L('How often the panda visits the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারে পান্ডা কতক্ষণ পরপর আসবে')}>
           <ChoicePills isDark={isDark} label={L('Panda Visit Interval', 'পান্ডা কতক্ষণ পরপর আসবে')} value={String(userPreferences.pandaIntervalSeconds || 30)} onChange={(v) => updateUserPreferences({ pandaIntervalSeconds: Number(v) })} options={[{ value: '30', label: L('30 sec', '৩০ সেকেন্ড') }, { value: '60', label: L('1 min', '১ মিনিট') }, { value: '120', label: L('2 min', '২ মিনিট') }]} />
         </Row>
-        <Row isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} desc={L('Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে')}>
+        <Row anchor="card-rotate" isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} desc={L('Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে')}>
           <Toggle label={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} checked={userPreferences.cardAutoRotate !== false} onChange={(v) => updateUserPreferences({ cardAutoRotate: v })} />
         </Row>
-        <Row isDark={isDark} icon={<Clock3 className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Office End Time', 'অফিস শেষের সময়')} desc={L('Panda lines and work reminders follow this time', 'পান্ডার কথা ও কাজের রিমাইন্ডার এই সময় অনুযায়ী হবে')}>
+        <Row anchor="office-end" isDark={isDark} icon={<Clock3 className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Office End Time', 'অফিস শেষের সময়')} desc={L('Panda lines and work reminders follow this time', 'পান্ডার কথা ও কাজের রিমাইন্ডার এই সময় অনুযায়ী হবে')}>
           <ChoicePills isDark={isDark} label={L('Office End Time', 'অফিস শেষের সময়')} value={userPreferences.officeEndTime || '17:00'} onChange={(v) => updateUserPreferences({ officeEndTime: v })} options={[{ value: '16:30', label: L('4:30 PM', 'বিকাল ৪:৩০') }, { value: '17:00', label: L('5:00 PM', 'বিকাল ৫:০০') }, { value: '17:30', label: L('5:30 PM', 'বিকাল ৫:৩০') }, { value: '18:00', label: L('6:00 PM', 'সন্ধ্যা ৬:০০') }]} />
         </Row>
-        <Row isDark={isDark} icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L(`Next login opens: ${startSection.en}`, `পরের লগইনে খুলবে: ${startSection.bn}`)}>
+        <Row anchor="section-after-login" isDark={isDark} icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L(`Next login opens: ${startSection.en}`, `পরের লগইনে খুলবে: ${startSection.bn}`)}>
           <SectionSelectMenu
             options={sections}
             value={startSection.id}
@@ -1174,14 +1291,14 @@ export const UserSettingsView: React.FC = () => {
       </Section>
 
       {/* Data & refresh */}
-      <Section isDark={isDark} icon={<RefreshCw className="h-4.5 w-4.5" />} title={L('Data & Refresh', 'ডাটা ও রিফ্রেশ')} desc={L('Keep your data fresh automatically', 'ডাটা নিজে নিজে হালনাগাদ থাকবে')}>
-        <Row isDark={isDark} icon={<RefreshCw className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-emerald-600" title={L('Auto Refresh', 'অটো রিফ্রেশ')} desc={L('Data refreshes by itself after this interval', 'এই সময় পরপর ডাটা নিজে রিফ্রেশ হবে')}>
+      <Section anchor="data" isDark={isDark} icon={<RefreshCw className="h-4.5 w-4.5" />} title={L('Data & Refresh', 'ডাটা ও রিফ্রেশ')} desc={L('Keep your data fresh automatically', 'ডাটা নিজে নিজে হালনাগাদ থাকবে')}>
+        <Row anchor="auto-refresh" isDark={isDark} icon={<RefreshCw className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-emerald-600" title={L('Auto Refresh', 'অটো রিফ্রেশ')} desc={L('Data refreshes by itself after this interval', 'এই সময় পরপর ডাটা নিজে রিফ্রেশ হবে')}>
           <ChoicePills isDark={isDark} label={L('Auto Refresh', 'অটো রিফ্রেশ')} value={String(userPreferences.autoRefreshMinutes || 0)} onChange={(v) => updateUserPreferences({ autoRefreshMinutes: Number(v) })} options={[{ value: '0', label: L('Off', 'বন্ধ') }, { value: '1', label: L('1 min', '১ মিনিট') }, { value: '5', label: L('5 min', '৫ মিনিট') }, { value: '10', label: L('10 min', '১০ মিনিট') }, { value: '15', label: L('15 min', '১৫ মিনিট') }]} />
         </Row>
       </Section>
 
       {/* Scope + reset */}
-      <div className={`flex items-start gap-3 rounded-[24px] border p-5 ${card}`}>
+      <div id="pref-reset" data-pref-anchor="reset" className={`flex scroll-mt-[196px] items-start gap-3 rounded-[24px] border p-5 transition-all duration-500 ${card}`}>
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-teal-600" />
         <div className="min-w-0 flex-1">
           <strong className="block text-[13px] font-bold">{L('Restricted User Scope', 'ইউজার অপারেশনাল স্কোপ')}</strong>

@@ -1236,8 +1236,8 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
 
       if (prefs.prayerNotification !== false) {
         const prayers: Array<[number, string, string]> = [
-          [300, 'Fajr', 'ফজর'], [795, weekday === 5 ? 'Jumuah' : 'Dhuhr', weekday === 5 ? 'জুমা' : 'যোহর'],
-          [975, 'Asr', 'আসর'], [1080, 'Maghrib', 'মাগরিব'], [1185, 'Isha', 'এশা'],
+          [300, 'Fajar', 'ফজর'], [795, weekday === 5 ? 'Jumma' : 'Johor', weekday === 5 ? 'জুমা' : 'যোহর'],
+          [975, 'Asar', 'আসর'], [1080, 'Magrib', 'মাগরিব'], [1185, 'Esha', 'এশা'],
         ];
         prayers.forEach(([t, en, bn], i) => {
           if (minutes !== t - 10 || fired(`prayer-${dateKey}-${i}`)) return;
