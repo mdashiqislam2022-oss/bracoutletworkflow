@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { defaultUserPreferences } from '../../lib/userPreferences';
-import type { SoundChoice, SoundKey } from '../../types';
+import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey } from '../../types';
 import { playSoundPreset } from '../../lib/soundEngine';
 import { playLoginSuccessSound } from '../../lib/loginSound';
 import { playToastSound } from '../../lib/toastSound';
 import { playNotificationSound } from '../../lib/courierAlerts';
 import { playCardSwipeSound } from '../../lib/cardSwipeSound';
-import { playPandaSound } from '../../lib/pandaSound';
+import { playPandaSound, previewPandaSound } from '../../lib/pandaSound';
 import {
   Settings, ShieldAlert, Globe, Bell, Volume2, Smartphone, Sun, Moon,
   Palette, Sparkles, LayoutDashboard, RotateCcw, Check, MessageSquare,
@@ -111,15 +111,51 @@ const SOUND_CHOICE_LABELS: Array<{ value: SoundChoice; en: string; bn: string }>
   { value: 'welcome', en: 'Welcome Home', bn: 'স্বাগতম হোম' },
 ];
 
+const PANDA_SOUND_LABELS: Array<{ value: PandaSoundChoice; en: string; bn: string }> = [
+  { value: 'default', en: 'Default (per part)', bn: 'ডিফল্ট (অংশ অনুযায়ী)' },
+  { value: 'squeak', en: 'Toy Squeak', bn: 'খেলনা স্কুইক' },
+  { value: 'eep', en: 'Tiny Eep', bn: 'ছোট্ট ইপ' },
+  { value: 'giggle', en: 'Giggle', bn: 'খিলখিল হাসি' },
+  { value: 'boing', en: 'Boing', bn: 'বোইং' },
+  { value: 'bubble', en: 'Bubble Pop', bn: 'বাবল পপ' },
+  { value: 'purr', en: 'Happy Purr', bn: 'খুশির গরগর' },
+  { value: 'chirp', en: 'Happy Chirp', bn: 'খুশির চিরপ' },
+  { value: 'mew', en: 'Baby Mew', bn: 'বেবি মিউ' },
+  { value: 'hiccup', en: 'Cute Hiccup', bn: 'মিষ্টি হেঁচকি' },
+  { value: 'snore', en: 'Sleepy Snore', bn: 'ঘুমের নাক ডাকা' },
+  { value: 'yawn', en: 'Big Yawn', bn: 'বড় হাই' },
+  { value: 'nom', en: 'Nom Nom', bn: 'নম নম খাওয়া' },
+  { value: 'trill', en: 'Joyful Trill', bn: 'আনন্দের ট্রিল' },
+  { value: 'surprise', en: 'Surprise', bn: 'অবাক' },
+  { value: 'tickle', en: 'Tickle', bn: 'সুড়সুড়ি' },
+  { value: 'bounce', en: 'Bounce', bn: 'লাফ' },
+  { value: 'sneeze', en: 'Tiny Sneeze', bn: 'ছোট্ট হাঁচি' },
+  { value: 'kiss', en: 'Kiss Mwah', bn: 'চুমু মুয়াহ' },
+  { value: 'pawtap', en: 'Paw Tap', bn: 'থাবার টোকা' },
+];
+
+const PANDA_PART_LABELS: Array<{ part: PandaPart; en: string; bn: string; den: string; dbn: string; tint: string }> = [
+  { part: 'head', en: 'Head', bn: 'মাথা', den: 'Touching the top of the head', dbn: 'মাথার উপরে ছুঁলে', tint: 'bg-gradient-to-br from-slate-700 to-slate-900' },
+  { part: 'ears', en: 'Ears', bn: 'কান', den: 'Touching either ear', dbn: 'কানে ছুঁলে', tint: 'bg-gradient-to-br from-violet-500 to-purple-700' },
+  { part: 'cheek', en: 'Cheeks & Nose', bn: 'গাল ও নাক', den: 'Touching the middle of the face', dbn: 'মুখের মাঝখানে ছুঁলে', tint: 'bg-gradient-to-br from-rose-400 to-pink-600' },
+  { part: 'belly', en: 'Belly', bn: 'পেট', den: 'Touching the belly (grumpy panda)', dbn: 'পেটে ছুঁলে (রাগী পান্ডা)', tint: 'bg-gradient-to-br from-amber-500 to-orange-600' },
+  { part: 'armL', en: 'Left Arm', bn: 'বাম হাত', den: 'Touching the left arm/paw', dbn: 'বাম হাতে ছুঁলে', tint: 'bg-gradient-to-br from-cyan-500 to-sky-600' },
+  { part: 'armR', en: 'Right Arm', bn: 'ডান হাত', den: 'Touching the right arm/paw', dbn: 'ডান হাতে ছুঁলে', tint: 'bg-gradient-to-br from-teal-500 to-emerald-600' },
+  { part: 'footL', en: 'Left Foot', bn: 'বাম পা', den: 'Touching the left foot', dbn: 'বাম পায়ে ছুঁলে', tint: 'bg-gradient-to-br from-indigo-500 to-violet-600' },
+  { part: 'footR', en: 'Right Foot', bn: 'ডান পা', den: 'Touching the right foot', dbn: 'ডান পায়ে ছুঁলে', tint: 'bg-gradient-to-br from-fuchsia-500 to-purple-600' },
+];
+
 const SoundChoiceMenu: React.FC<{
-  value: SoundChoice;
-  onChange: (v: SoundChoice) => void;
-  onPreview: (v: SoundChoice) => void;
+  options: Array<{ value: string; en: string; bn: string }>;
+  value: string;
+  displayLabel?: string;
+  onChange: (v: string) => void;
+  onPreview: (v: string) => void;
   isDark: boolean;
   isBn: boolean;
   disabled?: boolean;
   label: string;
-}> = ({ value, onChange, onPreview, isDark, isBn, disabled, label }) => {
+}> = ({ options, value, displayLabel, onChange, onPreview, isDark, isBn, disabled, label }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -132,7 +168,7 @@ const SoundChoiceMenu: React.FC<{
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, [open]);
-  const current = SOUND_CHOICE_LABELS.find((c) => c.value === value) || SOUND_CHOICE_LABELS[0];
+  const current = options.find((c) => c.value === value) || options[0];
   return (
     <div ref={ref} className="relative shrink-0">
       <button
@@ -145,12 +181,12 @@ const SoundChoiceMenu: React.FC<{
         className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-3 pr-2 text-[11px] font-extrabold shadow-sm transition-all ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:-translate-y-px hover:shadow'} ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
       >
         <Music className="h-3.5 w-3.5 text-teal-600" />
-        {isBn ? current.bn : current.en}
+        {displayLabel || (isBn ? current.bn : current.en)}
         <ChevronDown className={`h-3.5 w-3.5 text-teal-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div role="listbox" aria-label={label} className={`animate-tab-fade absolute right-0 top-[calc(100%+6px)] z-50 max-h-[340px] w-[232px] overflow-y-auto rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
-          {SOUND_CHOICE_LABELS.map((choice) => {
+          {options.map((choice) => {
             const active = choice.value === value;
             const name = isBn ? choice.bn : choice.en;
             return (
@@ -193,6 +229,7 @@ export const UserSettingsView: React.FC = () => {
   const isBn = userPreferences.language === 'bn';
   const [confirmReset, setConfirmReset] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
+  const [pandaPartsOpen, setPandaPartsOpen] = useState(false);
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
@@ -466,7 +503,6 @@ export const UserSettingsView: React.FC = () => {
           { key: 'toast' as SoundKey, en: 'Toast Popup Sound', bn: 'টোস্ট পপআপ সাউন্ড', den: 'Pop sound with success/info/error messages', dbn: 'সফল/তথ্য/এরর মেসেজের পপ সাউন্ড', tint: 'bg-gradient-to-br from-cyan-500 to-sky-600', icon: <MessageSquare className="h-5 w-5" /> },
           { key: 'notification' as SoundKey, en: 'Notification Sound', bn: 'নোটিফিকেশন সাউন্ড', den: 'Bell chime for courier, prayer and reminders', dbn: 'কুরিয়ার, নামাজ ও রিমাইন্ডারের ঘণ্টার শব্দ', tint: 'bg-gradient-to-br from-amber-500 to-orange-600', icon: <Bell className="h-5 w-5" /> },
           { key: 'cardSwipe' as SoundKey, en: 'Bank Card Swipe Sound', bn: 'ব্যাংক কার্ড সোয়াইপ সাউন্ড', den: 'Whoosh when swiping dashboard bank cards', dbn: 'ড্যাশবোর্ডের ব্যাংক কার্ড সোয়াইপের শব্দ', tint: 'bg-gradient-to-br from-fuchsia-500 to-purple-600', icon: <Layers className="h-5 w-5" /> },
-          { key: 'panda' as SoundKey, en: 'Panda Touch Sound', bn: 'পান্ডা ছোঁয়ার সাউন্ড', den: 'Cute squeaks when touching the login panda', dbn: 'লগইন পান্ডাকে ছুঁলে মিষ্টি শব্দ', tint: 'bg-gradient-to-br from-slate-700 to-slate-900', icon: <PawPrint className="h-5 w-5" /> },
         ]).map((row) => {
           const setting = userPreferences.sounds?.[row.key] || { enabled: true, choice: 'default' as SoundChoice };
           const setSound = (patch: Partial<{ enabled: boolean; choice: SoundChoice }>) => {
@@ -487,7 +523,7 @@ export const UserSettingsView: React.FC = () => {
           return (
             <Row key={row.key} isDark={isDark} icon={row.icon} tint={row.tint} title={L(row.en, row.bn)} desc={L(row.den, row.dbn)}>
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <SoundChoiceMenu isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for ${row.en}`, `${row.bn}-এর সাউন্ড বেছে নিন`)} value={setting.choice} onChange={(choice) => setSound({ choice })} onPreview={previewChoice} />
+                <SoundChoiceMenu options={SOUND_CHOICE_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for ${row.en}`, `${row.bn}-এর সাউন্ড বেছে নিন`)} value={setting.choice} onChange={(choice) => setSound({ choice: choice as SoundChoice })} onPreview={(choice) => previewChoice(choice as SoundChoice)} />
                 <button type="button" onClick={preview} aria-label={L(`Play ${row.en}`, `${row.bn} বাজিয়ে শুনুন`)} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
                   <Play className="h-3.5 w-3.5" />
                 </button>
@@ -496,6 +532,66 @@ export const UserSettingsView: React.FC = () => {
             </Row>
           );
         })}
+        {/* Panda touch: panda sound list + a separate sound per body part */}
+        {(() => {
+          const setting = userPreferences.sounds?.panda || { enabled: true, choice: 'default' as SoundChoice };
+          const partSounds: Record<PandaPart, PandaSoundChoice> = { ...defaultUserPreferences.pandaPartSounds, ...userPreferences.pandaPartSounds };
+          const values = PANDA_PART_LABELS.map(({ part }) => partSounds[part]);
+          const common = values.every((v) => v === values[0]) ? values[0] : null;
+          const setAllParts = (choice: PandaSoundChoice) => updateUserPreferences({
+            pandaPartSounds: Object.fromEntries(PANDA_PART_LABELS.map(({ part }) => [part, choice])) as Record<PandaPart, PandaSoundChoice>,
+          });
+          const setPart = (part: PandaPart, choice: PandaSoundChoice) => updateUserPreferences({
+            pandaPartSounds: { ...partSounds, [part]: choice },
+          });
+          const playBtn = (onClick: () => void, label: string) => (
+            <button type="button" onClick={onClick} aria-label={label} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
+              <Play className="h-3.5 w-3.5" />
+            </button>
+          );
+          return (
+            <>
+              <Row isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড')} desc={L('Cute panda sounds when touching the login panda — pick one for all parts, or set each body part below', 'লগইন পান্ডাকে ছুঁলে মিষ্টি পান্ডা সাউন্ড — সব অংশের জন্য একটা বেছে নিন, অথবা নিচে প্রতিটা অংশের আলাদা সাউন্ড দিন')}>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                  <SoundChoiceMenu options={PANDA_SOUND_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L('Choose panda sound for all parts', 'সব অংশের জন্য পান্ডা সাউন্ড বেছে নিন')} value={common || 'default'} displayLabel={common ? undefined : L('Mixed (per part)', 'মিশ্র (অংশ অনুযায়ী)')} onChange={(choice) => setAllParts(choice as PandaSoundChoice)} onPreview={(choice) => previewPandaSound(choice as PandaSoundChoice, 'head')} />
+                  {playBtn(() => previewPandaSound(common || partSounds.head, 'head'), L('Play Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড বাজিয়ে শুনুন'))}
+                  <Toggle label={L('Panda Touch Sound', 'পান্ডা ছোঁয়ার সাউন্ড')} disabled={!userPreferences.soundEffects} checked={setting.enabled} onChange={(v) => updateUserPreferences({ sounds: { ...defaultUserPreferences.sounds, ...userPreferences.sounds, panda: { ...setting, enabled: v } } })} />
+                </div>
+              </Row>
+              <div className="px-3 pb-3">
+                <button type="button" aria-expanded={pandaPartsOpen} onClick={() => setPandaPartsOpen((v) => !v)} className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}>
+                  <span className="flex items-center gap-2.5">
+                    <PawPrint className="h-4 w-4 text-teal-600" />
+                    <span>
+                      <span className="block text-xs font-extrabold">{L('Sound per body part', 'শরীরের অংশ অনুযায়ী সাউন্ড')}</span>
+                      <span className={`block text-[11px] ${sub}`}>{L('Head, ears, cheeks, belly, arms and feet — each part its own sound', 'মাথা, কান, গাল, পেট, হাত ও পা — প্রতিটা অংশের আলাদা সাউন্ড')}</span>
+                    </span>
+                  </span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-teal-600 transition-transform duration-300 ${pandaPartsOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {pandaPartsOpen && (
+                  <div className="animate-tab-fade mt-3 grid gap-2 sm:grid-cols-2">
+                    {PANDA_PART_LABELS.map((item) => (
+                      <div key={item.part} className={`flex items-center justify-between gap-3 rounded-2xl border p-3 ${isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md ${item.tint}`}><PawPrint className="h-4 w-4" /></div>
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-extrabold leading-tight">{L(item.en, item.bn)}</h4>
+                            <p className={`mt-0.5 text-[11px] leading-snug ${sub}`}>{L(item.den, item.dbn)}</p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <SoundChoiceMenu options={PANDA_SOUND_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for panda ${item.en}`, `পান্ডার ${item.bn}-এর সাউন্ড বেছে নিন`)} value={partSounds[item.part]} onChange={(choice) => setPart(item.part, choice as PandaSoundChoice)} onPreview={(choice) => previewPandaSound(choice as PandaSoundChoice, item.part)} />
+                          {playBtn(() => previewPandaSound(partSounds[item.part], item.part), L(`Play panda ${item.en} sound`, `পান্ডার ${item.bn}-এর সাউন্ড বাজিয়ে শুনুন`))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          );
+        })()}
       </Section>
 
       {/* Notifications & reminders */}

@@ -352,13 +352,15 @@ const PandaPasswordToggle: React.FC<{
       : fx < 0.24 ? 'armL'
       : fx > 0.76 ? 'armR'
       : 'belly';
+    // Sound part is finer than the visual reaction zone: ears (top
+    // corners) and cheeks/nose (centre of the face) have their own
+    // sounds, set per part in Preferences → Panda Touch Sound.
+    const soundPart =
+      zone === 'head' && fy < 0.22 && (fx < 0.3 || fx > 0.7) ? 'ears' as const
+      : zone === 'head' && fy > 0.34 && fx > 0.34 && fx < 0.66 ? 'cheek' as const
+      : zone;
     // Cute squeak per body part (both login + hanging panda; click covers touch).
-    playPandaSound(
-      zone === 'belly' ? 'belly'
-      : zone === 'head' ? 'head'
-      : zone === 'footL' || zone === 'footR' ? 'foot'
-      : 'arm',
-    );
+    playPandaSound(soundPart);
     if (!reduceMotion) {
       setReaction((prev) => ({ zone, n: (prev?.n ?? 0) + 1 }));
       window.clearTimeout(reactionTimer.current);

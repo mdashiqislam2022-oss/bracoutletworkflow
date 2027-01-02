@@ -317,6 +317,10 @@ export interface AuditLog {
 export type SoundKey = 'login' | 'toast' | 'notification' | 'cardSwipe' | 'panda';
 export type SoundChoice = 'default' | 'chime' | 'bell' | 'pop' | 'soft' | 'whoosh' | 'sunrise' | 'crystal' | 'harp' | 'piano' | 'marimba' | 'sparkle' | 'ocean' | 'forest' | 'royal' | 'dream' | 'morning' | 'golden' | 'silver' | 'welcome';
 export interface SoundSetting { enabled: boolean; choice: SoundChoice; }
+/** Login panda body parts that can each have their own touch sound. */
+export type PandaPart = 'head' | 'ears' | 'cheek' | 'belly' | 'armL' | 'armR' | 'footL' | 'footR';
+/** Cute panda touch sounds (Preferences → Sound → Panda Touch Sound). */
+export type PandaSoundChoice = 'default' | 'squeak' | 'eep' | 'giggle' | 'boing' | 'bubble' | 'purr' | 'chirp' | 'mew' | 'hiccup' | 'snore' | 'yawn' | 'nom' | 'trill' | 'surprise' | 'tickle' | 'bounce' | 'sneeze' | 'kiss' | 'pawtap';
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system';
@@ -345,6 +349,7 @@ export interface UserPreferences {
   officeEndTime: string; // 'HH:MM'
   sundayCourierReminder: boolean;
   sounds: Record<SoundKey, SoundSetting>;
+  pandaPartSounds: Record<PandaPart, PandaSoundChoice>;
 }
 
 export interface PortalGovernanceSettings {
