@@ -574,7 +574,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       }).catch((err) => console.warn('Refresh error:', err));
     }
     showToast({
-      message: L('Dashboard and live metric cache refreshed from Supabase!', 'ড্যাশবোর্ড ও লাইভ মেট্রিক ক্যাশ Supabase থেকে রিফ্রেশ হয়েছে!'),
+      message: L('Refreshed!', 'রিফ্রেশ হয়েছে!'),
       type: 'success'
     });
   };
