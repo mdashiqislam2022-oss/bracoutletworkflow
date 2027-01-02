@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { defaultUserPreferences, fontFamilyFor } from '../../lib/userPreferences';
+import { defaultUserPreferences, ensureFontLoaded, fontCategoryOf, fontFamilyFor, fontNameFor, fontStyleFor, FONT_CATEGORIES, type FontCategoryId } from '../../lib/userPreferences';
 import type { FontChoice, FontSizeChoice, FontTarget, PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice } from '../../types';
 import { playSoundPreset } from '../../lib/soundEngine';
 import { playLoginSuccessSound } from '../../lib/loginSound';
@@ -157,21 +157,6 @@ const SWIPE_SOUND_LABELS: Array<{ value: SwipeSoundChoice; en: string; bn: strin
   { value: 'magic', en: 'Magic Sweep', bn: 'ম্যাজিক সুইপ' },
 ];
 
-const FONT_LABELS: Array<{ value: FontChoice; en: string; bn: string; sample: string }> = [
-  { value: 'default', en: 'Default', bn: 'ডিফল্ট', sample: 'Aa Outlet Workflow' },
-  { value: 'jakarta', en: 'Plus Jakarta Sans', bn: 'প্লাস জাকার্তা', sample: 'Aa Outlet Workflow' },
-  { value: 'manrope', en: 'Manrope', bn: 'ম্যানরোপ', sample: 'Aa Outlet Workflow' },
-  { value: 'sora', en: 'Sora', bn: 'সোরা', sample: 'Aa Outlet Workflow' },
-  { value: 'poppins', en: 'Poppins', bn: 'পপিনস', sample: 'Aa Outlet Workflow' },
-  { value: 'inter', en: 'Inter', bn: 'ইন্টার', sample: 'Aa Outlet Workflow' },
-  { value: 'dmSans', en: 'DM Sans', bn: 'ডিএম স্যান্স', sample: 'Aa Outlet Workflow' },
-  { value: 'workSans', en: 'Work Sans', bn: 'ওয়ার্ক স্যান্স', sample: 'Aa Outlet Workflow' },
-  { value: 'nunito', en: 'Nunito Sans', bn: 'নুনিতো', sample: 'Aa Outlet Workflow' },
-  { value: 'lora', en: 'Lora (Elegant)', bn: 'লোরা (মার্জিত)', sample: 'Aa Outlet Workflow' },
-  { value: 'hindSiliguri', en: 'Hind Siliguri', bn: 'হিন্দ শিলিগুড়ি', sample: 'আউটলেট ওয়ার্কফ্লো Aa' },
-  { value: 'notoBengali', en: 'Noto Sans Bengali', bn: 'নোটো বাংলা', sample: 'আউটলেট ওয়ার্কফ্লো Aa' },
-  { value: 'balooDa', en: 'Baloo Da 2', bn: 'বালু দা ২', sample: 'আউটলেট ওয়ার্কফ্লো Aa' },
-];
 
 const PANDA_PART_LABELS: Array<{ part: PandaPart; en: string; bn: string; den: string; dbn: string; tint: string }> = [
   { part: 'head', en: 'Head', bn: 'মাথা', den: 'Touching the top of the head', dbn: 'মাথার উপরে ছুঁলে', tint: 'bg-gradient-to-br from-slate-700 to-slate-900' },
@@ -348,6 +333,95 @@ const SectionSelectMenu: React.FC<{
   );
 };
 
+// Font style dropdown: categories (30 styles each) + list. Selecting only
+// updates the draft — the preview below shows it before Save applies it.
+// Module-level so preference changes never remount/scroll-jump the page.
+const FontStyleMenu: React.FC<{
+  value: FontChoice;
+  onChange: (v: FontChoice) => void;
+  isDark: boolean;
+  isBn: boolean;
+  label: string;
+}> = ({ value, onChange, isDark, isBn, label }) => {
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState<FontCategoryId>(() => fontCategoryOf(value));
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    setCategory(fontCategoryOf(value));
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const activeCategory = FONT_CATEGORIES.find((c) => c.id === category) || FONT_CATEGORIES[0];
+  const pick = (choice: FontChoice) => { ensureFontLoaded(choice); onChange(choice); setOpen(false); };
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((v) => !v)}
+        className={`flex cursor-pointer items-center gap-2 rounded-2xl border py-2 pl-3 pr-2.5 text-xs font-extrabold shadow-sm transition-all duration-300 hover:-translate-y-px hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
+      >
+        <Type className="h-4 w-4 text-teal-600" />
+        <span className="max-w-[170px] truncate" style={{ fontFamily: fontFamilyFor(value) || undefined, fontStyle: fontStyleFor(value) }}>{fontNameFor(value)}</span>
+        <ChevronDown className={`h-4 w-4 text-teal-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div role="listbox" aria-label={label} className={`animate-tab-fade absolute right-0 top-[calc(100%+8px)] z-50 w-[330px] max-w-[88vw] rounded-2xl border p-2 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
+          <button
+            type="button" role="option" aria-selected={value === 'default'}
+            onClick={() => pick('default')}
+            className={`mb-2 flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition-all ${value === 'default' ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
+          >
+            <Type className="h-3.5 w-3.5 shrink-0" />
+            <span className="flex-1">{isBn ? 'ডিফল্ট (সাইটের ফন্ট)' : 'Default (site font)'}</span>
+            {value === 'default' && <Check className="h-3.5 w-3.5 shrink-0" />}
+          </button>
+          <div className={`mb-2 grid grid-cols-4 gap-1 rounded-xl p-1 ${isDark ? 'bg-white/5' : 'bg-[#F4FAF8]'}`} role="tablist" aria-label={isBn ? 'ফন্টের ধরন' : 'Font category'}>
+            {FONT_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id} type="button" role="tab" aria-selected={category === cat.id}
+                onClick={() => setCategory(cat.id)}
+                className={`cursor-pointer rounded-lg px-1 py-1.5 text-[10px] font-extrabold leading-tight transition-all ${category === cat.id ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+              >
+                {isBn ? cat.bn : cat.en}
+                <span className="block text-[9px] font-bold opacity-75">{cat.fonts.length} {isBn ? 'টি' : 'styles'}</span>
+              </button>
+            ))}
+          </div>
+          <div className="max-h-[300px] overflow-y-auto pr-0.5">
+            {activeCategory.fonts.map((font) => {
+              const active = font.id === value;
+              return (
+                <button
+                  key={font.id} type="button" role="option" aria-selected={active}
+                  onClick={() => pick(font.id)}
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
+                >
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold ${active ? 'bg-white/20 text-white' : isDark ? 'bg-white/10 text-teal-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>Aa</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-bold">{font.name}</span>
+                    <span className={`block text-[10px] font-semibold ${active ? 'text-teal-100' : isDark ? 'text-slate-500' : 'text-slate-400'}`}>{isBn ? activeCategory.bn : activeCategory.en}</span>
+                  </span>
+                  {active && <Check className="h-4 w-4 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const UserSettingsView: React.FC = () => {
   const { userPreferences, updateUserPreferences, isSectionEnabledForMe, changeCurrentUserPin } = useApp();
   const isDark = userPreferences.theme === 'dark';
@@ -361,6 +435,7 @@ export const UserSettingsView: React.FC = () => {
   const [pinSaving, setPinSaving] = useState(false);
   const [notifSection, setNotifSection] = useState('all');
   const [fontTarget, setFontTarget] = useState<FontTarget>('dashboard');
+  const [fontDraft, setFontDraft] = useState<{ target: FontTarget; choice: FontChoice; size: FontSizeChoice } | null>(null);
   const L = (en: string, bn: string) => (isBn ? bn : en);
 
   const card = isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900';
@@ -505,62 +580,75 @@ export const UserSettingsView: React.FC = () => {
               <Row isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]" title={L('Choose Section / Area', 'সেকশন / জায়গা বেছে নিন')} desc={current.group === 'special'
                 ? L(`Customizing: ${current.en} (special area)`, `কাস্টমাইজ হচ্ছে: ${current.bn} (বিশেষ জায়গা)`)
                 : L(`Customizing: ${current.en} section only`, `কাস্টমাইজ হচ্ছে: শুধু ${current.bn} সেকশন`)}>
-                <SectionSelectMenu options={fontTargets} value={fontTarget} onChange={(id) => setFontTarget(id as FontTarget)} isDark={isDark} isBn={isBn} label={L('Choose section for font settings', 'ফন্ট সেটিংসের সেকশন বেছে নিন')} />
+                <SectionSelectMenu options={fontTargets} value={fontTarget} onChange={(id) => { setFontTarget(id as FontTarget); setFontDraft(null); }} isDark={isDark} isBn={isBn} label={L('Choose section for font settings', 'ফন্ট সেটিংসের সেকশন বেছে নিন')} />
               </Row>
-              <div key={fontTarget} className="animate-tab-fade px-3 py-3">
-                <p className={`mb-2 text-[11px] font-extrabold uppercase tracking-wider ${sub}`}>{L('Font Style', 'ফন্ট স্টাইল')}</p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {FONT_LABELS.map((font) => {
-                    const active = setting.choice === font.value;
-                    return (
-                      <button
-                        key={font.value}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setFont({ choice: font.value })}
-                        className={`relative cursor-pointer rounded-2xl border p-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-[#0F766E] bg-gradient-to-br from-[#F0FAF7] to-white shadow-md shadow-teal-900/10 ring-2 ring-[#0F766E]/40' : isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}
-                      >
-                        <span className="block truncate text-[15px] font-bold leading-snug" style={{ fontFamily: fontFamilyFor(font.value) || undefined }}>{font.sample}</span>
-                        <span className={`mt-1 block truncate text-[11px] font-extrabold ${active ? 'text-[#0B5E52]' : sub}`}>{L(font.en, font.bn)}</span>
-                        {active && (
-                          <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F766E] text-white shadow">
-                            <Check className="h-3 w-3" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className={`mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}>
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold" style={{ fontFamily: fontFamilyFor(setting.choice) || undefined }}>
-                      {L(`Preview — ${current.en}`, `প্রিভিউ — ${current.bn}`)}
-                    </p>
-                    <p className={`text-[11px] ${sub}`} style={{ fontFamily: fontFamilyFor(setting.choice) || undefined }}>
-                      {L('The quick brown fox jumps over the lazy dog. আউটলেট ওয়ার্কফ্লো ১২৩', 'আউটলেট ওয়ার্কফ্লো — সুন্দর ফন্টে লেখা ১২৩৪৫')}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <ChoicePills isDark={isDark} label={L('Font Size', 'ফন্ট সাইজ')} value={setting.size} onChange={(v) => setFont({ size: v as FontSizeChoice })} options={[{ value: 'small', label: L('Small', 'ছোট') }, { value: 'medium', label: L('Medium', 'মাঝারি') }, { value: 'large', label: L('Large', 'বড়') }]} />
-                    {(setting.choice !== 'default' || setting.size !== 'medium') && (
-                      <button type="button" onClick={() => setFont({ choice: 'default', size: 'medium' })} className={`flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
-                        <RotateCcw className="h-3 w-3" />
-                        {L('Reset this', 'এটা রিসেট')}
-                      </button>
+              {(() => {
+                const draft = fontDraft && fontDraft.target === fontTarget ? fontDraft : { target: fontTarget, choice: setting.choice, size: setting.size };
+                const dirty = draft.choice !== setting.choice || draft.size !== setting.size;
+                const setDraft = (patch: Partial<{ choice: FontChoice; size: FontSizeChoice }>) =>
+                  setFontDraft({ target: fontTarget, choice: draft.choice, size: draft.size, ...patch });
+                const draftStyle: React.CSSProperties = {
+                  fontFamily: fontFamilyFor(draft.choice) || undefined,
+                  fontStyle: fontStyleFor(draft.choice),
+                  fontSize: draft.size === 'small' ? '13px' : draft.size === 'large' ? '17px' : '15px',
+                };
+                return (
+                  <div key={fontTarget} className="animate-tab-fade px-3 py-3">
+                    <Row isDark={isDark} icon={<Type className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-700" title={L('Font Style', 'ফন্ট স্টাইল')} desc={L('Pick from the list — preview first, then save', 'লিস্ট থেকে বেছে নিন — আগে প্রিভিউ দেখুন, তারপর সেভ করুন')}>
+                      <FontStyleMenu value={draft.choice} onChange={(choice) => setDraft({ choice })} isDark={isDark} isBn={isBn} label={L('Choose font style', 'ফন্ট স্টাইল বেছে নিন')} />
+                    </Row>
+                    <div className={`mt-2 rounded-2xl border px-4 py-4 ${isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className={`text-[11px] font-extrabold uppercase tracking-wider ${sub}`}>
+                          {L(`Preview — ${current.en}`, `প্রিভিউ — ${current.bn}`)}
+                          <span className="ml-2 normal-case tracking-normal text-[#0B5E52] dark:text-teal-300">{fontNameFor(draft.choice)}</span>
+                        </p>
+                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${dirty ? 'bg-amber-100 text-amber-700' : isDark ? 'bg-white/10 text-teal-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                          {dirty ? L('Not saved yet', 'এখনো সেভ হয়নি') : L('Saved', 'সেভ করা আছে')}
+                        </span>
+                      </div>
+                      <p className="mt-2 font-bold leading-snug" style={draftStyle}>Aa Outlet Workflow — The quick brown fox 123</p>
+                      <p lang="bn" className="mt-1 leading-relaxed" style={draftStyle}>আউটলেট ওয়ার্কফ্লো — বাংলা লেখার নমুনা ১২৩৪৫</p>
+                      <p className={`mt-2 text-[11px] ${sub}`}>
+                        {L(`Currently saved: ${fontNameFor(setting.choice)}`, `বর্তমানে সেভ করা: ${fontNameFor(setting.choice)}`)}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <ChoicePills isDark={isDark} label={L('Font Size', 'ফন্ট সাইজ')} value={draft.size} onChange={(v) => setDraft({ size: v as FontSizeChoice })} options={[{ value: 'small', label: L('Small', 'ছোট') }, { value: 'medium', label: L('Medium', 'মাঝারি') }, { value: 'large', label: L('Large', 'বড়') }]} />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" onClick={() => setDraft({ choice: 'default', size: 'medium' })} className={`flex cursor-pointer items-center gap-1 rounded-full border px-3 py-2 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
+                            <RotateCcw className="h-3 w-3" />
+                            {L('Reset', 'রিসেট')}
+                          </button>
+                          {dirty && (
+                            <button type="button" onClick={() => setFontDraft(null)} className={`cursor-pointer rounded-full border px-3.5 py-2 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
+                              {L('Cancel', 'বাতিল')}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={!dirty}
+                            onClick={() => { setFont({ choice: draft.choice, size: draft.size }); setFontDraft(null); }}
+                            className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-extrabold text-white shadow transition-all ${dirty ? 'cursor-pointer bg-gradient-to-r from-[#0B5E52] to-[#0F766E] hover:-translate-y-px hover:shadow-md' : 'cursor-not-allowed bg-slate-300 opacity-60 dark:bg-slate-600'}`}
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            {L('Save Font', 'ফন্ট সেভ করুন')}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    {customized.length > 0 && (
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        <span className={`text-[11px] font-extrabold ${sub}`}>{L('Customized:', 'কাস্টমাইজ করা:')}</span>
+                        {customized.map((t) => (
+                          <button key={t.id} type="button" onClick={() => { setFontTarget(t.id); setFontDraft(null); }} className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-extrabold transition-all hover:-translate-y-px ${t.id === fontTarget ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'bg-white/10 text-slate-200' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                            {L(t.en, t.bn)}
+                          </button>
+                        ))}
+                      </div>
                     )}
                   </div>
-                </div>
-                {customized.length > 0 && (
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span className={`text-[11px] font-extrabold ${sub}`}>{L('Customized:', 'কাস্টমাইজ করা:')}</span>
-                    {customized.map((t) => (
-                      <button key={t.id} type="button" onClick={() => setFontTarget(t.id)} className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-extrabold transition-all hover:-translate-y-px ${t.id === fontTarget ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'bg-white/10 text-slate-200' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
-                        {L(t.en, t.bn)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+                );
+              })()}
             </>
           );
         })()}

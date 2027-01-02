@@ -32,7 +32,7 @@ import { MailModal } from './MailModal';
 import { NotificationModal } from './NotificationModal';
 import { LogoutConfirmModal } from './LogoutConfirmModal';
 import { fetchCourierAlerts, playNotificationSound, loadCourierAlertStates, courierAlertKey } from '../../lib/courierAlerts';
-import { fontFamilyFor, fontZoomFor } from '../../lib/userPreferences';
+import { fontFamilyFor, fontStyleFor, fontZoomFor } from '../../lib/userPreferences';
 
 export const Header: React.FC = () => {
   const {
@@ -342,6 +342,7 @@ export const Header: React.FC = () => {
                   className={`text-xs font-bold truncate ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}
                   style={{
                     fontFamily: fontFamilyFor(userPreferences.fontSettings?.profileName?.choice) || undefined,
+                    fontStyle: fontStyleFor(userPreferences.fontSettings?.profileName?.choice),
                     fontSize: `${12 * fontZoomFor(userPreferences.fontSettings?.profileName?.size)}px`,
                   }}
                 >
