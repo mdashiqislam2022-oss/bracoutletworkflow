@@ -20,6 +20,14 @@
   }
 }
 
+/* Preferences → Font Settings: a chosen font applies only inside its
+   scoped area (one section / sidebar / profile name), never site-wide.
+   Monospace (account numbers, PINs) keeps its own font. */
+.pref-font-scope,
+.pref-font-scope *:not(.font-mono):not(code):not(pre) {
+  font-family: var(--pref-font-family) !important;
+}
+
 /* Custom aesthetic minimalist scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

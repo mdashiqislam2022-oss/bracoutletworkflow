@@ -1,4 +1,4 @@
-import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice, UserPreferences } from '../types';
+import type { FontChoice, FontSetting, FontSizeChoice, FontTarget, PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice, UserPreferences } from '../types';
 import { isUserSection } from '../utils/sectionAccess';
 
 /** Persisted user site preferences (Preferences section).
@@ -47,12 +47,58 @@ export const defaultUserPreferences: UserPreferences = {
     armL: 'default', armR: 'default', footL: 'default', footR: 'default',
   },
   cardSwipeSound: 'default',
+  courierPendingWarningDays: 6,
+  fontSettings: {
+    dashboard: { choice: 'default', size: 'medium' },
+    cheque_cards: { choice: 'default', size: 'medium' },
+    courier_section: { choice: 'default', size: 'medium' },
+    note_rule: { choice: 'default', size: 'medium' },
+    profile: { choice: 'default', size: 'medium' },
+    settings: { choice: 'default', size: 'medium' },
+    sidebar: { choice: 'default', size: 'medium' },
+    profileName: { choice: 'default', size: 'medium' },
+  },
 };
 
 export const PANDA_PARTS: PandaPart[] = ['head', 'ears', 'cheek', 'belly', 'armL', 'armR', 'footL', 'footR'];
 export const PANDA_SOUND_CHOICES: PandaSoundChoice[] = ['default', 'squeak', 'eep', 'giggle', 'boing', 'bubble', 'purr', 'chirp', 'mew', 'hiccup', 'snore', 'yawn', 'nom', 'trill', 'surprise', 'tickle', 'bounce', 'sneeze', 'kiss', 'pawtap'];
 
 export const SWIPE_SOUND_CHOICES: SwipeSoundChoice[] = ['default', 'silk', 'velvet', 'paper', 'plastic', 'breeze', 'wind', 'swift', 'slow', 'double', 'reverse', 'feather', 'glass', 'satin', 'deep', 'flick', 'flip', 'shuffle', 'premium', 'magic'];
+export const FONT_TARGETS: FontTarget[] = ['dashboard', 'cheque_cards', 'courier_section', 'note_rule', 'profile', 'settings', 'sidebar', 'profileName'];
+export const FONT_CHOICES: FontChoice[] = ['default', 'jakarta', 'manrope', 'sora', 'poppins', 'inter', 'dmSans', 'workSans', 'nunito', 'lora', 'hindSiliguri', 'notoBengali', 'balooDa'];
+const FONT_FAMILIES: Record<FontChoice, string> = {
+  default: '',
+  jakarta: "'Plus Jakarta Sans', 'Hind Siliguri', sans-serif",
+  manrope: "'Manrope', 'Hind Siliguri', sans-serif",
+  sora: "'Sora', 'Hind Siliguri', sans-serif",
+  poppins: "'Poppins', 'Hind Siliguri', sans-serif",
+  inter: "'Inter', 'Hind Siliguri', sans-serif",
+  dmSans: "'DM Sans', 'Hind Siliguri', sans-serif",
+  workSans: "'Work Sans', 'Hind Siliguri', sans-serif",
+  nunito: "'Nunito Sans', 'Hind Siliguri', sans-serif",
+  lora: "'Lora', 'Hind Siliguri', serif",
+  hindSiliguri: "'Hind Siliguri', sans-serif",
+  notoBengali: "'Noto Sans Bengali', sans-serif",
+  balooDa: "'Baloo Da 2', 'Hind Siliguri', sans-serif",
+};
+/** CSS font-family for a choice ('' = site default). */
+export const fontFamilyFor = (choice?: FontChoice): string => FONT_FAMILIES[choice || 'default'] || '';
+/** Gentle scale for a font-size choice (applied as zoom on the scoped area). */
+export const fontZoomFor = (size?: FontSizeChoice): number => (size === 'small' ? 0.94 : size === 'large' ? 1.07 : 1);
+export const defaultFontSetting = (): FontSetting => ({ choice: 'default', size: 'medium' });
+/** Props to scope a chosen font/size to one area only. */
+export function fontScope(setting?: FontSetting): { className: string; style: Record<string, string | number> } {
+  const family = fontFamilyFor(setting?.choice);
+  const zoom = fontZoomFor(setting?.size);
+  return {
+    className: family ? 'pref-font-scope' : '',
+    style: {
+      ...(family ? { '--pref-font-family': family } : {}),
+      ...(zoom !== 1 ? { zoom } : {}),
+    },
+  };
+}
+
 const SOUND_KEYS: SoundKey[] = ['login', 'toast', 'notification', 'cardSwipe', 'panda'];
 const SOUND_CHOICES: SoundChoice[] = ['default', 'chime', 'bell', 'pop', 'soft', 'whoosh', 'sunrise', 'crystal', 'harp', 'piano', 'marimba', 'sparkle', 'ocean', 'forest', 'royal', 'dream', 'morning', 'golden', 'silver', 'welcome'];
 const oneOf = (value: unknown, allowed: number[], fallback: number) =>
@@ -61,7 +107,7 @@ const oneOf = (value: unknown, allowed: number[], fallback: number) =>
 export function loadUserPreferences(): UserPreferences {
   try {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
-    if (!raw) return { ...defaultUserPreferences, sounds: { ...defaultUserPreferences.sounds }, pandaPartSounds: { ...defaultUserPreferences.pandaPartSounds } };
+    if (!raw) return { ...defaultUserPreferences, sounds: { ...defaultUserPreferences.sounds }, pandaPartSounds: { ...defaultUserPreferences.pandaPartSounds }, fontSettings: { ...defaultUserPreferences.fontSettings } };
     const parsed = JSON.parse(raw) as Partial<UserPreferences>;
     const sounds = { ...defaultUserPreferences.sounds };
     for (const key of SOUND_KEYS) {
@@ -85,6 +131,14 @@ export function loadUserPreferences(): UserPreferences {
       pandaIntervalSeconds: oneOf(parsed.pandaIntervalSeconds, [30, 60, 120], 30),
       toastDurationSeconds: oneOf(parsed.toastDurationSeconds, [2, 4, 6, 8], 4),
       officeEndTime: typeof parsed.officeEndTime === 'string' && /^\d{2}:\d{2}$/.test(parsed.officeEndTime) ? parsed.officeEndTime : '17:00',
+      courierPendingWarningDays: oneOf(parsed.courierPendingWarningDays, [3, 5, 6, 7], 6),
+      fontSettings: Object.fromEntries(FONT_TARGETS.map((target) => {
+        const saved = (parsed.fontSettings as any)?.[target];
+        return [target, {
+          choice: FONT_CHOICES.includes(saved?.choice) ? saved.choice : 'default',
+          size: ['small', 'medium', 'large'].includes(saved?.size) ? saved.size : 'medium',
+        }];
+      })) as Record<FontTarget, FontSetting>,
       sounds,
       cardSwipeSound: SWIPE_SOUND_CHOICES.includes((parsed as any).cardSwipeSound) ? (parsed as any).cardSwipeSound : 'default',
       pandaPartSounds: Object.fromEntries(PANDA_PARTS.map((part) => {
@@ -93,7 +147,7 @@ export function loadUserPreferences(): UserPreferences {
       })) as Record<PandaPart, PandaSoundChoice>,
     };
   } catch {
-    return { ...defaultUserPreferences, sounds: { ...defaultUserPreferences.sounds }, pandaPartSounds: { ...defaultUserPreferences.pandaPartSounds } };
+    return { ...defaultUserPreferences, sounds: { ...defaultUserPreferences.sounds }, pandaPartSounds: { ...defaultUserPreferences.pandaPartSounds }, fontSettings: { ...defaultUserPreferences.fontSettings } };
   }
 }
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { defaultUserPreferences } from '../../lib/userPreferences';
-import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice } from '../../types';
+import { defaultUserPreferences, fontFamilyFor } from '../../lib/userPreferences';
+import type { FontChoice, FontSizeChoice, FontTarget, PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice } from '../../types';
 import { playSoundPreset } from '../../lib/soundEngine';
 import { playLoginSuccessSound } from '../../lib/loginSound';
 import { playToastSound } from '../../lib/toastSound';
@@ -14,7 +14,7 @@ import {
   AlarmClock, Mail, Layers, PawPrint, Home, ChevronDown, Lock,
   CreditCard, Landmark, Calculator, ArrowRightLeft, HandCoins, Truck,
   StickyNote, UserCircle, ShieldCheck, KeyRound, Timer, PanelLeft,
-  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3,
+  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3, Type, PanelLeftClose,
 } from 'lucide-react';
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
@@ -155,6 +155,22 @@ const SWIPE_SOUND_LABELS: Array<{ value: SwipeSoundChoice; en: string; bn: strin
   { value: 'shuffle', en: 'Card Shuffle', bn: 'কার্ড শাফল' },
   { value: 'premium', en: 'Premium Glide', bn: 'প্রিমিয়াম গ্লাইড' },
   { value: 'magic', en: 'Magic Sweep', bn: 'ম্যাজিক সুইপ' },
+];
+
+const FONT_LABELS: Array<{ value: FontChoice; en: string; bn: string; sample: string }> = [
+  { value: 'default', en: 'Default', bn: 'ডিফল্ট', sample: 'Aa Outlet Workflow' },
+  { value: 'jakarta', en: 'Plus Jakarta Sans', bn: 'প্লাস জাকার্তা', sample: 'Aa Outlet Workflow' },
+  { value: 'manrope', en: 'Manrope', bn: 'ম্যানরোপ', sample: 'Aa Outlet Workflow' },
+  { value: 'sora', en: 'Sora', bn: 'সোরা', sample: 'Aa Outlet Workflow' },
+  { value: 'poppins', en: 'Poppins', bn: 'পপিনস', sample: 'Aa Outlet Workflow' },
+  { value: 'inter', en: 'Inter', bn: 'ইন্টার', sample: 'Aa Outlet Workflow' },
+  { value: 'dmSans', en: 'DM Sans', bn: 'ডিএম স্যান্স', sample: 'Aa Outlet Workflow' },
+  { value: 'workSans', en: 'Work Sans', bn: 'ওয়ার্ক স্যান্স', sample: 'Aa Outlet Workflow' },
+  { value: 'nunito', en: 'Nunito Sans', bn: 'নুনিতো', sample: 'Aa Outlet Workflow' },
+  { value: 'lora', en: 'Lora (Elegant)', bn: 'লোরা (মার্জিত)', sample: 'Aa Outlet Workflow' },
+  { value: 'hindSiliguri', en: 'Hind Siliguri', bn: 'হিন্দ শিলিগুড়ি', sample: 'আউটলেট ওয়ার্কফ্লো Aa' },
+  { value: 'notoBengali', en: 'Noto Sans Bengali', bn: 'নোটো বাংলা', sample: 'আউটলেট ওয়ার্কফ্লো Aa' },
+  { value: 'balooDa', en: 'Baloo Da 2', bn: 'বালু দা ২', sample: 'আউটলেট ওয়ার্কফ্লো Aa' },
 ];
 
 const PANDA_PART_LABELS: Array<{ part: PandaPart; en: string; bn: string; den: string; dbn: string; tint: string }> = [
@@ -344,6 +360,7 @@ export const UserSettingsView: React.FC = () => {
   const [pinError, setPinError] = useState<string | null>(null);
   const [pinSaving, setPinSaving] = useState(false);
   const [notifSection, setNotifSection] = useState('all');
+  const [fontTarget, setFontTarget] = useState<FontTarget>('dashboard');
   const L = (en: string, bn: string) => (isBn ? bn : en);
 
   const card = isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900';
@@ -458,6 +475,95 @@ export const UserSettingsView: React.FC = () => {
         <Row isDark={isDark} icon={<EyeOff className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-600 to-slate-800" title={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} desc={L('Lists show 01712•••678 instead of the full number', 'তালিকায় পুরো নম্বরের বদলে 01712•••678 দেখাবে')}>
           <Toggle label={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} checked={userPreferences.hideMobileMiddle === true} onChange={(v) => updateUserPreferences({ hideMobileMiddle: v })} />
         </Row>
+      </Section>
+
+
+      {/* Font settings: per-section / sidebar / profile-name, never whole site */}
+      <Section isDark={isDark} icon={<Type className="h-4.5 w-4.5" />} title={L('Font Settings', 'ফন্ট সেটিংস')} desc={L('Choose a section or area, then pick its font style and size — only that part changes', 'সেকশন বা জায়গা বেছে তার ফন্ট স্টাইল ও সাইজ ঠিক করুন — শুধু ঐ অংশটাই বদলাবে')}>
+        {(() => {
+          const fontTargets: Array<{ id: FontTarget; en: string; bn: string; icon: React.ElementType; tint: string; group: 'section' | 'special' }> = [
+            { id: 'dashboard', en: 'Dashboard', bn: 'ড্যাশবোর্ড', icon: LayoutDashboard, tint: 'from-[#0F766E] to-[#0B5E52]', group: 'section' },
+            { id: 'cheque_cards', en: 'Cheque & Debit Cards', bn: 'চেক ও ডেবিট কার্ড', icon: CreditCard, tint: 'from-[#0E7490] to-cyan-700', group: 'section' },
+            { id: 'courier_section', en: 'Courier Section', bn: 'কুরিয়ার সেকশন', icon: Truck, tint: 'from-[#0CA6A0] to-teal-600', group: 'section' },
+            { id: 'note_rule', en: 'Note & Rule', bn: 'নোট ও রুল', icon: StickyNote, tint: 'from-[#6B9E78] to-green-700', group: 'section' },
+            { id: 'profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserCircle, tint: 'from-[#147D8F] to-cyan-700', group: 'section' },
+            { id: 'settings', en: 'Preferences', bn: 'প্রেফারেন্স', icon: Settings, tint: 'from-slate-500 to-slate-700', group: 'section' },
+            { id: 'sidebar', en: 'Sidebar / Toggle Bar', bn: 'সাইডবার / টগল বার', icon: PanelLeftClose, tint: 'from-[#0E4A45] to-[#0F766E]', group: 'special' },
+            { id: 'profileName', en: 'Profile Name (Top Right)', bn: 'প্রোফাইল নাম (উপরে ডানদিকে)', icon: UserCircle, tint: 'from-violet-500 to-purple-700', group: 'special' },
+          ];
+          const current = fontTargets.find((t) => t.id === fontTarget) || fontTargets[0];
+          const setting = userPreferences.fontSettings?.[fontTarget] || { choice: 'default' as FontChoice, size: 'medium' as FontSizeChoice };
+          const setFont = (patch: Partial<{ choice: FontChoice; size: FontSizeChoice }>) => updateUserPreferences({
+            fontSettings: { ...defaultUserPreferences.fontSettings, ...userPreferences.fontSettings, [fontTarget]: { ...setting, ...patch } },
+          });
+          const customized = fontTargets.filter((t) => {
+            const fs = userPreferences.fontSettings?.[t.id];
+            return fs && (fs.choice !== 'default' || fs.size !== 'medium');
+          });
+          return (
+            <>
+              <Row isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]" title={L('Choose Section / Area', 'সেকশন / জায়গা বেছে নিন')} desc={current.group === 'special'
+                ? L(`Customizing: ${current.en} (special area)`, `কাস্টমাইজ হচ্ছে: ${current.bn} (বিশেষ জায়গা)`)
+                : L(`Customizing: ${current.en} section only`, `কাস্টমাইজ হচ্ছে: শুধু ${current.bn} সেকশন`)}>
+                <SectionSelectMenu options={fontTargets} value={fontTarget} onChange={(id) => setFontTarget(id as FontTarget)} isDark={isDark} isBn={isBn} label={L('Choose section for font settings', 'ফন্ট সেটিংসের সেকশন বেছে নিন')} />
+              </Row>
+              <div key={fontTarget} className="animate-tab-fade px-3 py-3">
+                <p className={`mb-2 text-[11px] font-extrabold uppercase tracking-wider ${sub}`}>{L('Font Style', 'ফন্ট স্টাইল')}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {FONT_LABELS.map((font) => {
+                    const active = setting.choice === font.value;
+                    return (
+                      <button
+                        key={font.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setFont({ choice: font.value })}
+                        className={`relative cursor-pointer rounded-2xl border p-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-[#0F766E] bg-gradient-to-br from-[#F0FAF7] to-white shadow-md shadow-teal-900/10 ring-2 ring-[#0F766E]/40' : isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}
+                      >
+                        <span className="block truncate text-[15px] font-bold leading-snug" style={{ fontFamily: fontFamilyFor(font.value) || undefined }}>{font.sample}</span>
+                        <span className={`mt-1 block truncate text-[11px] font-extrabold ${active ? 'text-[#0B5E52]' : sub}`}>{L(font.en, font.bn)}</span>
+                        {active && (
+                          <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F766E] text-white shadow">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className={`mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${isDark ? 'border-white/10 bg-white/[0.03]' : 'border-[#E3EFEA] bg-[#FBFDFC]'}`}>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold" style={{ fontFamily: fontFamilyFor(setting.choice) || undefined }}>
+                      {L(`Preview — ${current.en}`, `প্রিভিউ — ${current.bn}`)}
+                    </p>
+                    <p className={`text-[11px] ${sub}`} style={{ fontFamily: fontFamilyFor(setting.choice) || undefined }}>
+                      {L('The quick brown fox jumps over the lazy dog. আউটলেট ওয়ার্কফ্লো ১২৩', 'আউটলেট ওয়ার্কফ্লো — সুন্দর ফন্টে লেখা ১২৩৪৫')}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <ChoicePills isDark={isDark} label={L('Font Size', 'ফন্ট সাইজ')} value={setting.size} onChange={(v) => setFont({ size: v as FontSizeChoice })} options={[{ value: 'small', label: L('Small', 'ছোট') }, { value: 'medium', label: L('Medium', 'মাঝারি') }, { value: 'large', label: L('Large', 'বড়') }]} />
+                    {(setting.choice !== 'default' || setting.size !== 'medium') && (
+                      <button type="button" onClick={() => setFont({ choice: 'default', size: 'medium' })} className={`flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-extrabold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-600'}`}>
+                        <RotateCcw className="h-3 w-3" />
+                        {L('Reset this', 'এটা রিসেট')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {customized.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span className={`text-[11px] font-extrabold ${sub}`}>{L('Customized:', 'কাস্টমাইজ করা:')}</span>
+                    {customized.map((t) => (
+                      <button key={t.id} type="button" onClick={() => setFontTarget(t.id)} className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-extrabold transition-all hover:-translate-y-px ${t.id === fontTarget ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'bg-white/10 text-slate-200' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
+                        {L(t.en, t.bn)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          );
+        })()}
       </Section>
 
       {/* Security & session */}
@@ -676,6 +782,11 @@ export const UserSettingsView: React.FC = () => {
             { id: 'sunday', sections: ['courier_section'], node: (
         <Row className="animate-tab-fade" isDark={isDark} icon={<Truck className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0CA6A0] to-teal-600" title={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} desc={L('Saturday 6:00 PM reminder to arrange files for Sunday courier', 'শনিবার সন্ধ্যা ৬টায় রবিবারের কুরিয়ারের ফাইল গুছিয়ে রাখার রিমাইন্ডার')}>
           <Toggle label={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} checked={userPreferences.sundayCourierReminder !== false} onChange={(v) => updateUserPreferences({ sundayCourierReminder: v })} />
+        </Row>
+            ) },
+            { id: 'courierPending', sections: ['courier_section'], node: (
+        <Row className="animate-tab-fade" isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-red-500 to-rose-600" title={L('Courier Pending Warning', 'কুরিয়ার পেন্ডিং সতর্কতা')} desc={L(`Notify when a courier file stays pending this long (now: ${userPreferences.courierPendingWarningDays || 6} days)`, `কুরিয়ার ফাইল এতদিন পেন্ডিং থাকলে নোটিফিকেশন আসবে (এখন: ${userPreferences.courierPendingWarningDays || 6} দিন)`)}>
+          <ChoicePills isDark={isDark} label={L('Courier Pending Warning', 'কুরিয়ার পেন্ডিং সতর্কতা')} value={String(userPreferences.courierPendingWarningDays || 6)} onChange={(v) => updateUserPreferences({ courierPendingWarningDays: Number(v) })} options={[{ value: '3', label: L('3 days', '৩ দিন') }, { value: '5', label: L('5 days', '৫ দিন') }, { value: '6', label: L('6 days', '৬ দিন') }, { value: '7', label: L('7 days', '৭ দিন') }]} />
         </Row>
             ) },
             { id: 'sms', sections: ['cheque_cards'], node: (

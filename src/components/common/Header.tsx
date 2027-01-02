@@ -32,6 +32,7 @@ import { MailModal } from './MailModal';
 import { NotificationModal } from './NotificationModal';
 import { LogoutConfirmModal } from './LogoutConfirmModal';
 import { fetchCourierAlerts, playNotificationSound, loadCourierAlertStates, courierAlertKey } from '../../lib/courierAlerts';
+import { fontFamilyFor, fontZoomFor } from '../../lib/userPreferences';
 
 export const Header: React.FC = () => {
   const {
@@ -337,7 +338,13 @@ export const Header: React.FC = () => {
             >
               {/* Officer Details on Left of Avatar */}
               <div className="text-right hidden sm:block max-w-[170px]">
-                <div className={`text-xs font-bold truncate ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}>
+                <div
+                  className={`text-xs font-bold truncate ${isDark ? 'text-white' : 'text-[#0B3B39]'}`}
+                  style={{
+                    fontFamily: fontFamilyFor(userPreferences.fontSettings?.profileName?.choice) || undefined,
+                    fontSize: `${12 * fontZoomFor(userPreferences.fontSettings?.profileName?.size)}px`,
+                  }}
+                >
                   {displayName}
                 </div>
                 <div className={`text-[10px] font-medium truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { isSoundOn, playChosenSound } from './soundEngine';
+import { loadUserPreferences } from './userPreferences';
 
 export interface CourierAlert {
   id: string;
@@ -28,6 +29,9 @@ export async function fetchCourierAlerts(outletId?: string | null): Promise<Cour
   const { data, error } = await query;
   if (error || !data) return [];
   const today = new Date(`${todayStr()}T00:00:00`).getTime();
+  // Preferences → Notifications: warn after this many pending days
+  // (default 6, as before: near at 6, due at 7, overdue after 7).
+  const warningDays = loadUserPreferences().courierPendingWarningDays || 6;
   return data
     .map((r: any) => {
       const ageDays = Math.max(
@@ -41,11 +45,11 @@ export async function fetchCourierAlerts(outletId?: string | null): Promise<Cour
         mobileNumber: r.mobile_number,
         courierDate: r.courier_date,
         ageDays,
-        level: (ageDays > 7 ? 'OVERDUE' : ageDays === 7 ? 'DUE' : 'NEAR') as CourierAlert['level'],
+        level: (ageDays > warningDays + 1 ? 'OVERDUE' : ageDays === warningDays + 1 ? 'DUE' : 'NEAR') as CourierAlert['level'],
         isUrgent: !!r.is_urgent
       };
     })
-    .filter((a) => a.ageDays >= 6)
+    .filter((a) => a.ageDays >= warningDays)
     .sort((a, b) => Number(b.isUrgent) - Number(a.isUrgent) || b.ageDays - a.ageDays);
 }
 

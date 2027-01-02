@@ -31,6 +31,8 @@ import { DenominationSegregationAdmin } from './components/admin/DenominationSeg
 import { AddRulesView } from './components/admin/AddRulesView';
 import { SectionAccessManagement } from './components/admin/SectionAccessManagement';
 import { isSectionEnabled, firstEnabledSection } from './utils/sectionAccess';
+import { fontScope, FONT_TARGETS } from './lib/userPreferences';
+import type { FontTarget } from './types';
 
 const MainLayout: React.FC = () => {
    const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin, currentUser, sectionAccess } = useApp();
@@ -194,7 +196,11 @@ const MainLayout: React.FC = () => {
           <Header />
           <main className="flex-1 min-w-0">
             {authMode === 'USER' ? (
-              <div key={activeNavTab} className={sectionEnterClass}>
+              <div
+                key={activeNavTab}
+                className={`${sectionEnterClass} ${FONT_TARGETS.includes(activeNavTab as FontTarget) ? fontScope(userPreferences.fontSettings?.[activeNavTab as FontTarget]).className : ''}`}
+                style={(FONT_TARGETS.includes(activeNavTab as FontTarget) ? fontScope(userPreferences.fontSettings?.[activeNavTab as FontTarget]).style : undefined) as React.CSSProperties}
+              >
                 {renderActiveView()}
               </div>
             ) : (

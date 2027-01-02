@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { t } from '../../utils/translations';
 import { SupportModal } from './SupportModal';
+import { fontScope } from '../../lib/userPreferences';
 
 export const Sidebar: React.FC = () => {
     const {
@@ -180,9 +181,11 @@ export const Sidebar: React.FC = () => {
 
     const navItems = adminNav;
 
+  const sidebarFont = !isAdmin ? fontScope(userPreferences.fontSettings?.sidebar) : { className: '', style: {} };
   return (
     <aside
-      className={`${
+      style={sidebarFont.style as React.CSSProperties}
+      className={`${sidebarFont.className} ${
         isSidebarOpen ? 'w-48 sm:w-52 px-3' : 'w-14 sm:w-16 px-1.5'
       } shrink-0 flex flex-col justify-between py-4 select-none border rounded-[26px] transition-[width,padding] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-[width] overflow-x-hidden self-start sticky top-4 md:top-6 max-h-[calc(100vh-2rem)] md:max-h-[calc(100vh-3rem)] overflow-y-auto scrollbar-none z-20 ${
         isAdmin

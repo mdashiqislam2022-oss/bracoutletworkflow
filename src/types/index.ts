@@ -324,6 +324,13 @@ export type PandaSoundChoice = 'default' | 'squeak' | 'eep' | 'giggle' | 'boing'
 /** Swipe-related sounds (Preferences → Sound → Bank Card Swipe Sound). */
 export type SwipeSoundChoice = 'default' | 'silk' | 'velvet' | 'paper' | 'plastic' | 'breeze' | 'wind' | 'swift' | 'slow' | 'double' | 'reverse' | 'feather' | 'glass' | 'satin' | 'deep' | 'flick' | 'flip' | 'shuffle' | 'premium' | 'magic';
 
+/** Font choices (Preferences → Font Settings). */
+export type FontChoice = 'default' | 'jakarta' | 'manrope' | 'sora' | 'poppins' | 'inter' | 'dmSans' | 'workSans' | 'nunito' | 'lora' | 'hindSiliguri' | 'notoBengali' | 'balooDa';
+export type FontSizeChoice = 'small' | 'medium' | 'large';
+/** Places whose font can be customized separately (never the whole site at once). */
+export type FontTarget = 'dashboard' | 'cheque_cards' | 'courier_section' | 'note_rule' | 'profile' | 'settings' | 'sidebar' | 'profileName';
+export interface FontSetting { choice: FontChoice; size: FontSizeChoice; }
+
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system';
   language: 'en' | 'bn';
@@ -353,6 +360,8 @@ export interface UserPreferences {
   sounds: Record<SoundKey, SoundSetting>;
   pandaPartSounds: Record<PandaPart, PandaSoundChoice>;
   cardSwipeSound: SwipeSoundChoice;
+  courierPendingWarningDays: number; // pending this many days -> courier notification
+  fontSettings: Record<FontTarget, FontSetting>;
 }
 
 export interface PortalGovernanceSettings {
