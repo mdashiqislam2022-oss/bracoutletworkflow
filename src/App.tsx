@@ -66,7 +66,7 @@ const MainLayout: React.FC = () => {
     prevAuthModeRef.current = authMode;
     if (prev === 'NONE' && authMode !== 'NONE') {
       setPortalEntering(true);
-      const t = window.setTimeout(() => setPortalEntering(false), 1100);
+      const t = window.setTimeout(() => setPortalEntering(false), 1550);
       return () => window.clearTimeout(t);
     }
   }, [authMode]);
@@ -187,12 +187,38 @@ const MainLayout: React.FC = () => {
     }`}>
       <Toast />
 
-      {/* Login success sweep + check badge (visual only, never blocks clicks) */}
+      {/* Login entry: aurora glass doors part to reveal the portal
+          (visual only, never blocks clicks) */}
       {portalEntering && (
         <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden" aria-hidden="true">
-          <div className="animate-portal-sweep absolute inset-y-0 -left-1/3 w-2/3 bg-gradient-to-r from-transparent via-teal-300/25 to-transparent" />
-          <div className="animate-portal-badge absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#14B8A6] shadow-[0_18px_45px_rgba(15,118,110,0.45)] ring-4 ring-white/70">
-            <svg viewBox="0 0 24 24" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="animate-portal-check" d="M4 12.5l5 5L20 6.5" /></svg>
+          <div className="animate-portal-door-left absolute inset-y-0 left-0 w-1/2 bg-gradient-to-br from-[#04211E] via-[#065F56] to-[#0B3B36]">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_50%,rgba(45,212,191,0.35),transparent_55%)]" />
+            <div className="absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-transparent via-teal-200 to-transparent shadow-[0_0_24px_rgba(94,234,212,0.9)]" />
+          </div>
+          <div className="animate-portal-door-right absolute inset-y-0 right-0 w-1/2 bg-gradient-to-bl from-[#04211E] via-[#065F56] to-[#0B3B36]">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_50%,rgba(45,212,191,0.35),transparent_55%)]" />
+            <div className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-transparent via-teal-200 to-transparent shadow-[0_0_24px_rgba(94,234,212,0.9)]" />
+          </div>
+          {/* Expanding light rings from the centre seam */}
+          <div className="animate-portal-ring absolute left-1/2 top-1/2 h-40 w-40 rounded-full border-2 border-teal-200/70" />
+          <div className="animate-portal-ring-late absolute left-1/2 top-1/2 h-40 w-40 rounded-full border border-emerald-200/50" />
+          {/* Floating sparkles */}
+          {[
+            ['18%', '30%', '0s'], ['30%', '68%', '0.12s'], ['42%', '22%', '0.2s'],
+            ['58%', '76%', '0.08s'], ['70%', '28%', '0.18s'], ['82%', '62%', '0.05s'],
+            ['50%', '16%', '0.25s'], ['50%', '84%', '0.15s'],
+          ].map(([left, top, delay], i) => (
+            <span
+              key={i}
+              className="animate-portal-sparkle absolute h-1.5 w-1.5 rounded-full bg-teal-100 shadow-[0_0_10px_rgba(153,246,228,0.95)]"
+              style={{ left, top, animationDelay: delay }}
+            />
+          ))}
+          {/* Centre emblem */}
+          <div className="animate-portal-emblem absolute left-1/2 top-1/2 flex h-20 w-20 items-center justify-center rounded-[26px] bg-gradient-to-br from-[#14B8A6] to-[#0F766E] shadow-[0_24px_60px_rgba(15,118,110,0.55)] ring-1 ring-white/60">
+            <svg viewBox="0 0 24 24" className="h-10 w-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 21h18" /><path d="M5 18v-7M9.5 18v-7M14.5 18v-7M19 18v-7" /><path d="M12 3 3 8h18L12 3z" />
+            </svg>
           </div>
         </div>
       )}
