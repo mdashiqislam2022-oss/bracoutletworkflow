@@ -618,7 +618,7 @@ export const UserSettingsView: React.FC = () => {
 
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 pb-4">
+    <div className="mx-auto max-w-4xl space-y-5 pb-28">
       {/* Hero */}
       <div data-font-area="settings-hero" className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0E4A45] via-[#0B5E52] to-[#0F766E] p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#2DD4BF]/20 blur-2xl" />
@@ -647,11 +647,13 @@ export const UserSettingsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Sticky settings search: stays under the header while scrolling,
-          in normal flow so it never overlaps the cards. */}
-      <div className="sticky top-[112px] z-30">
-        <div className={`relative rounded-[20px] border p-2 shadow-lg backdrop-blur-md transition-all ${searchFocused ? 'ring-2 ring-[#0F766E]/60' : ''} ${isDark ? 'border-[#1E3A37] bg-[#14261F]/95 shadow-black/30' : 'border-[#DDE7E2] bg-white/95 shadow-teal-950/10'}`}>
-          <div className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 ${isDark ? 'bg-white/[0.04]' : 'bg-[#F4FAF8]'}`}>
+      {/* Floating settings search: sits at the lower-middle of the screen
+          while scrolling (not at the top), with a blurred transparent
+          background so the content behind it stays partly readable while
+          the bar itself remains clearly visible. */}
+      <div className="fixed bottom-6 left-1/2 z-40 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2">
+        <div className={`relative rounded-[22px] border p-2 shadow-2xl backdrop-blur-[10px] backdrop-saturate-150 transition-all ${searchFocused ? 'ring-2 ring-[#0F766E]/70' : ''} ${isDark ? 'border-teal-300/25 bg-[#14261F]/55 shadow-black/40' : 'border-white/60 bg-white/55 shadow-teal-950/20 ring-1 ring-[#0F766E]/25'}`}>
+          <div className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 ${isDark ? 'bg-white/[0.06]' : 'bg-white/35'}`}>
             <Search className="h-4.5 w-4.5 shrink-0 text-[#0F766E]" />
             <input
               type="text"
@@ -667,7 +669,7 @@ export const UserSettingsView: React.FC = () => {
               }}
               placeholder={L('Search settings… e.g. prayer, sound, font', 'সেটিংস খুঁজুন… যেমন নামাজ, সাউন্ড, ফন্ট')}
               aria-label={L('Search settings', 'সেটিংস খুঁজুন')}
-              className={`w-full min-w-0 bg-transparent text-[13px] font-bold outline-none ${isDark ? 'text-white placeholder:text-slate-500' : 'text-slate-900 placeholder:text-slate-400'}`}
+              className={`w-full min-w-0 bg-transparent text-[13px] font-bold outline-none ${isDark ? 'text-white placeholder:text-slate-300' : 'text-slate-900 placeholder:text-slate-600'}`}
             />
             {searchQuery && (
               <button type="button" aria-label={L('Clear search', 'সার্চ মুছুন')} onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchQuery('')} className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all hover:scale-105 ${isDark ? 'bg-white/10 text-slate-300' : 'bg-[#E6F2EE] text-[#0B5E52]'}`}>
@@ -676,7 +678,7 @@ export const UserSettingsView: React.FC = () => {
             )}
           </div>
           {searchFocused && query && (
-            <div className={`animate-tab-fade absolute inset-x-0 top-[calc(100%+8px)] overflow-hidden rounded-[20px] border shadow-2xl ${isDark ? 'border-[#1E3A37] bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
+            <div className={`animate-tab-fade absolute inset-x-0 bottom-[calc(100%+8px)] max-h-[min(420px,60vh)] overflow-y-auto rounded-[20px] border shadow-2xl backdrop-blur-[10px] backdrop-saturate-150 ${isDark ? 'border-teal-300/25 bg-[#162B28]/70 shadow-black/50' : 'border-white/60 bg-white/70 shadow-teal-950/20 ring-1 ring-[#0F766E]/20'}`}>
               {suggestions.length === 0 ? (
                 <p className={`px-4 py-3.5 text-xs font-bold ${sub}`}>{L('No setting found — try another word.', 'কোনো সেটিংস পাওয়া যায়নি — অন্য শব্দ দিয়ে চেষ্টা করুন।')}</p>
               ) : suggestions.map((item, i) => (
