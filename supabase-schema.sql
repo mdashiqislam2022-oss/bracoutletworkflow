@@ -926,3 +926,10 @@ from public.user_profiles up
 cross join lateral jsonb_array_elements(coalesce(up.personal_leaves, '[]'::jsonb)) as elem
 where elem->>'date' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 on conflict do nothing;
+
+-- Profile social links (popular platforms chooser); legacy whatsapp/facebook/
+-- instagram columns stay synced for existing displays.
+alter table public.user_profiles
+  add column if not exists social_links jsonb not null default '[]'::jsonb;
+grant select (social_links), insert (social_links), update (social_links)
+  on public.user_profiles to authenticated;

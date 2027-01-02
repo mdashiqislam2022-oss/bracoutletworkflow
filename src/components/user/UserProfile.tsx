@@ -5,7 +5,8 @@ import {
   Building2, Mail, Phone, Camera, Save, Upload, Image as ImageIcon, ExternalLink,
   MessageCircle, Instagram, Facebook, ShieldCheck, Award, BadgeCheck, MapPin,
   Droplets, Clock, User, Share2, Landmark, Copy, Check, Sparkles, Briefcase,
-  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass, X, CalendarPlus, ChevronDown
+  HeartPulse, CalendarDays, IdCard, Cake, Download, Plus, Trash2, Sun, CalendarRange, PartyPopper, Hourglass, X, CalendarPlus, ChevronDown,
+  Youtube, Linkedin, Twitter, Send, Github, Globe, AtSign, Music2, Ghost, Pencil
 } from 'lucide-react';
 import { CustomDatePicker } from '../common/CustomDatePicker';
 import { t } from '../../utils/translations';
@@ -54,6 +55,41 @@ const daysToBirthday = (birthday?: string) => {
   let next = new Date(now.getFullYear(), b.getMonth(), b.getDate());
   if (next < now) next = new Date(now.getFullYear() + 1, b.getMonth(), b.getDate());
   return Math.round((next.getTime() - now.getTime()) / 86400000);
+};
+
+// ---- Social platforms (popular chooser) ----
+type SocialLink = { id: string; platform: string; value: string };
+const SOCIAL_PLATFORMS: { id: string; name: string; icon: any; bg: string; hintEn: string; hintBn: string; base?: string }[] = [
+  { id: 'whatsapp', name: 'WhatsApp', icon: MessageCircle, bg: '#25D366', hintEn: 'WhatsApp number, e.g. 01XXXXXXXXX', hintBn: 'WhatsApp নম্বর, যেমন 01XXXXXXXXX' },
+  { id: 'facebook', name: 'Facebook', icon: Facebook, bg: '#1877F2', hintEn: 'Profile link or username', hintBn: 'প্রোফাইল লিংক অথবা ব্যবহারকারীর নাম', base: 'https://facebook.com/' },
+  { id: 'instagram', name: 'Instagram', icon: Instagram, bg: 'linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)', hintEn: 'Username or profile link', hintBn: 'ব্যবহারকারীর নাম অথবা প্রোফাইল লিংক', base: 'https://instagram.com/' },
+  { id: 'messenger', name: 'Messenger', icon: Send, bg: 'linear-gradient(45deg,#00B2FF,#006AFF)', hintEn: 'Messenger username or link', hintBn: 'Messenger ব্যবহারকারীর নাম অথবা লিংক', base: 'https://m.me/' },
+  { id: 'telegram', name: 'Telegram', icon: Send, bg: '#229ED9', hintEn: 'Telegram username or link', hintBn: 'Telegram ব্যবহারকারীর নাম অথবা লিংক', base: 'https://t.me/' },
+  { id: 'youtube', name: 'YouTube', icon: Youtube, bg: '#FF0000', hintEn: 'Channel link or @handle', hintBn: 'চ্যানেল লিংক অথবা @হ্যান্ডেল', base: 'https://youtube.com/' },
+  { id: 'tiktok', name: 'TikTok', icon: Music2, bg: '#111111', hintEn: 'TikTok username or link', hintBn: 'TikTok ব্যবহারকারীর নাম অথবা লিংক', base: 'https://tiktok.com/@' },
+  { id: 'x', name: 'X (Twitter)', icon: Twitter, bg: '#111111', hintEn: 'X username or link', hintBn: 'X ব্যবহারকারীর নাম অথবা লিংক', base: 'https://x.com/' },
+  { id: 'threads', name: 'Threads', icon: AtSign, bg: '#111111', hintEn: 'Threads username or link', hintBn: 'Threads ব্যবহারকারীর নাম অথবা লিংক', base: 'https://threads.net/@' },
+  { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, bg: '#0A66C2', hintEn: 'LinkedIn profile link', hintBn: 'LinkedIn প্রোফাইল লিংক', base: 'https://linkedin.com/in/' },
+  { id: 'snapchat', name: 'Snapchat', icon: Ghost, bg: '#E8C400', hintEn: 'Snapchat username', hintBn: 'Snapchat ব্যবহারকারীর নাম', base: 'https://snapchat.com/add/' },
+  { id: 'imo', name: 'imo', icon: MessageCircle, bg: '#1B9CE4', hintEn: 'imo number', hintBn: 'imo নম্বর' },
+  { id: 'viber', name: 'Viber', icon: Phone, bg: '#7360F2', hintEn: 'Viber number', hintBn: 'Viber নম্বর' },
+  { id: 'discord', name: 'Discord', icon: MessageCircle, bg: '#5865F2', hintEn: 'Discord username or invite link', hintBn: 'Discord ব্যবহারকারীর নাম অথবা ইনভাইট লিংক' },
+  { id: 'github', name: 'GitHub', icon: Github, bg: '#24292F', hintEn: 'GitHub username or link', hintBn: 'GitHub ব্যবহারকারীর নাম অথবা লিংক', base: 'https://github.com/' },
+  { id: 'pinterest', name: 'Pinterest', icon: Globe, bg: '#E60023', hintEn: 'Pinterest username or link', hintBn: 'Pinterest ব্যবহারকারীর নাম অথবা লিংক', base: 'https://pinterest.com/' },
+  { id: 'reddit', name: 'Reddit', icon: Globe, bg: '#FF4500', hintEn: 'Reddit username or link', hintBn: 'Reddit ব্যবহারকারীর নাম অথবা লিংক', base: 'https://reddit.com/user/' },
+  { id: 'website', name: 'Website', icon: Globe, bg: '#0F766E', hintEn: 'Your website link', hintBn: 'আপনার ওয়েবসাইটের লিংক' },
+  { id: 'email', name: 'Email', icon: Mail, bg: '#64748B', hintEn: 'Email address', hintBn: 'ইমেইল ঠিকানা' },
+];
+const socialPlatform = (id: string) => SOCIAL_PLATFORMS.find((x) => x.id === id) || SOCIAL_PLATFORMS[SOCIAL_PLATFORMS.length - 2];
+const socialUrl = (link: SocialLink) => {
+  const v = (link.value || '').trim();
+  if (!v) return '';
+  if (link.platform === 'whatsapp') { const d = v.replace(/[^0-9]/g, ''); return d ? `https://wa.me/${d.startsWith('0') ? '88' + d : d}` : ''; }
+  if (link.platform === 'imo' || link.platform === 'viber' || link.platform === 'discord') return v.startsWith('http') ? v : '';
+  if (link.platform === 'email') return v.includes('@') ? `mailto:${v}` : '';
+  if (v.startsWith('http')) return v;
+  const base = socialPlatform(link.platform).base;
+  return base ? base + v.replace(/^@/, '') : `https://${v}`;
 };
 
 type Holiday = { from: string; to?: string; en: string; bn: string; noteEn?: string; noteBn?: string; weekend?: boolean };
@@ -256,6 +292,56 @@ export const UserProfileView: React.FC = () => {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id]);
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>(() => {
+    const saved = (currentUser?.socialLinks || []).filter((l) => l && l.platform && l.value);
+    if (saved.length) return saved;
+    const legacy: SocialLink[] = [];
+    if (currentUser?.whatsapp) legacy.push({ id: 'legacy-whatsapp', platform: 'whatsapp', value: currentUser.whatsapp });
+    if (currentUser?.facebook) legacy.push({ id: 'legacy-facebook', platform: 'facebook', value: currentUser.facebook });
+    if (currentUser?.instagram) legacy.push({ id: 'legacy-instagram', platform: 'instagram', value: currentUser.instagram });
+    return legacy;
+  });
+  const [showSocialChooser, setShowSocialChooser] = useState(false);
+  const [socialDraft, setSocialDraft] = useState<{ id?: string; platform: string; value: string } | null>(null);
+  const [savingSocial, setSavingSocial] = useState(false);
+  const persistSocial = async (next: SocialLink[], toastEn: string, toastBn: string) => {
+    if (!supabase || savingSocial) return false;
+    setSavingSocial(true);
+    const legacy = {
+      whatsapp: next.find((l) => l.platform === 'whatsapp')?.value || '',
+      facebook: next.find((l) => l.platform === 'facebook')?.value || '',
+      instagram: next.find((l) => l.platform === 'instagram')?.value || '',
+    };
+    const { error } = await supabase.from('user_profiles')
+      .update({ social_links: next, ...legacy }).eq('id', currentUser!.id);
+    setSavingSocial(false);
+    if (error) {
+      showToast({ message: isBn ? 'সেভ করা যায়নি, আবার চেষ্টা করুন' : 'Could not save, please try again', type: 'error' });
+      return false;
+    }
+    setSocialLinks(next);
+    setFormData((prev) => ({ ...prev, ...legacy }));
+    updateCurrentUserProfile({ socialLinks: next, ...legacy }, { toastMessage: isBn ? toastBn : toastEn });
+    return true;
+  };
+  const saveSocialDraft = async () => {
+    if (!socialDraft || !socialDraft.value.trim()) {
+      showToast({ message: isBn ? 'লিংক / ব্যবহারকারীর নাম দিন' : 'Enter the link / username', type: 'error' });
+      return;
+    }
+    const value = socialDraft.value.trim();
+    const next = socialDraft.id
+      ? socialLinks.map((l) => (l.id === socialDraft.id ? { ...l, value } : l))
+      : [...socialLinks, { id: `social-${socialDraft.platform}-${Date.now()}`, platform: socialDraft.platform, value }];
+    if (await persistSocial(next, socialDraft.id ? 'Social link updated' : 'Social link added', socialDraft.id ? 'সোশ্যাল লিংক আপডেট হয়েছে' : 'সোশ্যাল লিংক যোগ হয়েছে')) {
+      setSocialDraft(null); setShowSocialChooser(false);
+    }
+  };
+  const deleteSocial = async (link: SocialLink) => {
+    if (await persistSocial(socialLinks.filter((l) => l.id !== link.id), 'Social link deleted', 'সোশ্যাল লিংক মুছে গেছে')) {
+      if (socialDraft?.id === link.id) setSocialDraft(null);
+    }
+  };
   const [newLeaveDate, setNewLeaveDate] = useState(new Date().toISOString().slice(0, 10));
   const [newLeaveReason, setNewLeaveReason] = useState('');
   const [showLeavePopup, setShowLeavePopup] = useState(false);
@@ -270,7 +356,10 @@ export const UserProfileView: React.FC = () => {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    updateCurrentUserProfile(formData);
+    updateCurrentUserProfile({ ...formData, socialLinks,
+      whatsapp: socialLinks.find((l) => l.platform === 'whatsapp')?.value || formData.whatsapp,
+      facebook: socialLinks.find((l) => l.platform === 'facebook')?.value || formData.facebook,
+      instagram: socialLinks.find((l) => l.platform === 'instagram')?.value || formData.instagram });
   };
 
   // Personal & Official section: save only that one field, then lock it again.
@@ -691,21 +780,17 @@ export const UserProfileView: React.FC = () => {
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                {whatsAppUrl && (
-                  <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#25D366] text-white shadow hover:brightness-110 transition">
-                    <MessageCircle className="w-3.5 h-3.5" />WhatsApp<ExternalLink className="w-3 h-3 opacity-80" />
-                  </a>
-                )}
-                {facebookUrl && (
-                  <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#1877F2] text-white shadow hover:brightness-110 transition">
-                    <Facebook className="w-3.5 h-3.5" />Facebook<ExternalLink className="w-3 h-3 opacity-80" />
-                  </a>
-                )}
-                {instagramUrl && (
-                  <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-white shadow hover:brightness-110 transition" style={{ background: 'linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)' }}>
-                    <Instagram className="w-3.5 h-3.5" />Instagram<ExternalLink className="w-3 h-3 opacity-80" />
-                  </a>
-                )}
+                {socialLinks.map((link) => {
+                  const pf = socialPlatform(link.platform); const Icon = pf.icon; const url = socialUrl(link);
+                  const cls = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-white shadow hover:brightness-110 hover:-translate-y-px transition";
+                  return url ? (
+                    <a key={link.id} href={url} target="_blank" rel="noopener noreferrer" className={cls} style={{ background: pf.bg }}>
+                      <Icon className="w-3.5 h-3.5" />{pf.name}<ExternalLink className="w-3 h-3 opacity-80" />
+                    </a>
+                  ) : (
+                    <span key={link.id} className={cls} style={{ background: pf.bg }}><Icon className="w-3.5 h-3.5" />{pf.name}</span>
+                  );
+                })}
                 <button type="button" onClick={() => setShowAvatarPicker(!showAvatarPicker)}
                   className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-teal-900 shadow flex items-center gap-1.5 cursor-pointer hover:bg-teal-50 transition sm:ml-auto">
                   <Upload className="w-3.5 h-3.5" />{isUploadingAvatar ? (isBn ? 'আপলোড হচ্ছে…' : 'Uploading…') : (isBn ? 'ছবি আপলোড / পরিবর্তন' : 'Upload / Change Photo')}
@@ -852,37 +937,84 @@ export const UserProfileView: React.FC = () => {
               sub={isBn ? 'প্রশাসক ও কেন্দ্রীয় প্রধান কার্যালয় সহজে যোগাযোগ করতে পারবে।' : 'So administrators and central headquarters can easily connect with you.'} />
             <span className="text-[10px] font-bold text-teal-700 bg-teal-600/10 border border-teal-600/20 px-2.5 py-1 rounded-full shrink-0">{isBn ? 'অ্যাডমিনের কাছে দৃশ্যমান' : 'Visible to Admin'}</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className={`${labelCls} flex items-center gap-1.5`}><MessageCircle className="w-3.5 h-3.5 text-emerald-600" />{isBn ? 'WhatsApp নম্বর' : 'WhatsApp Number'}</label><ChangeBtn field="whatsapp" />
-              </div>
-              <input type="text" disabled={!unlockedFields.whatsapp} value={formData.whatsapp}
-                onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="+880 17XXXXXXXX"
-                className={`${inputCls(!unlockedFields.whatsapp)} font-bold`} />
-              <span className="text-[10px] text-slate-400 mt-1 block">{isBn ? 'এক ক্লিকে তাৎক্ষণিক WhatsApp বার্তা পাঠানো যাবে।' : 'Enables instant 1-click WhatsApp messaging.'}</span>
-            </div>
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className={`${labelCls} flex items-center gap-1.5`}><Facebook className="w-3.5 h-3.5 text-[#1877F2]" />{isBn ? 'Facebook প্রোফাইল / হ্যান্ডেল' : 'Facebook Profile / Handle'}</label><ChangeBtn field="facebook" />
-              </div>
-              <input type="text" disabled={!unlockedFields.facebook} value={formData.facebook}
-                onChange={(e) => setFormData({ ...formData, facebook: e.target.value })}
-                placeholder={isBn ? 'https://facebook.com/username অথবা @username' : 'https://facebook.com/username or @username'}
-                className={inputCls(!unlockedFields.facebook)} />
-              <span className="text-[10px] text-slate-400 mt-1 block">{isBn ? 'প্রোফাইল লিংক অথবা Facebook ব্যবহারকারীর নাম।' : 'Profile link or Facebook username.'}</span>
-            </div>
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className={`${labelCls} flex items-center gap-1.5`}><Instagram className="w-3.5 h-3.5 text-pink-500" />{isBn ? 'Instagram প্রোফাইল / হ্যান্ডেল' : 'Instagram Profile / Handle'}</label><ChangeBtn field="instagram" />
-              </div>
-              <input type="text" disabled={!unlockedFields.instagram} value={formData.instagram}
-                onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
-                placeholder={isBn ? 'username অথবা https://instagram.com/...' : 'username or https://instagram.com/...'}
-                className={inputCls(!unlockedFields.instagram)} />
-              <span className="text-[10px] text-slate-400 mt-1 block">{isBn ? 'Instagram ব্যবহারকারীর নাম অথবা সরাসরি হ্যান্ডেল।' : 'Instagram username or direct handle.'}</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${isDark ? 'bg-white/10 text-slate-200' : 'bg-teal-600/10 text-teal-800'}`}>
+              {isBn ? `যোগ করা আছে: ${bnDigits(socialLinks.length)}টি` : `Added: ${socialLinks.length}`}
+            </span>
+            <span className="text-[11px] text-slate-400">{isBn ? 'যোগ করলেই উপরের প্রোফাইলে দেখাবে।' : 'Added links appear at the top of your profile.'}</span>
+            <button type="button" onClick={() => { setShowSocialChooser(!showSocialChooser); setSocialDraft(null); }}
+              className="ml-auto px-4 py-2 rounded-full text-xs font-extrabold text-white bg-gradient-to-r from-[#0B3B39] to-[#0F766E] shadow hover:brightness-110 hover:-translate-y-px active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+              <Plus className="w-3.5 h-3.5" />{isBn ? 'সোশ্যাল প্ল্যাটফর্ম যোগ করুন' : 'Add Social Platform'}
+            </button>
           </div>
+
+          {showSocialChooser && !socialDraft && (
+            <div className={`mb-4 p-4 rounded-3xl border ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
+              <p className={`text-xs font-extrabold mb-3 ${isDark ? 'text-white' : 'text-slate-800'}`}>{isBn ? 'পছন্দের প্ল্যাটফর্ম বেছে নিন' : 'Choose a platform'}</p>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                {SOCIAL_PLATFORMS.map((pf) => {
+                  const added = socialLinks.some((l) => l.platform === pf.id); const Icon = pf.icon;
+                  return (
+                    <button key={pf.id} type="button" disabled={added}
+                      onClick={() => setSocialDraft({ platform: pf.id, value: '' })}
+                      className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-[11px] font-bold transition ${added ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md'} ${isDark ? 'bg-[#173B37] border-[#2C4A47] text-slate-100' : 'bg-white border-[#E3EFEA] text-slate-700'}`}>
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm" style={{ background: pf.bg }}><Icon className="w-4.5 h-4.5" /></span>
+                      {pf.name}
+                      {added && <span className="text-[9px] font-extrabold text-emerald-600 flex items-center gap-0.5"><Check className="w-3 h-3" />{isBn ? 'যোগ করা আছে' : 'Added'}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {socialDraft && (() => { const pf = socialPlatform(socialDraft.platform); const Icon = pf.icon; return (
+            <div className={`mb-4 p-4 rounded-3xl border ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm" style={{ background: pf.bg }}><Icon className="w-4.5 h-4.5" /></span>
+                <p className={`text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-800'}`}>{socialDraft.id ? (isBn ? `${pf.name} পরিবর্তন করুন` : `Edit ${pf.name}`) : (isBn ? `${pf.name} যোগ করুন` : `Add ${pf.name}`)}</p>
+              </div>
+              <input type="text" autoFocus value={socialDraft.value}
+                onChange={(e) => setSocialDraft({ ...socialDraft, value: e.target.value })}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveSocialDraft(); } }}
+                placeholder={isBn ? pf.hintBn : pf.hintEn} className={inputCls()} />
+              <div className="flex gap-2 mt-3">
+                <button type="button" disabled={savingSocial} onClick={saveSocialDraft}
+                  className="px-4 py-2 rounded-full text-xs font-extrabold text-white bg-gradient-to-r from-[#0B3B39] to-[#0F766E] shadow hover:brightness-110 active:scale-95 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                  <Save className="w-3.5 h-3.5" />{savingSocial ? (isBn ? 'সেভ হচ্ছে…' : 'Saving…') : (isBn ? 'সেভ করুন' : 'Save')}
+                </button>
+                <button type="button" onClick={() => setSocialDraft(null)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold border cursor-pointer transition ${isDark ? 'border-[#2C4A47] text-slate-200 hover:bg-white/10' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{isBn ? 'বাতিল' : 'Cancel'}</button>
+              </div>
+            </div>
+          ); })()}
+
+          {socialLinks.length === 0 ? (
+            <div className={`text-center py-8 rounded-3xl border border-dashed ${isDark ? 'border-[#2C4A47] text-slate-400' : 'border-[#DDE7E2] text-slate-400'}`}>
+              <Share2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <p className="text-xs font-bold">{isBn ? 'এখনো কোনো সোশ্যাল লিংক যোগ করা হয়নি' : 'No social links added yet'}</p>
+              <p className="text-[11px] mt-1">{isBn ? 'উপরের বাটন থেকে পছন্দের প্ল্যাটফর্ম যোগ করুন।' : 'Use the button above to add your favourite platforms.'}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {socialLinks.map((link) => { const pf = socialPlatform(link.platform); const Icon = pf.icon; const url = socialUrl(link); return (
+                <div key={link.id} className={`flex items-center gap-3 p-3.5 rounded-3xl border transition hover:shadow-md hover:-translate-y-px ${isDark ? 'bg-[#1C3A37]/70 border-[#2C4A47]' : 'bg-[#F9FCFB] border-[#E3EFEA]'}`}>
+                  <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow shrink-0" style={{ background: pf.bg }}><Icon className="w-5 h-5" /></span>
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-800'}`}>{pf.name}</p>
+                    <p className="text-[11px] text-slate-400 truncate">{link.value}</p>
+                  </div>
+                  {url && <a href={url} target="_blank" rel="noopener noreferrer" title={isBn ? 'খুলুন' : 'Open'}
+                    className={`p-2 rounded-full transition hover:scale-110 ${isDark ? 'bg-white/10 text-slate-200' : 'bg-teal-600/10 text-teal-700'}`}><ExternalLink className="w-3.5 h-3.5" /></a>}
+                  <button type="button" title={isBn ? 'পরিবর্তন করুন' : 'Edit'}
+                    onClick={() => { setSocialDraft({ id: link.id, platform: link.platform, value: link.value }); setShowSocialChooser(false); }}
+                    className={`p-2 rounded-full transition hover:scale-110 cursor-pointer ${isDark ? 'bg-white/10 text-slate-200' : 'bg-sky-600/10 text-sky-700'}`}><Pencil className="w-3.5 h-3.5" /></button>
+                  <button type="button" title={isBn ? 'মুছে ফেলুন' : 'Delete'} disabled={savingSocial} onClick={() => deleteSocial(link)}
+                    className={`p-2 rounded-full transition hover:scale-110 cursor-pointer disabled:opacity-50 ${isDark ? 'bg-rose-500/15 text-rose-300' : 'bg-rose-600/10 text-rose-600'}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+              ); })}
+            </div>
+          )}
         </section>
 
         {/* Banking */}

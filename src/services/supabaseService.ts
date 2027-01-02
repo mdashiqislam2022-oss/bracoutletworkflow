@@ -1227,7 +1227,7 @@ export const SupabaseService = {
         sectionAccessRes
       ] = await Promise.all([
         supabase.from('outlets').select('*').order('name', { ascending: true }),
-        supabase.from('user_profiles').select('id, email, username, must_change_pin, full_name, phone, avatar_url, outlet_id, outlet_name, outlet_code, outlet_location, district, employee_id, designation, years_of_service, bio, blood_group, date_of_birth, joining_date, personal_leaves, emergency_contact, supervisor_name, facebook, instagram, whatsapp, role, status, previous_outlet_ids, previous_outlet_access_revoked, needs_reset_login_notice, created_at, last_login_at, is_online, last_seen_at'),
+        supabase.from('user_profiles').select('id, email, username, must_change_pin, full_name, phone, avatar_url, outlet_id, outlet_name, outlet_code, outlet_location, district, employee_id, designation, years_of_service, bio, blood_group, date_of_birth, joining_date, personal_leaves, emergency_contact, supervisor_name, facebook, instagram, whatsapp, social_links, role, status, previous_outlet_ids, previous_outlet_access_revoked, needs_reset_login_notice, created_at, last_login_at, is_online, last_seen_at'),
         supabase.from('admin_accounts').select('id, email, phone, username, full_name, avatar_url, is_main_admin, delegated_by, delegated_at, permissions, status, created_at, last_login_at, is_online, last_seen_at'),
         supabase.from('work_submissions').select('*').order('submitted_at', { ascending: false }),
         supabase.from('cheque_card_registry').select('*').order('created_at', { ascending: false }),
@@ -1292,6 +1292,7 @@ export const SupabaseService = {
           facebook: u.facebook,
           instagram: u.instagram,
           whatsapp: u.whatsapp,
+          socialLinks: Array.isArray(u.social_links) ? u.social_links : [],
           role: u.role || 'USER',
           status: u.status || 'ACTIVE',
           previousOutletIds: u.previous_outlet_ids || [],
@@ -1797,6 +1798,7 @@ async saveAllAccount(record: AllAccountRecord): Promise<void> {
         facebook: user.facebook,
         instagram: user.instagram,
         whatsapp: user.whatsapp,
+        ...(user.socialLinks !== undefined ? { social_links: user.socialLinks } : {}),
         role: user.role,
         status: user.status,
         previous_outlet_ids: user.previousOutletIds || [],

@@ -81,6 +81,7 @@ export interface UserProfile {
   facebook?: string;
   instagram?: string;
   whatsapp?: string;
+  socialLinks?: { id: string; platform: string; value: string }[];
   role: Role;
   status: 'ACTIVE' | 'SUSPENDED' | 'PENDING';
   needsResetLoginNotice?: boolean;
