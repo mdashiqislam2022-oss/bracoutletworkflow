@@ -531,8 +531,24 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   };
 
   useEffect(() => {
-    // Welcome visit shortly after the dashboard opens / login.
-    showTimerRef.current = window.setTimeout(() => showPanda('welcome'), 900);
+    // Welcome visit only on the first dashboard entry after login.
+    // Returning to Dashboard from another section (this component
+    // remounts) must not welcome again; the flag lives in
+    // sessionStorage and is cleared on logout / fresh login, so
+    // the next login welcomes again. Later returns just resume
+    // the normal periodic visits.
+    let welcomed = false;
+    try {
+      welcomed = sessionStorage.getItem('brac_panda_welcomed_this_login') === '1';
+    } catch { /* storage blocked: welcome as before */ }
+    if (welcomed) {
+      scheduleNext();
+    } else {
+      showTimerRef.current = window.setTimeout(() => {
+        try { sessionStorage.setItem('brac_panda_welcomed_this_login', '1'); } catch { /* ignore */ }
+        showPanda('welcome');
+      }, 900);
+    }
     return () => {
       window.clearTimeout(showTimerRef.current);
       window.clearTimeout(hideTimerRef.current);

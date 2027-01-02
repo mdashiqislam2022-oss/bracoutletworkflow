@@ -901,6 +901,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       showToast({ message: L('Your login credentials were updated by Admin. Please log in again with your new username and password.', 'অ্যাডমিন আপনার লগইন তথ্য আপডেট করেছেন। অনুগ্রহ করে নতুন ইউজারনেম ও পাসওয়ার্ড দিয়ে আবার লগইন করুন।'), type: 'info' });
       try {
   sessionStorage.removeItem('brac_afo_active_user_id');
+      sessionStorage.removeItem('brac_panda_welcomed_this_login');
 } catch {
   // Ignore sessionStorage errors.
 }
@@ -1478,6 +1479,7 @@ if (sessionStatus.isActive) {
   // Keep this only for the current browser tab.
   // It survives refresh, but is removed when the tab/browser is closed.
   sessionStorage.setItem('brac_afo_active_user_id', updatedUser.id);
+  if (!isSameTabAfterRefresh) sessionStorage.removeItem('brac_panda_welcomed_this_login');
 } catch {
   // Ignore sessionStorage errors.
 }
@@ -2146,6 +2148,7 @@ if (sessionStatus.isActive) {
     const logout = async () => {
     try {
       sessionStorage.removeItem('brac_afo_active_user_id');
+      sessionStorage.removeItem('brac_panda_welcomed_this_login');
       sessionStorage.removeItem('brac_admin_active_id');
     } catch {
       // Ignore sessionStorage errors.
