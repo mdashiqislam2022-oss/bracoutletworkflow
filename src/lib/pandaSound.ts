@@ -7,6 +7,7 @@
  *   - foot: tiny high squeak
  *   - arm: wavy wave chirp
  *  Fire-and-forget; never throws. */
+import { isPreferenceEnabled } from './userPreferences';
 
 export type PandaSoundZone = 'belly' | 'head' | 'foot' | 'arm';
 
@@ -49,6 +50,7 @@ const SOUNDS: Record<PandaSoundZone, Chirp[]> = {
 };
 
 export function playPandaSound(zone: PandaSoundZone): void {
+  if (!isPreferenceEnabled('soundEffects')) return;
   try {
     const ctx = getCtx();
     if (!ctx) return;

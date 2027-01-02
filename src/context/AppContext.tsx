@@ -57,6 +57,7 @@ import {
   mapDbToSectionAccess
 } from '../services/supabaseService';
 import { isSectionEnabled, firstEnabledSection } from '../utils/sectionAccess';
+import { defaultUserPreferences, loadUserPreferences, saveUserPreferences } from '../lib/userPreferences';
 import { supabase } from '../lib/supabase';
 import { generateRandomPin, isValidPin } from '../utils/pin';
 import confetti from 'canvas-confetti';
@@ -442,14 +443,7 @@ const defaultGovernanceSettings: PortalGovernanceSettings = {
   allowDenominationManualEdit: false,
 };
 
-const defaultPreferences: UserPreferences = {
-  theme: 'light',
-  language: 'en',
-  emailNotifications: true,
-  smsAlerts: true,
-  soundEffects: true,
-  compactView: false,
-};
+const defaultPreferences: UserPreferences = defaultUserPreferences;
 
 // Global unique id counter
 let globalIdSequence = 0;
@@ -470,7 +464,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [deletedOutlets, setDeletedOutlets] = useState<BRACBankOutlet[]>([]);
   const [submissions, setSubmissions] = useState<WorkSubmission[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
-  const [userPreferences, setUserPreferences] = useState<UserPreferences>(defaultPreferences);
+  const [userPreferences, setUserPreferences] = useState<UserPreferences>(() => loadUserPreferences());
   // Bangla localization for strings produced here (toasts, returned messages,
   // notifications, mail, audit details). English branch is the original text.
   const isBn = userPreferences.language === 'bn';
@@ -497,6 +491,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     setSupabaseServiceLanguage(userPreferences.language);
   }, [userPreferences.language]);
+  // Apply persisted theme / animation preference to the document.
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', userPreferences.theme === 'dark');
+    document.documentElement.classList.toggle('no-animations', userPreferences.animationsEnabled === false);
+  }, [userPreferences.theme, userPreferences.animationsEnabled]);
   const [mailMessages, setMailMessages] = useState<StationMailMessage[]>([]);
   const [notifications, setNotifications] = useState<StationNotification[]>([]);
   const [chequeCardEntries, setChequeCardEntries] = useState<ChequeCardEntry[]>([]);
@@ -1084,6 +1083,8 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       toastType = msg.type || type || 'info';
     }
 
+    // Preferences: toast popups can be turned off (errors always show).
+    if (userPreferences.toastPopups === false && toastType !== 'error') return;
     const formatted: ToastData = {
       message,
       text: message,
@@ -1367,7 +1368,7 @@ if (sessionStatus.isActive) {
 } catch {
   // Ignore sessionStorage errors.
 }
-    setActiveNavTab('dashboard');
+    setActiveNavTab(userPreferences.defaultSection || 'dashboard');
     addAuditEntry('USER_LOGIN', L(`AFO ${updatedUser.fullName} logged into ${updatedUser.outletName} (${updatedUser.username || updatedUser.email})`, `AFO ${updatedUser.fullName} ${updatedUser.outletName}-এ লগইন করেছেন (${updatedUser.username || updatedUser.email})`), updatedUser.outletName);
 
     if (hasPendingResetNotice) {
@@ -2739,10 +2740,11 @@ if (sessionStatus.isActive) {
         document.documentElement.classList.remove('dark');
       }
     }
-    setUserPreferences((prev) => ({ ...prev, ...updates }));
-    if (!updates.theme) {
-      showToast({ message: (updates.language ?? userPreferences.language) === 'bn' ? 'পছন্দসমূহ সফলভাবে সংরক্ষিত হয়েছে।' : 'Preferences saved successfully.', type: 'info' });
-    }
+    setUserPreferences((prev) => {
+      const next = { ...prev, ...updates };
+      saveUserPreferences(next);
+      return next;
+    });
   };
 
   // Mail & Messages logic

@@ -321,6 +321,14 @@ export interface UserPreferences {
   smsAlerts: boolean;
   soundEffects: boolean;
   compactView: boolean;
+  notificationSound: boolean;
+  toastPopups: boolean;
+  pandaEnabled: boolean;
+  pandaSpeech: boolean;
+  cardAutoRotate: boolean;
+  animationsEnabled: boolean;
+  defaultSection: string;
+  dailyReminder: boolean;
 }
 
 export interface PortalGovernanceSettings {

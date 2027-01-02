@@ -1,7 +1,9 @@
 /** Elegant login-success chime: soft ascending major arpeggio
  *  (E5 → G#5 → B5 → E6), sine with a quiet triangle overtone.
  *  WebAudio only, no audio file. Fire-and-forget; never throws. */
+import { isPreferenceEnabled } from './userPreferences';
 export function playLoginSuccessSound(): void {
+  if (!isPreferenceEnabled('soundEffects')) return;
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioCtx) return;

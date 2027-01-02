@@ -178,6 +178,7 @@ interface CalendarPandaProps {
   userName: string;
   birthDate?: string;
   pandaData: PandaData;
+  speechEnabled?: boolean;
   onVisibilityChange?: (visible: boolean) => void;
 }
 const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
@@ -861,16 +862,18 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
         </g>
       )}
       {/* speech bubble with the greeting, shown while leaning */}
+      {props.speechEnabled !== false && (
       <g className="animate-calendar-panda-bubble">
         <path d="M112 -8 L122 -8 L116 2 Z" fill="#FFFFFF" />
         <rect x={124 - Math.min(228, Math.max(100, greeting.length * 7.6 + 20)) / 2} y="-38" width={Math.min(228, Math.max(100, greeting.length * 7.6 + 20))} height="31" rx="11" fill="#FFFFFF" stroke="#CCFBF1" strokeWidth="1.4" />
         <text x="124" y="-18" textAnchor="middle" fontSize={greeting.length > 26 ? 10.5 : 11.5} fontWeight="800" fill="#0B3B39" fontFamily="'Manrope', 'Hind Siliguri', sans-serif">{greeting}</text>
       </g>
+      )}
     </svg>
   );
 };
 
-const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string; pandaData: PandaData }> = ({ isBn, reducedMotion, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate, pandaData }) => {
+const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; pandaEnabled?: boolean; pandaSpeech?: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string; pandaData: PandaData }> = ({ isBn, reducedMotion, pandaEnabled = true, pandaSpeech = true, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate, pandaData }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
   const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
   const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
@@ -977,7 +980,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && <CalendarPandaPeek summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} pandaData={pandaData} onVisibilityChange={setPandaOut} />}
+        {!reducedMotion && pandaEnabled && <CalendarPandaPeek speechEnabled={pandaSpeech} summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} pandaData={pandaData} onVisibilityChange={setPandaOut} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -1029,7 +1032,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; courierPen
           <span className="absolute inset-x-0 bottom-0 border-b border-dashed border-white/50" />
         </div>
       </div>
-      {!reducedMotion && (
+      {!reducedMotion && pandaEnabled && (
         <button
           type="button"
           onClick={() => setPandaSummon((n) => n + 1)}
@@ -1166,7 +1169,7 @@ export const UserDashboard: React.FC = () => {
     if (autoFlyTimeoutRef.current !== null) window.clearTimeout(autoFlyTimeoutRef.current);
   }, []);
   useEffect(() => {
-    if (prefersReducedMotion || stackHover || cardPointerDown || dragX !== null || flyingCard !== null) return;
+    if (userPreferences.cardAutoRotate === false || prefersReducedMotion || stackHover || cardPointerDown || dragX !== null || flyingCard !== null) return;
     const timer = window.setTimeout(() => {
       setDragX(120);
       setFlyingCard(frontCard);
@@ -1178,7 +1181,7 @@ export const UserDashboard: React.FC = () => {
       }, 420);
     }, 5000);
     return () => window.clearTimeout(timer);
-  }, [frontCard, stackHover, cardPointerDown, dragX, flyingCard, autoRotateReset, prefersReducedMotion]);
+  }, [frontCard, stackHover, cardPointerDown, dragX, flyingCard, autoRotateReset, prefersReducedMotion, userPreferences.cardAutoRotate]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -1931,7 +1934,7 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               {/* Tear-off calendar in the empty area below the KPI boxes */}
-              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} pandaData={{ chequePending: chequesInStock, cardPending: cardsInStock, busyToday: (() => { const t = new Date(); t.setHours(0,0,0,0); const countOn = (offset: number) => { const dayStart = t.getTime() - offset * 86400000; return chequeCardEntries.filter((e: any) => { const raw = e.receivedDate || e.createdAt; const dt = raw ? new Date(String(raw).length <= 10 ? `${raw}T00:00:00` : raw) : null; return dt && !isNaN(dt.getTime()) && dt.getTime() >= dayStart && dt.getTime() < dayStart + 86400000; }).length; }; const todayCount = countOn(0); const prevAvg = [1,2,3,4,5,6,7].reduce((sum, o) => sum + countOn(o), 0) / 7; return todayCount >= 3 && todayCount > prevAvg; })(), sentToday: courierStats.sentToday, sentMonth: courierStats.sentMonth, urgent: courierStats.urgent, overdue: courierStats.overdue, oldestPendingDays: courierStats.oldestPendingDays, recordDay: courierStats.recordDay }} />
+              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} pandaEnabled={userPreferences.pandaEnabled !== false} pandaSpeech={userPreferences.pandaSpeech !== false} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} pandaData={{ chequePending: chequesInStock, cardPending: cardsInStock, busyToday: (() => { const t = new Date(); t.setHours(0,0,0,0); const countOn = (offset: number) => { const dayStart = t.getTime() - offset * 86400000; return chequeCardEntries.filter((e: any) => { const raw = e.receivedDate || e.createdAt; const dt = raw ? new Date(String(raw).length <= 10 ? `${raw}T00:00:00` : raw) : null; return dt && !isNaN(dt.getTime()) && dt.getTime() >= dayStart && dt.getTime() < dayStart + 86400000; }).length; }; const todayCount = countOn(0); const prevAvg = [1,2,3,4,5,6,7].reduce((sum, o) => sum + countOn(o), 0) / 7; return todayCount >= 3 && todayCount > prevAvg; })(), sentToday: courierStats.sentToday, sentMonth: courierStats.sentMonth, urgent: courierStats.urgent, overdue: courierStats.overdue, oldestPendingDays: courierStats.oldestPendingDays, recordDay: courierStats.recordDay }} />
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}

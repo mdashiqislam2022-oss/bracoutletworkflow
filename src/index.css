@@ -1008,3 +1008,14 @@ input[type='number'] {
     animation-duration: 0.01s !important;
   }
 }
+
+
+/* Preferences: animations turned off by the user */
+html.no-animations *,
+html.no-animations *::before,
+html.no-animations *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

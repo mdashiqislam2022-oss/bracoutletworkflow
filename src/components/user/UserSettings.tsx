@@ -1,226 +1,253 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { defaultUserPreferences } from '../../lib/userPreferences';
 import {
-  Settings,
-  ShieldAlert,
-  Globe,
-  Bell,
-  Volume2,
-  Lock,
-  Smartphone,
-  Sun,
-  Moon
+  Settings, ShieldAlert, Globe, Bell, Volume2, Smartphone, Sun, Moon,
+  Palette, Sparkles, LayoutDashboard, RotateCcw, Check, MessageSquare,
+  AlarmClock, Mail, Layers, PawPrint, Home,
 } from 'lucide-react';
+
+const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    disabled={disabled}
+    onClick={() => onChange(!checked)}
+    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'} ${checked ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] shadow-md shadow-teal-900/20' : 'bg-slate-300 dark:bg-slate-600'}`}
+  >
+    <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all duration-300 ${checked ? 'left-6' : 'left-1'}`} />
+  </button>
+);
 
 export const UserSettingsView: React.FC = () => {
   const { userPreferences, updateUserPreferences } = useApp();
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
+  const [confirmReset, setConfirmReset] = useState(false);
+  const L = (en: string, bn: string) => (isBn ? bn : en);
+
+  const card = isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900';
+  const sub = isDark ? 'text-slate-400' : 'text-slate-500';
+  const rowHover = isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-[#F4FAF8]';
+
+  const Row: React.FC<{
+    icon: React.ReactNode; tint: string; title: string; desc: string;
+    children: React.ReactNode;
+  }> = ({ icon, tint, title, desc, children }) => (
+    <div className={`flex items-center justify-between gap-4 rounded-2xl px-3 py-3 transition-colors ${rowHover}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md ${tint}`}>{icon}</div>
+        <div className="min-w-0">
+          <h4 className="text-[13px] font-bold leading-tight">{title}</h4>
+          <p className={`mt-0.5 text-[11px] leading-snug ${sub}`}>{desc}</p>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+
+  const Section: React.FC<{ icon: React.ReactNode; title: string; desc: string; children: React.ReactNode }> = ({ icon, title, desc, children }) => (
+    <section className={`rounded-[24px] border p-4 shadow-sm sm:p-5 ${card}`}>
+      <div className="mb-2 flex items-center gap-3 px-1">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E4A45] to-[#0F766E] text-white shadow-md shadow-teal-900/20">{icon}</div>
+        <div>
+          <h3 className="text-sm font-extrabold leading-tight">{title}</h3>
+          <p className={`text-[11px] ${sub}`}>{desc}</p>
+        </div>
+      </div>
+      <div className={`divide-y ${isDark ? 'divide-white/5' : 'divide-[#EEF4F1]'}`}>{children}</div>
+    </section>
+  );
+
+  const sections: Array<[string, string, string]> = [
+    ['dashboard', 'Dashboard', 'ড্যাশবোর্ড'],
+    ['cheque_cards', 'Cheque & Debit Cards', 'চেক ও ডেবিট কার্ড'],
+    ['loan_accounts', 'All Accounts', 'সব অ্যাকাউন্ট'],
+    ['courier_section', 'Courier Section', 'কুরিয়ার সেকশন'],
+    ['note_rule', 'Note & Rule', 'নোট ও রুল'],
+    ['profile', 'Profile', 'প্রোফাইল'],
+  ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Header Banner */}
-      <div className={`rounded-[24px] p-6 shadow-xs border transition-colors ${
-        isDark ? 'bg-[#173B37] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900'
-      }`}>
-        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-          isDark ? 'bg-[#1C3A37] text-slate-200 border border-[#2C4A47]' : 'bg-[#F4FAF8] text-slate-700 border border-[#DDE7E2]'
-        }`}>
-          {isBn ? 'ইউজার পছন্দসমূহ' : 'User Preferences'}
-        </span>
-        <h2 className={`text-xl sm:text-2xl font-extrabold mt-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-          {isBn ? 'অ্যাপ্লিকেশন সেটিংস ও থিম' : 'Application Preferences & Theme'}
-        </h2>
-        <p className="text-xs text-slate-400 mt-0.5">
-          {isBn ? 'ডিসপ্লে থিম, ভাষা এবং নোটিফিকেশন নিয়ন্ত্রণ করুন।' : 'Manage display theme, language, and notification triggers.'}
-        </p>
-      </div>
-
-      {/* Security Scope Notice */}
-      <div className={`p-4 rounded-2xl border flex items-start gap-3 transition-colors ${
-        isDark ? 'bg-[#0A2422]/60 border-[#1E3A37] text-slate-300' : 'bg-[#F4FAF8] border-[#DDE7E2]/80 text-slate-600'
-      }`}>
-        <ShieldAlert className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed">
-          <strong className={`font-bold block mb-0.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-            {isBn ? 'ইউজার অপারেশনাল স্কোপ:' : 'Restricted User Scope:'}
-          </strong>
-          {isBn 
-            ? 'ডাটাবেজ আর্কিটেকচার, ইউজার এক্সেস ও অ্যাডমিন ডেলিগেশন শুধুমাত্র সেন্ট্রাল অপারেশন্স থেকে নিয়ন্ত্রিত হয়।'
-            : 'Database architecture, user authorization, and admin delegations are strictly locked to Central Operations.'}
-        </div>
-      </div>
-
-      {/* Preference Controls Card */}
-      <div className={`rounded-[28px] p-6 sm:p-8 shadow-xs border space-y-6 divide-y transition-colors ${
-        isDark 
-          ? 'bg-[#173B37] border-[#1E3A37] divide-[#1E3A37] text-white' 
-          : 'bg-white border-[#E3EFEA] divide-[#E3EFEA] text-slate-900'
-      }`}>
-        {/* 1. Theme Selection (Light vs Dark Mode) */}
-        <div className="pt-2 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              isDark ? 'bg-[#1C3A37] text-teal-300' : 'bg-[#F4FAF8] text-teal-800'
-            }`}>
-              {isDark ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+    <div className="mx-auto max-w-4xl space-y-5 pb-4">
+      {/* Hero */}
+      <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0E4A45] via-[#0B5E52] to-[#0F766E] p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#2DD4BF]/20 blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 shadow-inner ring-1 ring-white/30 backdrop-blur">
+              <Settings className="h-7 w-7" />
             </div>
             <div>
-              <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                {isBn ? 'ডিসপ্লে থিম' : 'Display Theme'}
-              </h4>
-              <p className="text-[11px] text-slate-400">
-                {isDark 
-                  ? (isBn ? 'ডার্ক মোড সক্রিয়' : 'Dark UI Mode (Eye-safe & High Contrast)')
-                  : (isBn ? 'লাইট মোড সক্রিয়' : 'Minimalist Light UI Mode')}
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ring-white/25">
+                {L('User Preferences', 'ইউজার পছন্দসমূহ')}
+              </span>
+              <h2 className="mt-1.5 text-xl font-extrabold leading-tight sm:text-2xl">
+                {L('Preferences & Settings', 'প্রেফারেন্স ও সেটিংস')}
+              </h2>
+              <p className="mt-0.5 text-xs text-teal-100/85">
+                {L('Theme, language, sounds, notifications and dashboard — all in one place.', 'থিম, ভাষা, সাউন্ড, নোটিফিকেশন আর ড্যাশবোর্ড — সব এক জায়গায়।')}
               </p>
             </div>
           </div>
+          <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#0B3B39] shadow">
+            <Check className="h-3.5 w-3.5" />
+            {L('Saved automatically', 'অটো সেভ হয়')}
+          </span>
+        </div>
+      </div>
 
-          <div className={`flex items-center p-1 rounded-full border ${
-            isDark ? 'bg-[#0A2422] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]/80'
-          }`}>
-            <button
-              type="button"
-              onClick={() => updateUserPreferences({ theme: 'light' })}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                !isDark
-                  ? 'bg-gradient-to-r from-[#0B3B39] to-[#0F766E] text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Sun className="w-3.5 h-3.5" />
-              <span>{isBn ? 'লাইট' : 'Light'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => updateUserPreferences({ theme: 'dark' })}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                isDark
-                  ? 'bg-[#2DD4BF] text-[#0B3B39] shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5" />
-              <span>{isBn ? 'ডার্ক' : 'Dark'}</span>
-            </button>
+      {/* Appearance */}
+      <Section icon={<Palette className="h-4.5 w-4.5" />} title={L('Appearance', 'চেহারা ও থিম')} desc={L('How the site looks for you', 'সাইট আপনার কাছে কেমন দেখাবে')}>
+        <div className="px-3 py-3">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md">
+              {isDark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+            </div>
+            <div>
+              <h4 className="text-[13px] font-bold leading-tight">{L('Display Theme', 'ডিসপ্লে থিম')}</h4>
+              <p className={`mt-0.5 text-[11px] ${sub}`}>{L('Light or dark — applies everywhere instantly', 'লাইট বা ডার্ক — সঙ্গে সঙ্গে সব জায়গায় চালু হবে')}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {([
+              { value: 'light' as const, label: L('Light', 'লাইট'), icon: <Sun className="h-4 w-4" />, preview: 'bg-gradient-to-br from-white to-[#E6F2EE] text-slate-800 ring-[#DDE7E2]' },
+              { value: 'dark' as const, label: L('Dark', 'ডার্ক'), icon: <Moon className="h-4 w-4" />, preview: 'bg-gradient-to-br from-[#173B37] to-[#0B2422] text-white ring-[#1E3A37]' },
+            ]).map((opt) => {
+              const active = userPreferences.theme === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => updateUserPreferences({ theme: opt.value })}
+                  aria-pressed={active}
+                  className={`relative cursor-pointer rounded-2xl p-4 text-left ring-2 transition-all duration-300 hover:-translate-y-0.5 ${opt.preview} ${active ? 'ring-[#0F766E] shadow-lg shadow-teal-900/15' : 'ring-1'}`}
+                >
+                  <span className="flex items-center gap-2 text-sm font-extrabold">{opt.icon}{opt.label}</span>
+                  <span className="mt-3 block space-y-1.5" aria-hidden="true">
+                    <span className={`block h-2 w-3/4 rounded-full ${opt.value === 'dark' ? 'bg-white/25' : 'bg-slate-900/15'}`} />
+                    <span className={`block h-2 w-1/2 rounded-full ${opt.value === 'dark' ? 'bg-[#2DD4BF]/60' : 'bg-[#0F766E]/40'}`} />
+                  </span>
+                  {active && (
+                    <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F766E] text-white shadow">
+                      <Check className="h-3 w-3" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* 2. Language Preference */}
-        <div className="pt-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              isDark ? 'bg-[#1C3A37] text-teal-300' : 'bg-[#F4FAF8] text-slate-700'
-            }`}>
-              <Globe className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                {isBn ? 'ভাষা' : 'Language / ভাষা'}
-              </h4>
-              <p className="text-[11px] text-slate-400">
-                {isBn ? 'ফিল্ড ইনটেক ও মেনুর ভাষা' : 'Preferred language for field intake labels'}
-              </p>
-            </div>
+        <Row icon={<Globe className="h-5 w-5" />} tint="bg-gradient-to-br from-sky-500 to-blue-600" title={L('Language / ভাষা', 'ভাষা / Language')} desc={L('Whole site in English or Bangla', 'পুরো সাইট ইংরেজি বা বাংলায়')}>
+          <div className={`flex shrink-0 items-center rounded-full border p-1 ${isDark ? 'border-white/10 bg-white/5' : 'border-[#DDE7E2] bg-[#F4FAF8]'}`}>
+            {([['en', 'English'], ['bn', 'বাংলা']] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => updateUserPreferences({ language: value })}
+                aria-pressed={userPreferences.language === value}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${userPreferences.language === value ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+        </Row>
 
+        <Row icon={<Sparkles className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-600" title={L('Animations', 'অ্যানিমেশন')} desc={L('Smooth page, popup and panda movements', 'পেজ, পপআপ ও পান্ডার মসৃণ নড়াচড়া')}>
+          <Toggle label={L('Animations', 'অ্যানিমেশন')} checked={userPreferences.animationsEnabled !== false} onChange={(v) => updateUserPreferences({ animationsEnabled: v })} />
+        </Row>
+      </Section>
+
+      {/* Sound & notifications */}
+      <Section icon={<Bell className="h-4.5 w-4.5" />} title={L('Sound & Notifications', 'সাউন্ড ও নোটিফিকেশন')} desc={L('Alerts, popups and reminder preferences', 'অ্যালার্ট, পপআপ ও রিমাইন্ডারের পছন্দ')}>
+        <Row icon={<Volume2 className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-teal-600" title={L('Sound Effects', 'সাউন্ড ইফেক্ট')} desc={L('Login chime, toast pop, card swipe and panda sounds', 'লগইন, টোস্ট, কার্ড সোয়াইপ ও পান্ডার সাউন্ড')}>
+          <Toggle label={L('Sound Effects', 'সাউন্ড ইফেক্ট')} checked={userPreferences.soundEffects} onChange={(v) => updateUserPreferences({ soundEffects: v })} />
+        </Row>
+        <Row icon={<Bell className="h-5 w-5" />} tint="bg-gradient-to-br from-amber-500 to-orange-600" title={L('Notification Sound', 'নোটিফিকেশন সাউন্ড')} desc={L('Chime when a courier file is near overdue', 'কুরিয়ার ফাইল দেরি হলে ঘণ্টার শব্দ')}>
+          <Toggle label={L('Notification Sound', 'নোটিফিকেশন সাউন্ড')} disabled={!userPreferences.soundEffects} checked={userPreferences.notificationSound !== false} onChange={(v) => updateUserPreferences({ notificationSound: v })} />
+        </Row>
+        <Row icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-cyan-500 to-sky-600" title={L('Toast Popups', 'টোস্ট পপআপ')} desc={L('Small success/info messages at the bottom-right (errors always show)', 'নিচে ডানদিকে ছোট সফল/তথ্য মেসেজ (এরর সবসময় দেখাবে)')}>
+          <Toggle label={L('Toast Popups', 'টোস্ট পপআপ')} checked={userPreferences.toastPopups !== false} onChange={(v) => updateUserPreferences({ toastPopups: v })} />
+        </Row>
+        <Row icon={<Smartphone className="h-5 w-5" />} tint="bg-gradient-to-br from-green-500 to-emerald-600" title={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} desc={L('Customer SMS confirmation on cheque/card delivery', 'চেক/কার্ড ডেলিভারিতে গ্রাহককে এসএমএস নিশ্চিতকরণ')}>
+          <Toggle label={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} checked={userPreferences.smsAlerts} onChange={(v) => updateUserPreferences({ smsAlerts: v })} />
+        </Row>
+        <Row icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-pink-600" title={L('Daily 5:00 PM Reminder', 'দৈনিক বিকাল ৫টার রিমাইন্ডার')} desc={L('Cutoff reminder to complete the daily outlet batch', 'দৈনিক আউটলেট ব্যাচ শেষ করার রিমাইন্ডার')}>
+          <Toggle label={L('Daily 5:00 PM Reminder', 'দৈনিক বিকাল ৫টার রিমাইন্ডার')} checked={userPreferences.dailyReminder !== false} onChange={(v) => updateUserPreferences({ dailyReminder: v })} />
+        </Row>
+        <Row icon={<Mail className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-500 to-violet-600" title={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} desc={L('Important outlet notices by email', 'গুরুত্বপূর্ণ আউটলেট নোটিস ইমেইলে')}>
+          <Toggle label={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} checked={userPreferences.emailNotifications} onChange={(v) => updateUserPreferences({ emailNotifications: v })} />
+        </Row>
+      </Section>
+
+      {/* Dashboard */}
+      <Section icon={<LayoutDashboard className="h-4.5 w-4.5" />} title={L('Dashboard', 'ড্যাশবোর্ড')} desc={L('Panda, bank cards and your starting section', 'পান্ডা, ব্যাংক কার্ড আর শুরুর সেকশন')}>
+        <Row icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} desc={L('Panda visits beside the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারের পাশে পান্ডার আসা')}>
+          <Toggle label={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} checked={userPreferences.pandaEnabled !== false} onChange={(v) => updateUserPreferences({ pandaEnabled: v })} />
+        </Row>
+        <Row icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-cyan-600" title={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} desc={L('Short messages the panda says while leaning', 'হেলান দিয়ে পান্ডার ছোট ছোট কথা')}>
+          <Toggle label={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} disabled={userPreferences.pandaEnabled === false} checked={userPreferences.pandaSpeech !== false} onChange={(v) => updateUserPreferences({ pandaSpeech: v })} />
+        </Row>
+        <Row icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} desc={L('Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে')}>
+          <Toggle label={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} checked={userPreferences.cardAutoRotate !== false} onChange={(v) => updateUserPreferences({ cardAutoRotate: v })} />
+        </Row>
+        <Row icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L('Which section opens first when you log in', 'লগইন করলে প্রথমে কোন সেকশন খুলবে')}>
           <select
-            aria-label={isBn ? 'ভাষা নির্বাচন করুন' : 'Select language'}
-            value={userPreferences.language}
-            onChange={(e) => updateUserPreferences({ language: e.target.value as 'en' | 'bn' })}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer focus:outline-none ${
-              isDark 
-                ? 'bg-[#1C3A37] border-[#2C4A47] text-white' 
-                : 'bg-[#F4FAF8] border-[#DDE7E2] text-slate-800'
-            }`}
+            aria-label={L('Section after login', 'লগইনের পরের সেকশন')}
+            value={userPreferences.defaultSection || 'dashboard'}
+            onChange={(e) => updateUserPreferences({ defaultSection: e.target.value })}
+            className={`shrink-0 cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#DDE7E2] bg-[#F4FAF8] text-slate-800'}`}
           >
-            <option value="en">{isBn ? 'English (অফিসিয়াল)' : 'English (Official)'}</option>
-            <option value="bn">{isBn ? 'বাংলা' : 'বাংলা (Bengali)'}</option>
+            {sections.map(([id, en, bn]) => (
+              <option key={id} value={id}>{isBn ? bn : en}</option>
+            ))}
           </select>
-        </div>
+        </Row>
+      </Section>
 
-        {/* 3. Notification Toggles */}
-        <div className="pt-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                isDark ? 'bg-[#1C3A37] text-slate-300' : 'bg-[#F4FAF8] text-slate-700'
-              }`}>
-                <Smartphone className="w-5 h-5" />
+      {/* Scope + reset */}
+      <div className={`flex items-start gap-3 rounded-[24px] border p-5 ${card}`}>
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-teal-600" />
+        <div className="min-w-0 flex-1">
+          <strong className="block text-[13px] font-bold">{L('Restricted User Scope', 'ইউজার অপারেশনাল স্কোপ')}</strong>
+          <p className={`mt-0.5 text-[11px] leading-relaxed ${sub}`}>
+            {L('Database architecture, user authorization, and admin delegations are strictly locked to Central Operations. Your preferences above are saved on this browser and stay after refresh and re-login.',
+              'ডাটাবেজ, ইউজার এক্সেস ও অ্যাডমিন ডেলিগেশন শুধুমাত্র সেন্ট্রাল অপারেশন্স থেকে নিয়ন্ত্রিত হয়। উপরের পছন্দগুলো এই ব্রাউজারে সেভ থাকে — রিফ্রেশ ও আবার লগইনের পরও থাকবে।')}
+          </p>
+          <div className="mt-3">
+            {!confirmReset ? (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all hover:-translate-y-px ${isDark ? 'border-white/15 text-slate-200 hover:bg-white/5' : 'border-[#DDE7E2] text-slate-700 hover:bg-[#F4FAF8]'}`}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {L('Reset all preferences', 'সব পছন্দ রিসেট করুন')}
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-rose-600">{L('Reset everything to default?', 'সবকিছু ডিফল্টে ফিরিয়ে নেবেন?')}</span>
+                <button
+                  type="button"
+                  onClick={() => { updateUserPreferences({ ...defaultUserPreferences }); setConfirmReset(false); }}
+                  className="cursor-pointer rounded-full bg-gradient-to-r from-rose-500 to-red-600 px-3.5 py-2 text-xs font-bold text-white shadow transition-all hover:-translate-y-px"
+                >
+                  {L('Yes, reset', 'হ্যাঁ, রিসেট করুন')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-bold ${isDark ? 'border-white/15 text-slate-200' : 'border-[#DDE7E2] text-slate-700'}`}
+                >
+                  {L('Cancel', 'বাতিল')}
+                </button>
               </div>
-              <div>
-                <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  {isBn ? 'গ্রাহক এসএমএস নোটিফিকেশন' : 'SMS Handover Alerts'}
-                </h4>
-                <p className="text-[11px] text-slate-400">
-                  {isBn 
-                    ? 'চেক ও কার্ড ডেলিভারি করার সাথে সাথে গ্রাহককে এসএমএস নিশ্চিতকরণ পাঠানো'
-                    : 'Send immediate customer SMS confirmation upon cheque/card delivery'}
-                </p>
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              aria-label={isBn ? 'গ্রাহক এসএমএস নোটিফিকেশন' : 'SMS Handover Alerts'}
-              checked={userPreferences.smsAlerts}
-              onChange={(e) => updateUserPreferences({ smsAlerts: e.target.checked })}
-              className="w-5 h-5 rounded text-teal-600 accent-teal-700 cursor-pointer"
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                isDark ? 'bg-[#1C3A37] text-slate-300' : 'bg-[#F4FAF8] text-slate-700'
-              }`}>
-                <Bell className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  {isBn ? 'দৈনিক বিকাল ৫:০০ কাট-অফ রিমাইন্ডার' : 'Daily Summary Reminder'}
-                </h4>
-                <p className="text-[11px] text-slate-400">
-                  {isBn 
-                    ? 'প্রতিদিন বিকাল ৫:০০ টায় আউটলেট ব্যাচ সিঙ্ক সম্পন্ন করার রিমাইন্ডার'
-                    : 'Receive 5:00 PM cutoff reminder to complete daily outlet batch sync'}
-                </p>
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              aria-label={isBn ? 'দৈনিক বিকাল ৫:০০ কাট-অফ রিমাইন্ডার' : 'Daily Summary Reminder'}
-              checked={userPreferences.emailNotifications}
-              onChange={(e) => updateUserPreferences({ emailNotifications: e.target.checked })}
-              className="w-5 h-5 rounded text-teal-600 accent-teal-700 cursor-pointer"
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                isDark ? 'bg-[#1C3A37] text-slate-300' : 'bg-[#F4FAF8] text-slate-700'
-              }`}>
-                <Volume2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  {isBn ? 'সাউন্ড ইফেক্ট ও অডিও' : 'Interactive Sound FX'}
-                </h4>
-                <p className="text-[11px] text-slate-400">
-                  {isBn 
-                    ? 'সফলভাবে রসিদ বা স্লিপ তৈরি হলে মৃদু অডিও প্লে করা'
-                    : 'Play subtle chime on successful slip generation'}
-                </p>
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              aria-label={isBn ? 'সাউন্ড ইফেক্ট ও অডিও' : 'Interactive Sound FX'}
-              checked={userPreferences.soundEffects}
-              onChange={(e) => updateUserPreferences({ soundEffects: e.target.checked })}
-              className="w-5 h-5 rounded text-teal-600 accent-teal-700 cursor-pointer"
-            />
+            )}
           </div>
         </div>
       </div>
