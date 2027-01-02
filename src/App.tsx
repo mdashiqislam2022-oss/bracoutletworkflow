@@ -66,7 +66,7 @@ const MainLayout: React.FC = () => {
     prevAuthModeRef.current = authMode;
     if (prev === 'NONE' && authMode !== 'NONE') {
       setPortalEntering(true);
-      const t = window.setTimeout(() => setPortalEntering(false), 1550);
+      const t = window.setTimeout(() => setPortalEntering(false), 1750);
       return () => window.clearTimeout(t);
     }
   }, [authMode]);
@@ -187,39 +187,54 @@ const MainLayout: React.FC = () => {
     }`}>
       <Toast />
 
-      {/* Login entry: aurora glass doors part to reveal the portal
-          (visual only, never blocks clicks) */}
+      {/* Login Animation 2 (current): "Liquid Aurora Rise" — a deep-teal
+          aurora veil with rotating light rings and the bank emblem lifts
+          away like a rising wave while the portal pieces glide in.
+          Login Animation 1 (noted, restorable): "Aurora Glass Doors" —
+          two glass doors parting from a glowing centre seam; preserved in
+          git history at commit 8d56094 and its CSS keyframes are kept
+          below in index.css under the login-animation-1 names. */}
       {portalEntering && (
-        <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden" aria-hidden="true">
-          <div className="animate-portal-door-left absolute inset-y-0 left-0 w-1/2 bg-gradient-to-br from-[#04211E] via-[#065F56] to-[#0B3B36]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_50%,rgba(45,212,191,0.35),transparent_55%)]" />
-            <div className="absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-transparent via-teal-200 to-transparent shadow-[0_0_24px_rgba(94,234,212,0.9)]" />
+        <div className="animate-login2-overlay pointer-events-none fixed inset-0 z-[90] overflow-hidden bg-gradient-to-br from-[#03211D] via-[#065F56] to-[#0B3B36]" aria-hidden="true">
+          {/* Drifting aurora glows */}
+          <div className="animate-login2-blob-a absolute -left-32 top-[-20%] h-[55vh] w-[55vh] rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.45),transparent_65%)]" />
+          <div className="animate-login2-blob-b absolute -right-24 bottom-[-25%] h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(52,211,153,0.38),transparent_65%)]" />
+          <div className="animate-login2-blob-c absolute left-[38%] top-[55%] h-[42vh] w-[42vh] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,0.28),transparent_65%)]" />
+          {/* Diagonal light sweep */}
+          <div className="animate-login2-sweep absolute inset-y-[-20%] left-0 w-1/3 bg-gradient-to-r from-transparent via-white/14 to-transparent" />
+          {/* Rotating rings + emblem */}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="animate-login2-ring-a absolute left-1/2 top-1/2 h-52 w-52 rounded-full border border-dashed border-teal-200/50" />
+            <div className="animate-login2-ring-b absolute left-1/2 top-1/2 h-40 w-40 rounded-full border border-emerald-200/35" />
+            <div className="animate-login2-emblem relative flex h-24 w-24 items-center justify-center rounded-[30px] bg-gradient-to-br from-[#2DD4BF] via-[#14B8A6] to-[#0F766E] shadow-[0_30px_70px_rgba(20,184,166,0.55)] ring-1 ring-white/70">
+              <svg viewBox="0 0 24 24" className="h-12 w-12 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 21h18" /><path d="M5 18v-7M9.5 18v-7M14.5 18v-7M19 18v-7" /><path d="M12 3 3 8h18L12 3z" />
+              </svg>
+            </div>
           </div>
-          <div className="animate-portal-door-right absolute inset-y-0 right-0 w-1/2 bg-gradient-to-bl from-[#04211E] via-[#065F56] to-[#0B3B36]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_50%,rgba(45,212,191,0.35),transparent_55%)]" />
-            <div className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-transparent via-teal-200 to-transparent shadow-[0_0_24px_rgba(94,234,212,0.9)]" />
+          {/* Brand + growing progress line */}
+          <div className="animate-login2-brand absolute left-1/2 top-[calc(50%+104px)] -translate-x-1/2 text-center">
+            <p className="text-sm font-extrabold tracking-[0.32em] text-teal-50">OUTLET WORK PORTAL</p>
+            <div className="mx-auto mt-3 h-[3px] w-44 overflow-hidden rounded-full bg-white/15">
+              <div className="animate-login2-progress h-full rounded-full bg-gradient-to-r from-teal-300 via-emerald-200 to-teal-300" />
+            </div>
           </div>
-          {/* Expanding light rings from the centre seam */}
-          <div className="animate-portal-ring absolute left-1/2 top-1/2 h-40 w-40 rounded-full border-2 border-teal-200/70" />
-          <div className="animate-portal-ring-late absolute left-1/2 top-1/2 h-40 w-40 rounded-full border border-emerald-200/50" />
-          {/* Floating sparkles */}
+          {/* Rising sparkles */}
           {[
-            ['18%', '30%', '0s'], ['30%', '68%', '0.12s'], ['42%', '22%', '0.2s'],
-            ['58%', '76%', '0.08s'], ['70%', '28%', '0.18s'], ['82%', '62%', '0.05s'],
-            ['50%', '16%', '0.25s'], ['50%', '84%', '0.15s'],
+            ['14%', '78%', '0s'], ['24%', '88%', '0.18s'], ['36%', '82%', '0.32s'],
+            ['64%', '86%', '0.1s'], ['76%', '76%', '0.26s'], ['86%', '90%', '0.05s'],
+            ['48%', '92%', '0.4s'], ['56%', '80%', '0.22s'],
           ].map(([left, top, delay], i) => (
             <span
               key={i}
-              className="animate-portal-sparkle absolute h-1.5 w-1.5 rounded-full bg-teal-100 shadow-[0_0_10px_rgba(153,246,228,0.95)]"
+              className="animate-login2-sparkle absolute h-1.5 w-1.5 rounded-full bg-teal-100 shadow-[0_0_12px_rgba(153,246,228,0.95)]"
               style={{ left, top, animationDelay: delay }}
             />
           ))}
-          {/* Centre emblem */}
-          <div className="animate-portal-emblem absolute left-1/2 top-1/2 flex h-20 w-20 items-center justify-center rounded-[26px] bg-gradient-to-br from-[#14B8A6] to-[#0F766E] shadow-[0_24px_60px_rgba(15,118,110,0.55)] ring-1 ring-white/60">
-            <svg viewBox="0 0 24 24" className="h-10 w-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 21h18" /><path d="M5 18v-7M9.5 18v-7M14.5 18v-7M19 18v-7" /><path d="M12 3 3 8h18L12 3z" />
-            </svg>
-          </div>
+          {/* Curved wave edge at the bottom of the veil */}
+          <svg className="absolute inset-x-0 bottom-[-1px] h-16 w-full text-[#F7F9FB]" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="currentColor">
+            <path d="M0,48 C240,90 480,6 720,34 C960,62 1200,10 1440,44 L1440,80 L0,80 Z" opacity="0.16" />
+          </svg>
         </div>
       )}
 
@@ -234,7 +249,7 @@ const MainLayout: React.FC = () => {
       />
       
       {/* Aesthetic Rounded Outer Canvas matching the reference image */}
-      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${portalEntering ? 'portal-entering animate-portal-enter' : ''} ${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
+      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${portalEntering ? 'portal-entering2 animate-login2-enter' : ''} ${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
         isDark 
           ? 'bg-[#172622] border-[#2C463F] shadow-[0_20px_50px_rgba(0,0,0,0.35)] text-[#EEF5F2]' 
           : 'bg-[#F7F9FB] border-white/80 shadow-[0_15px_50px_rgba(0,0,0,0.04)] text-slate-900'

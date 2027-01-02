@@ -1467,59 +1467,162 @@ html.no-animations *::after {
   scroll-behavior: auto !important;
 }
 
-/* Portal entry after login: aurora glass doors part from a glowing centre
+/* Login Animation 1 (noted, restorable — Aurora Glass Doors): aurora glass doors part from a glowing centre
    seam, light rings expand, sparkles float, the bank emblem blooms then
    fades, and the portal settles in from a gentle zoom. Transform/opacity
    only (no blur) so it stays smooth; classes removed after ~1.55s. */
-@keyframes portal-enter {
+@keyframes login-animation-1-enter {
   from { opacity: 0.35; transform: scale(1.045); }
   to { opacity: 1; transform: scale(1); }
 }
-.animate-portal-enter {
-  animation: portal-enter 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s backwards;
+.animate-login-animation-1-enter {
+  animation: login-animation-1-enter 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s backwards;
   transform-origin: center center;
 }
-@keyframes portal-part-in {
+@keyframes login-animation-1-part-in {
   from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.portal-entering aside { animation: portal-part-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards; }
-.portal-entering header { animation: portal-part-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards; }
-.portal-entering main { animation: portal-part-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.65s backwards; }
-@keyframes portal-door-left {
+.login-animation-1-entering aside { animation: login-animation-1-part-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards; }
+.login-animation-1-entering header { animation: login-animation-1-part-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards; }
+.login-animation-1-entering main { animation: login-animation-1-part-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.65s backwards; }
+@keyframes login-animation-1-door-left {
   0%, 22% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(-102%, 0, 0); }
 }
-.animate-portal-door-left { animation: portal-door-left 1.35s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-@keyframes portal-door-right {
+.animate-login-animation-1-door-left { animation: login-animation-1-door-left 1.35s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+@keyframes login-animation-1-door-right {
   0%, 22% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(102%, 0, 0); }
 }
-.animate-portal-door-right { animation: portal-door-right 1.35s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-@keyframes portal-ring {
+.animate-login-animation-1-door-right { animation: login-animation-1-door-right 1.35s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+@keyframes login-animation-1-ring {
   0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.35); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
 }
-.animate-portal-ring { animation: portal-ring 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
-.animate-portal-ring-late { animation: portal-ring 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.32s backwards; }
-@keyframes portal-sparkle {
+.animate-login-animation-1-ring { animation: login-animation-1-ring 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+.animate-login-animation-1-ring-late { animation: login-animation-1-ring 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.32s backwards; }
+@keyframes login-animation-1-sparkle {
   0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.4); }
   35% { opacity: 1; }
   100% { opacity: 0; transform: translate3d(0, -46px, 0) scale(1.25); }
 }
-.animate-portal-sparkle { animation: portal-sparkle 1.2s ease-out backwards; }
-@keyframes portal-emblem {
+.animate-login-animation-1-sparkle { animation: login-animation-1-sparkle 1.2s ease-out backwards; }
+@keyframes login-animation-1-emblem {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-6deg); }
   30% { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
   48% { transform: translate(-50%, -50%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -64%) scale(0.9); }
 }
-.animate-portal-emblem { animation: portal-emblem 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-login-animation-1-emblem { animation: login-animation-1-emblem 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-portal-enter, .animate-portal-door-left, .animate-portal-door-right,
-  .animate-portal-ring, .animate-portal-ring-late, .animate-portal-sparkle,
-  .animate-portal-emblem,
-  .portal-entering aside, .portal-entering header, .portal-entering main {
+  .animate-login-animation-1-enter, .animate-login-animation-1-door-left, .animate-login-animation-1-door-right,
+  .animate-login-animation-1-ring, .animate-login-animation-1-ring-late, .animate-login-animation-1-sparkle,
+  .animate-login-animation-1-emblem,
+  .login-animation-1-entering aside, .login-animation-1-entering header, .login-animation-1-entering main {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+
+/* Login Animation 2 (current): "Liquid Aurora Rise" — aurora veil with
+   drifting glows, rotating rings, emblem and progress line lifts away
+   while sidebar/header/main glide in from different directions.
+   Transform/opacity only (no blur) so it stays smooth and fast. */
+@keyframes login2-overlay {
+  0%, 58% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(0, -102%, 0); opacity: 1; }
+}
+.animate-login2-overlay {
+  animation: login2-overlay 1.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  border-bottom-left-radius: 48px;
+  border-bottom-right-radius: 48px;
+}
+@keyframes login2-enter {
+  from { opacity: 0.4; transform: scale(0.965) translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+.animate-login2-enter {
+  animation: login2-enter 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards;
+  transform-origin: center bottom;
+}
+@keyframes login2-from-left {
+  from { opacity: 0; transform: translate3d(-34px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes login2-from-top {
+  from { opacity: 0; transform: translate3d(0, -26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes login2-from-bottom {
+  from { opacity: 0; transform: translate3d(0, 34px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.portal-entering2 aside { animation: login2-from-left 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.85s backwards; }
+.portal-entering2 header { animation: login2-from-top 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s backwards; }
+.portal-entering2 main { animation: login2-from-bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.05s backwards; }
+@keyframes login2-blob-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(90px, 60px, 0) scale(1.18); }
+}
+.animate-login2-blob-a { animation: login2-blob-a 1.7s ease-out forwards; }
+@keyframes login2-blob-b {
+  from { transform: translate3d(0, 0, 0) scale(1.12); }
+  to { transform: translate3d(-80px, -70px, 0) scale(0.95); }
+}
+.animate-login2-blob-b { animation: login2-blob-b 1.7s ease-out forwards; }
+@keyframes login2-blob-c {
+  from { opacity: 0.4; transform: translate3d(0, 30px, 0) scale(0.85); }
+  to { opacity: 1; transform: translate3d(-40px, -50px, 0) scale(1.15); }
+}
+.animate-login2-blob-c { animation: login2-blob-c 1.7s ease-out forwards; }
+@keyframes login2-sweep {
+  from { transform: translate3d(-160%, 0, 0) skewX(-14deg); }
+  to { transform: translate3d(420%, 0, 0) skewX(-14deg); }
+}
+.animate-login2-sweep { animation: login2-sweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+@keyframes login2-ring-a {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.7); }
+  35% { opacity: 1; }
+  to { opacity: 0.85; transform: translate(-50%, -50%) rotate(150deg) scale(1.08); }
+}
+.animate-login2-ring-a { animation: login2-ring-a 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login2-ring-b {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(1.15); }
+  35% { opacity: 1; }
+  to { opacity: 0.7; transform: translate(-50%, -50%) rotate(-120deg) scale(0.92); }
+}
+.animate-login2-ring-b { animation: login2-ring-b 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login2-emblem {
+  0% { opacity: 0; transform: scale(0.5) translate3d(0, 26px, 0); }
+  45% { opacity: 1; transform: scale(1.07) translate3d(0, 0, 0); }
+  65% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { opacity: 1; transform: scale(1) translate3d(0, -8px, 0); }
+}
+.animate-login2-emblem { animation: login2-emblem 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login2-brand {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.animate-login2-brand { animation: login2-brand 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+@keyframes login2-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.animate-login2-progress { animation: login2-progress 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards; }
+@keyframes login2-sparkle {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(0, -120px, 0) scale(1.3); }
+}
+.animate-login2-sparkle { animation: login2-sparkle 1.35s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-login2-overlay, .animate-login2-enter, .animate-login2-blob-a,
+  .animate-login2-blob-b, .animate-login2-blob-c, .animate-login2-sweep,
+  .animate-login2-ring-a, .animate-login2-ring-b, .animate-login2-emblem,
+  .animate-login2-brand, .animate-login2-progress, .animate-login2-sparkle,
+  .portal-entering2 aside, .portal-entering2 header, .portal-entering2 main {
     animation-duration: 0.01s !important;
     animation-delay: 0s !important;
   }
