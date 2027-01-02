@@ -420,6 +420,58 @@ html.wooden .dashboard-loan-details-btn {
   color: #FFF7E8 !important;
 }
 
+/* Cheque Book & Debit Card section in Wooden: no white panels/rows,
+   every button wooden (entry/SMS/export/filters/row actions/popups). */
+html.wooden .cheque-card-section [class~="bg-[#F4FAF8]/98"],
+html.wooden .cheque-card-section [class~="bg-[#F4FAF8]"],
+html.wooden .cheque-card-section .bg-white {
+  background-color: #F6E3BC !important;
+  background-image: linear-gradient(155deg, rgba(255,252,242,.52), rgba(255,246,224,.10) 45%, rgba(226,192,140,.20)), var(--wood-light-img) !important;
+  background-size: auto, 780px 780px !important;
+  border-color: rgba(130,84,42,.34) !important;
+}
+html.wooden .cheque-card-section tbody td {
+  background-color: #F7E5C0 !important;
+  background-image: linear-gradient(155deg, rgba(255,252,242,.48), rgba(246,226,190,.16) 55%, rgba(222,186,134,.24)), var(--wood-light-img) !important;
+  background-size: auto, 720px 720px !important;
+  border-color: rgba(130,84,42,.32) !important;
+  color: #3E2712;
+}
+html.wooden .cheque-card-section thead th {
+  background-color: #E8C892 !important;
+  background-image: linear-gradient(155deg, rgba(255,246,224,.42), rgba(196,146,88,.28)), var(--wood-light-img) !important;
+  background-size: auto, 640px 640px !important;
+  border-color: rgba(130,84,42,.40) !important;
+  color: #4A2E14 !important;
+}
+html.wooden .cheque-card-section button {
+  background-color: #EFD3A2 !important;
+  background-image: linear-gradient(155deg, rgba(255,250,236,.55), rgba(222,182,128,.34) 58%, rgba(184,132,76,.34)), var(--wood-light-img) !important;
+  background-size: auto, 520px 520px !important;
+  border-color: rgba(130,84,42,.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255,252,244,.9), inset 0 -8px 14px rgba(120,72,32,.16), 0 6px 16px rgba(94,58,26,.18) !important;
+  color: #4A2E14 !important;
+}
+html.wooden .cheque-card-section button svg { color: inherit !important; }
+html.wooden .cheque-card-section button:hover { filter: brightness(1.04); }
+html.wooden .cheque-card-section button[aria-selected="true"],
+html.wooden .cheque-card-section #open-cheque-entry-modal-btn,
+html.wooden .cheque-card-section #open-card-entry-modal-btn {
+  background-color: #6E4522 !important;
+  background-image: linear-gradient(150deg, rgba(255,230,188,.24), rgba(90,54,24,.12) 48%, rgba(46,26,10,.36)), var(--wood-walnut-img) !important;
+  background-size: auto, 520px 520px !important;
+  border: 1px solid rgba(255,227,179,.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,196,.55), inset 0 -10px 18px rgba(46,26,10,.30), 0 10px 24px rgba(94,58,26,.32) !important;
+  color: #FFF7E8 !important;
+}
+html.wooden .cheque-card-section #export-btn,
+html.wooden .cheque-card-section #sms-generate-btn {
+  background-color: #C99A5E !important;
+  background-image: linear-gradient(150deg, rgba(255,240,214,.42), rgba(150,100,54,.30) 58%, rgba(110,68,32,.34)), var(--wood-light-img) !important;
+  background-size: auto, 520px 520px !important;
+  color: #3E2712 !important;
+}
+
 /* Preferences → Font Settings: a chosen font applies only inside its
    scoped area (one section / sidebar / profile name), never site-wide.
    Monospace (account numbers, PINs) keeps its own font. */

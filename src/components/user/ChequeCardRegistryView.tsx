@@ -1058,7 +1058,7 @@ export const ChequeCardRegistryView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div className="cheque-card-section space-y-4 animate-in fade-in duration-200">
       {/* Sticky Top Section (Station Asset Vault down through Search Bar - Exactly as in user image) */}
       <div data-font-area="cheque-cards-header"
         className={`sticky top-0 z-40 pt-1 pb-3 space-y-3.5 no-print transition-all backdrop-blur-md border-b ${
@@ -1092,6 +1092,7 @@ export const ChequeCardRegistryView: React.FC = () => {
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
+              id="sms-generate-btn"
               onClick={handleGenerateSms}
               title={isBn ? 'পেন্ডিং চেক ও কার্ডের SMS রিপোর্ট তৈরি করুন' : 'Generate SMS report of pending cheques & cards'}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${
