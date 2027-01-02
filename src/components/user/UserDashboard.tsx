@@ -1916,7 +1916,7 @@ export const UserDashboard: React.FC = () => {
       {/* ============ 1. PREMIUM BANKING HERO ============ */}
       <section data-font-area="dashboard-hero"
         aria-label={isBn ? 'আউটলেট ব্যাংকিং ড্যাশবোর্ড হিরো' : 'Outlet banking dashboard hero'}
-        className="animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-teal-200/25 shadow-[0_35px_70px_-28px_rgba(11,59,57,0.55)]"
+        className="dashboard-hero-box animate-dashboard-card relative overflow-hidden rounded-[28px] text-white ring-1 ring-teal-200/25 shadow-[0_35px_70px_-28px_rgba(11,59,57,0.55)]"
          style={{ background: 'radial-gradient(980px 520px at 94% -14%, rgba(45,212,191,0.20), transparent 55%), radial-gradient(860px 520px at -10% 114%, rgba(45,212,191,0.14), transparent 58%), radial-gradient(620px 380px at 58% 116%, rgba(255,255,255,0.08), transparent 62%), linear-gradient(122deg,#0E4A45 0%,#0B5E52 38%,#0B6B5E 68%,#0F766E 100%)' }}
       >
         {/* Login Design No. 3 family (#0B3B39 → #0E4A45 → #0F766E), one step lighter: mint glow, fine grid, layered waves, top sheen */}
@@ -1961,7 +1961,7 @@ export const UserDashboard: React.FC = () => {
                   { label: isBn ? 'কুরিয়ার পেন্ডিং' : 'Courier Pending', value: courierStats.loaded ? String(courierStats.pending) : '—' },
                   { label: isBn ? 'অপঠিত নোটিশ' : 'Unread Notices', value: String(unreadNotices) }
                 ].map((k) => (
-                  <div key={k.label} className="rounded-2xl bg-gradient-to-br from-white/[0.14] to-white/[0.05] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md px-3.5 py-3">
+                  <div key={k.label} className="dashboard-hero-kpi rounded-2xl bg-gradient-to-br from-white/[0.14] to-white/[0.05] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md px-3.5 py-3">
                     <div style={fontTitle} className="text-xl font-bold tabular-nums leading-6">{k.value}</div>
                     <div className="text-[10px] font-bold uppercase tracking-wider text-teal-100/70">{k.label}</div>
                   </div>

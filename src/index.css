@@ -420,6 +420,36 @@ html.wooden .dashboard-loan-details-btn {
   color: #FFF7E8 !important;
 }
 
+/* Dashboard hero in Wooden: same design, walnut wood like sidebar;
+   inner 4 KPI boxes lighter polished wood. Inline teal -> !important. */
+html.wooden .dashboard-hero-box {
+  background-color: #5E3B1E !important;
+  background-image:
+    radial-gradient(980px 520px at 94% -14%, rgba(255, 214, 150, 0.22), transparent 55%),
+    radial-gradient(860px 520px at -10% 114%, rgba(255, 214, 150, 0.14), transparent 58%),
+    linear-gradient(150deg, rgba(255, 230, 188, 0.18), rgba(46, 26, 10, 0.10) 48%, rgba(34, 18, 6, 0.38)),
+    var(--wood-walnut-img) !important;
+  background-size: auto, auto, auto, 980px 980px !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,196,0.50), inset 0 -18px 30px rgba(34,18,6,0.32), 0 35px 70px -28px rgba(94,58,26,0.60) !important;
+  --tw-ring-color: rgba(255, 227, 179, 0.38) !important;
+}
+html.wooden .dashboard-hero-box .bg-\[\#2DD4BF\]\/20,
+html.wooden .dashboard-hero-box .bg-\[\#2DD4BF\]\/\[0\.12\] { background-color: rgba(255, 205, 130, 0.20) !important; }
+html.wooden .dashboard-hero-box svg path[fill^="rgba(45,212,191"] { fill: rgba(255, 205, 130, 0.14); }
+html.wooden .dashboard-hero-box svg path[stroke^="rgba(94,234,212"] { stroke: rgba(255, 220, 160, 0.38); }
+html.wooden .dashboard-hero-kpi {
+  background-color: rgba(122, 79, 40, 0.55) !important;
+  background-image:
+    linear-gradient(155deg, rgba(255, 236, 200, 0.34), rgba(150, 98, 50, 0.22) 55%, rgba(70, 42, 16, 0.30)),
+    var(--wood-light-img) !important;
+  background-size: auto, 520px 520px !important;
+  border-color: rgba(255, 227, 179, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255,240,214,0.65), inset 0 -10px 18px rgba(46,26,10,0.28), 0 8px 20px rgba(34,18,6,0.28) !important;
+  backdrop-filter: none !important;
+  color: #FFF7E8 !important;
+}
+html.wooden .dashboard-hero-kpi .text-teal-100\/70 { color: rgba(255, 236, 200, 0.85) !important; }
+
 /* Cheque Book & Debit Card section in Wooden: no white panels/rows,
    every button wooden (entry/SMS/export/filters/row actions/popups). */
 html.wooden .cheque-card-section [class~="bg-[#F4FAF8]/98"],
