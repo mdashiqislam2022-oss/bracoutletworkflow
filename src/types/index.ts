@@ -315,7 +315,7 @@ export interface AuditLog {
 }
 
 export type SoundKey = 'login' | 'toast' | 'notification' | 'cardSwipe' | 'panda';
-export type SoundChoice = 'default' | 'chime' | 'bell' | 'pop' | 'soft' | 'whoosh';
+export type SoundChoice = 'default' | 'chime' | 'bell' | 'pop' | 'soft' | 'whoosh' | 'sunrise' | 'crystal' | 'harp' | 'piano' | 'marimba' | 'sparkle' | 'ocean' | 'forest' | 'royal' | 'dream' | 'morning' | 'golden' | 'silver' | 'welcome';
 export interface SoundSetting { enabled: boolean; choice: SoundChoice; }
 
 export interface UserPreferences {

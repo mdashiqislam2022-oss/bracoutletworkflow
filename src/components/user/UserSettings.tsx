@@ -95,16 +95,31 @@ const SOUND_CHOICE_LABELS: Array<{ value: SoundChoice; en: string; bn: string }>
   { value: 'pop', en: 'Pop', bn: 'পপ' },
   { value: 'soft', en: 'Soft', bn: 'নরম' },
   { value: 'whoosh', en: 'Whoosh', bn: 'হুশ' },
+  { value: 'sunrise', en: 'Sunrise Welcome', bn: 'সূর্যোদয় স্বাগতম' },
+  { value: 'crystal', en: 'Crystal', bn: 'ক্রিস্টাল' },
+  { value: 'harp', en: 'Harp', bn: 'হার্প' },
+  { value: 'piano', en: 'Piano Welcome', bn: 'পিয়ানো স্বাগতম' },
+  { value: 'marimba', en: 'Marimba', bn: 'মারিম্বা' },
+  { value: 'sparkle', en: 'Sparkle', bn: 'ঝিলমিল' },
+  { value: 'ocean', en: 'Ocean Wave', bn: 'সমুদ্রের ঢেউ' },
+  { value: 'forest', en: 'Forest Morning', bn: 'বনের সকাল' },
+  { value: 'royal', en: 'Royal Welcome', bn: 'রাজকীয় স্বাগতম' },
+  { value: 'dream', en: 'Dream', bn: 'স্বপ্ন' },
+  { value: 'morning', en: 'Good Morning', bn: 'শুভ সকাল' },
+  { value: 'golden', en: 'Golden Chime', bn: 'সোনালি চাইম' },
+  { value: 'silver', en: 'Silver Bell', bn: 'রুপালি ঘণ্টা' },
+  { value: 'welcome', en: 'Welcome Home', bn: 'স্বাগতম হোম' },
 ];
 
 const SoundChoiceMenu: React.FC<{
   value: SoundChoice;
   onChange: (v: SoundChoice) => void;
+  onPreview: (v: SoundChoice) => void;
   isDark: boolean;
   isBn: boolean;
   disabled?: boolean;
   label: string;
-}> = ({ value, onChange, isDark, isBn, disabled, label }) => {
+}> = ({ value, onChange, onPreview, isDark, isBn, disabled, label }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -134,22 +149,36 @@ const SoundChoiceMenu: React.FC<{
         <ChevronDown className={`h-3.5 w-3.5 text-teal-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="listbox" aria-label={label} className={`animate-tab-fade absolute right-0 top-[calc(100%+6px)] z-50 w-[168px] rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
+        <div role="listbox" aria-label={label} className={`animate-tab-fade absolute right-0 top-[calc(100%+6px)] z-50 max-h-[340px] w-[232px] overflow-y-auto rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
           {SOUND_CHOICE_LABELS.map((choice) => {
             const active = choice.value === value;
+            const name = isBn ? choice.bn : choice.en;
             return (
-              <button
+              <div
                 key={choice.value}
-                type="button"
-                role="option"
-                aria-selected={active}
-                onClick={() => { onChange(choice.value); setOpen(false); }}
-                className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition-all ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
+                className={`flex w-full items-center gap-1 rounded-xl pr-1.5 transition-all ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
               >
-                <Music className="h-3.5 w-3.5 shrink-0" />
-                <span className="flex-1">{isBn ? choice.bn : choice.en}</span>
-                {active && <Check className="h-3.5 w-3.5" />}
-              </button>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => { onChange(choice.value); setOpen(false); }}
+                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 py-2 text-left text-xs font-bold"
+                >
+                  <Music className="h-3.5 w-3.5 shrink-0" />
+                  <span className="flex-1 truncate">{name}</span>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onPreview(choice.value)}
+                  aria-label={isBn ? `${name} বাজিয়ে শুনুন` : `Play ${name}`}
+                  title={isBn ? 'বাজিয়ে শুনুন' : 'Play'}
+                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all hover:scale-110 ${active ? 'border-white/40 bg-white/15 text-white hover:bg-white/25' : isDark ? 'border-white/10 bg-white/5 text-teal-300 hover:bg-white/10' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52] hover:bg-[#DFF3EC]'}`}
+                >
+                  <Play className="h-3 w-3" />
+                </button>
+              </div>
             );
           })}
         </div>
@@ -446,18 +475,19 @@ export const UserSettingsView: React.FC = () => {
               ...(row.key === 'notification' && patch.enabled !== undefined ? { notificationSound: patch.enabled } : {}),
             });
           };
-          const preview = () => {
-            if (setting.choice !== 'default') { playSoundPreset(setting.choice); return; }
+          const previewChoice = (choice: SoundChoice) => {
+            if (choice !== 'default') { playSoundPreset(choice); return; }
             if (row.key === 'login') playLoginSuccessSound(true);
             else if (row.key === 'toast') playToastSound('success', 'preview', true);
             else if (row.key === 'notification') void playNotificationSound(true);
             else if (row.key === 'cardSwipe') playCardSwipeSound(1, 1, true);
             else playPandaSound('head', true);
           };
+          const preview = () => previewChoice(setting.choice);
           return (
             <Row key={row.key} isDark={isDark} icon={row.icon} tint={row.tint} title={L(row.en, row.bn)} desc={L(row.den, row.dbn)}>
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <SoundChoiceMenu isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for ${row.en}`, `${row.bn}-এর সাউন্ড বেছে নিন`)} value={setting.choice} onChange={(choice) => setSound({ choice })} />
+                <SoundChoiceMenu isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for ${row.en}`, `${row.bn}-এর সাউন্ড বেছে নিন`)} value={setting.choice} onChange={(choice) => setSound({ choice })} onPreview={previewChoice} />
                 <button type="button" onClick={preview} aria-label={L(`Play ${row.en}`, `${row.bn} বাজিয়ে শুনুন`)} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
                   <Play className="h-3.5 w-3.5" />
                 </button>

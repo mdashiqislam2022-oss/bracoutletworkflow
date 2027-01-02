@@ -45,7 +45,7 @@ export const defaultUserPreferences: UserPreferences = {
 };
 
 const SOUND_KEYS: SoundKey[] = ['login', 'toast', 'notification', 'cardSwipe', 'panda'];
-const SOUND_CHOICES: SoundChoice[] = ['default', 'chime', 'bell', 'pop', 'soft', 'whoosh'];
+const SOUND_CHOICES: SoundChoice[] = ['default', 'chime', 'bell', 'pop', 'soft', 'whoosh', 'sunrise', 'crystal', 'harp', 'piano', 'marimba', 'sparkle', 'ocean', 'forest', 'royal', 'dream', 'morning', 'golden', 'silver', 'welcome'];
 const oneOf = (value: unknown, allowed: number[], fallback: number) =>
   typeof value === 'number' && allowed.includes(value) ? value : fallback;
 
