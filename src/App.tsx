@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AuthPage } from './components/auth/AuthPage';
 import { Header } from './components/common/Header';
@@ -55,6 +55,21 @@ const MainLayout: React.FC = () => {
   useEffect(() => {
     prevNavTabRef.current = activeNavTab;
   }, [activeNavTab]);
+
+  // Portal entry animation: plays once when login succeeds (NONE -> USER/ADMIN).
+  // Purely visual and non-blocking — the portal is usable immediately, and the
+  // classes are removed afterwards so no transform lingers to trap popups.
+  const prevAuthModeRef = useRef(authMode);
+  const [portalEntering, setPortalEntering] = useState(false);
+  useEffect(() => {
+    const prev = prevAuthModeRef.current;
+    prevAuthModeRef.current = authMode;
+    if (prev === 'NONE' && authMode !== 'NONE') {
+      setPortalEntering(true);
+      const t = window.setTimeout(() => setPortalEntering(false), 1100);
+      return () => window.clearTimeout(t);
+    }
+  }, [authMode]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -172,6 +187,16 @@ const MainLayout: React.FC = () => {
     }`}>
       <Toast />
 
+      {/* Login success sweep + check badge (visual only, never blocks clicks) */}
+      {portalEntering && (
+        <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden" aria-hidden="true">
+          <div className="animate-portal-sweep absolute inset-y-0 -left-1/3 w-2/3 bg-gradient-to-r from-transparent via-teal-300/25 to-transparent" />
+          <div className="animate-portal-badge absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#14B8A6] shadow-[0_18px_45px_rgba(15,118,110,0.45)] ring-4 ring-white/70">
+            <svg viewBox="0 0 24 24" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path className="animate-portal-check" d="M4 12.5l5 5L20 6.5" /></svg>
+          </div>
+        </div>
+      )}
+
       {/* Forced PIN change when an admin created/reset the user's PIN */}
       <MustChangePinModal />
 
@@ -183,7 +208,7 @@ const MainLayout: React.FC = () => {
       />
       
       {/* Aesthetic Rounded Outer Canvas matching the reference image */}
-      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
+      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${portalEntering ? 'portal-entering animate-portal-enter' : ''} ${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
         isDark 
           ? 'bg-[#172622] border-[#2C463F] shadow-[0_20px_50px_rgba(0,0,0,0.35)] text-[#EEF5F2]' 
           : 'bg-[#F7F9FB] border-white/80 shadow-[0_15px_50px_rgba(0,0,0,0.04)] text-slate-900'

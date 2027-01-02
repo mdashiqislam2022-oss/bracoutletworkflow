@@ -10,6 +10,7 @@ import {
   Mail,
   Lock,
   ArrowRight,
+  Loader2,
   UserCheck,
   AlertCircle,
   Phone,
@@ -1021,7 +1022,7 @@ export const AuthPage: React.FC = () => {
 
     setIsLoggingIn(true);
 
-        setTimeout(async () => {
+        void (async () => {
       // Only attempt admin verification when the identifier resolves
       // to an admin account (incl. delegated admins) — normal users
       // never trigger an admin attempt or audit entry. Resolution is
@@ -1051,7 +1052,7 @@ export const AuthPage: React.FC = () => {
         triggerError(localizeAuthMessage(res.message) || (isBn ? 'ভুল লগইন তথ্য। অনুগ্রহ করে আপনার ইউজারনেম ও ৪-সংখ্যার পাসওয়ার্ড যাচাই করুন।' : 'Invalid login credentials. Please check your username and 4-digit password.'));
         return;
       }
-    }, 450);
+    })();
   };
 
   // Handle User Registration
@@ -1526,6 +1527,7 @@ export const AuthPage: React.FC = () => {
                   disabled={isLoggingIn || !isCloudDataLoaded}
                   className="group w-full py-3 rounded-full text-xs font-bold transition-all active:scale-98 shadow-lg shadow-teal-950/30 ring-1 ring-teal-200/40 flex items-center justify-center gap-2 cursor-pointer mt-2 overflow-hidden bg-gradient-to-r from-[#0B3B39] via-[#0F766E] to-[#14B8A6] hover:from-[#0E4A45] hover:via-[#128091] hover:to-[#0D9488] text-white disabled:opacity-60"
                 >
+                    {isLoggingIn && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>{!isCloudDataLoaded ? (isBn ? 'লোড হচ্ছে...' : 'Loading...') : isLoggingIn ? (isBn ? 'যাচাই করা হচ্ছে...' : 'Verifying...') : (isBn ? 'লগইন' : 'Login')}</span>
                   <motion.span
                     animate={{ x: isLoggingIn ? 14 : 0 }}
