@@ -1628,7 +1628,7 @@ html.no-animations *::after {
   }
 }
 
-/* Login Animation 3 (current): "Celestial Bloom" — orbiting light rings
+/* Login Animation 3 (noted, restorable): "Celestial Bloom" — orbiting light rings
    and converging stardust bloom around the emblem, a flash ring expands,
    the veil dissolves and the portal settles in with staggered pieces.
    Transform/opacity only (no blur) so it stays smooth and fast. */
@@ -1717,4 +1717,43 @@ html.no-animations *::after {
     animation-duration: 0.01s !important;
     animation-delay: 0s !important;
   }
+}
+
+/* Login Animation 4 (current): "Silk Card Morph" — the login card itself
+   (teal + white panels) appears, a check draws in, then the card expands
+   smoothly to become the portal frame; pieces glide in staggered.
+   Transform/opacity only, no blur: smooth and fast. */
+@keyframes login4-overlay { 0%,58% { opacity:1; } 100% { opacity:0; } }
+.animate-login4-overlay { animation: login4-overlay 2.05s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes login4-card {
+  0% { opacity:0; transform: translate(-50%,-46%) scale(0.88); }
+  18% { opacity:1; transform: translate(-50%,-50%) scale(1); }
+  52% { opacity:1; transform: translate(-50%,-50%) scale(1.015); }
+  100% { opacity:0; transform: translate(-50%,-50%) scale(2.9,2.35); }
+}
+.animate-login4-card { animation: login4-card 2.05s cubic-bezier(0.65,0,0.2,1) forwards; transform-origin:center; }
+@keyframes login4-enter { from { opacity:0.25; transform: scale(0.965) translate3d(0,18px,0); } to { opacity:1; transform: scale(1) translate3d(0,0,0); } }
+.animate-login4-enter { animation: login4-enter 1.15s cubic-bezier(0.22,1,0.36,1) 0.85s backwards; transform-origin:center; }
+@keyframes login4-part-in { from { opacity:0; transform: translate3d(0,20px,0) scale(0.988); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
+.portal-entering4 aside { animation: login4-part-in 0.8s cubic-bezier(0.22,1,0.36,1) 1.15s backwards; }
+.portal-entering4 header { animation: login4-part-in 0.8s cubic-bezier(0.22,1,0.36,1) 1.25s backwards; }
+.portal-entering4 main { animation: login4-part-in 0.85s cubic-bezier(0.22,1,0.36,1) 1.35s backwards; }
+@keyframes login4-glow-a { from { transform:translate3d(0,0,0) scale(1); } to { transform:translate3d(90px,60px,0) scale(1.18); } }
+.animate-login4-glow-a { animation: login4-glow-a 2.05s ease-out forwards; }
+@keyframes login4-glow-b { from { transform:translate3d(0,0,0) scale(1.12); } to { transform:translate3d(-80px,-70px,0) scale(0.95); } }
+.animate-login4-glow-b { animation: login4-glow-b 2.05s ease-out forwards; }
+@keyframes login4-sheen { from { transform:translateX(-130%); } to { transform:translateX(130%); } }
+.animate-login4-sheen { animation: login4-sheen 1.25s cubic-bezier(0.22,1,0.36,1) 0.25s backwards; }
+@keyframes login4-checkwrap { 0% { opacity:0; transform:scale(0.6); } 55% { opacity:1; transform:scale(1.08); } 100% { opacity:1; transform:scale(1); } }
+.animate-login4-checkwrap { animation: login4-checkwrap 0.75s cubic-bezier(0.22,1,0.36,1) 0.18s backwards; }
+@keyframes login4-check { from { stroke-dasharray:24; stroke-dashoffset:24; } to { stroke-dasharray:24; stroke-dashoffset:0; } }
+.animate-login4-check { animation: login4-check 0.55s cubic-bezier(0.65,0,0.35,1) 0.42s backwards; }
+@keyframes login4-ring { 0% { opacity:0.9; transform:scale(0.75); } 100% { opacity:0; transform:scale(1.55); } }
+.animate-login4-ring { animation: login4-ring 1.05s cubic-bezier(0.22,1,0.36,1) 0.35s backwards; }
+@keyframes login4-brand { from { opacity:0; transform:translateY(10px); letter-spacing:0.14em; } to { opacity:1; transform:translateY(0); letter-spacing:0.28em; } }
+.animate-login4-brand { animation: login4-brand 0.7s cubic-bezier(0.22,1,0.36,1) 0.45s backwards; }
+@keyframes login4-progress { from { width:0%; } to { width:100%; } }
+.animate-login4-progress { animation: login4-progress 0.85s cubic-bezier(0.65,0,0.35,1) 0.4s backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-login4-overlay,.animate-login4-card,.animate-login4-enter,.animate-login4-glow-a,.animate-login4-glow-b,.animate-login4-sheen,.animate-login4-checkwrap,.animate-login4-check,.animate-login4-ring,.animate-login4-brand,.animate-login4-progress,.portal-entering4 aside,.portal-entering4 header,.portal-entering4 main { animation-duration:0.01s !important; animation-delay:0s !important; }
 }
