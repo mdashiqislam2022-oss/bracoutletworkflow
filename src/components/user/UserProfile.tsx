@@ -994,15 +994,18 @@ export const UserProfileView: React.FC = () => {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { label: isBn ? `ব্যাংক/সরকারি ছুটি (${selectionLabel})` : `Bank/Govt Holidays (${selectionLabel})`, value: num(statTotalDays), sub: isBn ? 'দিন' : 'days', color: 'from-teal-600 to-emerald-500', icon: CalendarRange },
-            { label: isBn ? 'ছুটি পার হয়েছে' : 'Holidays Passed', value: num(statPassedDays), sub: isBn ? 'দিন' : 'days', color: 'from-sky-600 to-cyan-500', icon: Hourglass },
-            { label: isBn ? 'ছুটি বাকি আছে' : 'Holidays Remaining', value: num(statRemainingDays), sub: isBn ? 'দিন' : 'days', color: 'from-violet-600 to-purple-500', icon: PartyPopper },
-            { label: isBn ? 'আমার অতিরিক্ত ছুটি' : 'My Extra Leaves', value: num(statExtraLeaves), sub: isBn ? `দিন (${selectionLabel})` : `days (${selectionLabel})`, color: 'from-rose-500 to-pink-500', icon: Sun },
+            { name: isBn ? 'মোট ছুটি' : 'Total Holidays', label: isBn ? `ব্যাংক/সরকারি + শুক্র–শনি + অতিরিক্ত (${selectionLabel})` : `Bank/Govt + Fri–Sat + extra (${selectionLabel})`, value: num(statTotalDays), sub: isBn ? 'দিন' : 'days', color: 'from-teal-600 to-emerald-500', icon: CalendarRange },
+            { name: isBn ? 'পার হওয়া ছুটি' : 'Holidays Passed', label: isBn ? 'আজকের আগের ছুটির দিন' : 'Holiday days before today', value: num(statPassedDays), sub: isBn ? 'দিন' : 'days', color: 'from-sky-600 to-cyan-500', icon: Hourglass },
+            { name: isBn ? 'বাকি ছুটি' : 'Holidays Remaining', label: isBn ? 'আজ ও সামনের ছুটির দিন' : 'Today & upcoming holiday days', value: num(statRemainingDays), sub: isBn ? 'দিন' : 'days', color: 'from-violet-600 to-purple-500', icon: PartyPopper },
+            { name: isBn ? 'আমার অতিরিক্ত ছুটি' : 'My Extra Leaves', label: isBn ? `নিজে যোগ করা ছুটি (${selectionLabel})` : `Leaves added by me (${selectionLabel})`, value: num(statExtraLeaves), sub: isBn ? 'দিন' : 'days', color: 'from-rose-500 to-pink-500', icon: Sun },
           ].map((s) => (
-            <div key={s.label} className={`rounded-[22px] border p-4 transition hover:-translate-y-0.5 ${isDark ? 'bg-[#1C3A37] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
-              <span className={`w-9 h-9 rounded-2xl bg-gradient-to-br ${s.color} text-white flex items-center justify-center shadow-sm`}><s.icon className="w-4.5 h-4.5" /></span>
+            <div key={s.name} className={`rounded-[22px] border p-4 transition hover:-translate-y-0.5 ${isDark ? 'bg-[#1C3A37] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className={`w-9 h-9 shrink-0 rounded-2xl bg-gradient-to-br ${s.color} text-white flex items-center justify-center shadow-sm`}><s.icon className="w-4.5 h-4.5" /></span>
+                <p className={`min-w-0 text-[13px] font-extrabold leading-tight ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>{s.name}</p>
+              </div>
               <p className="mt-2.5 text-2xl font-extrabold tabular-nums leading-none">{s.value} <span className="text-[11px] font-bold text-slate-400">{s.sub}</span></p>
-              <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">{s.label}</p>
+              <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-wider leading-relaxed text-slate-400">{s.label}</p>
             </div>
           ))}
         </div>
