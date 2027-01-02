@@ -122,7 +122,7 @@ export const Sidebar: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
   const langText = t[currentLang] || t.en;
 

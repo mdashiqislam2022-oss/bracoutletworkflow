@@ -36,7 +36,7 @@ import type { FontTarget } from './types';
 
 const MainLayout: React.FC = () => {
    const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin, currentUser, sectionAccess } = useApp();
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
 
   // User-portal section transition: remember the previous section so the new
   // page can glide in from the direction of travel in the sidebar list

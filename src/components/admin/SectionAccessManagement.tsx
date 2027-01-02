@@ -33,7 +33,7 @@ const SECTION_META: Record<string, { icon: any; en: string; bn: string; color: s
 
 export const SectionAccessManagement: React.FC = () => {
   const { users, sectionAccess, setSectionAccess, resetSectionAccess, userPreferences } = useApp();
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
   const L = (en: string, bn: string) => (isBn ? bn : en);
 

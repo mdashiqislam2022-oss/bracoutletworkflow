@@ -23,7 +23,7 @@ interface SupportModalProps {
 
 export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) => {
   const { userPreferences, setToast } = useApp();
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);

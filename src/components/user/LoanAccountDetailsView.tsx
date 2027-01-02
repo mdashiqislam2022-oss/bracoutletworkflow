@@ -84,7 +84,7 @@ export const LoanAccountDetailsView: React.FC = () => {
     setToast
   } = useApp();
 
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
   const bnStatus = (raw?: string) => {
     if (!isBn || !raw) return raw;

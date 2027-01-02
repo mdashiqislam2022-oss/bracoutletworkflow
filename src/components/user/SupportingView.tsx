@@ -66,7 +66,7 @@ const stripNonDigits = (val: string) => val.replace(/\D/g, '');
 
 export const SupportingView: React.FC = () => {
   const { currentUser, userPreferences, supportingRecords, addSupportingRecord, markSupportingRecovered, showToast } = useApp();
-    const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+    const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
   const monthNames = isBn ? bnMonthNamesList : monthNamesList;
   const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';

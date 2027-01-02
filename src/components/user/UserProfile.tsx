@@ -231,7 +231,7 @@ const holidayDays = (h: Holiday) => {
 
 export const UserProfileView: React.FC = () => {
   const { currentUser, updateCurrentUserProfile, userPreferences, outlets, showToast } = useApp();
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
   const isBn = currentLang === 'bn';
   const langText = t[currentLang] || t.en;

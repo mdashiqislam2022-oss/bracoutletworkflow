@@ -8,7 +8,7 @@ import { isValidPin } from '../../utils/pin';
 // the new PIN is hashed server-side via the set_user_pin RPC.
 export const MustChangePinModal: React.FC = () => {
   const { userPreferences, currentUser, authMode, changeCurrentUserPin, logout } = useApp();
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
 
   const [newPin, setNewPin] = useState('');

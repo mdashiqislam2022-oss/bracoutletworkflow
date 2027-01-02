@@ -25,7 +25,7 @@ const SECTOR_BN: Record<string, string> = {
 
 export const AddRulesView: React.FC = () => {
    const { outlets, rules, addRule, updateRuleOutlets, deleteRule, userPreferences } = useApp();
-    const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+    const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
 
   const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';

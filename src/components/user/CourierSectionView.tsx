@@ -388,7 +388,7 @@ const CompanyDropdown: React.FC<{
 
 export const CourierSectionView: React.FC = () => {
   const { currentUser, userPreferences, showToast } = useApp();
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
 
   const [records, setRecords] = useState<CourierRecord[]>([]);

@@ -35,7 +35,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
     showToast
   } = useApp();
 
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const [selectedNotifForReading, setSelectedNotifForReading] = useState<StationNotification | null>(null);
   const [courierAlerts, setCourierAlerts] = useState<CourierAlert[]>([]);
   const [courierAlertStates, setCourierAlertStates] = useState<Record<string, CourierAlertState>>({});

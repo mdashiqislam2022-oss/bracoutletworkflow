@@ -1121,7 +1121,7 @@ export const UserDashboard: React.FC = () => {
     isSectionEnabledForMe
   } = useApp();
 
-  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+  const isDark = userPreferences.theme === 'dark';
   const currentLang = userPreferences.language || 'en';
   const isBn = currentLang === 'bn';
   const langText = t[currentLang] || t.en;
