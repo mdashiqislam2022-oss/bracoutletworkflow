@@ -27,6 +27,30 @@
    below lift the older near-black navy/green surfaces and dim muted
    text used across sections onto this palette; brand teal
    (#0F766E, sidebar gradient) and light theme are untouched. */
+/* Sticky header mask: the floating rounded bar sticks 8px below the
+   viewport top, so scrolled content used to peek through that gap
+   (and through the rounded top corners). This strip sits behind the
+   bar, extends above it and down past the corner radius, painted in
+   the canvas colour per theme, so nothing shows above the bar. */
+.app-sticky-header::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -18px;
+  height: 46px;
+  z-index: -1;
+  pointer-events: none;
+  background: #F7F9FB;
+}
+html.dark .app-sticky-header::before { background: #172622; }
+html.glass .app-sticky-header::before {
+  background: linear-gradient(90deg, #F5E6F1 0%, #E1F1F3 48%, #E8E7F7 100%);
+}
+html.wooden .app-sticky-header::before {
+  background: linear-gradient(160deg, #F8ECD2, #F1DFBB);
+}
+
 html.dark { color-scheme: dark; }
 html.dark ::placeholder { color: #93ACA3; opacity: 1; }
 html.dark ::selection { background: rgba(45, 212, 191, 0.35); color: #FFFFFF; }
