@@ -260,10 +260,6 @@ export const UserSettingsView: React.FC = () => {
             ))}
           </div>
         </Row>
-
-        <Row isDark={isDark} icon={<Sparkles className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-600" title={L('Animations', 'অ্যানিমেশন')} desc={L('Smooth page, popup and panda movements', 'পেজ, পপআপ ও পান্ডার মসৃণ নড়াচড়া')}>
-          <Toggle label={L('Animations', 'অ্যানিমেশন')} checked={userPreferences.animationsEnabled !== false} onChange={(v) => updateUserPreferences({ animationsEnabled: v })} />
-        </Row>
       </Section>
 
       {/* Sound & notifications */}
