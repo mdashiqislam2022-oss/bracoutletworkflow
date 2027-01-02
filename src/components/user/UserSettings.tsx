@@ -651,9 +651,9 @@ export const UserSettingsView: React.FC = () => {
           while scrolling (not at the top), with a blurred transparent
           background so the content behind it stays partly readable while
           the bar itself remains clearly visible. */}
-      <div className="fixed bottom-6 left-1/2 z-40 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2">
-        <div className={`relative rounded-[22px] border p-2 shadow-2xl backdrop-blur-[10px] backdrop-saturate-150 transition-all ${searchFocused ? 'ring-2 ring-[#0F766E]/70' : ''} ${isDark ? 'border-teal-300/25 bg-[#14261F]/55 shadow-black/40' : 'border-white/60 bg-white/55 shadow-teal-950/20 ring-1 ring-[#0F766E]/25'}`}>
-          <div className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 ${isDark ? 'bg-white/[0.06]' : 'bg-white/35'}`}>
+      <div className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 transition-all duration-300 ease-out ${searchFocused ? 'w-[min(520px,calc(100vw-2rem))]' : 'w-[min(360px,calc(100vw-3rem))]'}`}>
+        <div className={`relative border shadow-2xl backdrop-saturate-150 transition-all duration-300 ${searchFocused ? 'rounded-[22px] p-2 ring-2 ring-[#0F766E]/70 backdrop-blur-[12px]' : 'rounded-full p-1 backdrop-blur-[5px]'} ${isDark ? searchFocused ? 'border-teal-300/35 bg-[#14261F]/90 shadow-black/40' : 'border-teal-300/20 bg-[#14261F]/25 shadow-black/25' : searchFocused ? 'border-white/70 bg-white/90 shadow-teal-950/20' : 'border-white/40 bg-white/25 shadow-teal-950/10 ring-1 ring-[#0F766E]/15'}`}>
+          <div className={`flex items-center gap-2.5 transition-all duration-300 ${searchFocused ? 'rounded-2xl px-3.5 py-2.5' : 'rounded-full px-3 py-1.5'} ${isDark ? searchFocused ? 'bg-white/[0.08]' : 'bg-white/[0.03]' : searchFocused ? 'bg-white/60' : 'bg-white/10'}`}>
             <Search className="h-4.5 w-4.5 shrink-0 text-[#0F766E]" />
             <input
               type="text"
