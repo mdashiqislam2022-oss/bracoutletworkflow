@@ -618,7 +618,7 @@ export const UserSettingsView: React.FC = () => {
 
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 pb-28">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5 pb-28">
       {/* Hero */}
       <div data-font-area="settings-hero" className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0E4A45] via-[#0B5E52] to-[#0F766E] p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#2DD4BF]/20 blur-2xl" />
