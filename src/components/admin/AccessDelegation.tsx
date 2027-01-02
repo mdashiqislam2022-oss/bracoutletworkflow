@@ -74,7 +74,7 @@ const ALL_PERMISSIONS: { id: AdminPermission; label: string; labelBn: string; de
 export const AccessDelegation: React.FC = () => {
    const { admins, currentAdmin, delegateAdminAccess, revokeAdminDelegation, userPreferences, outlets } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
 
   const [email, setEmail] = useState('');

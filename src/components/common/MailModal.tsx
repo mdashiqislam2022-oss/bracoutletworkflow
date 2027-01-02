@@ -29,7 +29,7 @@ export const MailModal: React.FC<MailModalProps> = ({ isOpen, onClose }) => {
     userPreferences
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const [expandedMailId, setExpandedMailId] = useState<string | null>(null);
   const [isComposing, setIsComposing] = useState(false);

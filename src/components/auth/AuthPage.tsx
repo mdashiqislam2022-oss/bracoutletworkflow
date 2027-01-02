@@ -776,7 +776,7 @@ export const AuthPage: React.FC = () => {
     isCloudDataLoaded
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
 
   // Auth View Modes (No Admin Forgot mode)

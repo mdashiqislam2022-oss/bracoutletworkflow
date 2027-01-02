@@ -14,7 +14,7 @@ import {
   AlarmClock, Mail, Layers, PawPrint, Home, ChevronDown, Lock,
   CreditCard, Landmark, Calculator, ArrowRightLeft, HandCoins, Truck,
   StickyNote, UserCircle, ShieldCheck, KeyRound, Timer, PanelLeft,
-  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3, Type, PanelLeftClose, MousePointerClick, MapPin, Search, X, CornerDownLeft,
+  EyeOff, RefreshCw, Gem, Briefcase, Play, Music, Clock3, Type, PanelLeftClose, MousePointerClick, MapPin, Search, X, CornerDownLeft,
 } from 'lucide-react';
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
@@ -519,7 +519,7 @@ const FontStyleMenu: React.FC<{
 
 export const UserSettingsView: React.FC = () => {
   const { userPreferences, updateUserPreferences, isSectionEnabledForMe, changeCurrentUserPin } = useApp();
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const [confirmReset, setConfirmReset] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
@@ -559,7 +559,7 @@ export const UserSettingsView: React.FC = () => {
   // Search index: every Preferences setting, both languages + keywords.
   const searchItems: Array<{ en: string; bn: string; catEn: string; catBn: string; anchor: string; keywords: string }> = [
     { en: "Appearance", bn: "চেহারা ও থিম", catEn: "Category", catBn: "ক্যাটাগরি", anchor: "appearance", keywords: "look theme colour color" },
-    { en: "Display Theme (Light / Dark)", bn: "ডিসপ্লে থিম (লাইট / ডার্ক)", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "theme", keywords: "dark light mode night" },
+    { en: "Display Theme (Light / Dark / Glass / Sapphire)", bn: "ডিসপ্লে থিম (লাইট / ডার্ক / গ্লাস / স্যাফায়ার)", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "theme", keywords: "dark light glass liquid sapphire mode night theme" },
     { en: "Language / ভাষা", bn: "ভাষা / Language", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "language", keywords: "english bangla bengali" },
     { en: "Sidebar After Login", bn: "লগইনের পর সাইডবার", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "sidebar-default", keywords: "expanded collapsed menu toggle bar" },
     { en: "Hide Mobile Number Middle", bn: "মোবাইল নম্বরের মাঝখান লুকানো", catEn: "Appearance", catBn: "চেহারা ও থিম", anchor: "hide-mobile", keywords: "phone privacy mask number" },
@@ -727,17 +727,19 @@ export const UserSettingsView: React.FC = () => {
         <div id="pref-theme" data-pref-anchor="theme" className="scroll-mt-[196px] rounded-2xl px-3 py-3 transition-all duration-500">
           <div className="mb-3 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md">
-              {isDark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+              {userPreferences.theme === 'glass' ? <Sparkles className="h-5 w-5" /> : userPreferences.theme === 'sapphire' ? <Gem className="h-5 w-5" /> : isDark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
             </div>
             <div>
               <h4 className="text-[13px] font-bold leading-tight">{L('Display Theme', 'ডিসপ্লে থিম')}</h4>
-              <p className={`mt-0.5 text-[11px] ${sub}`}>{L('Light or dark — applies everywhere instantly', 'লাইট বা ডার্ক — সঙ্গে সঙ্গে সব জায়গায় চালু হবে')}</p>
+              <p className={`mt-0.5 text-[11px] ${sub}`}>{L('Light, dark, glass or sapphire — applies everywhere instantly', 'লাইট, ডার্ক, গ্লাস বা স্যাফায়ার — সঙ্গে সঙ্গে সব জায়গায় চালু হবে')}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {([
               { value: 'light' as const, label: L('Light', 'লাইট'), icon: <Sun className="h-4 w-4" />, preview: 'bg-gradient-to-br from-white to-[#E6F2EE] text-slate-800 ring-[#DDE7E2]' },
               { value: 'dark' as const, label: L('Dark', 'ডার্ক'), icon: <Moon className="h-4 w-4" />, preview: 'bg-gradient-to-br from-[#173B37] to-[#0B2422] text-white ring-[#1E3A37]' },
+              { value: 'glass' as const, label: L('Glass Liquid', 'গ্লাস লিকুইড'), icon: <Sparkles className="h-4 w-4" />, preview: 'bg-gradient-to-br from-white/70 via-cyan-100/50 to-violet-200/60 text-[#0B3B39] ring-white/80 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]' },
+              { value: 'sapphire' as const, label: L('Royal Sapphire', 'রয়্যাল স্যাফায়ার'), icon: <Gem className="h-4 w-4" />, preview: 'bg-gradient-to-br from-[#2B3A8F] via-[#1B2456] to-[#0E1433] text-white ring-indigo-400/40' },
             ]).map((opt) => {
               const active = userPreferences.theme === opt.value;
               return (
@@ -750,8 +752,8 @@ export const UserSettingsView: React.FC = () => {
                 >
                   <span className="flex items-center gap-2 text-sm font-extrabold">{opt.icon}{opt.label}</span>
                   <span className="mt-3 block space-y-1.5" aria-hidden="true">
-                    <span className={`block h-2 w-3/4 rounded-full ${opt.value === 'dark' ? 'bg-white/25' : 'bg-slate-900/15'}`} />
-                    <span className={`block h-2 w-1/2 rounded-full ${opt.value === 'dark' ? 'bg-[#2DD4BF]/60' : 'bg-[#0F766E]/40'}`} />
+                    <span className={`block h-2 w-3/4 rounded-full ${opt.value === 'dark' || opt.value === 'sapphire' ? 'bg-white/25' : 'bg-slate-900/15'}`} />
+                    <span className={`block h-2 w-1/2 rounded-full ${opt.value === 'sapphire' ? 'bg-indigo-300/70' : opt.value === 'dark' ? 'bg-[#2DD4BF]/60' : 'bg-[#0F766E]/40'}`} />
                   </span>
                   {active && (
                     <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F766E] text-white shadow">

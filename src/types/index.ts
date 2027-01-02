@@ -344,7 +344,7 @@ export type FontTarget =
 export interface FontSetting { choice: FontChoice; size: FontSizeChoice; }
 
 export interface UserPreferences {
-  theme: 'light' | 'dark' | 'system';
+  theme: 'light' | 'dark' | 'glass' | 'sapphire' | 'system';
   language: 'en' | 'bn';
   emailNotifications: boolean;
   smsAlerts: boolean;

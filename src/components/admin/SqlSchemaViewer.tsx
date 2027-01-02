@@ -13,7 +13,7 @@ import { supabaseSqlSchema, supabaseRlsExplanation } from '../../data/sqlSchema'
 
 export const SqlSchemaViewer: React.FC = () => {
   const { setActiveNavTab, userPreferences } = useApp();
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const [copied, setCopied] = useState(false);
 

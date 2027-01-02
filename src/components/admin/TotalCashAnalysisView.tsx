@@ -35,7 +35,7 @@ export const TotalCashAnalysisView: React.FC = () => {
     denominationAdjustments
   } = useApp();
 
-   const isDark = userPreferences.theme === 'dark';
+   const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const cardBg = isDark ? 'bg-[#1A2333] border-slate-800' : 'bg-white border-slate-200';
   const inputBg = isDark

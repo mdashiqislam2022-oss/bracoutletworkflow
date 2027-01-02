@@ -331,7 +331,7 @@ export function loadUserPreferences(): UserPreferences {
     return {
       ...defaultUserPreferences,
       ...parsed,
-      theme: parsed.theme === 'dark' ? 'dark' : 'light',
+      theme: (['dark', 'glass', 'sapphire'] as const).includes(parsed.theme as any) ? parsed.theme as UserPreferences['theme'] : 'light',
       language: parsed.language === 'bn' ? 'bn' : 'en',
       defaultSection: typeof parsed.defaultSection === 'string' && isUserSection(parsed.defaultSection) ? parsed.defaultSection : 'dashboard',
       sessionTimeoutMinutes: oneOf(parsed.sessionTimeoutMinutes, [0, 15, 30, 60, 120], 0),

@@ -53,7 +53,7 @@ export const Header: React.FC = () => {
     refreshLiveMetrics
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const currentLang = userPreferences.language || 'en';
   const langText = t[currentLang] || t.en;
   const isBn = currentLang === 'bn';

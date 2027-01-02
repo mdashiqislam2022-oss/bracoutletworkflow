@@ -42,7 +42,7 @@ const emptyDenoms = (): Record<DenomKey, number> => ({
 
 export const TransferView: React.FC = () => {
    const { currentUser, userPreferences, cashTransfers, addCashTransfer, showToast, outlets, segregationRecords, updateSegregationNote, updateCashTransferNote } = useApp();
-    const isDark = userPreferences.theme === 'dark';
+    const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const cardBg = isDark ? 'bg-[#122E2B] border-[#1E3A37]' : 'bg-white border-[#DDE7E2]';
   const inputBg = isDark

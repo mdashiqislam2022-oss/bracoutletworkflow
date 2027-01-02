@@ -55,7 +55,7 @@ export const AfoTransferManagement: React.FC = () => {
     afoTransferResetTrigger
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const currentLang = userPreferences.language || 'en';
   const isBn = currentLang === 'bn';
   const trDiv = (v: string) => (isBn ? ({ ALL: 'সব', Dhaka: 'ঢাকা', Chattogram: 'চট্টগ্রাম', Sylhet: 'সিলেট', Rajshahi: 'রাজশাহী', Khulna: 'খুলনা', Barishal: 'বরিশাল', Rangpur: 'রংপুর', Mymensingh: 'ময়মনসিংহ' } as Record<string, string>)[v] || v : v);

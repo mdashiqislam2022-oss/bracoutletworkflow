@@ -494,7 +494,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [userPreferences.language]);
   // Apply persisted theme / animation preference to the document.
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', userPreferences.theme === 'dark');
+    document.documentElement.classList.toggle('dark', userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
+    document.documentElement.classList.toggle('glass', userPreferences.theme === 'glass');
+    document.documentElement.classList.toggle('sapphire', userPreferences.theme === 'sapphire');
     document.documentElement.classList.toggle('no-animations', userPreferences.animationsEnabled === false);
   }, [userPreferences.theme, userPreferences.animationsEnabled]);
   const [mailMessages, setMailMessages] = useState<StationMailMessage[]>([]);
@@ -2853,11 +2855,9 @@ if (sessionStatus.isActive) {
   const updateUserPreferences = (updates: Partial<UserPreferences>) => {
     // If theme is changed, apply to documentElement immediately for instant response without frame lag
     if (updates.theme) {
-      if (updates.theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.toggle('dark', updates.theme === 'dark' || updates.theme === 'sapphire');
+      document.documentElement.classList.toggle('glass', updates.theme === 'glass');
+      document.documentElement.classList.toggle('sapphire', updates.theme === 'sapphire');
     }
     setUserPreferences((prev) => {
       const next = { ...prev, ...updates };

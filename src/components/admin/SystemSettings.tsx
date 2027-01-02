@@ -45,7 +45,7 @@ export const SystemSettings: React.FC = () => {
     updateGovernanceSettings
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const currentLang = userPreferences.language || 'en';
   const isBn = currentLang === 'bn';
   const langText = t[currentLang] || t.en;

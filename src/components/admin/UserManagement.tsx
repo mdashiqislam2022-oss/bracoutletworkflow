@@ -92,7 +92,7 @@ export const UserManagement: React.FC = () => {
     navigateToOutlet
   } = useApp();
 
-  const isDark = userPreferences?.theme === 'dark';
+  const isDark = (userPreferences?.theme === 'dark' || userPreferences?.theme === 'sapphire');
   const isBn = userPreferences?.language === 'bn';
   const trPlace = (v?: unknown) => (isBn && typeof v === 'string' && v ? ({ Dhaka: 'ঢাকা', Chattogram: 'চট্টগ্রাম', Chittagong: 'চট্টগ্রাম', Sylhet: 'সিলেট', Rajshahi: 'রাজশাহী', Khulna: 'খুলনা', Barishal: 'বরিশাল', Barisal: 'বরিশাল', Rangpur: 'রংপুর', Mymensingh: 'ময়মনসিংহ', Cumilla: 'কুমিল্লা', Narayanganj: 'নারায়ণগঞ্জ', Gazipur: 'গাজীপুর', Satkhira: 'সাতক্ষীরা', Jashore: 'যশোর', Bogura: 'বগুড়া', Dinajpur: 'দিনাজপুর', Tangail: 'টাঙ্গাইল', Faridpur: 'ফরিদপুর', Noakhali: 'নোয়াখালী' } as Record<string, string>)[v] || v : v);
   const trStatus = (v?: string) => (isBn && v ? ({ ACTIVE: 'সক্রিয়', SUSPENDED: 'স্থগিত', INACTIVE: 'নিষ্ক্রিয়', PENDING: 'অপেক্ষমাণ', RESOLVED: 'সমাধান হয়েছে', CANCELLED: 'বাতিল', REJECTED: 'প্রত্যাখ্যাত', HIGH: 'উচ্চ', MEDIUM: 'মাঝারি', LOW: 'নিম্ন' } as Record<string, string>)[v] || v : v);

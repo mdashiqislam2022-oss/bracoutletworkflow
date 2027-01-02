@@ -143,7 +143,7 @@ export const DenominationSegregationView: React.FC = () => {
     outlets
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const bnCategoryLabel = (raw?: string) => {
     if (!isBn || !raw) return raw;

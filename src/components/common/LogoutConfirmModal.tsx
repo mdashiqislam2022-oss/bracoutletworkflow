@@ -14,7 +14,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   onConfirm
 }) => {
   const { userPreferences, currentUser, currentAdmin, authMode } = useApp();
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
 
   if (!isOpen) return null;

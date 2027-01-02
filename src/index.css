@@ -83,6 +83,121 @@ html.dark [class~="text-[#5B7A76]"],
 html.dark [class~="text-[#647E7B]"] { color: #A9C2BA; }
 html.dark .dark\:text-slate-600 { color: #93ACA3; }
 
+/* Glass Liquid theme (Preferences → Display Theme): iOS-style liquid
+   glass over a soft teal/cyan/violet aurora. Light-based, so text stays
+   deep teal/slate and fully readable on translucent white surfaces. */
+html.glass { color-scheme: light; }
+html.glass body {
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(45, 212, 191, 0.55), transparent 60%),
+    radial-gradient(800px 560px at 95% 0%, rgba(56, 189, 248, 0.45), transparent 60%),
+    radial-gradient(760px 620px at 85% 105%, rgba(167, 139, 250, 0.42), transparent 62%),
+    radial-gradient(700px 520px at 0% 100%, rgba(52, 211, 153, 0.38), transparent 60%),
+    linear-gradient(150deg, #E7F5F1 0%, #DCEFF2 45%, #E6E4F7 100%);
+  background-attachment: fixed;
+  color: #0B2E2A;
+}
+html.glass ::placeholder { color: #4A6B64; opacity: 1; }
+html.glass ::selection { background: rgba(45, 212, 191, 0.4); color: #06231F; }
+/* Outer page + canvas become clear glass so the aurora shows through */
+html.glass [class~="bg-[#ECEFF2]"] { background-color: transparent; }
+html.glass [class~="bg-[#F7F9FB]"] {
+  background-color: rgba(255, 255, 255, 0.30);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 24px 60px rgba(11, 59, 57, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+/* Cards / popups / inputs: frosted translucent white, bright glass edge */
+html.glass .bg-white,
+html.glass [class~="bg-white/95"],
+html.glass [class~="bg-white/90"],
+html.glass [class~="bg-white/80"] {
+  background-color: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.03);
+  -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 30px rgba(11, 59, 57, 0.08);
+}
+html.glass .bg-slate-50,
+html.glass [class~="bg-[#F4FAF8]"],
+html.glass [class~="bg-[#FBFDFC]"],
+html.glass [class~="bg-[#F0FAF7]"],
+html.glass [class~="bg-[#FBFAF7]/80"] {
+  background-color: rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(14px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+}
+html.glass header { background-color: rgba(255, 255, 255, 0.32) !important; border-bottom-color: rgba(255, 255, 255, 0.65) !important; }
+/* Sidebar: deep teal glass, white text stays crisp */
+html.glass aside {
+  background: linear-gradient(165deg, rgba(14, 116, 104, 0.72), rgba(11, 94, 82, 0.62) 55%, rgba(15, 118, 110, 0.70)) !important;
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 18px 44px rgba(11, 59, 57, 0.22) !important;
+}
+/* Active sidebar pill + its concave notches match the glass canvas */
+html.glass aside [class~="bg-[#F7F9FB]"] { background-color: rgba(255, 255, 255, 0.72); }
+html.glass aside path[fill="#F7F9FB"] { fill: rgba(255, 255, 255, 0.72); }
+/* Borders + muted text: keep every label clearly readable */
+html.glass .border-slate-200,
+html.glass [class~="border-[#E3EFEA]"],
+html.glass [class~="border-[#DDE7E2]"],
+html.glass [class~="border-[#EEF4F1]"] { border-color: rgba(255, 255, 255, 0.70); }
+html.glass .text-slate-500 { color: #3E5B54; }
+html.glass .text-slate-400 { color: #4E6E66; }
+html.glass .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(15, 118, 110, 0.14); }
+
+/* Royal Sapphire theme: deep sapphire/indigo night (dark-based, so all
+   dark: utilities apply; these rules re-tint surfaces/text to sapphire). */
+html.sapphire { color-scheme: dark; }
+html.sapphire body {
+  background:
+    radial-gradient(900px 600px at 90% -10%, rgba(99, 102, 241, 0.35), transparent 60%),
+    radial-gradient(760px 560px at 0% 105%, rgba(45, 212, 191, 0.16), transparent 60%),
+    linear-gradient(160deg, #0D1330 0%, #0B1026 55%, #101736 100%);
+  background-attachment: fixed;
+  color: #EEF1FF;
+}
+html.sapphire ::placeholder { color: #93A0D4; opacity: 1; }
+html.sapphire ::selection { background: rgba(129, 140, 248, 0.45); color: #FFFFFF; }
+html.sapphire [class~="bg-[#0D1A17]"],
+html.sapphire [class~="bg-[#0F172A]"] { background-color: transparent; }
+html.sapphire [class~="bg-[#172622]"] {
+  background-color: rgba(21, 29, 61, 0.92);
+  border-color: rgba(129, 140, 248, 0.35);
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(165, 180, 252, 0.18);
+  color: #EEF1FF;
+}
+html.sapphire aside {
+  background: linear-gradient(170deg, #27337A 0%, #1B2456 55%, #141C44 100%) !important;
+  border-color: rgba(129, 140, 248, 0.35) !important;
+  box-shadow: inset 0 1px 0 rgba(165, 180, 252, 0.25), 0 18px 44px rgba(2, 6, 23, 0.45) !important;
+}
+html.sapphire aside [class~="bg-[#172622]"] { background-color: #151D3D; box-shadow: none; }
+html.sapphire aside path[fill="#172622"] { fill: #151D3D; }
+html.sapphire header { background-color: rgba(21, 29, 61, 0.82) !important; border-bottom-color: rgba(129, 140, 248, 0.30) !important; }
+/* Card / raised surfaces onto sapphire */
+html.sapphire [class~="bg-[#14261F]"],
+html.sapphire [class~="bg-[#12312E]"],
+html.sapphire [class~="bg-[#162B28]"],
+html.sapphire .dark\:bg-slate-900 { background-color: #1E2952; }
+html.sapphire [class~="bg-[#1C3A37]"],
+html.sapphire [class~="bg-[#173B37]"],
+html.sapphire .dark\:bg-slate-800 { background-color: #27336B; }
+html.sapphire [class~="bg-[#03201E]"],
+html.sapphire [class~="bg-[#062B29]"],
+html.sapphire [class~="bg-[#0A2422]"],
+html.sapphire [class~="bg-[#0B2422]"] { background-color: #18224A; }
+html.sapphire .dark\:border-slate-800,
+html.sapphire [class~="border-[#1E3A37]"],
+html.sapphire [class~="border-[#12312E]"] { border-color: #33407C; }
+html.sapphire .dark\:text-slate-300 { color: #DDE3FF; }
+html.sapphire .dark\:text-slate-400 { color: #B9C2E8; }
+html.sapphire .dark\:text-slate-500 { color: #A3AEDD; }
+html.sapphire .dark\:text-slate-600 { color: #8B97C9; }
+html.sapphire ::-webkit-scrollbar-thumb { background: #33407C; }
+
 /* Preferences → Font Settings: a chosen font applies only inside its
    scoped area (one section / sidebar / profile name), never site-wide.
    Monospace (account numbers, PINs) keeps its own font. */

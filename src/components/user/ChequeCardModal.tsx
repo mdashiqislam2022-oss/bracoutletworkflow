@@ -96,7 +96,7 @@ export const ChequeCardModal: React.FC<ChequeCardModalProps> = ({
     sectionAccess,
     showToast
   } = useApp();
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
 
   const isEditing = Boolean(editingChequeCardEntry);

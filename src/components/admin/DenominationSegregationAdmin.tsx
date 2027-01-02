@@ -39,7 +39,7 @@ const TX_LABELS: Record<SegregationTransactionType, { label: string; labelBn: st
 
 export const DenominationSegregationAdmin: React.FC = () => {
   const { segregationRecords, outlets, userPreferences, motherAmounts, outletTransfers, cashTransfers, supportingRecords, denominationAdjustments, showToast } = useApp();
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
     const [activeSubPage, setActiveSubPage] = useState<'ENTRIES' | 'ANALYSIS' | 'HISTORY' | 'SUPPORTING'>('ENTRIES');
 

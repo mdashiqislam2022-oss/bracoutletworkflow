@@ -78,7 +78,7 @@ export const ChequeCardRegistryView: React.FC = () => {
     setToast
   } = useApp();
 
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
 
   const todayStr = new Date().toISOString().split('T')[0];

@@ -32,7 +32,7 @@ const wordCount = (html: string) => { const t = stripHtml(html); return t ? t.sp
 
 export const NoteAndRuleView: React.FC = () => {
   const { currentUser, notes, rules, addNote, updateNote, deleteNote, showToast, userPreferences } = useApp();
-  const isDark = userPreferences.theme === 'dark';
+  const isDark = (userPreferences.theme === 'dark' || userPreferences.theme === 'sapphire');
   const isBn = userPreferences.language === 'bn';
   const L = (bn: string, en: string) => (isBn ? bn : en);
 
