@@ -1526,103 +1526,194 @@ html.no-animations *::after {
 }
 
 
-/* Login Animation 2 (current): "Liquid Aurora Rise" — aurora veil with
+/* Login Animation 2 (noted, restorable): "Liquid Aurora Rise" — aurora veil with
    drifting glows, rotating rings, emblem and progress line lifts away
    while sidebar/header/main glide in from different directions.
    Transform/opacity only (no blur) so it stays smooth and fast. */
-@keyframes login2-overlay {
+@keyframes login-animation-2-overlay {
   0%, 58% { transform: translate3d(0, 0, 0); opacity: 1; }
   100% { transform: translate3d(0, -102%, 0); opacity: 1; }
 }
-.animate-login2-overlay {
-  animation: login2-overlay 1.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+.animate-login-animation-2-overlay {
+  animation: login-animation-2-overlay 1.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
   border-bottom-left-radius: 48px;
   border-bottom-right-radius: 48px;
 }
-@keyframes login2-enter {
+@keyframes login-animation-2-enter {
   from { opacity: 0.4; transform: scale(0.965) translate3d(0, 26px, 0); }
   to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
 }
-.animate-login2-enter {
-  animation: login2-enter 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards;
+.animate-login-animation-2-enter {
+  animation: login-animation-2-enter 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s backwards;
   transform-origin: center bottom;
 }
-@keyframes login2-from-left {
+@keyframes login-animation-2-from-left {
   from { opacity: 0; transform: translate3d(-34px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-@keyframes login2-from-top {
+@keyframes login-animation-2-from-top {
   from { opacity: 0; transform: translate3d(0, -26px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-@keyframes login2-from-bottom {
+@keyframes login-animation-2-from-bottom {
   from { opacity: 0; transform: translate3d(0, 34px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.portal-entering2 aside { animation: login2-from-left 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.85s backwards; }
-.portal-entering2 header { animation: login2-from-top 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s backwards; }
-.portal-entering2 main { animation: login2-from-bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.05s backwards; }
-@keyframes login2-blob-a {
+.login-animation-2-entering aside { animation: login-animation-2-from-left 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.85s backwards; }
+.login-animation-2-entering header { animation: login-animation-2-from-top 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s backwards; }
+.login-animation-2-entering main { animation: login-animation-2-from-bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.05s backwards; }
+@keyframes login-animation-2-blob-a {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(90px, 60px, 0) scale(1.18); }
 }
-.animate-login2-blob-a { animation: login2-blob-a 1.7s ease-out forwards; }
-@keyframes login2-blob-b {
+.animate-login-animation-2-blob-a { animation: login-animation-2-blob-a 1.7s ease-out forwards; }
+@keyframes login-animation-2-blob-b {
   from { transform: translate3d(0, 0, 0) scale(1.12); }
   to { transform: translate3d(-80px, -70px, 0) scale(0.95); }
 }
-.animate-login2-blob-b { animation: login2-blob-b 1.7s ease-out forwards; }
-@keyframes login2-blob-c {
+.animate-login-animation-2-blob-b { animation: login-animation-2-blob-b 1.7s ease-out forwards; }
+@keyframes login-animation-2-blob-c {
   from { opacity: 0.4; transform: translate3d(0, 30px, 0) scale(0.85); }
   to { opacity: 1; transform: translate3d(-40px, -50px, 0) scale(1.15); }
 }
-.animate-login2-blob-c { animation: login2-blob-c 1.7s ease-out forwards; }
-@keyframes login2-sweep {
+.animate-login-animation-2-blob-c { animation: login-animation-2-blob-c 1.7s ease-out forwards; }
+@keyframes login-animation-2-sweep {
   from { transform: translate3d(-160%, 0, 0) skewX(-14deg); }
   to { transform: translate3d(420%, 0, 0) skewX(-14deg); }
 }
-.animate-login2-sweep { animation: login2-sweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
-@keyframes login2-ring-a {
+.animate-login-animation-2-sweep { animation: login-animation-2-sweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+@keyframes login-animation-2-ring-a {
   from { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.7); }
   35% { opacity: 1; }
   to { opacity: 0.85; transform: translate(-50%, -50%) rotate(150deg) scale(1.08); }
 }
-.animate-login2-ring-a { animation: login2-ring-a 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-@keyframes login2-ring-b {
+.animate-login-animation-2-ring-a { animation: login-animation-2-ring-a 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login-animation-2-ring-b {
   from { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(1.15); }
   35% { opacity: 1; }
   to { opacity: 0.7; transform: translate(-50%, -50%) rotate(-120deg) scale(0.92); }
 }
-.animate-login2-ring-b { animation: login2-ring-b 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-@keyframes login2-emblem {
+.animate-login-animation-2-ring-b { animation: login-animation-2-ring-b 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login-animation-2-emblem {
   0% { opacity: 0; transform: scale(0.5) translate3d(0, 26px, 0); }
   45% { opacity: 1; transform: scale(1.07) translate3d(0, 0, 0); }
   65% { transform: scale(1) translate3d(0, 0, 0); }
   100% { opacity: 1; transform: scale(1) translate3d(0, -8px, 0); }
 }
-.animate-login2-emblem { animation: login2-emblem 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-@keyframes login2-brand {
+.animate-login-animation-2-emblem { animation: login-animation-2-emblem 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login-animation-2-brand {
   from { opacity: 0; transform: translate(-50%, 14px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
-.animate-login2-brand { animation: login2-brand 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
-@keyframes login2-progress {
+.animate-login-animation-2-brand { animation: login-animation-2-brand 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+@keyframes login-animation-2-progress {
   from { width: 0%; }
   to { width: 100%; }
 }
-.animate-login2-progress { animation: login2-progress 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards; }
-@keyframes login2-sparkle {
+.animate-login-animation-2-progress { animation: login-animation-2-progress 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards; }
+@keyframes login-animation-2-sparkle {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
   30% { opacity: 1; }
   100% { opacity: 0; transform: translate3d(0, -120px, 0) scale(1.3); }
 }
-.animate-login2-sparkle { animation: login2-sparkle 1.35s ease-out backwards; }
+.animate-login-animation-2-sparkle { animation: login-animation-2-sparkle 1.35s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-login2-overlay, .animate-login2-enter, .animate-login2-blob-a,
-  .animate-login2-blob-b, .animate-login2-blob-c, .animate-login2-sweep,
-  .animate-login2-ring-a, .animate-login2-ring-b, .animate-login2-emblem,
-  .animate-login2-brand, .animate-login2-progress, .animate-login2-sparkle,
-  .portal-entering2 aside, .portal-entering2 header, .portal-entering2 main {
+  .animate-login-animation-2-overlay, .animate-login-animation-2-enter, .animate-login-animation-2-blob-a,
+  .animate-login-animation-2-blob-b, .animate-login-animation-2-blob-c, .animate-login-animation-2-sweep,
+  .animate-login-animation-2-ring-a, .animate-login-animation-2-ring-b, .animate-login-animation-2-emblem,
+  .animate-login-animation-2-brand, .animate-login-animation-2-progress, .animate-login-animation-2-sparkle,
+  .login-animation-2-entering aside, .login-animation-2-entering header, .login-animation-2-entering main {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Login Animation 3 (current): "Celestial Bloom" — orbiting light rings
+   and converging stardust bloom around the emblem, a flash ring expands,
+   the veil dissolves and the portal settles in with staggered pieces.
+   Transform/opacity only (no blur) so it stays smooth and fast. */
+@keyframes login3-overlay {
+  0%, 62% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.07); }
+}
+.animate-login3-overlay { animation: login3-overlay 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login3-enter {
+  from { opacity: 0.3; transform: scale(0.945) translate3d(0, 30px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+.animate-login3-enter { animation: login3-enter 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.6s backwards; transform-origin: center center; }
+@keyframes login3-part-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.portal-entering3 aside { animation: login3-part-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s backwards; }
+.portal-entering3 header { animation: login3-part-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.05s backwards; }
+.portal-entering3 main { animation: login3-part-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.15s backwards; }
+@keyframes login3-nebula-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(110px,80px,0) scale(1.22); } }
+.animate-login3-nebula-a { animation: login3-nebula-a 1.9s ease-out forwards; }
+@keyframes login3-nebula-b { from { transform: translate3d(0,0,0) scale(1.15); } to { transform: translate3d(-100px,-90px,0) scale(0.95); } }
+.animate-login3-nebula-b { animation: login3-nebula-b 1.9s ease-out forwards; }
+@keyframes login3-nebula-c { from { opacity: 0.4; transform: translate3d(0,40px,0) scale(0.85); } to { opacity: 1; transform: translate3d(-50px,-60px,0) scale(1.2); } }
+.animate-login3-nebula-c { animation: login3-nebula-c 1.9s ease-out forwards; }
+@keyframes login3-star {
+  0% { opacity: 0; transform: translate3d(var(--sx), var(--sy), 0) scale(0.5); }
+  25% { opacity: 1; }
+  72% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.25); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.2); }
+}
+.animate-login3-star { animation: login3-star 1.25s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes login3-orbit-a {
+  from { opacity: 0; transform: translate(-50%,-50%) rotate(-40deg) scale(0.75); }
+  35% { opacity: 1; }
+  to { opacity: 0.9; transform: translate(-50%,-50%) rotate(140deg) scale(1.06); }
+}
+.animate-login3-orbit-a { animation: login3-orbit-a 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login3-orbit-b {
+  from { opacity: 0; transform: translate(-50%,-50%) rotate(60deg) scale(1.18); }
+  35% { opacity: 1; }
+  to { opacity: 0.85; transform: translate(-50%,-50%) rotate(-150deg) scale(0.94); }
+}
+.animate-login3-orbit-b { animation: login3-orbit-b 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login3-orbit-c {
+  from { opacity: 0; transform: translate(-50%,-50%) rotate(0deg) scale(0.6); }
+  40% { opacity: 1; }
+  to { opacity: 0.8; transform: translate(-50%,-50%) rotate(210deg) scale(1.12); }
+}
+.animate-login3-orbit-c { animation: login3-orbit-c 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login3-halo {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(0.5); }
+  55% { opacity: 1; transform: translate(-50%,-50%) scale(1.35); }
+  100% { opacity: 0.55; transform: translate(-50%,-50%) scale(1.7); }
+}
+.animate-login3-halo { animation: login3-halo 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login3-emblem {
+  0% { opacity: 0; transform: scale(0.45) rotate(-8deg); }
+  42% { opacity: 1; transform: scale(1.1) rotate(2deg); }
+  62% { transform: scale(1) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1.04) translate3d(0,-6px,0); }
+}
+.animate-login3-emblem { animation: login3-emblem 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes login3-bloom {
+  0%, 52% { opacity: 0; transform: translate(-50%,-50%) scale(0.4); }
+  62% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(5.2); }
+}
+.animate-login3-bloom { animation: login3-bloom 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-login3-bloom-late { animation: login3-bloom 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.14s backwards; }
+@keyframes login3-brand {
+  from { opacity: 0; transform: translate(-50%, 16px); letter-spacing: 0.12em; }
+  to { opacity: 1; transform: translate(-50%, 0); letter-spacing: 0.34em; }
+}
+.animate-login3-brand { animation: login3-brand 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards; }
+@keyframes login3-progress { from { width: 0%; } to { width: 100%; } }
+.animate-login3-progress { animation: login3-progress 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-login3-overlay, .animate-login3-enter, .animate-login3-nebula-a,
+  .animate-login3-nebula-b, .animate-login3-nebula-c, .animate-login3-star,
+  .animate-login3-orbit-a, .animate-login3-orbit-b, .animate-login3-orbit-c,
+  .animate-login3-halo, .animate-login3-emblem, .animate-login3-bloom,
+  .animate-login3-bloom-late, .animate-login3-brand, .animate-login3-progress,
+  .portal-entering3 aside, .portal-entering3 header, .portal-entering3 main {
     animation-duration: 0.01s !important;
     animation-delay: 0s !important;
   }
