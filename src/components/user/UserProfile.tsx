@@ -395,18 +395,10 @@ export const UserProfileView: React.FC = () => {
   const thisYear = new Date().getFullYear();
   const holidays = bankHolidays(thisYear);
   const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-  const holidayTotalDays = holidays.reduce((s, h) => s + holidayDays(h), 0);
-  const holidayPassedDays = holidays.reduce((s, h) => {
-    const a = parseDay(h.from); const b = parseDay(h.to || h.from);
-    if (!a || !b || a > todayStart) return s;
-    const end = b < todayStart ? b : todayStart;
-    return s + Math.round((end.getTime() - a.getTime()) / 86400000) + 1;
-  }, 0);
   const nextHoliday = holidays.find((h) => { const b = parseDay(h.to || h.from); return b && b >= todayStart; });
   const weekendDays = (() => { let c = 0; const d = new Date(thisYear, 0, 1); while (d.getFullYear() === thisYear) { if (d.getDay() === 5 || d.getDay() === 6) c++; d.setDate(d.getDate() + 1); } return c; })();
-  const myLeavesThisYear = personalLeaves.filter((l) => String(l.date).startsWith(String(thisYear)));
   const num = (v: number) => (isBn ? bnDigits(v) : String(v));
-  // Holiday list month/year selector (stats above always stay on the current year).
+  // Holiday list month/year selector; the 4 stat boxes follow this selection.
   const holidayYearOptions = [2026, 2027, 2028, 2029, 2030, 2031];
   const monthName = (m: number) => new Date(holidayYear, m - 1, 1).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB', { month: 'long' });
   // Every Friday & Saturday is a bank holiday in Bangladesh - list and count them too.
@@ -453,6 +445,38 @@ export const UserProfileView: React.FC = () => {
     const end = b < new Date(holidayYear, holidayMonth, 0) ? b : new Date(holidayYear, holidayMonth, 0);
     return sum + Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
   }, 0);
+  // 4 stat boxes, calculated for the selected month/year (all months = whole
+  // selected year): official holidays + every Fri/Sat + own extra leaves,
+  // each calendar date counted once. A day counts as passed only once it is
+  // over (before today); today and future days count as remaining, so
+  // total = passed + remaining always.
+  const selectionHolidayDates = (() => {
+    const dates = new Set<string>();
+    const scopeStart = holidayMonth ? new Date(holidayYear, holidayMonth - 1, 1) : new Date(holidayYear, 0, 1);
+    const scopeEnd = holidayMonth ? new Date(holidayYear, holidayMonth, 0) : new Date(holidayYear, 11, 31);
+    filteredHolidays.forEach((h) => {
+      const a = parseDay(h.from); const b = parseDay(h.to || h.from);
+      if (!a || !b) return;
+      const d = new Date(Math.max(a.getTime(), scopeStart.getTime()));
+      const end = new Date(Math.min(b.getTime(), scopeEnd.getTime()));
+      while (d <= end) {
+        dates.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+        d.setDate(d.getDate() + 1);
+      }
+    });
+    extraLeavesInSelection.forEach((l) => dates.add(l.date));
+    return dates;
+  })();
+  const statTotalDays = selectionHolidayDates.size;
+  const statPassedDays = [...selectionHolidayDates].filter((iso) => { const d = parseDay(iso); return d && d < todayStart; }).length;
+  const statRemainingDays = statTotalDays - statPassedDays;
+  // My extra leaves in the selection (all of them, even on a Fri/Sat/official
+  // day - those are only excluded from the total above to avoid double count).
+  const statExtraLeaves = personalLeaves.filter((l) => {
+    const d = parseDay(l.date);
+    return d && d.getFullYear() === holidayYear && (!holidayMonth || d.getMonth() + 1 === holidayMonth);
+  }).length;
+  const selectionLabel = holidayMonth ? `${monthName(holidayMonth)} ${num(holidayYear)}` : num(holidayYear);
   // When a specific month is selected, the Next Holiday bar follows that month:
   // its next upcoming holiday (Fri/Sat + official), or its first holiday if all passed.
   const selectedMonthNextHoliday = holidayMonth
@@ -965,15 +989,15 @@ export const UserProfileView: React.FC = () => {
       {/* Leave info */}
       <section className={`${card} p-6 sm:p-7`}>
         <SectionHead icon={Sun} color="from-amber-500 to-orange-500"
-          title={isBn ? `ছুটির তথ্য — ${num(thisYear)}` : `Leave Information — ${thisYear}`}
+          title={isBn ? `ছুটির তথ্য — ${selectionLabel}` : `Leave Information — ${selectionLabel}`}
           sub={isBn ? 'বাংলাদেশ ব্যাংক/সরকারি ছুটির আসল ক্যালেন্ডার অনুযায়ী হিসাব, সাথে নিজের অতিরিক্ত ছুটি যোগ করার অপশন।' : 'Counted from the real Bangladesh Bank / government holiday calendar, plus your own extra leaves.'} />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { label: isBn ? 'ব্যাংক/সরকারি ছুটি (বছরে)' : 'Bank/Govt Holidays (Year)', value: num(holidayTotalDays), sub: isBn ? 'দিন' : 'days', color: 'from-teal-600 to-emerald-500', icon: CalendarRange },
-            { label: isBn ? 'ছুটি পার হয়েছে' : 'Holidays Passed', value: num(holidayPassedDays), sub: isBn ? 'দিন' : 'days', color: 'from-sky-600 to-cyan-500', icon: Hourglass },
-            { label: isBn ? 'ছুটি বাকি আছে' : 'Holidays Remaining', value: num(Math.max(0, holidayTotalDays - holidayPassedDays)), sub: isBn ? 'দিন' : 'days', color: 'from-violet-600 to-purple-500', icon: PartyPopper },
-            { label: isBn ? 'আমার অতিরিক্ত ছুটি' : 'My Extra Leaves', value: num(myLeavesThisYear.length), sub: isBn ? `দিন (${num(thisYear)})` : `days (${thisYear})`, color: 'from-rose-500 to-pink-500', icon: Sun },
+            { label: isBn ? `ব্যাংক/সরকারি ছুটি (${selectionLabel})` : `Bank/Govt Holidays (${selectionLabel})`, value: num(statTotalDays), sub: isBn ? 'দিন' : 'days', color: 'from-teal-600 to-emerald-500', icon: CalendarRange },
+            { label: isBn ? 'ছুটি পার হয়েছে' : 'Holidays Passed', value: num(statPassedDays), sub: isBn ? 'দিন' : 'days', color: 'from-sky-600 to-cyan-500', icon: Hourglass },
+            { label: isBn ? 'ছুটি বাকি আছে' : 'Holidays Remaining', value: num(statRemainingDays), sub: isBn ? 'দিন' : 'days', color: 'from-violet-600 to-purple-500', icon: PartyPopper },
+            { label: isBn ? 'আমার অতিরিক্ত ছুটি' : 'My Extra Leaves', value: num(statExtraLeaves), sub: isBn ? `দিন (${selectionLabel})` : `days (${selectionLabel})`, color: 'from-rose-500 to-pink-500', icon: Sun },
           ].map((s) => (
             <div key={s.label} className={`rounded-[22px] border p-4 transition hover:-translate-y-0.5 ${isDark ? 'bg-[#1C3A37] border-[#2C4A47]' : 'bg-[#F4FAF8] border-[#DDE7E2]'}`}>
               <span className={`w-9 h-9 rounded-2xl bg-gradient-to-br ${s.color} text-white flex items-center justify-center shadow-sm`}><s.icon className="w-4.5 h-4.5" /></span>
