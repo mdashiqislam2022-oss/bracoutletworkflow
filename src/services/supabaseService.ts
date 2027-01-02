@@ -1829,253 +1829,91 @@ async saveAllAccount(record: AllAccountRecord): Promise<void> {
       return false;
     }
   },
-    // Lightweight heartbeat - only updates last_seen_at + is_online, doesn't touch other fields
-  async updateHeartbeat(userId: string) {
-    if (!this.isAvailable() || !supabase) return;
-    try {
-      await supabase
-        .from('user_profiles')
-        .update({ last_seen_at: new Date().toISOString(), is_online: true })
-        .eq('id', userId);
-    } catch (err) {
-      console.warn('Error sending heartbeat:', err);
-    }
-  },
-  
-  // Real-time single-session check: onno kono tab/browser e ekhon active ase kina
-  async checkUserActiveSession(userId: string): Promise<{ isActive: boolean }> {
-    if (!this.isAvailable() || !supabase) return { isActive: false };
-    try {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('is_online, last_seen_at')
-        .eq('id', userId)
-        .single();
-      if (error || !data) return { isActive: false };
-      const lastSeenTime = data.last_seen_at ? new Date(data.last_seen_at).getTime() : 0;
-      const secondsSinceLastSeen = (Date.now() - lastSeenTime) / 1000;
-      const isActive = !!data.is_online && secondsSinceLastSeen < 35;
-      return { isActive };
-    } catch (err) {
-      console.warn('Error checking active session:', err);
-      return { isActive: false };
-    }
-  },
-
   // =========================================================
-// AFO SINGLE ACTIVE SESSION FUNCTIONS
-// =========================================================
-
-/**
- * Try to acquire the single active session for an AFO user.
- * Returns false when another browser/tab already owns the session.
- */
-async acquireAfoSession(userId: string, sessionId: string): Promise<{
-  success: boolean;
-  alreadyLoggedIn?: boolean;
-  message?: string;
-}> {
-  if (!this.isAvailable() || !supabase) {
-    return {
-      success: false,
-      message: L('Supabase is not available.', 'Supabase উপলব্ধ নয়।')
-    };
-  }
-
-  try {
-    const { data, error } = await supabase.rpc('acquire_afo_session', {
-      p_user_id: userId,
-      p_session_id: sessionId
-    });
-
-    if (error) {
-      console.error('Error acquiring AFO session:', error);
-      return {
-        success: false,
-        message: L('Unable to verify the active session.', 'সক্রিয় সেশন যাচাই করা যায়নি।')
-      };
+  // PORTAL SINGLE-SESSION (professional session-based login)
+  // One server-side session row per account. A new login claims it
+  // atomically and thereby invalidates any previous session — it is
+  // never blocked by an old "online" flag. Logout deletes the row.
+  // Heartbeat only refreshes last-seen; a false heartbeat means this
+  // session was replaced by a newer login elsewhere.
+  // =========================================================
+  async claimPortalSession(kind: 'user' | 'admin', accountId: string, sessionId: string): Promise<{ success: boolean; replaced?: boolean }> {
+    if (!this.isAvailable() || !supabase) return { success: false };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { data, error } = await supabase.rpc('claim_portal_session', {
+          p_kind: kind,
+          p_account_id: accountId,
+          p_session_id: sessionId
+        });
+        if (!error) return { success: !!data?.success, replaced: !!data?.replaced };
+        console.warn('Error claiming portal session:', error.message);
+      } catch (err) {
+        console.warn('Error claiming portal session:', err);
+      }
     }
+    return { success: false };
+  },
 
-    return {
-      success: !!data?.success,
-      alreadyLoggedIn: !!data?.already_logged_in,
-      message: data?.message
-    };
-  } catch (err) {
-    console.error('Error acquiring AFO session:', err);
-
-    return {
-      success: false,
-      message: L('Unable to verify the active session.', 'সক্রিয় সেশন যাচাই করা যায়নি।')
-    };
-  }
-},
-
-/**
- * Keep the current AFO session alive.
- */
-async heartbeatAfoSession(userId: string, sessionId: string): Promise<boolean> {
-  if (!this.isAvailable() || !supabase) return false;
-
-  try {
-    const { data, error } = await supabase.rpc('heartbeat_afo_session', {
-      p_user_id: userId,
-      p_session_id: sessionId
-    });
-
-    if (error) {
-      console.warn('Error sending AFO session heartbeat:', error);
-      return false;
+  // Returns true while this session is the current one, false when it
+  // was replaced/released, and null when the check itself failed
+  // (network hiccup — never log the user out for that).
+  async heartbeatPortalSession(kind: 'user' | 'admin', accountId: string, sessionId: string): Promise<boolean | null> {
+    if (!this.isAvailable() || !supabase) return null;
+    try {
+      const { data, error } = await supabase.rpc('heartbeat_portal_session', {
+        p_kind: kind,
+        p_account_id: accountId,
+        p_session_id: sessionId
+      });
+      if (error) {
+        console.warn('Error sending session heartbeat:', error.message);
+        return null;
+      }
+      return !!data;
+    } catch (err) {
+      console.warn('Error sending session heartbeat:', err);
+      return null;
     }
+  },
 
-    return !!data;
-  } catch (err) {
-    console.warn('Error sending AFO session heartbeat:', err);
-    return false;
-  }
-},
-
-/**
- * Release the active AFO session during logout.
- */
-async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
-  if (!this.isAvailable() || !supabase) return false;
-
-  try {
-    const { data, error } = await supabase.rpc('release_afo_session', {
-      p_user_id: userId,
-      p_session_id: sessionId
-    });
-
-    if (error) {
-      console.warn('Error releasing AFO session:', error);
-      return false;
-    }
-
-    return !!data;
-  } catch (err) {
-    console.warn('Error releasing AFO session:', err);
-    return false;
-  }
-},
-  // Explicitly mark user offline (used on logout). Verified: the
-  // update must return the row with is_online=false, otherwise we
-  // retry once — a silently failed offline write leaves the account
-  // "active" and blocks the next login for ~35 seconds.
-  async setUserOffline(userId: string): Promise<boolean> {
+  async releasePortalSession(kind: 'user' | 'admin', accountId: string, sessionId: string): Promise<boolean> {
     if (!this.isAvailable() || !supabase) return false;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const { data, error } = await supabase
-          .from('user_profiles')
-          .update({ is_online: false, last_seen_at: new Date().toISOString() })
-          .eq('id', userId)
-          .select('is_online')
-          .single();
-        if (!error && data && data.is_online === false) return true;
-        if (error) console.warn('Error setting user offline:', error.message);
+        const { data, error } = await supabase.rpc('release_portal_session', {
+          p_kind: kind,
+          p_account_id: accountId,
+          p_session_id: sessionId
+        });
+        if (!error) return !!data;
+        console.warn('Error releasing portal session:', error.message);
       } catch (err) {
-        console.warn('Error setting user offline:', err);
+        console.warn('Error releasing portal session:', err);
       }
     }
     return false;
   },
-    // Beacon-safe offline signal — fires reliably even when the tab/browser is closing
-  setUserOfflineBeacon(userId: string) {
-    try {
-      const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || '';
-      const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '';
-      if (!supabaseUrl || !supabaseAnonKey) return;
 
-      fetch(`${supabaseUrl}/rest/v1/user_profiles?id=eq.${userId}`, {
-        method: 'PATCH',
+  // Beacon-safe session release for tab/browser close. Only deletes
+  // the row if it is still this tab's session, so closing an old tab
+  // can never knock out a newer login.
+  releasePortalSessionBeacon(kind: 'user' | 'admin', accountId: string, sessionId: string) {
+    try {
+      const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '';
+      if (!supabaseUrl || !supabaseAnonKey || !currentAccessToken) return;
+      fetch(`${supabaseUrl}/rest/v1/rpc/release_portal_session`, {
+        method: 'POST',
         keepalive: true,
         headers: {
           'Content-Type': 'application/json',
           apikey: supabaseAnonKey,
-          Authorization: `Bearer ${currentAccessToken || supabaseAnonKey}`,
-          Prefer: 'return=minimal'
+          Authorization: `Bearer ${currentAccessToken}`
         },
-        body: JSON.stringify({ is_online: false })
-      }).catch(() => {});
-      } catch (err) {
-        console.warn('Error sending offline beacon:', err);
-      }
-    },
-    // Real-time single-session check for Admin: onno kono tab/browser e ekhon active ase kina
-  async checkAdminActiveSession(adminId: string): Promise<{ isActive: boolean }> {
-    if (!this.isAvailable() || !supabase) return { isActive: false };
-    try {
-      const { data, error } = await supabase
-        .from('admin_accounts')
-        .select('is_online, last_seen_at')
-        .eq('id', adminId)
-        .single();
-      if (error || !data) return { isActive: false };
-      const lastSeenTime = data.last_seen_at ? new Date(data.last_seen_at).getTime() : 0;
-      const secondsSinceLastSeen = (Date.now() - lastSeenTime) / 1000;
-      const isActive = !!data.is_online && secondsSinceLastSeen < 35;
-      return { isActive };
-    } catch (err) {
-      console.warn('Error checking admin active session:', err);
-      return { isActive: false };
-    }
-  },
-
-  // Lightweight heartbeat for Admin - only updates last_seen_at + is_online
-  async updateAdminHeartbeat(adminId: string) {
-    if (!this.isAvailable() || !supabase) return;
-    try {
-      await supabase
-        .from('admin_accounts')
-        .update({ last_seen_at: new Date().toISOString(), is_online: true })
-        .eq('id', adminId);
-    } catch (err) {
-      console.warn('Error sending admin heartbeat:', err);
-    }
-  },
-
-  // Explicitly mark admin offline (used on logout), verified + retry
-  // like setUserOffline so re-login is never blocked by a stale flag.
-  async setAdminOffline(adminId: string): Promise<boolean> {
-    if (!this.isAvailable() || !supabase) return false;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const { data, error } = await supabase
-          .from('admin_accounts')
-          .update({ is_online: false, last_seen_at: new Date().toISOString() })
-          .eq('id', adminId)
-          .select('is_online')
-          .single();
-        if (!error && data && data.is_online === false) return true;
-        if (error) console.warn('Error setting admin offline:', error.message);
-      } catch (err) {
-        console.warn('Error setting admin offline:', err);
-      }
-    }
-    return false;
-  },
-
-  // Beacon-safe offline signal for Admin — fires reliably even when the tab/browser is closing
-  setAdminOfflineBeacon(adminId: string) {
-    try {
-      const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || '';
-      const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '';
-      if (!supabaseUrl || !supabaseAnonKey) return;
-
-      fetch(`${supabaseUrl}/rest/v1/admin_accounts?id=eq.${adminId}`, {
-        method: 'PATCH',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${currentAccessToken || supabaseAnonKey}`,
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify({ is_online: false })
+        body: JSON.stringify({ p_kind: kind, p_account_id: accountId, p_session_id: sessionId })
       }).catch(() => {});
     } catch (err) {
-      console.warn('Error sending admin offline beacon:', err);
+      console.warn('Error sending session release beacon:', err);
     }
   },
 

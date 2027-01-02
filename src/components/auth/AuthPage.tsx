@@ -971,10 +971,6 @@ export const AuthPage: React.FC = () => {
     if (accountLocked) {
       return `অনেকবার ভুল চেষ্টার কারণে অ্যাকাউন্টটি লক হয়ে গেছে। অনুগ্রহ করে ${accountLocked[1]}-এর পরে আবার চেষ্টা করুন।`;
     }
-    const alreadyLoggedIn = msg.match(/^Already logged in: (.+), this (?:AFO|Admin) account is currently active on another browser\/tab\. Please log out there first\.$/);
-    if (alreadyLoggedIn) {
-      return `ইতিমধ্যে লগইন করা আছে: ${alreadyLoggedIn[1]}, এই অ্যাকাউন্টটি বর্তমানে অন্য ব্রাউজার/ট্যাবে সক্রিয় আছে। অনুগ্রহ করে প্রথমে সেখান থেকে লগআউট করুন।`;
-    }
     const stationRestricted = msg.match(/^Station Access Restricted: You have been transferred from "(.+)"\. You cannot register for your former outlet\. Please select your assigned station: "(.+)"\.$/);
     if (stationRestricted) {
       return `স্টেশনে প্রবেশ সীমাবদ্ধ: আপনাকে "${stationRestricted[1]}" থেকে বদলি করা হয়েছে। আপনি আপনার পূর্ববর্তী আউটলেটের জন্য নিবন্ধন করতে পারবেন না। অনুগ্রহ করে আপনার নির্ধারিত স্টেশন নির্বাচন করুন: "${stationRestricted[2]}"।`;
