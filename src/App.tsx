@@ -129,14 +129,14 @@ const MainLayout: React.FC = () => {
               <span className="text-sm font-bold tracking-[0.32em] text-white/95">•••• •••• •••• 2027</span>
             </div>
             <div className="flex items-end justify-between">
-              <span className="text-left"><span className="block text-[9px] font-semibold tracking-[0.24em] text-teal-100/75">{isBn ? 'কার্ডধারী' : 'CARD HOLDER'}</span><span className="block max-w-[220px] truncate text-sm font-extrabold uppercase tracking-wide text-white">{loggingOutName || 'Outlet User'}</span></span>
+              <span className="text-left"><span className="block text-[9px] font-semibold tracking-[0.24em] text-teal-100/75">{isBn ? 'অ্যাকাউন্টধারী' : 'ACCOUNT HOLDER'}</span><span className="block max-w-[220px] truncate text-sm font-extrabold uppercase tracking-wide text-white">{loggingOutName || 'Outlet User'}</span></span>
               <span className="text-[10px] font-bold tracking-[0.22em] text-teal-100/85">AFO • AGENT BANKING</span>
             </div>
           </div>
         </div>
       </div>
       {/* Glowing vault slot the card disappears into */}
-      <div className="animate-logout2-slot absolute left-1/2 top-[calc(42%+118px)] h-[10px] w-[min(420px,90vw)] -translate-x-1/2 rounded-full bg-[linear-gradient(90deg,transparent,#5EEAD4_18%,#ECFDF5_50%,#5EEAD4_82%,transparent)] shadow-[0_0_34px_rgba(94,234,212,0.95)]" />
+      <div className="animate-logout2-slot absolute left-1/2 top-[calc(42%+118px)] h-[10px] w-[min(420px,90vw)] rounded-full bg-[linear-gradient(90deg,transparent,#5EEAD4_18%,#ECFDF5_50%,#5EEAD4_82%,transparent)] shadow-[0_0_34px_rgba(94,234,212,0.95)]" />
       <div className="animate-logout2-brand absolute left-1/2 top-[calc(42%+152px)] -translate-x-1/2 text-center">
         <p className="whitespace-nowrap text-base font-extrabold tracking-[0.34em] text-white">{isBn ? 'আবার দেখা হবে' : 'SEE YOU SOON'}</p>
         <p className="mt-2 whitespace-nowrap text-[11px] font-semibold tracking-[0.14em] text-teal-100/80">{isBn ? 'নিরাপদে লগআউট হচ্ছে…' : 'Signing out securely…'}</p>
