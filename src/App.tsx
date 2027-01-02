@@ -83,66 +83,63 @@ const MainLayout: React.FC = () => {
   }, []);
 
 
-  // Logout farewell animation: portal gracefully folds away, a silk
-  // farewell card appears, then the overlay lifts to reveal login.
+  // Logout animation: "Card Vault Farewell" — the portal recedes, a
+  // premium bank card flips in the centre and slides into a glowing
+  // vault slot, then the overlay fades to reveal the login page.
   const isBn = userPreferences.language === 'bn';
   const logoutOverlay = isLoggingOut ? (
     <div
       className="fixed inset-0 z-[95] overflow-hidden"
       style={{
         opacity: authMode === 'NONE' ? 0 : 1,
-        transition: 'opacity 0.78s cubic-bezier(0.22,1,0.36,1)',
+        transition: 'opacity 0.65s cubic-bezier(0.22,1,0.36,1)',
         pointerEvents: 'auto',
       }}
       aria-hidden="true"
     >
-      <div className="animate-logout-veil absolute inset-0 bg-[radial-gradient(ellipse_at_center,#0B5A50_0%,#073F38_48%,#03211D_100%)]" />
-      <div className="animate-logout-glow-a absolute -left-32 top-[-25%] h-[62vh] w-[62vh] rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.34),transparent_65%)]" />
-      <div className="animate-logout-glow-b absolute -right-24 bottom-[-30%] h-[66vh] w-[66vh] rounded-full bg-[radial-gradient(circle,rgba(167,139,250,0.26),transparent_65%)]" />
-      {[
-        'left-[18%] top-[24%]', 'left-[28%] top-[68%]', 'right-[20%] top-[28%]',
-        'right-[30%] top-[72%]', 'left-[46%] top-[16%]', 'right-[44%] bottom-[14%]',
-      ].map((pos, i) => (
-        <span key={pos} className={`animate-logout-sparkle absolute ${pos} h-1.5 w-1.5 rounded-full bg-teal-200 shadow-[0_0_14px_rgba(94,234,212,0.95)]`} style={{ animationDelay: `${0.25 + i * 0.14}s` }} />
+      <div className="animate-logout2-veil absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#0E6B5E_0%,#073F38_52%,#021A17_100%)]" />
+      <div className="animate-logout2-glow absolute left-1/2 top-[42%] h-[72vh] w-[72vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(94,234,212,0.30),rgba(45,212,191,0.08)_45%,transparent_68%)]" />
+      {[0,1,2].map((i)=>(
+        <span key={i} className="animate-logout2-orbit absolute left-1/2 top-[42%] rounded-full border border-teal-200/25" style={{width:`${300+i*150}px`,height:`${300+i*150}px`,animationDelay:`${i*0.18}s`}} />
       ))}
-      <div
-        className="absolute left-1/2 top-1/2 flex h-[320px] w-[min(560px,92vw)] overflow-hidden rounded-[32px] bg-white shadow-[0_44px_110px_rgba(0,0,0,0.42)] ring-1 ring-white/50"
-        style={{
-          transform: authMode === 'NONE'
-            ? 'translate(-50%,-50%) scale(0.9)'
-            : undefined,
-          opacity: authMode === 'NONE' ? 0 : undefined,
-          transition: 'transform 0.78s cubic-bezier(0.22,1,0.36,1), opacity 0.78s cubic-bezier(0.22,1,0.36,1)',
-        }}
-      >
-        <div className="animate-logout-card-inner flex h-full w-full">
-          <div className="relative flex w-[42%] flex-col justify-between bg-gradient-to-br from-[#0B5A50] via-[#073F38] to-[#042B26] p-6">
-            <div className="animate-logout-sheen absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.24)_48%,transparent_62%)]" />
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5EEAD4] to-[#0F766E] shadow-lg ring-1 ring-white/70">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18" /><path d="M5 18v-7M9.5 18v-7M14.5 18v-7M19 18v-7" /><path d="M12 3 3 8h18L12 3z" /></svg>
+      {[
+        'left-[14%] top-[20%]','left-[24%] top-[72%]','right-[16%] top-[24%]','right-[26%] top-[76%]',
+        'left-[40%] top-[12%]','right-[38%] top-[14%]','left-[8%] top-[48%]','right-[9%] top-[52%]',
+      ].map((pos,i)=>(
+        <span key={pos} className={`animate-logout2-star absolute ${pos} h-1.5 w-1.5 rounded-full bg-teal-100 shadow-[0_0_16px_rgba(153,246,228,1)]`} style={{animationDelay:`${0.15+i*0.13}s`}} />
+      ))}
+      {/* Bank card that flips, then slides into the vault slot */}
+      <div className="absolute left-1/2 top-[42%] [perspective:1200px]">
+        <div className="animate-logout2-card relative h-[210px] w-[min(380px,86vw)] overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#14B8A6_0%,#0B5A50_48%,#042B26_100%)] shadow-[0_44px_110px_rgba(0,0,0,0.55)] ring-1 ring-white/40">
+          <div className="animate-logout2-sheen absolute inset-0 bg-[linear-gradient(115deg,transparent_28%,rgba(255,255,255,0.38)_48%,transparent_64%)]" />
+          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full border-[22px] border-white/10" />
+          <div className="absolute -bottom-24 -left-10 h-56 w-56 rounded-full border-[18px] border-teal-300/15" />
+          <div className="relative flex h-full flex-col justify-between p-6">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/50">
+                  <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18" /><path d="M5 18v-7M9.5 18v-7M14.5 18v-7M19 18v-7" /><path d="M12 3 3 8h18L12 3z" /></svg>
+                </span>
+                <span className="text-left"><span className="block text-base font-extrabold leading-tight text-white">BRAC Bank</span><span className="block text-[10px] font-semibold tracking-[0.2em] text-teal-100/85">OUTLET WORK PORTAL</span></span>
+              </div>
+              <svg viewBox="0 0 24 24" className="h-6 w-6 rotate-90 text-teal-100/90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1" fill="currentColor" /></svg>
             </div>
-            <div className="relative">
-              <p className="text-lg font-extrabold leading-tight text-white">Outlet Work<br />Portal</p>
-              <p className="mt-2 text-[11px] font-semibold tracking-[0.22em] text-teal-200/90">BRAC BANK • AFO</p>
+            <div className="flex items-center gap-4">
+              <span className="h-9 w-12 rounded-md bg-[linear-gradient(135deg,#FDE68A,#D97706)] shadow-inner ring-1 ring-amber-100/70" />
+              <span className="text-sm font-bold tracking-[0.32em] text-white/95">•••• •••• •••• 2027</span>
             </div>
-          </div>
-          <div className="relative flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-            <div className="animate-logout-iconwrap relative flex h-20 w-20 items-center justify-center">
-              <span className="animate-logout-ring absolute inset-0 rounded-full border-2 border-teal-300/70" />
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#14B8A6] to-[#0F766E] shadow-[0_16px_40px_rgba(20,184,166,0.45)]">
-                <svg viewBox="0 0 24 24" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path className="animate-logout-door" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path className="animate-logout-arrow" d="M16 17l5-5-5-5M21 12H9" /></svg>
-              </span>
+            <div className="flex items-end justify-between">
+              <span className="text-left"><span className="block text-[9px] font-semibold tracking-[0.24em] text-teal-100/75">{isBn ? 'কার্ডধারী' : 'CARD HOLDER'}</span><span className="block max-w-[220px] truncate text-sm font-extrabold uppercase tracking-wide text-white">{loggingOutName || 'Outlet User'}</span></span>
+              <span className="text-[10px] font-bold tracking-[0.22em] text-teal-100/85">AFO • AGENT BANKING</span>
             </div>
-            <div className="animate-logout-brand">
-              <p className="text-sm font-extrabold tracking-[0.28em] text-[#073F38]">{isBn ? 'আবার দেখা হবে' : 'SEE YOU SOON'}</p>
-              {loggingOutName && <p className="mt-1.5 text-xs font-semibold text-teal-800/70">{loggingOutName}</p>}
-            </div>
-            <div className="h-[3px] w-40 overflow-hidden rounded-full bg-teal-900/10">
-              <div className="animate-logout-progress h-full rounded-full bg-gradient-to-r from-teal-600 via-emerald-500 to-teal-400" />
-            </div>
-            <p className="animate-logout-brand text-[11px] font-semibold text-slate-500">{isBn ? 'নিরাপদে লগআউট হচ্ছে…' : 'Signing out securely…'}</p>
           </div>
         </div>
+      </div>
+      {/* Glowing vault slot the card disappears into */}
+      <div className="animate-logout2-slot absolute left-1/2 top-[calc(42%+118px)] h-[10px] w-[min(420px,90vw)] -translate-x-1/2 rounded-full bg-[linear-gradient(90deg,transparent,#5EEAD4_18%,#ECFDF5_50%,#5EEAD4_82%,transparent)] shadow-[0_0_34px_rgba(94,234,212,0.95)]" />
+      <div className="animate-logout2-brand absolute left-1/2 top-[calc(42%+152px)] -translate-x-1/2 text-center">
+        <p className="whitespace-nowrap text-base font-extrabold tracking-[0.34em] text-white">{isBn ? 'আবার দেখা হবে' : 'SEE YOU SOON'}</p>
+        <p className="mt-2 whitespace-nowrap text-[11px] font-semibold tracking-[0.14em] text-teal-100/80">{isBn ? 'নিরাপদে লগআউট হচ্ছে…' : 'Signing out securely…'}</p>
       </div>
     </div>
   ) : null;
@@ -154,7 +151,6 @@ const MainLayout: React.FC = () => {
       }`}>
         <Toast />
       {logoutOverlay}
-        {logoutOverlay}
         <AuthPage />
       </div>
     );
@@ -292,6 +288,8 @@ const MainLayout: React.FC = () => {
           </div>
         </div>
       )}
+
+      {logoutOverlay}
 
       {/* Forced PIN change when an admin created/reset the user's PIN */}
       <MustChangePinModal />

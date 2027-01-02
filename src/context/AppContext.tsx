@@ -2179,7 +2179,7 @@ if (sessionStatus.isActive) {
     await signOutAuth();
 
     // Let the farewell animation play before revealing the login page.
-    const remaining = 1400 - (Date.now() - animationStartedAt);
+    const remaining = 1850 - (Date.now() - animationStartedAt);
     if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
 
     // Clear every sensitive dataset; only the public outlets list
@@ -2193,7 +2193,7 @@ if (sessionStatus.isActive) {
       setIsLoggingOut(false);
       isLoggingOutRef.current = false;
       showToast({ message: L('Logged out securely.', 'নিরাপদে লগআউট হয়েছে।'), type: 'info' });
-    }, 780);
+    }, 680);
   };
 
   logoutRef.current = logout;

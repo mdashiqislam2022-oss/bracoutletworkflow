@@ -1758,49 +1758,38 @@ html.no-animations *::after {
   .animate-login4-overlay,.animate-login4-card,.animate-login4-enter,.animate-login4-glow-a,.animate-login4-glow-b,.animate-login4-sheen,.animate-login4-checkwrap,.animate-login4-check,.animate-login4-ring,.animate-login4-brand,.animate-login4-progress,.portal-entering4 aside,.portal-entering4 header,.portal-entering4 main { animation-duration:0.01s !important; animation-delay:0s !important; }
 }
 
-/* Logout farewell animation: "Silk Farewell" — the portal folds away
-   (sidebar/header/main staggered), a deep-teal veil with aurora glows
-   and sparkles fades in, the silk farewell card rises with a drawing
-   logout arrow, then the overlay lifts to reveal the login page.
+/* Logout animation: "Card Vault Farewell" — portal recedes, a premium
+   bank card flips in the centre and slides into a glowing vault slot,
+   orbit rings and stars shimmer, then overlay fades to login.
    Transform/opacity only, no blur: smooth and fast. */
-@keyframes logout-veil { from { opacity: 0; } to { opacity: 1; } }
-.animate-logout-veil { animation: logout-veil 0.95s cubic-bezier(0.22,1,0.36,1) backwards; }
-@keyframes logout-card-inner {
-  0% { opacity: 0; transform: scale(1.14) translate3d(0,26px,0); }
-  55% { opacity: 1; transform: scale(0.992) translate3d(0,-3px,0); }
-  100% { opacity: 1; transform: scale(1) translate3d(0,0,0); }
+@keyframes logout2-veil { from { opacity:0; } to { opacity:1; } }
+.animate-logout2-veil { animation: logout2-veil 0.7s cubic-bezier(0.22,1,0.36,1) backwards; }
+@keyframes logout2-glow { 0% { opacity:0; transform:translate(-50%,-50%) scale(0.7); } 55% { opacity:1; } 100% { opacity:0.85; transform:translate(-50%,-50%) scale(1.12); } }
+.animate-logout2-glow { animation: logout2-glow 1.9s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes logout2-orbit { 0% { opacity:0; transform:translate(-50%,-50%) scale(0.72) rotate(0deg); } 45% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.18) rotate(24deg); } }
+.animate-logout2-orbit { animation: logout2-orbit 1.85s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes logout2-star { 0% { opacity:0; transform:translate3d(0,18px,0) scale(0.4); } 40% { opacity:1; } 100% { opacity:0; transform:translate3d(0,-52px,0) scale(1.35); } }
+.animate-logout2-star { animation: logout2-star 1.7s ease-out both; }
+@keyframes logout2-card {
+  0% { opacity:0; transform:translate(-50%,-38%) scale(0.72) rotateY(72deg) rotateX(10deg); }
+  34% { opacity:1; transform:translate(-50%,-52%) scale(1.03) rotateY(-7deg) rotateX(0deg); }
+  52% { opacity:1; transform:translate(-50%,-50%) scale(1) rotateY(0deg); }
+  72% { opacity:1; transform:translate(-50%,-50%) scale(1) rotateY(0deg); }
+  100% { opacity:0; transform:translate(-50%,6%) scale(0.96,0.08) rotateY(0deg); }
 }
-.animate-logout-card-inner { animation: logout-card-inner 1.05s cubic-bezier(0.22,1,0.36,1) 0.18s backwards; transform-origin: center; }
-@keyframes logout-glow-a { from { transform: translate3d(90px,60px,0) scale(1.18); opacity: 0.4; } to { transform: translate3d(0,0,0) scale(1); opacity: 1; } }
-.animate-logout-glow-a { animation: logout-glow-a 1.6s ease-out backwards; }
-@keyframes logout-glow-b { from { transform: translate3d(-80px,-70px,0) scale(0.95); opacity: 0.4; } to { transform: translate3d(0,0,0) scale(1.12); opacity: 1; } }
-.animate-logout-glow-b { animation: logout-glow-b 1.6s ease-out backwards; }
-@keyframes logout-sheen { from { transform: translateX(130%); } to { transform: translateX(-130%); } }
-.animate-logout-sheen { animation: logout-sheen 1.25s cubic-bezier(0.22,1,0.36,1) 0.35s backwards; }
-@keyframes logout-iconwrap { 0% { opacity: 0; transform: scale(0.6) rotate(-8deg); } 55% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
-.animate-logout-iconwrap { animation: logout-iconwrap 0.8s cubic-bezier(0.22,1,0.36,1) 0.42s backwards; }
-@keyframes logout-door { from { stroke-dasharray: 34; stroke-dashoffset: 34; } to { stroke-dasharray: 34; stroke-dashoffset: 0; } }
-.animate-logout-door { animation: logout-door 0.6s cubic-bezier(0.65,0,0.35,1) 0.62s backwards; }
-@keyframes logout-arrow { 0% { stroke-dasharray: 30; stroke-dashoffset: 30; transform: translateX(-4px); } 100% { stroke-dasharray: 30; stroke-dashoffset: 0; transform: translateX(0); } }
-.animate-logout-arrow { animation: logout-arrow 0.65s cubic-bezier(0.65,0,0.35,1) 0.78s backwards; }
-@keyframes logout-ring { 0% { opacity: 0.9; transform: scale(0.75); } 100% { opacity: 0; transform: scale(1.6); } }
-.animate-logout-ring { animation: logout-ring 1.1s cubic-bezier(0.22,1,0.36,1) 0.6s backwards; }
-@keyframes logout-brand { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.animate-logout-brand { animation: logout-brand 0.75s cubic-bezier(0.22,1,0.36,1) 0.68s backwards; }
-@keyframes logout-progress { from { width: 100%; } to { width: 0%; } }
-.animate-logout-progress { animation: logout-progress 1.15s cubic-bezier(0.65,0,0.35,1) 0.35s backwards; }
-@keyframes logout-sparkle {
-  0% { opacity: 0; transform: translate3d(0,14px,0) scale(0.5); }
-  45% { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(0,-34px,0) scale(1.25); }
-}
-.animate-logout-sparkle { animation: logout-sparkle 1.5s ease-out backwards; }
-.portal-leaving { transition: transform 1.05s cubic-bezier(0.65,0,0.2,1), opacity 1.05s cubic-bezier(0.22,1,0.36,1); transform: scale(0.955) translate3d(0,20px,0); opacity: 0.25; }
+.animate-logout2-card { animation: logout2-card 1.78s cubic-bezier(0.22,1,0.36,1) 0.08s both; transform-origin:center; will-change:transform,opacity; }
+@keyframes logout2-sheen { from { transform:translateX(-135%); } to { transform:translateX(135%); } }
+.animate-logout2-sheen { animation: logout2-sheen 1.05s cubic-bezier(0.22,1,0.36,1) 0.45s backwards; }
+@keyframes logout2-slot { 0%,58% { opacity:0; transform:translateX(-50%) scaleX(0.25); } 76% { opacity:1; transform:translateX(-50%) scaleX(1); } 100% { opacity:0.9; transform:translateX(-50%) scaleX(0.92); } }
+.animate-logout2-slot { animation: logout2-slot 1.9s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes logout2-brand { 0%,42% { opacity:0; transform:translate(-50%,16px); } 68%,100% { opacity:1; transform:translate(-50%,0); } }
+.animate-logout2-brand { animation: logout2-brand 1.9s cubic-bezier(0.22,1,0.36,1) both; }
+.portal-leaving { transition: transform 1.05s cubic-bezier(0.65,0,0.2,1), opacity 1.05s cubic-bezier(0.22,1,0.36,1); transform: scale(0.94) translate3d(0,24px,0); opacity: 0.12; }
 .portal-leaving aside, .portal-leaving header, .portal-leaving main { transition: transform 0.9s cubic-bezier(0.65,0,0.2,1), opacity 0.9s ease; }
-.portal-leaving aside { transform: translate3d(-26px,0,0); opacity: 0.35; }
-.portal-leaving header { transform: translate3d(0,-20px,0); opacity: 0.35; transition-delay: 0.07s; }
-.portal-leaving main { transform: translate3d(0,26px,0); opacity: 0.3; transition-delay: 0.14s; }
+.portal-leaving aside { transform: translate3d(-34px,0,0); opacity: 0.2; }
+.portal-leaving header { transform: translate3d(0,-26px,0); opacity: 0.2; transition-delay: 0.07s; }
+.portal-leaving main { transform: translate3d(0,34px,0); opacity: 0.15; transition-delay: 0.14s; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-logout-veil,.animate-logout-card-inner,.animate-logout-glow-a,.animate-logout-glow-b,.animate-logout-sheen,.animate-logout-iconwrap,.animate-logout-door,.animate-logout-arrow,.animate-logout-ring,.animate-logout-brand,.animate-logout-progress,.animate-logout-sparkle { animation-duration: 0.01s !important; animation-delay: 0s !important; }
-  .portal-leaving,.portal-leaving aside,.portal-leaving header,.portal-leaving main { transition-duration: 0.01s !important; }
+  .animate-logout2-veil,.animate-logout2-glow,.animate-logout2-orbit,.animate-logout2-star,.animate-logout2-card,.animate-logout2-sheen,.animate-logout2-slot,.animate-logout2-brand { animation-duration:0.01s !important; animation-delay:0s !important; }
+  .portal-leaving,.portal-leaving aside,.portal-leaving header,.portal-leaving main { transition-duration:0.01s !important; }
 }
