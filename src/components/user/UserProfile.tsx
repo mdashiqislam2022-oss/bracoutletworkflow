@@ -742,7 +742,7 @@ export const UserProfileView: React.FC = () => {
       <input type="file" ref={fileInputRef} onChange={onFileInputChange} accept="image/*" className="hidden" />
 
       {/* Hero */}
-      <div data-font-area="profile-hero" className="relative overflow-hidden rounded-[30px] text-white shadow-lg" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0B6B5E 75%,#0F766E 100%)' }}>
+      <div data-font-area="profile-hero" className="wooden-hero-surface relative overflow-hidden rounded-[30px] text-white shadow-lg" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0B6B5E 75%,#0F766E 100%)' }}>
         <div className="absolute -right-16 -top-20 w-64 h-64 rounded-full bg-teal-300/15" />
         <div className="absolute right-40 -bottom-28 w-56 h-56 rounded-full bg-white/10" />
         <div className="relative z-10 p-6 sm:p-8">
@@ -1081,7 +1081,7 @@ export const UserProfileView: React.FC = () => {
           title={isBn ? 'প্রোফাইল কার্ড ডাউনলোড' : 'Profile Card Download'}
           sub={isBn ? 'নিজের তথ্যসহ সুন্দর ID কার্ড ছবি (PNG) বা PDF হিসেবে ডাউনলোড করুন।' : 'Download your ID-style profile card as an image (PNG) or PDF.'} />
         <div className="flex flex-col lg:flex-row gap-5 items-stretch">
-          <div className="relative overflow-hidden rounded-[24px] text-white shadow-lg flex-1 min-w-0" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B6B5E 55%,#0F766E 100%)' }}>
+          <div className="wooden-hero-surface relative overflow-hidden rounded-[24px] text-white shadow-lg flex-1 min-w-0" style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B6B5E 55%,#0F766E 100%)' }}>
             <div className="absolute -right-14 -top-16 w-52 h-52 rounded-full bg-white/10" />
             <div className="absolute right-32 -bottom-24 w-44 h-44 rounded-full bg-teal-300/15" />
             <div className="relative z-10 p-5 sm:p-6">
@@ -1143,7 +1143,7 @@ export const UserProfileView: React.FC = () => {
         </div>
 
         {barHoliday && (
-          <div className="mt-4 rounded-[22px] px-5 py-4 text-white shadow-md flex flex-wrap items-center gap-3" style={{ background: 'linear-gradient(120deg,#0E4A45,#0F766E)' }}>
+          <div className="wooden-hero-surface mt-4 rounded-[22px] px-5 py-4 text-white shadow-md flex flex-wrap items-center gap-3" style={{ background: 'linear-gradient(120deg,#0E4A45,#0F766E)' }}>
             <PartyPopper className="w-6 h-6 text-amber-300 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
@@ -1436,7 +1436,7 @@ export const UserProfileView: React.FC = () => {
           `}</style>
           <div className={`w-full max-w-md rounded-[26px] shadow-2xl ${closingLeavePopup ? 'leave-panel-closing' : 'leave-panel'} ${isDark ? 'bg-[#173B37] text-white' : 'bg-white text-slate-900'}`}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={isBn ? 'ছুটি যোগ করুন' : 'Add Leave'}>
-            <div className="relative overflow-hidden rounded-t-[26px] px-6 py-5 text-white" style={{ background: 'linear-gradient(120deg,#B45309 0%,#F59E0B 55%,#F97316 100%)' }}>
+            <div className="wooden-hero-surface relative overflow-hidden rounded-t-[26px] px-6 py-5 text-white" style={{ background: 'linear-gradient(120deg,#B45309 0%,#F59E0B 55%,#F97316 100%)' }}>
               <div className="absolute -right-10 -top-14 w-40 h-40 rounded-full bg-white/15" />
               <div className="absolute right-24 -bottom-20 w-32 h-32 rounded-full bg-white/10" />
               <div className="relative z-10 flex items-start gap-3.5">

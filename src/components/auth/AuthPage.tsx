@@ -1246,10 +1246,10 @@ export const AuthPage: React.FC = () => {
   return (
     <div className="relative w-full max-w-5xl mx-auto my-auto p-3" style={{ fontFamily: AUTH_FONT }}>
       {/* Design No. 3 page backdrop: calm teal trust gradient with mint glow */}
-      <div aria-hidden="true" className={`fixed inset-0 -z-10 ${isDark ? 'bg-[radial-gradient(1100px_600px_at_15%_-10%,rgba(18,128,145,0.55),transparent_60%),radial-gradient(900px_500px_at_90%_110%,rgba(45,212,191,0.16),transparent_55%),linear-gradient(160deg,#03201E,#0B3B39_55%,#062B29)]' : 'bg-[radial-gradient(1100px_600px_at_15%_-10%,rgba(15,118,110,0.20),transparent_60%),radial-gradient(900px_500px_at_90%_110%,rgba(45,212,191,0.22),transparent_55%),linear-gradient(160deg,#E8F4F1,#DCEFEA_55%,#EEF7F2)]'}`} />
+      <div aria-hidden="true" className={`auth-backdrop fixed inset-0 -z-10 ${isDark ? 'bg-[radial-gradient(1100px_600px_at_15%_-10%,rgba(18,128,145,0.55),transparent_60%),radial-gradient(900px_500px_at_90%_110%,rgba(45,212,191,0.16),transparent_55%),linear-gradient(160deg,#03201E,#0B3B39_55%,#062B29)]' : 'bg-[radial-gradient(1100px_600px_at_15%_-10%,rgba(15,118,110,0.20),transparent_60%),radial-gradient(900px_500px_at_90%_110%,rgba(45,212,191,0.22),transparent_55%),linear-gradient(160deg,#E8F4F1,#DCEFEA_55%,#EEF7F2)]'}`} />
       <div className={`relative rounded-[32px] overflow-hidden shadow-[0_30px_70px_-18px_rgba(11,59,57,0.40),0_12px_28px_-12px_rgba(15,118,110,0.25)] ring-1 ${isDark ? 'ring-teal-300/20' : 'ring-teal-200/70'} border ${isDark ? 'border-[#134E4A]' : 'border-[#BFE0D8]'}`}>
         {/* Dark green branding bar */}
-        <div className="bg-gradient-to-r from-[#062B29] via-[#0B3B39] to-[#0F766E] text-white px-5 sm:px-8 py-3.5 border-b-2 border-[#2DD4BF]/60 flex items-center justify-between gap-3">
+        <div className="auth-brand-bar bg-gradient-to-r from-[#062B29] via-[#0B3B39] to-[#0F766E] text-white px-5 sm:px-8 py-3.5 border-b-2 border-[#2DD4BF]/60 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <BankLogo className="w-9 h-9 rounded-xl" iconClassName="w-5 h-5" />
             <div className="leading-tight min-w-0">
@@ -1266,7 +1266,7 @@ export const AuthPage: React.FC = () => {
           {/* Intro panel (desktop only) — Design No. 3 glass panel, slides right on Register */}
           <div
             style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(138.1%)' : 'translateX(0)' }}
-            className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-5 bg-gradient-to-br from-[#0B3B39] via-[#0E4A45] to-[#0F766E] text-white p-8 overflow-hidden transition-transform duration-[800ms] will-change-transform transform-gpu ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+            className="auth-intro-panel hidden lg:flex absolute left-0 top-0 bottom-0 w-[42%] z-10 flex-col justify-between gap-5 bg-gradient-to-br from-[#0B3B39] via-[#0E4A45] to-[#0F766E] text-white p-8 overflow-hidden transition-transform duration-[800ms] will-change-transform transform-gpu ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
           >
             {/* Layered waves + mint glow */}
             <div aria-hidden="true" style={{ transform: authView === 'USER_SIGNUP' ? 'translateX(-36px)' : 'translateX(0)' }} className="absolute -right-20 -top-24 w-64 h-64 rounded-full bg-[#2DD4BF]/20 blur-2xl transition-transform duration-[800ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none" />

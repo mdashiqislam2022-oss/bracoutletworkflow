@@ -748,7 +748,7 @@ export const UserSettingsView: React.FC = () => {
                   type="button"
                   onClick={() => updateUserPreferences({ theme: opt.value })}
                   aria-pressed={active}
-                  className={`relative cursor-pointer rounded-2xl p-4 text-left ring-2 transition-all duration-300 hover:-translate-y-0.5 ${opt.preview} ${active ? 'ring-[#0F766E] shadow-lg shadow-teal-900/15' : 'ring-1'}`}
+                  className={`theme-preview-card relative cursor-pointer rounded-2xl p-4 text-left ring-2 transition-all duration-300 hover:-translate-y-0.5 ${opt.preview} ${active ? 'ring-[#0F766E] shadow-lg shadow-teal-900/15' : 'ring-1'}`}
                 >
                   <span className="flex items-center gap-2 text-sm font-extrabold">{opt.icon}{opt.label}</span>
                   <span className="mt-3 block space-y-1.5" aria-hidden="true">

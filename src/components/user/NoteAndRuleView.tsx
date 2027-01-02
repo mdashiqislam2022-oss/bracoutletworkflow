@@ -226,7 +226,7 @@ export const NoteAndRuleView: React.FC = () => {
   return (
     <div className="space-y-4 md:space-y-5 animate-tab-fade" style={{ fontFamily: "'Manrope','Hind Siliguri','Noto Sans Bengali',sans-serif" }}>
       {/* Hero header */}
-      <div data-font-area="note-rule-hero" className="relative overflow-hidden rounded-3xl p-5 md:p-6 text-white shadow-lg shadow-teal-900/20"
+      <div data-font-area="note-rule-hero" className="wooden-hero-surface relative overflow-hidden rounded-3xl p-5 md:p-6 text-white shadow-lg shadow-teal-900/20"
         style={{ background: 'linear-gradient(120deg,#0E4A45 0%,#0B5E52 45%,#0F766E 100%)' }}>
         <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-teal-300/20 blur-2xl" />
         <div className="pointer-events-none absolute -left-8 -bottom-20 h-44 w-44 rounded-full bg-emerald-300/15 blur-2xl" />
@@ -254,7 +254,7 @@ export const NoteAndRuleView: React.FC = () => {
           {stats.map((s) => (
             <button key={s.id} type="button" onClick={s.onClick} aria-pressed={s.active}
               title={s.label}
-              className={`relative overflow-hidden rounded-2xl backdrop-blur border px-4 py-3 text-left cursor-pointer transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${s.active ? 'border-white ring-2 ring-white shadow-xl shadow-teal-950/30 scale-[1.02]' : 'border-white/25 hover:border-white/60 shadow-md shadow-teal-950/10'}`}
+              className={`note-stat-box relative overflow-hidden rounded-2xl backdrop-blur border px-4 py-3 text-left cursor-pointer transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${s.active ? 'border-white ring-2 ring-white shadow-xl shadow-teal-950/30 scale-[1.02]' : 'border-white/25 hover:border-white/60 shadow-md shadow-teal-950/10'}`}
               style={{ background: s.active ? 'linear-gradient(135deg,#FFFFFF 0%,#F0FDF9 100%)' : s.tint }}>
               <span className={`absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full transition-all duration-300 ${s.active ? `${s.chip} text-white shadow` : 'bg-white/20'}`} aria-hidden="true">
                 {s.active ? <Check size={12} strokeWidth={3.5} /> : <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.accent }} />}

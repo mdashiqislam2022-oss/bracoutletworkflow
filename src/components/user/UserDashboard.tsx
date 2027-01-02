@@ -3050,7 +3050,7 @@ export const UserDashboard: React.FC = () => {
           `}</style>
           <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={isBn ? 'রিপোর্ট তৈরি করুন' : 'Create a Report'}
             className={`w-full max-w-3xl max-h-[94vh] overflow-y-auto rounded-[26px] shadow-2xl ${isReportClosing ? 'report-panel-closing' : 'report-panel'} ${isDark ? 'bg-[#0C2F2D] text-white' : 'bg-[#FFFEFA] text-[#0B3B39]'}`}>
-            <div className="relative overflow-hidden px-5 sm:px-6 py-5 text-white" style={{ background: 'linear-gradient(122deg,#0E4A45,#0B6B5E 55%,#0F766E)' }}>
+            <div className="wooden-hero-surface relative overflow-hidden px-5 sm:px-6 py-5 text-white" style={{ background: 'linear-gradient(122deg,#0E4A45,#0B6B5E 55%,#0F766E)' }}>
               <span aria-hidden="true" className="absolute -right-10 -top-14 w-44 h-44 rounded-full bg-white/10" />
               <span aria-hidden="true" className="absolute right-24 -bottom-20 w-36 h-36 rounded-full bg-[#2DD4BF]/20" />
               <div className="relative flex items-start gap-3.5">
