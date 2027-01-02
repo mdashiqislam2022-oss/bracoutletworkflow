@@ -1958,17 +1958,27 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
     return false;
   }
 },
-  // Explicitly mark user offline (used on logout)
-  async setUserOffline(userId: string) {
-    if (!this.isAvailable() || !supabase) return;
-    try {
-      await supabase
-        .from('user_profiles')
-        .update({ is_online: false })
-        .eq('id', userId);
-    } catch (err) {
-      console.warn('Error setting user offline:', err);
+  // Explicitly mark user offline (used on logout). Verified: the
+  // update must return the row with is_online=false, otherwise we
+  // retry once — a silently failed offline write leaves the account
+  // "active" and blocks the next login for ~35 seconds.
+  async setUserOffline(userId: string): Promise<boolean> {
+    if (!this.isAvailable() || !supabase) return false;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { data, error } = await supabase
+          .from('user_profiles')
+          .update({ is_online: false, last_seen_at: new Date().toISOString() })
+          .eq('id', userId)
+          .select('is_online')
+          .single();
+        if (!error && data && data.is_online === false) return true;
+        if (error) console.warn('Error setting user offline:', error.message);
+      } catch (err) {
+        console.warn('Error setting user offline:', err);
+      }
     }
+    return false;
   },
     // Beacon-safe offline signal — fires reliably even when the tab/browser is closing
   setUserOfflineBeacon(userId: string) {
@@ -2025,17 +2035,25 @@ async releaseAfoSession(userId: string, sessionId: string): Promise<boolean> {
     }
   },
 
-  // Explicitly mark admin offline (used on logout)
-  async setAdminOffline(adminId: string) {
-    if (!this.isAvailable() || !supabase) return;
-    try {
-      await supabase
-        .from('admin_accounts')
-        .update({ is_online: false })
-        .eq('id', adminId);
-    } catch (err) {
-      console.warn('Error setting admin offline:', err);
+  // Explicitly mark admin offline (used on logout), verified + retry
+  // like setUserOffline so re-login is never blocked by a stale flag.
+  async setAdminOffline(adminId: string): Promise<boolean> {
+    if (!this.isAvailable() || !supabase) return false;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { data, error } = await supabase
+          .from('admin_accounts')
+          .update({ is_online: false, last_seen_at: new Date().toISOString() })
+          .eq('id', adminId)
+          .select('is_online')
+          .single();
+        if (!error && data && data.is_online === false) return true;
+        if (error) console.warn('Error setting admin offline:', error.message);
+      } catch (err) {
+        console.warn('Error setting admin offline:', err);
+      }
     }
+    return false;
   },
 
   // Beacon-safe offline signal for Admin — fires reliably even when the tab/browser is closing

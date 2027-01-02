@@ -985,9 +985,11 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
   useEffect(() => {
     if (authMode !== 'USER' || !currentUser) return;
 
-    SupabaseService.updateHeartbeat(currentUser.id);
+    if (!isLoggingOutRef.current) SupabaseService.updateHeartbeat(currentUser.id);
     const heartbeatInterval = setInterval(() => {
-      SupabaseService.updateHeartbeat(currentUser.id);
+      // Logout in progress: a heartbeat here would flip is_online back
+      // to true after the offline write and block the next login.
+      if (!isLoggingOutRef.current) SupabaseService.updateHeartbeat(currentUser.id);
     }, 20000);
 
     return () => clearInterval(heartbeatInterval);
@@ -1002,7 +1004,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     };
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !isLoggingOutRef.current) {
         SupabaseService.updateHeartbeat(presenceUserId);
       }
     };
@@ -1022,9 +1024,9 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
   useEffect(() => {
     if (authMode !== 'ADMIN' || !currentAdmin) return;
 
-    SupabaseService.updateAdminHeartbeat(currentAdmin.id);
+    if (!isLoggingOutRef.current) SupabaseService.updateAdminHeartbeat(currentAdmin.id);
     const adminHeartbeatInterval = setInterval(() => {
-      SupabaseService.updateAdminHeartbeat(currentAdmin.id);
+      if (!isLoggingOutRef.current) SupabaseService.updateAdminHeartbeat(currentAdmin.id);
     }, 20000);
 
     return () => clearInterval(adminHeartbeatInterval);
@@ -1039,7 +1041,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     };
 
     const handleAdminVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !isLoggingOutRef.current) {
         SupabaseService.updateAdminHeartbeat(presenceAdminId);
       }
     };
@@ -1408,8 +1410,22 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       };
     }
 
-    // Authenticated: now load the full dataset and find this user.
-    const cloudData = await SupabaseService.fetchAllData();
+    // Authenticated: load the full dataset, and in parallel clear /
+    // check this tab's own stale presence so logout -> login is fast
+    // and never blocked by our own leftover online flag.
+    const cloudDataPromise = SupabaseService.fetchAllData();
+    let preCheckedActive: boolean | null = null;
+    if (provision.user_id) {
+      let sameTab = false;
+      try {
+        if (sessionStorage.getItem('brac_afo_active_user_id') === provision.user_id) sameTab = true;
+        const loggedOut = JSON.parse(sessionStorage.getItem('brac_afo_logged_out') || 'null');
+        if (loggedOut && loggedOut.id === provision.user_id && Date.now() - loggedOut.at < 5 * 60 * 1000) sameTab = true;
+      } catch { /* ignore */ }
+      if (sameTab) await SupabaseService.setUserOffline(provision.user_id);
+      preCheckedActive = (await SupabaseService.checkUserActiveSession(provision.user_id)).isActive;
+    }
+    const cloudData = await cloudDataPromise;
     if (cloudData) {
       await applyCloudData(cloudData);
     }
@@ -1438,27 +1454,29 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
       return { success: false, message: L('Your account has been temporarily suspended by BRAC Bank Operations.', 'BRAC ব্যাংক অপারেশনস আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করেছে।') };
     }
 
-      // Same browser tab hard-refresh check.
-// sessionStorage survives refresh but is isolated per browser tab.
+      // Same-tab check (hard refresh, or this tab just logged out):
+      // sessionStorage is per-tab, so a match proves the stale online
+      // flag is this tab's own — clear it before the single-session
+      // check. The PIN was already verified above.
 let isSameTabAfterRefresh = false;
-
 try {
-  const refreshUserId = sessionStorage.getItem('brac_afo_active_user_id');
-  isSameTabAfterRefresh = refreshUserId === existingUser.id;
+  if (sessionStorage.getItem('brac_afo_active_user_id') === existingUser.id) isSameTabAfterRefresh = true;
+  const loggedOut = JSON.parse(sessionStorage.getItem('brac_afo_logged_out') || 'null');
+  if (loggedOut && loggedOut.id === existingUser.id && Date.now() - loggedOut.at < 5 * 60 * 1000) isSameTabAfterRefresh = true;
 } catch {
   // Ignore sessionStorage errors and keep normal login flow.
 }
 
-// If this is the same AFO returning immediately after a hard refresh,
-// make sure the previous page's online flag is cleared before checking.
-if (isSameTabAfterRefresh) {
-  await SupabaseService.setUserOffline(existingUser.id);
+let sessionIsActive = preCheckedActive;
+if (sessionIsActive === null) {
+  if (isSameTabAfterRefresh) {
+    await SupabaseService.setUserOffline(existingUser.id);
+  }
+  sessionIsActive = (await SupabaseService.checkUserActiveSession(existingUser.id)).isActive;
 }
 
 // Real-time Single-Session Check: another browser/tab still active হলে login block
-const sessionStatus = await SupabaseService.checkUserActiveSession(existingUser.id);
-
-if (sessionStatus.isActive) {
+if (sessionIsActive) {
   await signOutAuth();
   clearSensitiveData();
   return {
@@ -1486,6 +1504,7 @@ if (sessionStatus.isActive) {
   // Keep this only for the current browser tab.
   // It survives refresh, but is removed when the tab/browser is closed.
   sessionStorage.setItem('brac_afo_active_user_id', updatedUser.id);
+  sessionStorage.removeItem('brac_afo_logged_out');
   if (!isSameTabAfterRefresh) sessionStorage.removeItem('brac_panda_welcomed_this_login');
 } catch {
   // Ignore sessionStorage errors.
@@ -2105,8 +2124,9 @@ if (sessionStatus.isActive) {
     // Same browser tab hard-refresh check.
     let isSameTabAfterRefresh = false;
     try {
-      const refreshAdminId = sessionStorage.getItem('brac_admin_active_id');
-      isSameTabAfterRefresh = refreshAdminId === admin.id;
+      if (sessionStorage.getItem('brac_admin_active_id') === admin.id) isSameTabAfterRefresh = true;
+      const loggedOut = JSON.parse(sessionStorage.getItem('brac_admin_logged_out') || 'null');
+      if (loggedOut && loggedOut.id === admin.id && Date.now() - loggedOut.at < 5 * 60 * 1000) isSameTabAfterRefresh = true;
     } catch {
       // Ignore sessionStorage errors and keep normal login flow.
     }
@@ -2143,6 +2163,7 @@ if (sessionStatus.isActive) {
     setActiveNavTab('dashboard');
     try {
       sessionStorage.setItem('brac_admin_active_id', updatedAdmin.id);
+      sessionStorage.removeItem('brac_admin_logged_out');
     } catch {
       // Ignore sessionStorage errors.
     }
@@ -2159,6 +2180,11 @@ if (sessionStatus.isActive) {
     setIsLoggingOut(true);
     const animationStartedAt = Date.now();
     try {
+      // Remember this tab just logged out (per-tab sessionStorage), so
+      // an immediate re-login here can clear any stale online flag
+      // instead of being told "already logged in on another tab".
+      if (currentUser) sessionStorage.setItem('brac_afo_logged_out', JSON.stringify({ id: currentUser.id, at: Date.now() }));
+      if (currentAdmin) sessionStorage.setItem('brac_admin_logged_out', JSON.stringify({ id: currentAdmin.id, at: Date.now() }));
       sessionStorage.removeItem('brac_afo_active_user_id');
       sessionStorage.removeItem('brac_panda_welcomed_this_login');
       sessionStorage.removeItem('brac_admin_active_id');
@@ -2168,10 +2194,14 @@ if (sessionStatus.isActive) {
 
     // Mark presence offline while the Auth session is still valid,
     // then always sign out of Supabase Auth (user and admin alike).
+    // Dedicated verified offline write (not a full profile upsert,
+    // whose silent failure left the account "active" after logout).
     if (currentUser) {
       addAuditEntry('USER_LOGOUT', L(`AFO ${currentUser.fullName} logged out.`, `AFO ${currentUser.fullName} লগআউট করেছেন।`));
-      const offlineUser = { ...currentUser, isOnline: false };
-      await SupabaseService.saveUserProfile(offlineUser);
+      const offlineSaved = await SupabaseService.setUserOffline(currentUser.id);
+      if (!offlineSaved) {
+        await SupabaseService.saveUserProfile({ ...currentUser, isOnline: false });
+      }
     } else if (currentAdmin) {
       addAuditEntry('ADMIN_LOGOUT', L(`Admin ${currentAdmin.fullName} logged out.`, `অ্যাডমিন ${currentAdmin.fullName} লগআউট করেছেন।`));
       await SupabaseService.setAdminOffline(currentAdmin.id);
