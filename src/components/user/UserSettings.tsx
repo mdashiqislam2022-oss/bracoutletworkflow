@@ -63,6 +63,10 @@ export const UserSettingsView: React.FC = () => {
   const isBn = userPreferences.language === 'bn';
   const [confirmReset, setConfirmReset] = useState(false);
   const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
+  // Which section's settings are shown in the Section Settings card.
+  // Separate from defaultSection (landing section after login) so
+  // browsing settings never silently changes the landing section.
+  const [settingsSectionId, setSettingsSectionId] = useState<string>(userPreferences.defaultSection || 'dashboard');
   const sectionMenuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!sectionMenuOpen) return;
@@ -93,8 +97,81 @@ export const UserSettingsView: React.FC = () => {
     { id: 'profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserCircle, tint: 'from-[#147D8F] to-cyan-700' },
     { id: 'settings', en: 'Preferences', bn: 'প্রেফারেন্স', icon: Settings, tint: 'from-slate-500 to-slate-700' },
   ];
-  const selectedSection = sections.find((sec) => sec.id === userPreferences.defaultSection) || sections[0];
+  const selectedSection = sections.find((sec) => sec.id === settingsSectionId) || sections[0];
   const SelectedSectionIcon = selectedSection.icon;
+  const startSection = sections.find((sec) => sec.id === userPreferences.defaultSection) || sections[0];
+  const isStartSection = selectedSection.id === startSection.id;
+
+  // Relevant, working settings per section. Each toggle is wired to a
+  // real persisted preference used by that part of the site.
+  const sectionSettingRows = () => {
+    const rows: React.ReactNode[] = [];
+    const add = (key: string, icon: React.ReactNode, tint: string, en: string, bn: string, den: string, dbn: string, checked: boolean, onChange: (v: boolean) => void, disabled = false) =>
+      rows.push(
+        <Row key={key} isDark={isDark} icon={icon} tint={tint} title={L(en, bn)} desc={L(den, dbn)}>
+          <Toggle label={L(en, bn)} disabled={disabled} checked={checked} onChange={onChange} />
+        </Row>,
+      );
+    const toast = (den: string, dbn: string) => add('toast', <MessageSquare className="h-5 w-5" />, 'bg-gradient-to-br from-cyan-500 to-sky-600', 'Toast Popups', 'টোস্ট পপআপ', den, dbn, userPreferences.toastPopups !== false, (v) => updateUserPreferences({ toastPopups: v }));
+    const sound = (den: string, dbn: string) => add('sound', <Volume2 className="h-5 w-5" />, 'bg-gradient-to-br from-emerald-500 to-teal-600', 'Sound Effects', 'সাউন্ড ইফেক্ট', den, dbn, userPreferences.soundEffects, (v) => updateUserPreferences({ soundEffects: v }));
+    const anim = (den: string, dbn: string) => add('anim', <Sparkles className="h-5 w-5" />, 'bg-gradient-to-br from-violet-500 to-purple-600', 'Animations', 'অ্যানিমেশন', den, dbn, userPreferences.animationsEnabled !== false, (v) => updateUserPreferences({ animationsEnabled: v }));
+    const email = (den: string, dbn: string) => add('email', <Mail className="h-5 w-5" />, 'bg-gradient-to-br from-indigo-500 to-violet-600', 'Email Notifications', 'ইমেইল নোটিফিকেশন', den, dbn, userPreferences.emailNotifications, (v) => updateUserPreferences({ emailNotifications: v }));
+    const sms = (den: string, dbn: string) => add('sms', <Smartphone className="h-5 w-5" />, 'bg-gradient-to-br from-green-500 to-emerald-600', 'SMS Alerts', 'এসএমএস নোটিফিকেশন', den, dbn, userPreferences.smsAlerts, (v) => updateUserPreferences({ smsAlerts: v }));
+    const reminder = (den: string, dbn: string) => add('reminder', <AlarmClock className="h-5 w-5" />, 'bg-gradient-to-br from-rose-500 to-pink-600', 'Daily 5:00 PM Reminder', 'দৈনিক বিকাল ৫টার রিমাইন্ডার', den, dbn, userPreferences.dailyReminder !== false, (v) => updateUserPreferences({ dailyReminder: v }));
+
+    switch (selectedSection.id) {
+      case 'dashboard':
+        add('panda', <PawPrint className="h-5 w-5" />, 'bg-gradient-to-br from-slate-700 to-slate-900', 'Calendar Panda', 'ক্যালেন্ডার পান্ডা', 'Panda visits beside the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারের পাশে পান্ডার আসা', userPreferences.pandaEnabled !== false, (v) => updateUserPreferences({ pandaEnabled: v }));
+        add('speech', <MessageSquare className="h-5 w-5" />, 'bg-gradient-to-br from-teal-500 to-cyan-600', 'Panda Speech Bubble', 'পান্ডার কথা বাবল', 'Short messages the panda says while leaning', 'হেলান দিয়ে পান্ডার ছোট ছোট কথা', userPreferences.pandaSpeech !== false, (v) => updateUserPreferences({ pandaSpeech: v }), userPreferences.pandaEnabled === false);
+        add('rotate', <Layers className="h-5 w-5" />, 'bg-gradient-to-br from-fuchsia-500 to-purple-600', 'Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন', 'Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে', userPreferences.cardAutoRotate !== false, (v) => updateUserPreferences({ cardAutoRotate: v }));
+        break;
+      case 'cheque_cards':
+        sms('Customer SMS confirmation on cheque/card delivery', 'চেক/কার্ড ডেলিভারিতে গ্রাহককে এসএমএস নিশ্চিতকরণ');
+        toast('Delivered, destroyed and restored messages in this section', 'এই সেকশনে ডেলিভারি, ধ্বংস ও ফেরতের মেসেজ');
+        sound('Popup and action sounds in this section', 'এই সেকশনের পপআপ ও কাজের সাউন্ড');
+        break;
+      case 'courier_section':
+        add('notif', <Bell className="h-5 w-5" />, 'bg-gradient-to-br from-amber-500 to-orange-600', 'Notification Sound', 'নোটিফিকেশন সাউন্ড', 'Chime when a courier file is near overdue', 'কুরিয়ার ফাইল দেরি হলে ঘণ্টার শব্দ', userPreferences.notificationSound !== false, (v) => updateUserPreferences({ notificationSound: v }), !userPreferences.soundEffects);
+        reminder('Reminder to finish the day\'s courier batch by 5:00 PM', 'বিকাল ৫টার মধ্যে দিনের কুরিয়ার ব্যাচ শেষের রিমাইন্ডার');
+        toast('Courier sent and deleted messages in this section', 'এই সেকশনে কুরিয়ার পাঠানো ও মোছার মেসেজ');
+        break;
+      case 'loan_accounts':
+        email('Important account and loan notices by email', 'গুরুত্বপূর্ণ অ্যাকাউন্ট ও লোন নোটিস ইমেইলে');
+        reminder('Reminder to complete the daily account batch', 'দৈনিক অ্যাকাউন্ট ব্যাচ শেষ করার রিমাইন্ডার');
+        toast('Account saved and updated messages in this section', 'এই সেকশনে অ্যাকাউন্ট সেভ ও আপডেটের মেসেজ');
+        break;
+      case 'denomination_segregation':
+        sound('Action sounds while counting cash', 'ক্যাশ গণনার সময় কাজের সাউন্ড');
+        toast('Cash counting saved messages in this section', 'এই সেকশনে ক্যাশ কাউন্টিং সেভের মেসেজ');
+        anim('Smooth movements in this section', 'এই সেকশনের মসৃণ নড়াচড়া');
+        break;
+      case 'cash_transfer':
+        email('Important transfer notices by email', 'গুরুত্বপূর্ণ ট্রান্সফার নোটিস ইমেইলে');
+        reminder('Reminder to complete the daily transfer batch', 'দৈনিক ট্রান্সফার ব্যাচ শেষ করার রিমাইন্ডার');
+        toast('Transfer saved messages in this section', 'এই সেকশনে ট্রান্সফার সেভের মেসেজ');
+        break;
+      case 'supporting':
+        email('Important supporting-record notices by email', 'গুরুত্বপূর্ণ সাপোর্টিং নোটিস ইমেইলে');
+        sms('SMS alerts related to supporting records', 'সাপোর্টিং রেকর্ডের এসএমএস নোটিফিকেশন');
+        toast('Supporting record saved messages in this section', 'এই সেকশনে সাপোর্টিং রেকর্ড সেভের মেসেজ');
+        break;
+      case 'note_rule':
+        anim('Smooth note popup and list movements', 'নোট পপআপ ও তালিকার মসৃণ নড়াচড়া');
+        toast('Note saved, deleted and restored messages', 'নোট সেভ, মোছা ও ফেরতের মেসেজ');
+        sound('Action sounds in this section', 'এই সেকশনের কাজের সাউন্ড');
+        break;
+      case 'profile':
+        email('Important profile and outlet notices by email', 'গুরুত্বপূর্ণ প্রোফাইল ও আউটলেট নোটিস ইমেইলে');
+        sms('SMS alerts related to your profile', 'আপনার প্রোফাইলের এসএমএস নোটিফিকেশন');
+        toast('Profile and extra-leave saved messages', 'প্রোফাইল ও অতিরিক্ত ছুটি সেভের মেসেজ');
+        break;
+      default:
+        anim('Smooth page, popup and panda movements', 'পেজ, পপআপ ও পান্ডার মসৃণ নড়াচড়া');
+        sound('Login chime, toast pop, card swipe and panda sounds', 'লগইন, টোস্ট, কার্ড সোয়াইপ ও পান্ডার সাউন্ড');
+        toast('Small success/info messages at the bottom-right', 'নিচে ডানদিকে ছোট সফল/তথ্য মেসেজ');
+    }
+    return rows;
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 pb-4">
@@ -211,24 +288,19 @@ export const UserSettingsView: React.FC = () => {
         </Row>
       </Section>
 
-      {/* Dashboard */}
-      <Section isDark={isDark} icon={<LayoutDashboard className="h-4.5 w-4.5" />} title={L('Dashboard', 'ড্যাশবোর্ড')} desc={L('Panda, bank cards and your starting section', 'পান্ডা, ব্যাংক কার্ড আর শুরুর সেকশন')}>
-        <Row isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} desc={L('Panda visits beside the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারের পাশে পান্ডার আসা')}>
-          <Toggle label={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} checked={userPreferences.pandaEnabled !== false} onChange={(v) => updateUserPreferences({ pandaEnabled: v })} />
-        </Row>
-        <Row isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-cyan-600" title={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} desc={L('Short messages the panda says while leaning', 'হেলান দিয়ে পান্ডার ছোট ছোট কথা')}>
-          <Toggle label={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} disabled={userPreferences.pandaEnabled === false} checked={userPreferences.pandaSpeech !== false} onChange={(v) => updateUserPreferences({ pandaSpeech: v })} />
-        </Row>
-        <Row isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} desc={L('Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে')}>
-          <Toggle label={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} checked={userPreferences.cardAutoRotate !== false} onChange={(v) => updateUserPreferences({ cardAutoRotate: v })} />
-        </Row>
-        <Row isDark={isDark} icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L(`Next login opens: ${selectedSection.en}`, `পরের লগইনে খুলবে: ${selectedSection.bn}`)}>
+      {/* Section settings: dropdown selects which section's settings
+          are shown above; landing section is set separately below. */}
+      <Section isDark={isDark} icon={<SelectedSectionIcon className="h-4.5 w-4.5" />} title={L(`Section Settings — ${selectedSection.en}`, `সেকশন সেটিংস — ${selectedSection.bn}`)} desc={L('Choose a section below — its settings show here and save automatically', 'নিচে সেকশন বেছে নিন — ঐ সেকশনের সেটিংস এখানে দেখাবে ও অটো সেভ হবে')}>
+        <div key={selectedSection.id} className="animate-tab-fade divide-y {isDark ? 'divide-white/5' : 'divide-[#EEF4F1]'}">
+          {sectionSettingRows()}
+        </div>
+        <Row isDark={isDark} icon={<LayoutDashboard className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0F766E] to-[#0B5E52]" title={L('Choose Section', 'সেকশন বেছে নিন')} desc={L(`Settings above are for: ${selectedSection.en}`, `উপরের সেটিংস এই সেকশনের জন্য: ${selectedSection.bn}`)}>
           <div ref={sectionMenuRef} className="relative shrink-0">
             <button
               type="button"
               aria-haspopup="listbox"
               aria-expanded={sectionMenuOpen}
-              aria-label={L('Section after login', 'লগইনের পরের সেকশন')}
+              aria-label={L('Choose section for settings', 'সেটিংসের জন্য সেকশন বেছে নিন')}
               onClick={() => setSectionMenuOpen((v) => !v)}
               className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border py-2 pl-2 pr-3 text-xs font-extrabold shadow-sm transition-all duration-300 hover:-translate-y-px hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
             >
@@ -241,7 +313,7 @@ export const UserSettingsView: React.FC = () => {
             {sectionMenuOpen && (
               <div
                 role="listbox"
-                aria-label={L('Choose section after login', 'লগইনের পরের সেকশন বেছে নিন')}
+                aria-label={L('Choose section for settings', 'সেটিংসের জন্য সেকশন বেছে নিন')}
                 className={`animate-tab-fade absolute right-0 top-[calc(100%+8px)] z-50 max-h-[320px] w-[272px] overflow-y-auto rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}
               >
                 {sections.map((sec) => {
@@ -255,7 +327,7 @@ export const UserSettingsView: React.FC = () => {
                       role="option"
                       aria-selected={active}
                       disabled={!enabled}
-                      onClick={() => { updateUserPreferences({ defaultSection: sec.id }); setSectionMenuOpen(false); }}
+                      onClick={() => { setSettingsSectionId(sec.id); setSectionMenuOpen(false); }}
                       className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition-all duration-200 ${!enabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer'} ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow-md shadow-teal-900/25' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
                     >
                       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow ${sec.tint}`}>
@@ -278,6 +350,22 @@ export const UserSettingsView: React.FC = () => {
               </div>
             )}
           </div>
+        </Row>
+        <Row isDark={isDark} icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L(`Next login opens: ${startSection.en}`, `পরের লগইনে খুলবে: ${startSection.bn}`)}>
+          {isStartSection ? (
+            <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0B5E52] to-[#0F766E] px-3.5 py-2 text-xs font-extrabold text-white shadow">
+              <Check className="h-3.5 w-3.5" />
+              {L('Current start section', 'বর্তমান শুরুর সেকশন')}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => updateUserPreferences({ defaultSection: selectedSection.id })}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all hover:-translate-y-px hover:shadow-md ${isDark ? 'border-white/15 text-slate-100 hover:bg-white/5' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}
+            >
+              {L(`Open ${selectedSection.en} after login`, `লগইনের পর ${selectedSection.bn} খুলুন`)}
+            </button>
+          )}
         </Row>
       </Section>
 
@@ -305,7 +393,7 @@ export const UserSettingsView: React.FC = () => {
                 <span className="text-xs font-bold text-rose-600">{L('Reset everything to default?', 'সবকিছু ডিফল্টে ফিরিয়ে নেবেন?')}</span>
                 <button
                   type="button"
-                  onClick={() => { updateUserPreferences({ ...defaultUserPreferences }); setConfirmReset(false); }}
+                  onClick={() => { updateUserPreferences({ ...defaultUserPreferences }); setSettingsSectionId('dashboard'); setConfirmReset(false); }}
                   className="cursor-pointer rounded-full bg-gradient-to-r from-rose-500 to-red-600 px-3.5 py-2 text-xs font-bold text-white shadow transition-all hover:-translate-y-px"
                 >
                   {L('Yes, reset', 'হ্যাঁ, রিসেট করুন')}
