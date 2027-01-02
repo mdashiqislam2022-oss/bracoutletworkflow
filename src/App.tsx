@@ -35,7 +35,7 @@ import { fontScope, fontAreaScope, FONT_TARGETS } from './lib/userPreferences';
 import type { FontTarget } from './types';
 
 const MainLayout: React.FC = () => {
-   const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin, currentUser, sectionAccess } = useApp();
+   const { authMode, activeNavTab, userPreferences, isAddEntryModalOpen, closeAddEntryModal, initialAddEntryType, currentAdmin, currentUser, sectionAccess, isLoggingOut, loggingOutName } = useApp();
   const isDark = userPreferences.theme === 'dark';
 
   // User-portal section transition: remember the previous section so the new
@@ -82,12 +82,79 @@ const MainLayout: React.FC = () => {
     return () => document.removeEventListener('wheel', handleWheel);
   }, []);
 
+
+  // Logout farewell animation: portal gracefully folds away, a silk
+  // farewell card appears, then the overlay lifts to reveal login.
+  const isBn = userPreferences.language === 'bn';
+  const logoutOverlay = isLoggingOut ? (
+    <div
+      className="fixed inset-0 z-[95] overflow-hidden"
+      style={{
+        opacity: authMode === 'NONE' ? 0 : 1,
+        transition: 'opacity 0.78s cubic-bezier(0.22,1,0.36,1)',
+        pointerEvents: 'auto',
+      }}
+      aria-hidden="true"
+    >
+      <div className="animate-logout-veil absolute inset-0 bg-[radial-gradient(ellipse_at_center,#0B5A50_0%,#073F38_48%,#03211D_100%)]" />
+      <div className="animate-logout-glow-a absolute -left-32 top-[-25%] h-[62vh] w-[62vh] rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.34),transparent_65%)]" />
+      <div className="animate-logout-glow-b absolute -right-24 bottom-[-30%] h-[66vh] w-[66vh] rounded-full bg-[radial-gradient(circle,rgba(167,139,250,0.26),transparent_65%)]" />
+      {[
+        'left-[18%] top-[24%]', 'left-[28%] top-[68%]', 'right-[20%] top-[28%]',
+        'right-[30%] top-[72%]', 'left-[46%] top-[16%]', 'right-[44%] bottom-[14%]',
+      ].map((pos, i) => (
+        <span key={pos} className={`animate-logout-sparkle absolute ${pos} h-1.5 w-1.5 rounded-full bg-teal-200 shadow-[0_0_14px_rgba(94,234,212,0.95)]`} style={{ animationDelay: `${0.25 + i * 0.14}s` }} />
+      ))}
+      <div
+        className="absolute left-1/2 top-1/2 flex h-[320px] w-[min(560px,92vw)] overflow-hidden rounded-[32px] bg-white shadow-[0_44px_110px_rgba(0,0,0,0.42)] ring-1 ring-white/50"
+        style={{
+          transform: authMode === 'NONE'
+            ? 'translate(-50%,-50%) scale(0.9)'
+            : undefined,
+          opacity: authMode === 'NONE' ? 0 : undefined,
+          transition: 'transform 0.78s cubic-bezier(0.22,1,0.36,1), opacity 0.78s cubic-bezier(0.22,1,0.36,1)',
+        }}
+      >
+        <div className="animate-logout-card-inner flex h-full w-full">
+          <div className="relative flex w-[42%] flex-col justify-between bg-gradient-to-br from-[#0B5A50] via-[#073F38] to-[#042B26] p-6">
+            <div className="animate-logout-sheen absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.24)_48%,transparent_62%)]" />
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5EEAD4] to-[#0F766E] shadow-lg ring-1 ring-white/70">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18" /><path d="M5 18v-7M9.5 18v-7M14.5 18v-7M19 18v-7" /><path d="M12 3 3 8h18L12 3z" /></svg>
+            </div>
+            <div className="relative">
+              <p className="text-lg font-extrabold leading-tight text-white">Outlet Work<br />Portal</p>
+              <p className="mt-2 text-[11px] font-semibold tracking-[0.22em] text-teal-200/90">BRAC BANK • AFO</p>
+            </div>
+          </div>
+          <div className="relative flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+            <div className="animate-logout-iconwrap relative flex h-20 w-20 items-center justify-center">
+              <span className="animate-logout-ring absolute inset-0 rounded-full border-2 border-teal-300/70" />
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#14B8A6] to-[#0F766E] shadow-[0_16px_40px_rgba(20,184,166,0.45)]">
+                <svg viewBox="0 0 24 24" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path className="animate-logout-door" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path className="animate-logout-arrow" d="M16 17l5-5-5-5M21 12H9" /></svg>
+              </span>
+            </div>
+            <div className="animate-logout-brand">
+              <p className="text-sm font-extrabold tracking-[0.28em] text-[#073F38]">{isBn ? 'আবার দেখা হবে' : 'SEE YOU SOON'}</p>
+              {loggingOutName && <p className="mt-1.5 text-xs font-semibold text-teal-800/70">{loggingOutName}</p>}
+            </div>
+            <div className="h-[3px] w-40 overflow-hidden rounded-full bg-teal-900/10">
+              <div className="animate-logout-progress h-full rounded-full bg-gradient-to-r from-teal-600 via-emerald-500 to-teal-400" />
+            </div>
+            <p className="animate-logout-brand text-[11px] font-semibold text-slate-500">{isBn ? 'নিরাপদে লগআউট হচ্ছে…' : 'Signing out securely…'}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   if (authMode === 'NONE') {
     return (
       <div className={`min-h-screen flex items-center justify-center p-3 sm:p-6 ${
         isDark ? 'bg-[#0F172A]' : 'bg-[#ECEFF2]'
       }`}>
         <Toast />
+      {logoutOverlay}
+        {logoutOverlay}
         <AuthPage />
       </div>
     );
@@ -237,7 +304,7 @@ const MainLayout: React.FC = () => {
       />
       
       {/* Aesthetic Rounded Outer Canvas matching the reference image */}
-      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${portalEntering ? 'portal-entering4 animate-login4-enter' : ''} ${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
+      <div style={(authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).style : undefined) as React.CSSProperties} className={`${portalEntering ? 'portal-entering4 animate-login4-enter' : ''} ${isLoggingOut ? 'portal-leaving' : ''} ${authMode === 'USER' ? fontAreaScope(userPreferences.fontSettings).className : ''} w-full max-w-[1400px] min-h-[92vh] rounded-[28px] md:rounded-[36px] border p-3 sm:p-6 md:p-8 flex flex-col md:flex-row gap-3 md:gap-6 ${
         isDark 
           ? 'bg-[#172622] border-[#2C463F] shadow-[0_20px_50px_rgba(0,0,0,0.35)] text-[#EEF5F2]' 
           : 'bg-[#F7F9FB] border-white/80 shadow-[0_15px_50px_rgba(0,0,0,0.04)] text-slate-900'

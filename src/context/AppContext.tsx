@@ -356,6 +356,8 @@ export interface AppContextType {
     loginAdminByPin: (username?: string, pin?: string) => Promise<{ success: boolean; message?: string }>;
   loginAdminWithPin: (username?: string, pin?: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
+  isLoggingOut: boolean;
+  loggingOutName: string;
   
   // User operations
   updateCurrentUserProfile: (updates: Partial<UserProfile>, options?: { toastMessage?: string }) => void;
@@ -530,6 +532,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeNavTab, setActiveNavTab] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => loadUserPreferences().sidebarDefault !== 'collapsed');
   const logoutRef = useRef<(() => Promise<void>) | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [loggingOutName, setLoggingOutName] = useState('');
+  const isLoggingOutRef = useRef(false);
   const [toastMessage, setToastMessage] = useState<ToastData | null>(null);
 
   // Cross-Navigation & Sub-views between AFO, Outlets, and Transfers
@@ -2148,6 +2153,11 @@ if (sessionStatus.isActive) {
   };
 
     const logout = async () => {
+    if (isLoggingOutRef.current) return;
+    isLoggingOutRef.current = true;
+    setLoggingOutName(currentUser?.fullName || currentAdmin?.fullName || '');
+    setIsLoggingOut(true);
+    const animationStartedAt = Date.now();
     try {
       sessionStorage.removeItem('brac_afo_active_user_id');
       sessionStorage.removeItem('brac_panda_welcomed_this_login');
@@ -2168,6 +2178,10 @@ if (sessionStatus.isActive) {
     }
     await signOutAuth();
 
+    // Let the farewell animation play before revealing the login page.
+    const remaining = 1400 - (Date.now() - animationStartedAt);
+    if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
+
     // Clear every sensitive dataset; only the public outlets list
     // stays for the login/signup screens.
     clearSensitiveData();
@@ -2175,7 +2189,11 @@ if (sessionStatus.isActive) {
     setCurrentAdmin(null);
     setAuthMode('NONE');
     setActiveNavTab('dashboard');
-    showToast({ message: L('Logged out securely.', 'নিরাপদে লগআউট হয়েছে।'), type: 'info' });
+    window.setTimeout(() => {
+      setIsLoggingOut(false);
+      isLoggingOutRef.current = false;
+      showToast({ message: L('Logged out securely.', 'নিরাপদে লগআউট হয়েছে।'), type: 'info' });
+    }, 780);
   };
 
   logoutRef.current = logout;
@@ -4550,6 +4568,8 @@ if (sessionStatus.isActive) {
         loginAdminByPin,
         loginAdminWithPin: loginAdminByPin,
         logout,
+        isLoggingOut,
+        loggingOutName,
         
         // User operations and aliases
         updateCurrentUserProfile,
