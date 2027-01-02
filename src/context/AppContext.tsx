@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import {
   UserProfile,
   AdminAccount,
@@ -57,7 +57,8 @@ import {
   mapDbToSectionAccess
 } from '../services/supabaseService';
 import { isSectionEnabled, firstEnabledSection } from '../utils/sectionAccess';
-import { defaultUserPreferences, loadUserPreferences, saveUserPreferences } from '../lib/userPreferences';
+import { defaultUserPreferences, loadUserPreferences, saveUserPreferences, officeEndMinutes } from '../lib/userPreferences';
+import { playNotificationSound } from '../lib/courierAlerts';
 import { supabase } from '../lib/supabase';
 import { generateRandomPin, isValidPin } from '../utils/pin';
 import confetti from 'canvas-confetti';
@@ -525,7 +526,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   
   // Navigation & UI
   const [activeNavTab, setActiveNavTab] = useState<string>('dashboard');
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => loadUserPreferences().sidebarDefault !== 'collapsed');
+  const logoutRef = useRef<(() => Promise<void>) | null>(null);
   const [toastMessage, setToastMessage] = useState<ToastData | null>(null);
 
   // Cross-Navigation & Sub-views between AFO, Outlets, and Transfers
@@ -1093,7 +1095,7 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     setToastMessage(formatted);
     setTimeout(() => {
       setToastMessage((current) => (current?.message === message ? null : current));
-    }, 4000);
+    }, (userPreferences.toastDurationSeconds || 4) * 1000);
   };
 
   const clearToast = () => {
@@ -1170,6 +1172,117 @@ if (cloudData.rules && cloudData.rules.length) setRules(cloudData.rules);
     if (cloudData.denominationAdjustments) setDenominationAdjustments(cloudData.denominationAdjustments);
     if (cloudData.sectionAccess) setSectionAccessState(cloudData.sectionAccess);
   };
+
+
+  // ---- Preferences engines: session timeout, auto refresh, reminders ----
+  // Session timeout: log out after the chosen idle minutes (0 = never).
+  useEffect(() => {
+    const minutes = userPreferences.sessionTimeoutMinutes || 0;
+    if (authMode === 'NONE' || minutes <= 0) return;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        showToast({ message: L('Session timed out. Please log in again.', 'সেশন টাইমআউট হয়েছে। অনুগ্রহ করে আবার লগইন করুন।'), type: 'info' });
+        void logoutRef.current?.();
+      }, minutes * 60000);
+    };
+    arm();
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((e) => window.addEventListener(e, arm, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, arm));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode, userPreferences.sessionTimeoutMinutes, userPreferences.language]);
+
+  // Auto refresh: silently re-fetch cloud data every chosen minutes.
+  useEffect(() => {
+    const minutes = userPreferences.autoRefreshMinutes || 0;
+    if (authMode === 'NONE' || minutes <= 0 || !SupabaseService.isAvailable()) return;
+    const iv = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      SupabaseService.fetchAllData()
+        .then((cloudData) => { if (cloudData) void applyCloudData(cloudData); })
+        .catch(() => undefined);
+    }, minutes * 60000);
+    return () => window.clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode, userPreferences.autoRefreshMinutes]);
+
+  // Time-based reminders (checked every 20s, each fires once per day):
+  // prayer (10 min before), work reminder (30 min before office end),
+  // daily cutoff at office end, Saturday-evening Sunday courier prep.
+  const reminderDataRef = useRef({ chequeCardEntries, currentUser });
+  reminderDataRef.current = { chequeCardEntries, currentUser };
+  useEffect(() => {
+    if (authMode !== 'USER') return;
+    const prefs = userPreferences;
+    const fired = (key: string) => {
+      try {
+        const storageKey = `pref-reminder-${key}`;
+        if (localStorage.getItem(storageKey)) return true;
+        localStorage.setItem(storageKey, '1');
+        return false;
+      } catch { return false; }
+    };
+    const check = () => {
+      const now = new Date();
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const weekday = now.getDay(); // 0 Sun … 5 Fri, 6 Sat
+      const officeEnd = officeEndMinutes(prefs);
+
+      if (prefs.prayerNotification !== false) {
+        const prayers: Array<[number, string, string]> = [
+          [300, 'Fajr', 'ফজর'], [795, weekday === 5 ? 'Jumuah' : 'Dhuhr', weekday === 5 ? 'জুমা' : 'যোহর'],
+          [975, 'Asr', 'আসর'], [1080, 'Maghrib', 'মাগরিব'], [1185, 'Isha', 'এশা'],
+        ];
+        prayers.forEach(([t, en, bn], i) => {
+          if (minutes !== t - 10 || fired(`prayer-${dateKey}-${i}`)) return;
+          const title = L(`${en} prayer in 10 minutes`, `১০ মিনিটে ${bn} নামাজের সময়`);
+          const message = L(`Time to prepare for ${en} prayer.`, `${bn} নামাজের প্রস্তুতি নেওয়ার সময় হয়েছে।`);
+          showToast({ message: `${title} — ${message}`, type: 'info' });
+          void playNotificationSound();
+          window.dispatchEvent(new CustomEvent('prayer-reminder'));
+          const user = reminderDataRef.current.currentUser;
+          const notif: StationNotification = {
+            id: `PRAYER-${dateKey}-${i}-${user?.id || 'user'}`,
+            title, message, type: 'INFO', priority: 'MEDIUM',
+            targetUserId: user?.id, targetAudience: 'USER_ONLY',
+            isRead: false, timestamp: now.toISOString(), linkTab: 'dashboard',
+          };
+          setNotifications((prev) => [notif, ...prev.filter((n) => n.id !== notif.id)]);
+          SupabaseService.saveNotification(notif);
+        });
+      }
+
+      const workday = weekday >= 0 && weekday <= 4; // Sun–Thu
+      if (workday && prefs.workReminder !== false && minutes === officeEnd - 30 && !fired(`work-${dateKey}`)) {
+        const pending = reminderDataRef.current.chequeCardEntries.filter((e) => e.status === 'RECEIVED').length;
+        showToast({
+          message: pending > 0
+            ? L(`Office ends in 30 minutes — ${pending} cheque/card item(s) still pending.`, `অফিস শেষ হতে ৩০ মিনিট বাকি — ${pending}টি চেক/কার্ড এখনো পেন্ডিং।`)
+            : L('Office ends in 30 minutes — please finish today\'s pending work.', 'অফিস শেষ হতে ৩০ মিনিট বাকি — আজকের পেন্ডিং কাজ শেষ করুন।'),
+          type: 'info',
+        });
+        void playNotificationSound();
+      }
+      if (workday && prefs.dailyReminder !== false && minutes === officeEnd && !fired(`cutoff-${dateKey}`)) {
+        showToast({ message: L('Office time is over — complete the daily outlet batch.', 'অফিসের সময় শেষ — দৈনিক আউটলেট ব্যাচ শেষ করুন।'), type: 'info' });
+        void playNotificationSound();
+      }
+      if (weekday === 6 && prefs.sundayCourierReminder !== false && minutes === 18 * 60 && !fired(`sunday-courier-${dateKey}`)) {
+        showToast({ message: L('Tomorrow is Sunday courier day — please arrange the files tonight.', 'কাল রবিবার কুরিয়ারের দিন — আজ রাতেই ফাইলগুলো গুছিয়ে রাখুন।'), type: 'info' });
+        void playNotificationSound();
+      }
+    };
+    check();
+    const iv = window.setInterval(check, 20000);
+    return () => window.clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode, userPreferences.prayerNotification, userPreferences.workReminder, userPreferences.dailyReminder, userPreferences.sundayCourierReminder, userPreferences.officeEndTime, userPreferences.language]);
 
   // Converts a 4-digit PIN into the actual password stored in Supabase Auth (keeps the 4-digit PIN UX unchanged)
   const derivePinPassword = (username: string, pin: string) => `Bank-${username}-${pin}!Key`;
@@ -1369,6 +1482,7 @@ if (sessionStatus.isActive) {
   // Ignore sessionStorage errors.
 }
     setActiveNavTab(loadUserPreferences().defaultSection || 'dashboard');
+    setIsSidebarOpen(loadUserPreferences().sidebarDefault !== 'collapsed');
     addAuditEntry('USER_LOGIN', L(`AFO ${updatedUser.fullName} logged into ${updatedUser.outletName} (${updatedUser.username || updatedUser.email})`, `AFO ${updatedUser.fullName} ${updatedUser.outletName}-এ লগইন করেছেন (${updatedUser.username || updatedUser.email})`), updatedUser.outletName);
 
     if (hasPendingResetNotice) {
@@ -1389,7 +1503,7 @@ if (sessionStatus.isActive) {
         // safe fallback
       }
       showToast({ message: L(`🎉 Congratulations ${updatedUser.fullName}! Logged in with updated credentials.`, `🎉 অভিনন্দন ${updatedUser.fullName}! হালনাগাদ তথ্য দিয়ে লগইন হয়েছে।`), type: 'success' });
-    } else {
+    } else if (loadUserPreferences().welcomeMessage !== false) {
       showToast({ message: L(`Welcome back, ${updatedUser.fullName}! (${updatedUser.outletName})`, `আবার স্বাগতম, ${updatedUser.fullName}! (${updatedUser.outletName})`), type: 'success' });
     }
 
@@ -2058,6 +2172,8 @@ if (sessionStatus.isActive) {
     setActiveNavTab('dashboard');
     showToast({ message: L('Logged out securely.', 'নিরাপদে লগআউট হয়েছে।'), type: 'info' });
   };
+
+  logoutRef.current = logout;
 
   // User Profile Update
   const updateCurrentUserProfile = (updates: Partial<UserProfile>, options?: { toastMessage?: string }) => {

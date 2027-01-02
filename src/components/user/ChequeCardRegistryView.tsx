@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
+import { maskMobileMiddle } from '../../lib/userPreferences';
 import {
   CreditCard,
   BookOpen,
@@ -1847,7 +1848,7 @@ export const ChequeCardRegistryView: React.FC = () => {
                       <td className="py-2.5 px-2 align-top">
                         <div className="inline-flex items-center gap-1 text-[12px] font-extrabold text-slate-900 dark:text-white whitespace-nowrap tracking-wide">
                           <Phone className="w-3 h-3 text-emerald-500 shrink-0" aria-hidden="true" />
-                          <span>{item.mobileNumber}</span>
+                          <span>{maskMobileMiddle(item.mobileNumber, userPreferences.hideMobileMiddle === true)}</span>
                         </div>
                       </td>
 

@@ -314,6 +314,10 @@ export interface AuditLog {
   timestamp: string;
 }
 
+export type SoundKey = 'login' | 'toast' | 'notification' | 'cardSwipe' | 'panda';
+export type SoundChoice = 'default' | 'chime' | 'bell' | 'pop' | 'soft' | 'whoosh';
+export interface SoundSetting { enabled: boolean; choice: SoundChoice; }
+
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system';
   language: 'en' | 'bn';
@@ -329,6 +333,18 @@ export interface UserPreferences {
   animationsEnabled: boolean;
   defaultSection: string;
   dailyReminder: boolean;
+  sessionTimeoutMinutes: number; // 0 = never
+  sidebarDefault: 'expanded' | 'collapsed';
+  autoRefreshMinutes: number; // 0 = off
+  hideMobileMiddle: boolean;
+  workReminder: boolean;
+  prayerNotification: boolean;
+  pandaIntervalSeconds: number;
+  welcomeMessage: boolean;
+  toastDurationSeconds: number;
+  officeEndTime: string; // 'HH:MM'
+  sundayCourierReminder: boolean;
+  sounds: Record<SoundKey, SoundSetting>;
 }
 
 export interface PortalGovernanceSettings {

@@ -1,12 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { defaultUserPreferences } from '../../lib/userPreferences';
+import type { SoundChoice, SoundKey } from '../../types';
+import { playSoundPreset } from '../../lib/soundEngine';
+import { playLoginSuccessSound } from '../../lib/loginSound';
+import { playToastSound } from '../../lib/toastSound';
+import { playNotificationSound } from '../../lib/courierAlerts';
+import { playCardSwipeSound } from '../../lib/cardSwipeSound';
+import { playPandaSound } from '../../lib/pandaSound';
 import {
   Settings, ShieldAlert, Globe, Bell, Volume2, Smartphone, Sun, Moon,
   Palette, Sparkles, LayoutDashboard, RotateCcw, Check, MessageSquare,
   AlarmClock, Mail, Layers, PawPrint, Home, ChevronDown, Lock,
   CreditCard, Landmark, Calculator, ArrowRightLeft, HandCoins, Truck,
-  StickyNote, UserCircle,
+  StickyNote, UserCircle, ShieldCheck, KeyRound, Timer, PanelLeft,
+  EyeOff, RefreshCw, Briefcase, Play, Music, Clock3,
 } from 'lucide-react';
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
@@ -57,11 +65,109 @@ const Section: React.FC<{ icon: React.ReactNode; title: string; desc: string; is
   </section>
 );
 
+
+const ChoicePills: React.FC<{
+  options: Array<{ value: string; label: string }>;
+  value: string;
+  onChange: (v: string) => void;
+  isDark: boolean;
+  label: string;
+}> = ({ options, value, onChange, isDark, label }) => (
+  <div role="group" aria-label={label} className={`flex shrink-0 flex-wrap justify-end gap-1 rounded-full border p-1 ${isDark ? 'border-white/10 bg-white/5' : 'border-[#DDE7E2] bg-[#F4FAF8]'}`}>
+    {options.map((opt) => (
+      <button
+        key={opt.value}
+        type="button"
+        aria-pressed={value === opt.value}
+        onClick={() => onChange(opt.value)}
+        className={`cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-all ${value === opt.value ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+      >
+        {opt.label}
+      </button>
+    ))}
+  </div>
+);
+
+const SOUND_CHOICE_LABELS: Array<{ value: SoundChoice; en: string; bn: string }> = [
+  { value: 'default', en: 'Default', bn: 'ডিফল্ট' },
+  { value: 'chime', en: 'Chime', bn: 'চাইম' },
+  { value: 'bell', en: 'Bell', bn: 'ঘণ্টা' },
+  { value: 'pop', en: 'Pop', bn: 'পপ' },
+  { value: 'soft', en: 'Soft', bn: 'নরম' },
+  { value: 'whoosh', en: 'Whoosh', bn: 'হুশ' },
+];
+
+const SoundChoiceMenu: React.FC<{
+  value: SoundChoice;
+  onChange: (v: SoundChoice) => void;
+  isDark: boolean;
+  isBn: boolean;
+  disabled?: boolean;
+  label: string;
+}> = ({ value, onChange, isDark, isBn, disabled, label }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const current = SOUND_CHOICE_LABELS.find((c) => c.value === value) || SOUND_CHOICE_LABELS[0];
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((v) => !v)}
+        className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-3 pr-2 text-[11px] font-extrabold shadow-sm transition-all ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:-translate-y-px hover:shadow'} ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
+      >
+        <Music className="h-3.5 w-3.5 text-teal-600" />
+        {isBn ? current.bn : current.en}
+        <ChevronDown className={`h-3.5 w-3.5 text-teal-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div role="listbox" aria-label={label} className={`animate-tab-fade absolute right-0 top-[calc(100%+6px)] z-50 w-[168px] rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}>
+          {SOUND_CHOICE_LABELS.map((choice) => {
+            const active = choice.value === value;
+            return (
+              <button
+                key={choice.value}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => { onChange(choice.value); setOpen(false); }}
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition-all ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
+              >
+                <Music className="h-3.5 w-3.5 shrink-0" />
+                <span className="flex-1">{isBn ? choice.bn : choice.en}</span>
+                {active && <Check className="h-3.5 w-3.5" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const UserSettingsView: React.FC = () => {
-  const { userPreferences, updateUserPreferences, isSectionEnabledForMe } = useApp();
+  const { userPreferences, updateUserPreferences, isSectionEnabledForMe, changeCurrentUserPin } = useApp();
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [pinSaving, setPinSaving] = useState(false);
   const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
   // Which section's settings are shown in the Section Settings card.
   // Separate from defaultSection (landing section after login) so
@@ -260,27 +366,162 @@ export const UserSettingsView: React.FC = () => {
             ))}
           </div>
         </Row>
+        <Row isDark={isDark} icon={<PanelLeft className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-600 to-emerald-700" title={L('Sidebar After Login', 'লগইনের পর সাইডবার')} desc={L('Sidebar starts expanded or collapsed when you log in', 'লগইনের পর সাইডবার খোলা নাকি গুটানো থাকবে')}>
+          <ChoicePills isDark={isDark} label={L('Sidebar After Login', 'লগইনের পর সাইডবার')} value={userPreferences.sidebarDefault || 'expanded'} onChange={(v) => updateUserPreferences({ sidebarDefault: v as 'expanded' | 'collapsed' })} options={[{ value: 'expanded', label: L('Expanded', 'খোলা') }, { value: 'collapsed', label: L('Collapsed', 'গুটানো') }]} />
+        </Row>
+        <Row isDark={isDark} icon={<EyeOff className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-600 to-slate-800" title={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} desc={L('Lists show 01712•••678 instead of the full number', 'তালিকায় পুরো নম্বরের বদলে 01712•••678 দেখাবে')}>
+          <Toggle label={L('Hide Mobile Number Middle', 'মোবাইল নম্বরের মাঝখান লুকানো')} checked={userPreferences.hideMobileMiddle === true} onChange={(v) => updateUserPreferences({ hideMobileMiddle: v })} />
+        </Row>
       </Section>
 
-      {/* Sound & notifications */}
-      <Section isDark={isDark} icon={<Bell className="h-4.5 w-4.5" />} title={L('Sound & Notifications', 'সাউন্ড ও নোটিফিকেশন')} desc={L('Alerts, popups and reminder preferences', 'অ্যালার্ট, পপআপ ও রিমাইন্ডারের পছন্দ')}>
-        <Row isDark={isDark} icon={<Volume2 className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-teal-600" title={L('Sound Effects', 'সাউন্ড ইফেক্ট')} desc={L('Login chime, toast pop, card swipe and panda sounds', 'লগইন, টোস্ট, কার্ড সোয়াইপ ও পান্ডার সাউন্ড')}>
-          <Toggle label={L('Sound Effects', 'সাউন্ড ইফেক্ট')} checked={userPreferences.soundEffects} onChange={(v) => updateUserPreferences({ soundEffects: v })} />
+      {/* Security & session */}
+      <Section isDark={isDark} icon={<ShieldCheck className="h-4.5 w-4.5" />} title={L('Security & Session', 'নিরাপত্তা ও সেশন')} desc={L('Your PIN and automatic logout', 'আপনার PIN ও অটো লগআউট')}>
+        <Row isDark={isDark} icon={<Timer className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-red-600" title={L('Session Timeout', 'সেশন টাইমআউট')} desc={L('Auto logout after this much inactivity', 'এতক্ষণ নিষ্ক্রিয় থাকলে অটো লগআউট হবে')}>
+          <ChoicePills isDark={isDark} label={L('Session Timeout', 'সেশন টাইমআউট')} value={String(userPreferences.sessionTimeoutMinutes || 0)} onChange={(v) => updateUserPreferences({ sessionTimeoutMinutes: Number(v) })} options={[{ value: '0', label: L('Never', 'কখনো না') }, { value: '15', label: L('15 min', '১৫ মিনিট') }, { value: '30', label: L('30 min', '৩০ মিনিট') }, { value: '60', label: L('1 hour', '১ ঘণ্টা') }, { value: '120', label: L('2 hours', '২ ঘণ্টা') }]} />
         </Row>
-        <Row isDark={isDark} icon={<Bell className="h-5 w-5" />} tint="bg-gradient-to-br from-amber-500 to-orange-600" title={L('Notification Sound', 'নোটিফিকেশন সাউন্ড')} desc={L('Chime when a courier file is near overdue', 'কুরিয়ার ফাইল দেরি হলে ঘণ্টার শব্দ')}>
-          <Toggle label={L('Notification Sound', 'নোটিফিকেশন সাউন্ড')} disabled={!userPreferences.soundEffects} checked={userPreferences.notificationSound !== false} onChange={(v) => updateUserPreferences({ notificationSound: v })} />
+        <Row isDark={isDark} icon={<KeyRound className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Change PIN', 'PIN বদলানো')} desc={L('Set a new 4-digit login PIN', 'নতুন ৪-সংখ্যার লগইন PIN সেট করুন')}>
+          <button type="button" onClick={() => { setPinOpen((v) => !v); setPinError(null); }} aria-expanded={pinOpen} className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all hover:-translate-y-px hover:shadow-md ${isDark ? 'border-white/15 text-slate-100 hover:bg-white/5' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
+            {pinOpen ? L('Close', 'বন্ধ করুন') : L('Change PIN', 'PIN বদলান')}
+          </button>
         </Row>
+        {pinOpen && (
+          <form
+            className="animate-tab-fade px-3 py-3"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setPinError(null);
+              if (!/^\d{4}$/.test(newPin)) { setPinError(L('PIN must be exactly 4 digits.', 'PIN ঠিক ৪ সংখ্যার হতে হবে।')); return; }
+              if (newPin !== confirmPin) { setPinError(L('PINs do not match. Please re-enter.', 'দুইবার দেওয়া PIN মিলছে না। আবার লিখুন।')); return; }
+              setPinSaving(true);
+              const res = await changeCurrentUserPin(newPin);
+              setPinSaving(false);
+              if (res.success) { setNewPin(''); setConfirmPin(''); setPinOpen(false); }
+              else setPinError(res.message || L('Could not save the PIN. Please try again.', 'PIN সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'));
+            }}
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([
+                { label: L('New 4-Digit PIN', 'নতুন ৪-সংখ্যার PIN'), value: newPin, set: setNewPin },
+                { label: L('Re-enter PIN', 'PINটি আবার লিখুন'), value: confirmPin, set: setConfirmPin },
+              ]).map((field) => (
+                <label key={field.label} className="block">
+                  <span className={`mb-1 block text-[11px] font-bold ${sub}`}>{field.label}</span>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="new-password"
+                    maxLength={4}
+                    placeholder="••••"
+                    value={field.value}
+                    onChange={(e) => field.set(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                    className={`w-full rounded-xl border px-3.5 py-2.5 text-center font-mono text-sm font-bold tracking-[0.5em] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${isDark ? 'border-white/10 bg-white/5 text-white placeholder-slate-500' : 'border-[#DDE7E2] bg-[#F4FAF8] text-slate-900 placeholder-slate-400'}`}
+                  />
+                </label>
+              ))}
+            </div>
+            {pinError && <p className="mt-2 text-xs font-bold text-rose-600">{pinError}</p>}
+            <button type="submit" disabled={pinSaving} className="mt-3 cursor-pointer rounded-full bg-gradient-to-r from-[#0B5E52] to-[#0F766E] px-4 py-2 text-xs font-extrabold text-white shadow transition-all hover:-translate-y-px disabled:opacity-60">
+              {pinSaving ? L('Saving…', 'সংরক্ষণ হচ্ছে…') : L('Save New PIN', 'নতুন PIN সংরক্ষণ করুন')}
+            </button>
+          </form>
+        )}
+      </Section>
+
+      {/* Sound: master + every site sound individually */}
+      <Section isDark={isDark} icon={<Volume2 className="h-4.5 w-4.5" />} title={L('Sound Settings', 'সাউন্ড সেটিংস')} desc={L('Turn each sound on/off and choose a different sound for each place', 'প্রতিটা সাউন্ড আলাদা অন/অফ করুন ও প্রতিটা জায়গার জন্য আলাদা সাউন্ড বেছে নিন')}>
+        <Row isDark={isDark} icon={<Volume2 className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-teal-600" title={L('All Sounds', 'সব সাউন্ড')} desc={L('Master switch for every sound on the site', 'সাইটের সব সাউন্ডের মূল সুইচ')}>
+          <Toggle label={L('All Sounds', 'সব সাউন্ড')} checked={userPreferences.soundEffects} onChange={(v) => updateUserPreferences({ soundEffects: v })} />
+        </Row>
+        {([
+          { key: 'login' as SoundKey, en: 'Login Sound', bn: 'লগইন সাউন্ড', den: 'Chime after a successful login', dbn: 'সফল লগইনের পরের চাইম', tint: 'bg-gradient-to-br from-[#0F766E] to-[#0B5E52]', icon: <KeyRound className="h-5 w-5" /> },
+          { key: 'toast' as SoundKey, en: 'Toast Popup Sound', bn: 'টোস্ট পপআপ সাউন্ড', den: 'Pop sound with success/info/error messages', dbn: 'সফল/তথ্য/এরর মেসেজের পপ সাউন্ড', tint: 'bg-gradient-to-br from-cyan-500 to-sky-600', icon: <MessageSquare className="h-5 w-5" /> },
+          { key: 'notification' as SoundKey, en: 'Notification Sound', bn: 'নোটিফিকেশন সাউন্ড', den: 'Bell chime for courier, prayer and reminders', dbn: 'কুরিয়ার, নামাজ ও রিমাইন্ডারের ঘণ্টার শব্দ', tint: 'bg-gradient-to-br from-amber-500 to-orange-600', icon: <Bell className="h-5 w-5" /> },
+          { key: 'cardSwipe' as SoundKey, en: 'Bank Card Swipe Sound', bn: 'ব্যাংক কার্ড সোয়াইপ সাউন্ড', den: 'Whoosh when swiping dashboard bank cards', dbn: 'ড্যাশবোর্ডের ব্যাংক কার্ড সোয়াইপের শব্দ', tint: 'bg-gradient-to-br from-fuchsia-500 to-purple-600', icon: <Layers className="h-5 w-5" /> },
+          { key: 'panda' as SoundKey, en: 'Panda Touch Sound', bn: 'পান্ডা ছোঁয়ার সাউন্ড', den: 'Cute squeaks when touching the login panda', dbn: 'লগইন পান্ডাকে ছুঁলে মিষ্টি শব্দ', tint: 'bg-gradient-to-br from-slate-700 to-slate-900', icon: <PawPrint className="h-5 w-5" /> },
+        ]).map((row) => {
+          const setting = userPreferences.sounds?.[row.key] || { enabled: true, choice: 'default' as SoundChoice };
+          const setSound = (patch: Partial<{ enabled: boolean; choice: SoundChoice }>) => {
+            updateUserPreferences({
+              sounds: { ...defaultUserPreferences.sounds, ...userPreferences.sounds, [row.key]: { ...setting, ...patch } },
+              ...(row.key === 'notification' && patch.enabled !== undefined ? { notificationSound: patch.enabled } : {}),
+            });
+          };
+          const preview = () => {
+            if (setting.choice !== 'default') { playSoundPreset(setting.choice); return; }
+            if (row.key === 'login') playLoginSuccessSound(true);
+            else if (row.key === 'toast') playToastSound('success', 'preview', true);
+            else if (row.key === 'notification') void playNotificationSound(true);
+            else if (row.key === 'cardSwipe') playCardSwipeSound(1, 1, true);
+            else playPandaSound('head', true);
+          };
+          return (
+            <Row key={row.key} isDark={isDark} icon={row.icon} tint={row.tint} title={L(row.en, row.bn)} desc={L(row.den, row.dbn)}>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <SoundChoiceMenu isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L(`Choose sound for ${row.en}`, `${row.bn}-এর সাউন্ড বেছে নিন`)} value={setting.choice} onChange={(choice) => setSound({ choice })} />
+                <button type="button" onClick={preview} aria-label={L(`Play ${row.en}`, `${row.bn} বাজিয়ে শুনুন`)} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
+                  <Play className="h-3.5 w-3.5" />
+                </button>
+                <Toggle label={L(row.en, row.bn)} disabled={!userPreferences.soundEffects} checked={setting.enabled} onChange={(v) => setSound({ enabled: v })} />
+              </div>
+            </Row>
+          );
+        })}
+      </Section>
+
+      {/* Notifications & reminders */}
+      <Section isDark={isDark} icon={<Bell className="h-4.5 w-4.5" />} title={L('Notifications & Reminders', 'নোটিফিকেশন ও রিমাইন্ডার')} desc={L('Popups, prayer time and work reminders', 'পপআপ, নামাজের সময় ও কাজের রিমাইন্ডার')}>
         <Row isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-cyan-500 to-sky-600" title={L('Toast Popups', 'টোস্ট পপআপ')} desc={L('Small success/info messages at the bottom-right (errors always show)', 'নিচে ডানদিকে ছোট সফল/তথ্য মেসেজ (এরর সবসময় দেখাবে)')}>
           <Toggle label={L('Toast Popups', 'টোস্ট পপআপ')} checked={userPreferences.toastPopups !== false} onChange={(v) => updateUserPreferences({ toastPopups: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<Clock3 className="h-5 w-5" />} tint="bg-gradient-to-br from-sky-500 to-blue-600" title={L('Toast Duration', 'টোস্ট কতক্ষণ থাকবে')} desc={L('How long popup messages stay on screen', 'পপআপ মেসেজ কত সেকেন্ড স্ক্রিনে থাকবে')}>
+          <ChoicePills isDark={isDark} label={L('Toast Duration', 'টোস্ট কতক্ষণ থাকবে')} value={String(userPreferences.toastDurationSeconds || 4)} onChange={(v) => updateUserPreferences({ toastDurationSeconds: Number(v) })} options={[{ value: '2', label: L('2 sec', '২ সেকেন্ড') }, { value: '4', label: L('4 sec', '৪ সেকেন্ড') }, { value: '6', label: L('6 sec', '৬ সেকেন্ড') }, { value: '8', label: L('8 sec', '৮ সেকেন্ড') }]} />
+        </Row>
+        <Row isDark={isDark} icon={<Sparkles className="h-5 w-5" />} tint="bg-gradient-to-br from-violet-500 to-purple-600" title={L('Welcome Message', 'স্বাগতম মেসেজ')} desc={L('Welcome popup after login', 'লগইনের পর স্বাগতম পপআপ')}>
+          <Toggle label={L('Welcome Message', 'স্বাগতম মেসেজ')} checked={userPreferences.welcomeMessage !== false} onChange={(v) => updateUserPreferences({ welcomeMessage: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<Moon className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-600 to-violet-700" title={L('Prayer Time Notification', 'নামাজের সময় নোটিফিকেশন')} desc={L('10 minutes before each prayer: popup + sound in any section, bell notification, and the dashboard panda says it too (Jumuah on Friday)', 'প্রতিটা নামাজের ১০ মিনিট আগে: যেকোনো সেকশনে পপআপ + সাউন্ড, বেল নোটিফিকেশন, ড্যাশবোর্ডে পান্ডাও বলবে (শুক্রবার জুমা)')}>
+          <Toggle label={L('Prayer Time Notification', 'নামাজের সময় নোটিফিকেশন')} checked={userPreferences.prayerNotification !== false} onChange={(v) => updateUserPreferences({ prayerNotification: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<Briefcase className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-pink-600" title={L('Work Reminder', 'কাজের সময় রিমাইন্ডার')} desc={L('30 minutes before office end, reminds about pending work', 'অফিস শেষের ৩০ মিনিট আগে পেন্ডিং কাজের কথা মনে করিয়ে দেবে')}>
+          <Toggle label={L('Work Reminder', 'কাজের সময় রিমাইন্ডার')} checked={userPreferences.workReminder !== false} onChange={(v) => updateUserPreferences({ workReminder: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-orange-500 to-amber-600" title={L('Daily Cutoff Reminder', 'দৈনিক কাটঅফ রিমাইন্ডার')} desc={L('At office end time, reminder to complete the daily outlet batch', 'অফিস শেষের সময়ে দৈনিক আউটলেট ব্যাচ শেষ করার রিমাইন্ডার')}>
+          <Toggle label={L('Daily Cutoff Reminder', 'দৈনিক কাটঅফ রিমাইন্ডার')} checked={userPreferences.dailyReminder !== false} onChange={(v) => updateUserPreferences({ dailyReminder: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<Truck className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0CA6A0] to-teal-600" title={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} desc={L('Saturday 6:00 PM reminder to arrange files for Sunday courier', 'শনিবার সন্ধ্যা ৬টায় রবিবারের কুরিয়ারের ফাইল গুছিয়ে রাখার রিমাইন্ডার')}>
+          <Toggle label={L('Sunday Courier Reminder', 'রবিবার কুরিয়ার রিমাইন্ডার')} checked={userPreferences.sundayCourierReminder !== false} onChange={(v) => updateUserPreferences({ sundayCourierReminder: v })} />
         </Row>
         <Row isDark={isDark} icon={<Smartphone className="h-5 w-5" />} tint="bg-gradient-to-br from-green-500 to-emerald-600" title={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} desc={L('Customer SMS confirmation on cheque/card delivery', 'চেক/কার্ড ডেলিভারিতে গ্রাহককে এসএমএস নিশ্চিতকরণ')}>
           <Toggle label={L('SMS Handover Alerts', 'গ্রাহক এসএমএস নোটিফিকেশন')} checked={userPreferences.smsAlerts} onChange={(v) => updateUserPreferences({ smsAlerts: v })} />
         </Row>
-        <Row isDark={isDark} icon={<AlarmClock className="h-5 w-5" />} tint="bg-gradient-to-br from-rose-500 to-pink-600" title={L('Daily 5:00 PM Reminder', 'দৈনিক বিকাল ৫টার রিমাইন্ডার')} desc={L('Cutoff reminder to complete the daily outlet batch', 'দৈনিক আউটলেট ব্যাচ শেষ করার রিমাইন্ডার')}>
-          <Toggle label={L('Daily 5:00 PM Reminder', 'দৈনিক বিকাল ৫টার রিমাইন্ডার')} checked={userPreferences.dailyReminder !== false} onChange={(v) => updateUserPreferences({ dailyReminder: v })} />
-        </Row>
         <Row isDark={isDark} icon={<Mail className="h-5 w-5" />} tint="bg-gradient-to-br from-indigo-500 to-violet-600" title={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} desc={L('Important outlet notices by email', 'গুরুত্বপূর্ণ আউটলেট নোটিস ইমেইলে')}>
           <Toggle label={L('Email Notifications', 'ইমেইল নোটিফিকেশন')} checked={userPreferences.emailNotifications} onChange={(v) => updateUserPreferences({ emailNotifications: v })} />
+        </Row>
+      </Section>
+
+      {/* Dashboard, panda & work time */}
+      <Section isDark={isDark} icon={<LayoutDashboard className="h-4.5 w-4.5" />} title={L('Dashboard, Panda & Work Time', 'ড্যাশবোর্ড, পান্ডা ও কাজের সময়')} desc={L('Panda visits and your office end time', 'পান্ডার আসা ও অফিস শেষের সময়')}>
+        <Row isDark={isDark} icon={<PawPrint className="h-5 w-5" />} tint="bg-gradient-to-br from-slate-700 to-slate-900" title={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} desc={L('Panda visits beside the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারের পাশে পান্ডার আসা')}>
+          <Toggle label={L('Calendar Panda', 'ক্যালেন্ডার পান্ডা')} checked={userPreferences.pandaEnabled !== false} onChange={(v) => updateUserPreferences({ pandaEnabled: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<MessageSquare className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-cyan-600" title={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} desc={L('Short messages the panda says while leaning', 'হেলান দিয়ে পান্ডার ছোট ছোট কথা')}>
+          <Toggle label={L('Panda Speech Bubble', 'পান্ডার কথা বাবল')} disabled={userPreferences.pandaEnabled === false} checked={userPreferences.pandaSpeech !== false} onChange={(v) => updateUserPreferences({ pandaSpeech: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<Timer className="h-5 w-5" />} tint="bg-gradient-to-br from-emerald-500 to-green-600" title={L('Panda Visit Interval', 'পান্ডা কতক্ষণ পরপর আসবে')} desc={L('How often the panda visits the dashboard calendar', 'ড্যাশবোর্ড ক্যালেন্ডারে পান্ডা কতক্ষণ পরপর আসবে')}>
+          <ChoicePills isDark={isDark} label={L('Panda Visit Interval', 'পান্ডা কতক্ষণ পরপর আসবে')} value={String(userPreferences.pandaIntervalSeconds || 30)} onChange={(v) => updateUserPreferences({ pandaIntervalSeconds: Number(v) })} options={[{ value: '30', label: L('30 sec', '৩০ সেকেন্ড') }, { value: '60', label: L('1 min', '১ মিনিট') }, { value: '120', label: L('2 min', '২ মিনিট') }]} />
+        </Row>
+        <Row isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} desc={L('Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে')}>
+          <Toggle label={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} checked={userPreferences.cardAutoRotate !== false} onChange={(v) => updateUserPreferences({ cardAutoRotate: v })} />
+        </Row>
+        <Row isDark={isDark} icon={<Clock3 className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Office End Time', 'অফিস শেষের সময়')} desc={L('Panda lines and work reminders follow this time', 'পান্ডার কথা ও কাজের রিমাইন্ডার এই সময় অনুযায়ী হবে')}>
+          <ChoicePills isDark={isDark} label={L('Office End Time', 'অফিস শেষের সময়')} value={userPreferences.officeEndTime || '17:00'} onChange={(v) => updateUserPreferences({ officeEndTime: v })} options={[{ value: '16:30', label: L('4:30 PM', 'বিকাল ৪:৩০') }, { value: '17:00', label: L('5:00 PM', 'বিকাল ৫:০০') }, { value: '17:30', label: L('5:30 PM', 'বিকাল ৫:৩০') }, { value: '18:00', label: L('6:00 PM', 'সন্ধ্যা ৬:০০') }]} />
+        </Row>
+      </Section>
+
+      {/* Data & refresh */}
+      <Section isDark={isDark} icon={<RefreshCw className="h-4.5 w-4.5" />} title={L('Data & Refresh', 'ডাটা ও রিফ্রেশ')} desc={L('Keep your data fresh automatically', 'ডাটা নিজে নিজে হালনাগাদ থাকবে')}>
+        <Row isDark={isDark} icon={<RefreshCw className="h-5 w-5" />} tint="bg-gradient-to-br from-teal-500 to-emerald-600" title={L('Auto Refresh', 'অটো রিফ্রেশ')} desc={L('Data refreshes by itself after this interval', 'এই সময় পরপর ডাটা নিজে রিফ্রেশ হবে')}>
+          <ChoicePills isDark={isDark} label={L('Auto Refresh', 'অটো রিফ্রেশ')} value={String(userPreferences.autoRefreshMinutes || 0)} onChange={(v) => updateUserPreferences({ autoRefreshMinutes: Number(v) })} options={[{ value: '0', label: L('Off', 'বন্ধ') }, { value: '1', label: L('1 min', '১ মিনিট') }, { value: '5', label: L('5 min', '৫ মিনিট') }, { value: '10', label: L('10 min', '১০ মিনিট') }, { value: '15', label: L('15 min', '১৫ মিনিট') }]} />
         </Row>
       </Section>
 

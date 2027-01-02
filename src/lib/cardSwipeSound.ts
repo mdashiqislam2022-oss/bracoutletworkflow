@@ -4,7 +4,7 @@
  *  gliss, timed to the ~420ms fly-away animation and kept quiet.
  *  Manual interaction only — auto-rotation stays silent.
  *  Fire-and-forget; never throws. */
-import { isPreferenceEnabled } from './userPreferences';
+import { isSoundOn, playChosenSound } from './soundEngine';
 
 let sharedCtx: AudioContext | null = null;
 let lastPlayedAt = 0;
@@ -24,8 +24,9 @@ function getCtx(): AudioContext | null {
  * @param direction 1 = card flies right, -1 = flies left (sweep follows).
  * @param strength  0..1 — swipe fly-away is fuller, click bring-to-front softer.
  */
-export function playCardSwipeSound(direction: 1 | -1 = 1, strength = 1): void {
-  if (!isPreferenceEnabled('soundEffects')) return;
+export function playCardSwipeSound(direction: 1 | -1 = 1, strength = 1, force = false): void {
+  if (!force && !isSoundOn('cardSwipe')) return;
+  if (!force && playChosenSound('cardSwipe')) return;
   try {
     const now = Date.now();
     if (now - lastPlayedAt < 160) return; // avoid stacking on rapid swipes

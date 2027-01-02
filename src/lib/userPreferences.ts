@@ -1,4 +1,4 @@
-import type { UserPreferences } from '../types';
+import type { SoundChoice, SoundKey, UserPreferences } from '../types';
 import { isUserSection } from '../utils/sectionAccess';
 
 /** Persisted user site preferences (Preferences section).
@@ -6,6 +6,8 @@ import { isUserSection } from '../utils/sectionAccess';
  *  and re-login on this browser. Sound helpers read the same store. */
 
 export const PREFERENCES_STORAGE_KEY = 'outlet_user_preferences';
+
+const defaultSound = () => ({ enabled: true, choice: 'default' as SoundChoice });
 
 export const defaultUserPreferences: UserPreferences = {
   theme: 'light',
@@ -22,22 +24,62 @@ export const defaultUserPreferences: UserPreferences = {
   animationsEnabled: true,
   defaultSection: 'dashboard',
   dailyReminder: true,
+  sessionTimeoutMinutes: 0,
+  sidebarDefault: 'expanded',
+  autoRefreshMinutes: 0,
+  hideMobileMiddle: false,
+  workReminder: true,
+  prayerNotification: true,
+  pandaIntervalSeconds: 30,
+  welcomeMessage: true,
+  toastDurationSeconds: 4,
+  officeEndTime: '17:00',
+  sundayCourierReminder: true,
+  sounds: {
+    login: defaultSound(),
+    toast: defaultSound(),
+    notification: defaultSound(),
+    cardSwipe: defaultSound(),
+    panda: defaultSound(),
+  },
 };
+
+const SOUND_KEYS: SoundKey[] = ['login', 'toast', 'notification', 'cardSwipe', 'panda'];
+const SOUND_CHOICES: SoundChoice[] = ['default', 'chime', 'bell', 'pop', 'soft', 'whoosh'];
+const oneOf = (value: unknown, allowed: number[], fallback: number) =>
+  typeof value === 'number' && allowed.includes(value) ? value : fallback;
 
 export function loadUserPreferences(): UserPreferences {
   try {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
-    if (!raw) return { ...defaultUserPreferences };
+    if (!raw) return { ...defaultUserPreferences, sounds: { ...defaultUserPreferences.sounds } };
     const parsed = JSON.parse(raw) as Partial<UserPreferences>;
+    const sounds = { ...defaultUserPreferences.sounds };
+    for (const key of SOUND_KEYS) {
+      const saved = (parsed.sounds as any)?.[key];
+      if (saved && typeof saved === 'object') {
+        sounds[key] = {
+          enabled: saved.enabled !== false,
+          choice: SOUND_CHOICES.includes(saved.choice) ? saved.choice : 'default',
+        };
+      }
+    }
     return {
       ...defaultUserPreferences,
       ...parsed,
       theme: parsed.theme === 'dark' ? 'dark' : 'light',
       language: parsed.language === 'bn' ? 'bn' : 'en',
       defaultSection: typeof parsed.defaultSection === 'string' && isUserSection(parsed.defaultSection) ? parsed.defaultSection : 'dashboard',
+      sessionTimeoutMinutes: oneOf(parsed.sessionTimeoutMinutes, [0, 15, 30, 60, 120], 0),
+      sidebarDefault: parsed.sidebarDefault === 'collapsed' ? 'collapsed' : 'expanded',
+      autoRefreshMinutes: oneOf(parsed.autoRefreshMinutes, [0, 1, 5, 10, 15], 0),
+      pandaIntervalSeconds: oneOf(parsed.pandaIntervalSeconds, [30, 60, 120], 30),
+      toastDurationSeconds: oneOf(parsed.toastDurationSeconds, [2, 4, 6, 8], 4),
+      officeEndTime: typeof parsed.officeEndTime === 'string' && /^\d{2}:\d{2}$/.test(parsed.officeEndTime) ? parsed.officeEndTime : '17:00',
+      sounds,
     };
   } catch {
-    return { ...defaultUserPreferences };
+    return { ...defaultUserPreferences, sounds: { ...defaultUserPreferences.sounds } };
   }
 }
 
@@ -59,4 +101,19 @@ export function isPreferenceEnabled(key: 'soundEffects' | 'notificationSound'): 
   } catch {
     return true;
   }
+}
+
+/** Office end as minutes from midnight (default 5:00 PM). */
+export function officeEndMinutes(prefs: Pick<UserPreferences, 'officeEndTime'>): number {
+  const match = /^(\d{2}):(\d{2})$/.exec(prefs.officeEndTime || '');
+  if (!match) return 17 * 60;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+/** Hide the middle of a mobile number in lists: 01712•••678. */
+export function maskMobileMiddle(mobile: string, hide: boolean): string {
+  if (!hide || !mobile) return mobile;
+  const digits = mobile.replace(/\D/g, '');
+  if (digits.length < 7) return mobile;
+  return `${digits.slice(0, 5)}•••${digits.slice(-3)}`;
 }

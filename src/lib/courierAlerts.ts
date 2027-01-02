@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
-import { isPreferenceEnabled } from './userPreferences';
+import { isSoundOn, playChosenSound } from './soundEngine';
 
 export interface CourierAlert {
   id: string;
@@ -51,8 +51,9 @@ export async function fetchCourierAlerts(outletId?: string | null): Promise<Cour
 
 /** Soft two-note "tunn" chime, like a phone notification.
  *  Resolves true only when the sound actually started playing. */
-export async function playNotificationSound(): Promise<boolean> {
-  if (!isPreferenceEnabled('soundEffects') || !isPreferenceEnabled('notificationSound')) return false;
+export async function playNotificationSound(force = false): Promise<boolean> {
+  if (!force && !isSoundOn('notification')) return false;
+  if (!force && playChosenSound('notification')) return true;
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioCtx) return false;

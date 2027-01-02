@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { maskMobileMiddle } from '../../lib/userPreferences';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { CustomDatePicker } from '../common/CustomDatePicker';
 import {
@@ -2201,7 +2202,7 @@ export const CourierSectionView: React.FC = () => {
                           }`}
                         >
                           <Phone className="w-3 h-3 text-emerald-500" />
-                          {r.mobile_number}
+                          {maskMobileMiddle(r.mobile_number, userPreferences.hideMobileMiddle === true)}
                         </span>
                       </td>
                       <td className="px-4 py-3.5">

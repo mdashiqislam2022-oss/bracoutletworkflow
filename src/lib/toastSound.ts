@@ -2,13 +2,14 @@
  *  Success = gentle two-note rise, info = single soft note,
  *  error = lower, calmer two-note fall. WebAudio only, no file.
  *  Fire-and-forget; never throws. */
-import { isPreferenceEnabled } from './userPreferences';
+import { isSoundOn, playChosenSound } from './soundEngine';
 
 let lastKey = '';
 let lastAt = 0;
 
-export function playToastSound(type: 'success' | 'error' | 'info', message: string): void {
-  if (!isPreferenceEnabled('soundEffects')) return;
+export function playToastSound(type: 'success' | 'error' | 'info', message: string, force = false): void {
+  if (!force && !isSoundOn('toast')) return;
+  if (!force && playChosenSound('toast')) return;
   try {
     // Guard against double-mount / duplicate triggers for the same toast.
     const key = `${type}:${message}`;

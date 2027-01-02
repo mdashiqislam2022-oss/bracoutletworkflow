@@ -179,6 +179,9 @@ interface CalendarPandaProps {
   birthDate?: string;
   pandaData: PandaData;
   speechEnabled?: boolean;
+  pandaIntervalSeconds?: number;
+  officeEndMinutes?: number;
+  prayerNotification?: boolean;
   onVisibilityChange?: (visible: boolean) => void;
 }
 const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
@@ -205,7 +208,8 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
 
   const scheduleNext = () => {
     window.clearTimeout(showTimerRef.current);
-    const delay = 30000 + Math.random() * 30000; // random 30s–60s
+    const base = (propsRef.current.pandaIntervalSeconds || 30) * 1000;
+    const delay = base + Math.random() * 30000; // chosen interval + up to 30s
     showTimerRef.current = window.setTimeout(() => showPanda(), delay);
   };
 
@@ -245,7 +249,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
       || (month === 2 && day === 26) || (month === 1 && day === 21);
   };
 
-  const showPanda = (reason: 'welcome' | 'visit' = 'visit') => {
+  const showPanda = (reason: 'welcome' | 'visit' | 'prayer' = 'visit') => {
     // Ignore summon/auto calls while a visit is still active; the
     // panda must finish and hide behind the calendar first.
     if (activeRef.current) return;
@@ -287,7 +291,8 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     const monsoon = month >= 5 && month <= 8;
     const spring = month === 1 || month === 2;
     const workday = weekday >= 0 && weekday <= 4; // Sun–Thu
-    const officeMinsLeft = 17 * 60 - minutes;
+    const officeEnd = latest.officeEndMinutes ?? 17 * 60;
+    const officeMinsLeft = officeEnd - minutes;
     const ramadanRanges: Array<[string, string]> = [['2027-2-18', '2027-3-19'], ['2028-2-7', '2028-3-7']];
     const todayKey = `${now.getFullYear()}-${month + 1}-${day}`;
     const inRamadan = ramadanRanges.some(([a, b]) => {
@@ -327,12 +332,12 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
         if (minutes >= 1020 && minutes < 1140) add('iftar', 'ইফতারের সময় কাছে!', 'Iftar is near!', 8);
         add('ramadan', 'রোজা রেখেছো?', 'Fasting today?', 3);
       }
-      if (prayerWindow >= 0) add('prayer', `${['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow]} নামাজের সময়`, `Time for ${['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][prayerWindow]} prayer`, 6);
+      if (prayerWindow >= 0 && latest.prayerNotification !== false) add('prayer', `${['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow]} নামাজের সময়`, `Time for ${['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][prayerWindow]} prayer`, 6);
       if (weekday === 5 && hour >= 11 && hour < 15) add('jumuah', 'আজ জুমা! 🕌', "It's Jumuah! 🕌", 6);
       add('dua', 'দোয়া রইলো তোমার জন্য', 'Prayers for you', 0.7);
 
       // --- weekday / courier rhythm ---
-      if (weekday === 0 && hour < 17) add('sunday-courier', 'আজ রবিবার! ফাইল রেডি?', 'Sunday! Files ready?', 9);
+      if (weekday === 0 && minutes < officeEnd) add('sunday-courier', 'আজ রবিবার! ফাইল রেডি?', 'Sunday! Files ready?', 9);
       if (weekday === 6) add('saturday-prep', 'কাল রবিবার! ফাইল গুছিয়ে রাখো', 'Tomorrow is Sunday! Sort the files', 7);
       if (weekday === 5) add('friday', 'আজ শুক্রবার! ছুটি', "It's Friday! Holiday", 5);
       if (weekday === 6) add('saturday', 'আজ শনিবার! ছুটি', "It's Saturday! Holiday", 5);
@@ -358,16 +363,16 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
       if (d.cardPending > 0) add('card-pending', `${bnN(d.cardPending)}টা কার্ড পেন্ডিং আছে`, `${d.cardPending} card${d.cardPending === 1 ? '' : 's'} pending`, 3.5);
       if (d.busyToday) add('work-pressure', 'কাজের চাপ বেশি নাকি?', 'Busy day today?', 6);
       if (latest.unreadNotices > 0) add('notice', `নতুন নোটিশ আছে! (${bnN(latest.unreadNotices)}টা)`, `New notice! (${latest.unreadNotices} unread)`, 4);
-      if (workday && hour >= 10 && hour < 17) add('work-reminder', 'আজকের রিপোর্ট পাঠিয়েছো তো?', "Sent today's report?", 3);
+      if (workday && hour >= 10 && minutes < officeEnd) add('work-reminder', 'আজকের রিপোর্ট পাঠিয়েছো তো?', "Sent today's report?", 3);
 
       // --- office hours (ends 5pm) ---
       if (workday && officeMinsLeft > 0 && officeMinsLeft <= 180) {
         if (officeMinsLeft >= 55) add('office-count', `অফিস শেষ হতে ${bnN(Math.round(officeMinsLeft / 60))} ঘণ্টা বাকি!`, `${Math.round(officeMinsLeft / 60)} hour${Math.round(officeMinsLeft / 60) === 1 ? '' : 's'} to office end!`, 4);
         else add('office-count', `অফিস শেষ হতে ${bnN(officeMinsLeft)} মিনিট বাকি!`, `${officeMinsLeft} minutes to office end!`, 6);
       }
-      if (workday && hour >= 17 && hour < 20) add('office-end', 'অফিস শেষ! বাড়ি যাও', 'Office over! Head home', 6);
+      if (workday && minutes >= officeEnd && hour < 20) add('office-end', 'অফিস শেষ! বাড়ি যাও', 'Office over! Head home', 6);
       if (workday && hour >= 18 && hour < 22) add('late', 'দেরি হচ্ছে নাকি?', 'Running late?', 4);
-      if (hour >= 17 && hour < 20) add('evening-bye', 'আজকের মতো বিদায়!', 'Goodbye for today!', 2.5);
+      if (minutes >= officeEnd && hour < 20) add('evening-bye', 'আজকের মতো বিদায়!', 'Goodbye for today!', 2.5);
       if (hour >= 18 && hour < 22) add('going-home', 'বাড়ি যাবে কখন?', 'When will you head home?', 2);
 
       // --- time of day ---
@@ -455,7 +460,13 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     for (const c of choices) { roll -= c[3]; if (roll <= 0) { chosen = c; break; } }
     lastLineRef.current = chosen[0];
     if (chosen[0] === 'break') lastBreakAtRef.current = Date.now();
-    setBubble({ bn: chosen[1], en: chosen[2] });
+    if (reason === 'prayer' && prayerWindow >= 0) {
+      const bnName = weekday === 5 && prayerWindow === 1 ? 'জুমা' : ['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'][prayerWindow];
+      const enName = weekday === 5 && prayerWindow === 1 ? 'Jumuah' : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'][prayerWindow];
+      setBubble({ bn: `${bnName} নামাজের সময়`, en: `Time for ${enName} prayer` });
+    } else {
+      setBubble({ bn: chosen[1], en: chosen[2] });
+    }
     setBirthdayVisit(chosen[0] === 'birthday');
     const kind = chosen[0];
     setSleepy(kind === 'sleepy');
@@ -537,6 +548,14 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
     if (summonSignal > 0) showPanda();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summonSignal]);
+
+  // Prayer reminder (Preferences): panda comes out with the prayer line.
+  useEffect(() => {
+    const onPrayer = () => showPanda('prayer');
+    window.addEventListener('prayer-reminder', onPrayer);
+    return () => window.removeEventListener('prayer-reminder', onPrayer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!visible) return null;
 
@@ -873,7 +892,7 @@ const CalendarPandaPeek: React.FC<CalendarPandaProps> = (props) => {
   );
 };
 
-const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; pandaEnabled?: boolean; pandaSpeech?: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string; pandaData: PandaData }> = ({ isBn, reducedMotion, pandaEnabled = true, pandaSpeech = true, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate, pandaData }) => {
+const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; pandaEnabled?: boolean; pandaSpeech?: boolean; pandaIntervalSeconds?: number; officeEndMinutes?: number; prayerNotification?: boolean; courierPending: number; courierLoaded: boolean; sentThisWeek: number; unreadNotices: number; userName: string; birthDate?: string; pandaData: PandaData }> = ({ isBn, reducedMotion, pandaEnabled = true, pandaSpeech = true, pandaIntervalSeconds, officeEndMinutes, prayerNotification, courierPending, courierLoaded, sentThisWeek, unreadNotices, userName, birthDate, pandaData }) => {
   const [realToday, setRealToday] = useState<Date>(() => startOfDay(new Date()));
   const [baseDate, setBaseDate] = useState<Date>(() => startOfDay(new Date()));
   const [phase, setPhase] = useState<'idle' | 'dragging' | 'tearing' | 'returning'>('idle');
@@ -980,7 +999,7 @@ const TearCalendar: React.FC<{ isBn: boolean; reducedMotion: boolean; pandaEnabl
         onPointerCancel={() => { dragRef.current = null; setDrag({ x: 0, y: 0 }); setPhase('idle'); }}
         style={{ perspective: '520px' }}
       >
-        {!reducedMotion && pandaEnabled && <CalendarPandaPeek speechEnabled={pandaSpeech} summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} pandaData={pandaData} onVisibilityChange={setPandaOut} />}
+        {!reducedMotion && pandaEnabled && <CalendarPandaPeek speechEnabled={pandaSpeech} pandaIntervalSeconds={pandaIntervalSeconds} officeEndMinutes={officeEndMinutes} prayerNotification={prayerNotification} summonSignal={pandaSummon} isBn={isBn} courierPending={courierPending} courierLoaded={courierLoaded} sentThisWeek={sentThisWeek} unreadNotices={unreadNotices} userName={userName} birthDate={birthDate} pandaData={pandaData} onVisibilityChange={setPandaOut} />}
         {/* stacked pages underneath */}
         <span aria-hidden="true" className="absolute inset-0 translate-x-[3px] translate-y-[4px] rotate-[1.6deg] rounded-[11px] bg-[#E9E5D8] shadow-md ring-1 ring-black/10" />
         <span aria-hidden="true" className="absolute inset-0 translate-x-[1.5px] translate-y-[2px] rotate-[0.7deg] rounded-[11px] bg-[#F5F2E8] ring-1 ring-black/10" />
@@ -1934,7 +1953,7 @@ export const UserDashboard: React.FC = () => {
               </div>
 
               {/* Tear-off calendar in the empty area below the KPI boxes */}
-              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} pandaEnabled={userPreferences.pandaEnabled !== false} pandaSpeech={userPreferences.pandaSpeech !== false} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} pandaData={{ chequePending: chequesInStock, cardPending: cardsInStock, busyToday: (() => { const t = new Date(); t.setHours(0,0,0,0); const countOn = (offset: number) => { const dayStart = t.getTime() - offset * 86400000; return chequeCardEntries.filter((e: any) => { const raw = e.receivedDate || e.createdAt; const dt = raw ? new Date(String(raw).length <= 10 ? `${raw}T00:00:00` : raw) : null; return dt && !isNaN(dt.getTime()) && dt.getTime() >= dayStart && dt.getTime() < dayStart + 86400000; }).length; }; const todayCount = countOn(0); const prevAvg = [1,2,3,4,5,6,7].reduce((sum, o) => sum + countOn(o), 0) / 7; return todayCount >= 3 && todayCount > prevAvg; })(), sentToday: courierStats.sentToday, sentMonth: courierStats.sentMonth, urgent: courierStats.urgent, overdue: courierStats.overdue, oldestPendingDays: courierStats.oldestPendingDays, recordDay: courierStats.recordDay }} />
+              <TearCalendar isBn={isBn} reducedMotion={prefersReducedMotion} pandaEnabled={userPreferences.pandaEnabled !== false} pandaSpeech={userPreferences.pandaSpeech !== false} pandaIntervalSeconds={userPreferences.pandaIntervalSeconds || 30} officeEndMinutes={(() => { const [h, m] = (userPreferences.officeEndTime || '17:00').split(':').map(Number); return (h || 17) * 60 + (m || 0); })()} prayerNotification={userPreferences.prayerNotification !== false} courierPending={courierStats.loaded ? courierStats.pending : 0} courierLoaded={courierStats.loaded} sentThisWeek={courierStats.sentThisWeek} unreadNotices={unreadNotices} userName={currentUser.fullName} birthDate={(currentUser as any).birthday || (currentUser as any).dateOfBirth || (currentUser as any).birthDate || (currentUser as any).dob} pandaData={{ chequePending: chequesInStock, cardPending: cardsInStock, busyToday: (() => { const t = new Date(); t.setHours(0,0,0,0); const countOn = (offset: number) => { const dayStart = t.getTime() - offset * 86400000; return chequeCardEntries.filter((e: any) => { const raw = e.receivedDate || e.createdAt; const dt = raw ? new Date(String(raw).length <= 10 ? `${raw}T00:00:00` : raw) : null; return dt && !isNaN(dt.getTime()) && dt.getTime() >= dayStart && dt.getTime() < dayStart + 86400000; }).length; }; const todayCount = countOn(0); const prevAvg = [1,2,3,4,5,6,7].reduce((sum, o) => sum + countOn(o), 0) / 7; return todayCount >= 3 && todayCount > prevAvg; })(), sentToday: courierStats.sentToday, sentMonth: courierStats.sentMonth, urgent: courierStats.urgent, overdue: courierStats.overdue, oldestPendingDays: courierStats.oldestPendingDays, recordDay: courierStats.recordDay }} />
             </div>
 
             {/* Right: stacked bank cards fan (click back card to bring front, front card opens section) */}
