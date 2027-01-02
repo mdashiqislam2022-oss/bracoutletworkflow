@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { defaultUserPreferences } from '../../lib/userPreferences';
-import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey } from '../../types';
+import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice } from '../../types';
 import { playSoundPreset } from '../../lib/soundEngine';
 import { playLoginSuccessSound } from '../../lib/loginSound';
 import { playToastSound } from '../../lib/toastSound';
 import { playNotificationSound } from '../../lib/courierAlerts';
-import { playCardSwipeSound } from '../../lib/cardSwipeSound';
+import { previewCardSwipeSound } from '../../lib/cardSwipeSound';
 import { playPandaSound, previewPandaSound } from '../../lib/pandaSound';
 import {
   Settings, ShieldAlert, Globe, Bell, Volume2, Smartphone, Sun, Moon,
@@ -132,6 +132,29 @@ const PANDA_SOUND_LABELS: Array<{ value: PandaSoundChoice; en: string; bn: strin
   { value: 'sneeze', en: 'Tiny Sneeze', bn: 'ছোট্ট হাঁচি' },
   { value: 'kiss', en: 'Kiss Mwah', bn: 'চুমু মুয়াহ' },
   { value: 'pawtap', en: 'Paw Tap', bn: 'থাবার টোকা' },
+];
+
+const SWIPE_SOUND_LABELS: Array<{ value: SwipeSoundChoice; en: string; bn: string }> = [
+  { value: 'default', en: 'Classic Whoosh', bn: 'ক্লাসিক হুশ' },
+  { value: 'silk', en: 'Silk Slide', bn: 'সিল্ক স্লাইড' },
+  { value: 'velvet', en: 'Velvet Glide', bn: 'ভেলভেট গ্লাইড' },
+  { value: 'paper', en: 'Paper Card', bn: 'কাগজের কার্ড' },
+  { value: 'plastic', en: 'Plastic Card', bn: 'প্লাস্টিক কার্ড' },
+  { value: 'breeze', en: 'Soft Breeze', bn: 'নরম বাতাস' },
+  { value: 'wind', en: 'Wind Rush', bn: 'বাতাসের ঝাপটা' },
+  { value: 'swift', en: 'Swift Swipe', bn: 'দ্রুত সোয়াইপ' },
+  { value: 'slow', en: 'Slow Glide', bn: 'ধীর গ্লাইড' },
+  { value: 'double', en: 'Double Swipe', bn: 'ডাবল সোয়াইপ' },
+  { value: 'reverse', en: 'Reverse Swipe', bn: 'উল্টো সোয়াইপ' },
+  { value: 'feather', en: 'Feather Slide', bn: 'পালকের স্লাইড' },
+  { value: 'glass', en: 'Glass Glide', bn: 'কাচের গ্লাইড' },
+  { value: 'satin', en: 'Satin Sweep', bn: 'স্যাটিন সুইপ' },
+  { value: 'deep', en: 'Deep Whoosh', bn: 'গভীর হুশ' },
+  { value: 'flick', en: 'Light Flick', bn: 'হালকা ফ্লিক' },
+  { value: 'flip', en: 'Card Flip', bn: 'কার্ড উল্টানো' },
+  { value: 'shuffle', en: 'Card Shuffle', bn: 'কার্ড শাফল' },
+  { value: 'premium', en: 'Premium Glide', bn: 'প্রিমিয়াম গ্লাইড' },
+  { value: 'magic', en: 'Magic Sweep', bn: 'ম্যাজিক সুইপ' },
 ];
 
 const PANDA_PART_LABELS: Array<{ part: PandaPart; en: string; bn: string; den: string; dbn: string; tint: string }> = [
@@ -502,7 +525,6 @@ export const UserSettingsView: React.FC = () => {
           { key: 'login' as SoundKey, en: 'Login Sound', bn: 'লগইন সাউন্ড', den: 'Chime after a successful login', dbn: 'সফল লগইনের পরের চাইম', tint: 'bg-gradient-to-br from-[#0F766E] to-[#0B5E52]', icon: <KeyRound className="h-5 w-5" /> },
           { key: 'toast' as SoundKey, en: 'Toast Popup Sound', bn: 'টোস্ট পপআপ সাউন্ড', den: 'Pop sound with success/info/error messages', dbn: 'সফল/তথ্য/এরর মেসেজের পপ সাউন্ড', tint: 'bg-gradient-to-br from-cyan-500 to-sky-600', icon: <MessageSquare className="h-5 w-5" /> },
           { key: 'notification' as SoundKey, en: 'Notification Sound', bn: 'নোটিফিকেশন সাউন্ড', den: 'Bell chime for courier, prayer and reminders', dbn: 'কুরিয়ার, নামাজ ও রিমাইন্ডারের ঘণ্টার শব্দ', tint: 'bg-gradient-to-br from-amber-500 to-orange-600', icon: <Bell className="h-5 w-5" /> },
-          { key: 'cardSwipe' as SoundKey, en: 'Bank Card Swipe Sound', bn: 'ব্যাংক কার্ড সোয়াইপ সাউন্ড', den: 'Whoosh when swiping dashboard bank cards', dbn: 'ড্যাশবোর্ডের ব্যাংক কার্ড সোয়াইপের শব্দ', tint: 'bg-gradient-to-br from-fuchsia-500 to-purple-600', icon: <Layers className="h-5 w-5" /> },
         ]).map((row) => {
           const setting = userPreferences.sounds?.[row.key] || { enabled: true, choice: 'default' as SoundChoice };
           const setSound = (patch: Partial<{ enabled: boolean; choice: SoundChoice }>) => {
@@ -516,7 +538,6 @@ export const UserSettingsView: React.FC = () => {
             if (row.key === 'login') playLoginSuccessSound(true);
             else if (row.key === 'toast') playToastSound('success', 'preview', true);
             else if (row.key === 'notification') void playNotificationSound(true);
-            else if (row.key === 'cardSwipe') playCardSwipeSound(1, 1, true);
             else playPandaSound('head', true);
           };
           const preview = () => previewChoice(setting.choice);
@@ -532,6 +553,22 @@ export const UserSettingsView: React.FC = () => {
             </Row>
           );
         })}
+        {/* Bank card swipe: swipe-only sound list */}
+        {(() => {
+          const setting = userPreferences.sounds?.cardSwipe || { enabled: true, choice: 'default' as SoundChoice };
+          const choice: SwipeSoundChoice = userPreferences.cardSwipeSound || 'default';
+          return (
+            <Row isDark={isDark} icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Swipe Sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড')} desc={L('Swipe sounds when swiping dashboard bank cards — listen with the play button, then pick one', 'ড্যাশবোর্ডের ব্যাংক কার্ড সোয়াইপের শব্দ — প্লে বাটনে শুনে পছন্দেরটা বেছে নিন')}>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <SoundChoiceMenu options={SWIPE_SOUND_LABELS} isDark={isDark} isBn={isBn} disabled={!userPreferences.soundEffects || !setting.enabled} label={L('Choose bank card swipe sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড বেছে নিন')} value={choice} onChange={(v) => updateUserPreferences({ cardSwipeSound: v as SwipeSoundChoice })} onPreview={(v) => previewCardSwipeSound(v as SwipeSoundChoice)} />
+                <button type="button" onClick={() => previewCardSwipeSound(choice)} aria-label={L('Play Bank Card Swipe Sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড বাজিয়ে শুনুন')} title={L('Play', 'বাজিয়ে শুনুন')} className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:-translate-y-px hover:shadow ${isDark ? 'border-white/10 bg-white/5 text-teal-300' : 'border-[#CFE6DE] bg-[#F0FAF7] text-[#0B5E52]'}`}>
+                  <Play className="h-3.5 w-3.5" />
+                </button>
+                <Toggle label={L('Bank Card Swipe Sound', 'ব্যাংক কার্ড সোয়াইপ সাউন্ড')} disabled={!userPreferences.soundEffects} checked={setting.enabled} onChange={(v) => updateUserPreferences({ sounds: { ...defaultUserPreferences.sounds, ...userPreferences.sounds, cardSwipe: { ...setting, enabled: v } } })} />
+              </div>
+            </Row>
+          );
+        })()}
         {/* Panda touch: panda sound list + a separate sound per body part */}
         {(() => {
           const setting = userPreferences.sounds?.panda || { enabled: true, choice: 'default' as SoundChoice };

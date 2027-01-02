@@ -321,6 +321,8 @@ export interface SoundSetting { enabled: boolean; choice: SoundChoice; }
 export type PandaPart = 'head' | 'ears' | 'cheek' | 'belly' | 'armL' | 'armR' | 'footL' | 'footR';
 /** Cute panda touch sounds (Preferences → Sound → Panda Touch Sound). */
 export type PandaSoundChoice = 'default' | 'squeak' | 'eep' | 'giggle' | 'boing' | 'bubble' | 'purr' | 'chirp' | 'mew' | 'hiccup' | 'snore' | 'yawn' | 'nom' | 'trill' | 'surprise' | 'tickle' | 'bounce' | 'sneeze' | 'kiss' | 'pawtap';
+/** Swipe-related sounds (Preferences → Sound → Bank Card Swipe Sound). */
+export type SwipeSoundChoice = 'default' | 'silk' | 'velvet' | 'paper' | 'plastic' | 'breeze' | 'wind' | 'swift' | 'slow' | 'double' | 'reverse' | 'feather' | 'glass' | 'satin' | 'deep' | 'flick' | 'flip' | 'shuffle' | 'premium' | 'magic';
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system';
@@ -350,6 +352,7 @@ export interface UserPreferences {
   sundayCourierReminder: boolean;
   sounds: Record<SoundKey, SoundSetting>;
   pandaPartSounds: Record<PandaPart, PandaSoundChoice>;
+  cardSwipeSound: SwipeSoundChoice;
 }
 
 export interface PortalGovernanceSettings {

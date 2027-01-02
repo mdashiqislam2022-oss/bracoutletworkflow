@@ -1,4 +1,4 @@
-import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey, UserPreferences } from '../types';
+import type { PandaPart, PandaSoundChoice, SoundChoice, SoundKey, SwipeSoundChoice, UserPreferences } from '../types';
 import { isUserSection } from '../utils/sectionAccess';
 
 /** Persisted user site preferences (Preferences section).
@@ -46,11 +46,13 @@ export const defaultUserPreferences: UserPreferences = {
     head: 'default', ears: 'default', cheek: 'default', belly: 'default',
     armL: 'default', armR: 'default', footL: 'default', footR: 'default',
   },
+  cardSwipeSound: 'default',
 };
 
 export const PANDA_PARTS: PandaPart[] = ['head', 'ears', 'cheek', 'belly', 'armL', 'armR', 'footL', 'footR'];
 export const PANDA_SOUND_CHOICES: PandaSoundChoice[] = ['default', 'squeak', 'eep', 'giggle', 'boing', 'bubble', 'purr', 'chirp', 'mew', 'hiccup', 'snore', 'yawn', 'nom', 'trill', 'surprise', 'tickle', 'bounce', 'sneeze', 'kiss', 'pawtap'];
 
+export const SWIPE_SOUND_CHOICES: SwipeSoundChoice[] = ['default', 'silk', 'velvet', 'paper', 'plastic', 'breeze', 'wind', 'swift', 'slow', 'double', 'reverse', 'feather', 'glass', 'satin', 'deep', 'flick', 'flip', 'shuffle', 'premium', 'magic'];
 const SOUND_KEYS: SoundKey[] = ['login', 'toast', 'notification', 'cardSwipe', 'panda'];
 const SOUND_CHOICES: SoundChoice[] = ['default', 'chime', 'bell', 'pop', 'soft', 'whoosh', 'sunrise', 'crystal', 'harp', 'piano', 'marimba', 'sparkle', 'ocean', 'forest', 'royal', 'dream', 'morning', 'golden', 'silver', 'welcome'];
 const oneOf = (value: unknown, allowed: number[], fallback: number) =>
@@ -84,6 +86,7 @@ export function loadUserPreferences(): UserPreferences {
       toastDurationSeconds: oneOf(parsed.toastDurationSeconds, [2, 4, 6, 8], 4),
       officeEndTime: typeof parsed.officeEndTime === 'string' && /^\d{2}:\d{2}$/.test(parsed.officeEndTime) ? parsed.officeEndTime : '17:00',
       sounds,
+      cardSwipeSound: SWIPE_SOUND_CHOICES.includes((parsed as any).cardSwipeSound) ? (parsed as any).cardSwipeSound : 'default',
       pandaPartSounds: Object.fromEntries(PANDA_PARTS.map((part) => {
         const saved = (parsed.pandaPartSounds as any)?.[part];
         return [part, PANDA_SOUND_CHOICES.includes(saved) ? saved : 'default'];
