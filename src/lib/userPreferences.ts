@@ -1,4 +1,5 @@
 import type { UserPreferences } from '../types';
+import { isUserSection } from '../utils/sectionAccess';
 
 /** Persisted user site preferences (Preferences section).
  *  Stored in localStorage so theme/language/sounds/etc. survive refresh
@@ -33,7 +34,7 @@ export function loadUserPreferences(): UserPreferences {
       ...parsed,
       theme: parsed.theme === 'dark' ? 'dark' : 'light',
       language: parsed.language === 'bn' ? 'bn' : 'en',
-      defaultSection: typeof parsed.defaultSection === 'string' && parsed.defaultSection ? parsed.defaultSection : 'dashboard',
+      defaultSection: typeof parsed.defaultSection === 'string' && isUserSection(parsed.defaultSection) ? parsed.defaultSection : 'dashboard',
     };
   } catch {
     return { ...defaultUserPreferences };

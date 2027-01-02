@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { defaultUserPreferences } from '../../lib/userPreferences';
 import {
   Settings, ShieldAlert, Globe, Bell, Volume2, Smartphone, Sun, Moon,
   Palette, Sparkles, LayoutDashboard, RotateCcw, Check, MessageSquare,
-  AlarmClock, Mail, Layers, PawPrint, Home,
+  AlarmClock, Mail, Layers, PawPrint, Home, ChevronDown, Lock,
+  CreditCard, Landmark, Calculator, ArrowRightLeft, HandCoins, Truck,
+  StickyNote, UserCircle,
 } from 'lucide-react';
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }> = ({ checked, onChange, label, disabled }) => (
@@ -22,10 +24,22 @@ const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label
 );
 
 export const UserSettingsView: React.FC = () => {
-  const { userPreferences, updateUserPreferences } = useApp();
+  const { userPreferences, updateUserPreferences, isSectionEnabledForMe } = useApp();
   const isDark = userPreferences.theme === 'dark';
   const isBn = userPreferences.language === 'bn';
   const [confirmReset, setConfirmReset] = useState(false);
+  const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
+  const sectionMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!sectionMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (sectionMenuRef.current && !sectionMenuRef.current.contains(e.target as Node)) setSectionMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSectionMenuOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [sectionMenuOpen]);
   const L = (en: string, bn: string) => (isBn ? bn : en);
 
   const card = isDark ? 'bg-[#14261F] border-[#1E3A37] text-white' : 'bg-white border-[#E3EFEA] text-slate-900';
@@ -61,14 +75,22 @@ export const UserSettingsView: React.FC = () => {
     </section>
   );
 
-  const sections: Array<[string, string, string]> = [
-    ['dashboard', 'Dashboard', 'ড্যাশবোর্ড'],
-    ['cheque_cards', 'Cheque & Debit Cards', 'চেক ও ডেবিট কার্ড'],
-    ['loan_accounts', 'All Accounts', 'সব অ্যাকাউন্ট'],
-    ['courier_section', 'Courier Section', 'কুরিয়ার সেকশন'],
-    ['note_rule', 'Note & Rule', 'নোট ও রুল'],
-    ['profile', 'Profile', 'প্রোফাইল'],
+  // Every user-portal section (sidebar order) can be the landing
+  // section after login; icons match the sidebar.
+  const sections = [
+    { id: 'dashboard', en: 'Dashboard', bn: 'ড্যাশবোর্ড', icon: LayoutDashboard, tint: 'from-[#0F766E] to-[#0B5E52]' },
+    { id: 'cheque_cards', en: 'Cheque & Debit Cards', bn: 'চেক ও ডেবিট কার্ড', icon: CreditCard, tint: 'from-[#0E7490] to-cyan-700' },
+    { id: 'loan_accounts', en: 'All Accounts', bn: 'সব অ্যাকাউন্ট', icon: Landmark, tint: 'from-teal-500 to-emerald-600' },
+    { id: 'denomination_segregation', en: 'Cash Counting', bn: 'ক্যাশ কাউন্টিং', icon: Calculator, tint: 'from-[#0D9488] to-teal-700' },
+    { id: 'cash_transfer', en: 'Transfer & Analysis', bn: 'ট্রান্সফার ও অ্যানালাইসিস', icon: ArrowRightLeft, tint: 'from-[#2A9D8F] to-emerald-700' },
+    { id: 'supporting', en: 'Supporting', bn: 'সাপোর্টিং', icon: HandCoins, tint: 'from-emerald-500 to-green-700' },
+    { id: 'courier_section', en: 'Courier Section', bn: 'কুরিয়ার সেকশন', icon: Truck, tint: 'from-[#0CA6A0] to-teal-600' },
+    { id: 'note_rule', en: 'Note & Rule', bn: 'নোট ও রুল', icon: StickyNote, tint: 'from-[#6B9E78] to-green-700' },
+    { id: 'profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserCircle, tint: 'from-[#147D8F] to-cyan-700' },
+    { id: 'settings', en: 'Preferences', bn: 'প্রেফারেন্স', icon: Settings, tint: 'from-slate-500 to-slate-700' },
   ];
+  const selectedSection = sections.find((sec) => sec.id === userPreferences.defaultSection) || sections[0];
+  const SelectedSectionIcon = selectedSection.icon;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 pb-4">
@@ -196,17 +218,62 @@ export const UserSettingsView: React.FC = () => {
         <Row icon={<Layers className="h-5 w-5" />} tint="bg-gradient-to-br from-fuchsia-500 to-purple-600" title={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} desc={L('Stacked dashboard cards rotate every 5 seconds', 'ড্যাশবোর্ডের কার্ড প্রতি ৫ সেকেন্ডে ঘুরবে')}>
           <Toggle label={L('Bank Card Auto-Rotate', 'ব্যাংক কার্ড অটো ঘূর্ণন')} checked={userPreferences.cardAutoRotate !== false} onChange={(v) => updateUserPreferences({ cardAutoRotate: v })} />
         </Row>
-        <Row icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L('Which section opens first when you log in', 'লগইন করলে প্রথমে কোন সেকশন খুলবে')}>
-          <select
-            aria-label={L('Section after login', 'লগইনের পরের সেকশন')}
-            value={userPreferences.defaultSection || 'dashboard'}
-            onChange={(e) => updateUserPreferences({ defaultSection: e.target.value })}
-            className={`shrink-0 cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-400 ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#DDE7E2] bg-[#F4FAF8] text-slate-800'}`}
-          >
-            {sections.map(([id, en, bn]) => (
-              <option key={id} value={id}>{isBn ? bn : en}</option>
-            ))}
-          </select>
+        <Row icon={<Home className="h-5 w-5" />} tint="bg-gradient-to-br from-[#0E7490] to-cyan-700" title={L('Section After Login', 'লগইনের পরের সেকশন')} desc={L(`Next login opens: ${selectedSection.en}`, `পরের লগইনে খুলবে: ${selectedSection.bn}`)}>
+          <div ref={sectionMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={sectionMenuOpen}
+              aria-label={L('Section after login', 'লগইনের পরের সেকশন')}
+              onClick={() => setSectionMenuOpen((v) => !v)}
+              className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border py-2 pl-2 pr-3 text-xs font-extrabold shadow-sm transition-all duration-300 hover:-translate-y-px hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${isDark ? 'border-white/10 bg-[#1C3A37] text-white' : 'border-[#CFE6DE] bg-gradient-to-r from-[#F0FAF7] to-white text-slate-800'}`}
+            >
+              <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow ${selectedSection.tint}`}>
+                <SelectedSectionIcon className="h-4 w-4" />
+              </span>
+              <span className="whitespace-nowrap">{isBn ? selectedSection.bn : selectedSection.en}</span>
+              <ChevronDown className={`h-4 w-4 text-teal-600 transition-transform duration-300 ${sectionMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {sectionMenuOpen && (
+              <div
+                role="listbox"
+                aria-label={L('Choose section after login', 'লগইনের পরের সেকশন বেছে নিন')}
+                className={`animate-tab-fade absolute right-0 top-[calc(100%+8px)] z-50 max-h-[320px] w-[272px] overflow-y-auto rounded-2xl border p-1.5 shadow-2xl ${isDark ? 'border-white/10 bg-[#162B28] shadow-black/50' : 'border-[#DDE7E2] bg-white shadow-teal-950/15'}`}
+              >
+                {sections.map((sec) => {
+                  const SecIcon = sec.icon;
+                  const active = sec.id === selectedSection.id;
+                  const enabled = isSectionEnabledForMe(sec.id);
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      disabled={!enabled}
+                      onClick={() => { updateUserPreferences({ defaultSection: sec.id }); setSectionMenuOpen(false); }}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition-all duration-200 ${!enabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer'} ${active ? 'bg-gradient-to-r from-[#0B5E52] to-[#0F766E] text-white shadow-md shadow-teal-900/25' : isDark ? 'text-slate-200 hover:bg-white/5' : 'text-slate-700 hover:bg-[#F0FAF7]'}`}
+                    >
+                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow ${sec.tint}`}>
+                        <SecIcon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{isBn ? sec.bn : sec.en}</span>
+                      {!enabled ? (
+                        <span className="flex shrink-0 items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide">
+                          <Lock className="h-3.5 w-3.5" />
+                          {L('Off', 'বন্ধ')}
+                        </span>
+                      ) : active ? (
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#0B5E52] shadow">
+                          <Check className="h-3 w-3" />
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </Row>
       </Section>
 

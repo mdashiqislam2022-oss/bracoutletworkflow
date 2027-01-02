@@ -1368,7 +1368,7 @@ if (sessionStatus.isActive) {
 } catch {
   // Ignore sessionStorage errors.
 }
-    setActiveNavTab(userPreferences.defaultSection || 'dashboard');
+    setActiveNavTab(loadUserPreferences().defaultSection || 'dashboard');
     addAuditEntry('USER_LOGIN', L(`AFO ${updatedUser.fullName} logged into ${updatedUser.outletName} (${updatedUser.username || updatedUser.email})`, `AFO ${updatedUser.fullName} ${updatedUser.outletName}-এ লগইন করেছেন (${updatedUser.username || updatedUser.email})`), updatedUser.outletName);
 
     if (hasPendingResetNotice) {
